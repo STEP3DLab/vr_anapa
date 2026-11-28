@@ -61,3 +61,18 @@ test('The static and early viewer error states do not attribute a base view to t
  assert.match(fallback,/modelTitle.*def.title.*year/);
  assert.match(fallback,/for\(const id of activeControls\)\$\(id\).hidden=true/);
 });
+
+test('Prototype share state reuses the bounded parser without non-prototype state',async()=>{
+ const {readScene,sceneURL}=await import('../scene-link.js');
+ const def=machines[1987],pose={...def.initial,arm:22,yaw:-65,wrist:60};
+ const target=sceneURL('https://example.test/mobot-lab/prototypes.html?discard=yes#old',{year:1987,def,mode:'drive',pose,tool:'breaker-arm',camera:{view:'side',direction:[0,0,-1],up:[0,1,0],zoom:1.2}});
+ const url=new URL(target),decoded=readScene(url.searchParams,def,[],[]);
+ assert.equal(url.pathname,'/mobot-lab/prototypes.html');
+ assert.equal(url.searchParams.has('discard'),false);assert.equal(url.hash,'');
+ assert.deepEqual(decoded.pose,pose);assert.equal(decoded.tool,'breaker-arm');
+ assert.equal(decoded.camera.view,'side');assert.equal(decoded.camera.zoom,1.2);
+ const bad=readScene(new URLSearchParams('pose=900,900,900,900,900,900,900&tool=ghost&dir=1,1,1&z=200'),def,[],[]);
+ assert.equal(bad.tool,'gripper');assert.equal(bad.camera,null);assert.equal(bad.pose.yaw,180);
+ assert.match(read('prototypes.html'),/id="sceneLink" type="text" readonly/);
+ assert(read('offline-worker.js').includes("'scene-link.js'"));
+});

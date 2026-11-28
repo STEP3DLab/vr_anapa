@@ -12,7 +12,7 @@ function vector(text) {
 export function readScene(params, def, photos, parts) {
   const mode = ['drive','parts','photo'].includes(params.get('mode')) ? params.get('mode') : 'drive';
   const photo = Math.max(0,photos.findIndex(p => photoKey(p) === params.get('photo')));
-  const part = parts.find(p => p.id === params.get('part'))?.id || parts[0].id;
+  const part = parts.find(p => p.id === params.get('part'))?.id || parts[0]?.id;
   const raw = params.get('pose')?.split(',');
   let pose = null;
   if (raw?.length === def.joints.length && raw.every(n => /^-?\d+(\.\d+)?$/.test(n) && Number.isFinite(Number(n)))) {
