@@ -14,7 +14,7 @@ const initial=readScene(params,def,[],[]);
 let tool=year===1987?initial.tool:'gripper';
 const defaultPose=()=>year===1987?demonstrations[tool].start:def.initial;
 let pose=initial.pose?Object.fromEntries(Object.entries(initial.pose).map(([k,v])=>[k,Math.round(v)])):{...defaultPose()};
-let active,viewer,variant=params.get('version')==='baseline'?'baseline':'trial',copyAttempt=0;
+let active,viewer,variant=params.get('version')==='baseline'?'baseline':'trial',copyAttempt=0,contextPreview;
 const ranges=new Map();
 const make=key=>{
  if(!models.has(key))models.set(key,key==='baseline'?def.create(T):year===1986?makeMobot1986V8Lab(T):make1987Lab(T,'mobile'));
@@ -30,7 +30,7 @@ function paint(key){
  $('modelTitle').textContent=def.title+' · '+code;
  $('variantDetail').textContent=key==='baseline'?'Базовая модель для сравнения в той же позе.':year===1986?'Опытный удлинённый подвес грейфера.':'Опытные приводы: корпус и шток сохраняют свою длину.';
  $('trial').setAttribute('aria-pressed',String(key==='trial'));$('baseline').setAttribute('aria-pressed',String(key==='baseline'));
- status.textContent='Открыта '+code+'. Поза и ракурс сохраняются при смене версии.';
+ if(!contextPreview)status.textContent='Открыта '+code+'. Поза и ракурс сохраняются при смене версии.';
 }
 const selectYear=document.querySelector('[data-year="'+year+'"]');selectYear.setAttribute('aria-current','page');
 function showFallback(message){
@@ -47,9 +47,20 @@ try{
  surface.hidden=false;previews.hidden=true;
  surface.replaceChildren();
  viewer=createViewer(surface,{
-  drawn(){},viewChanged(){},picked(){},ended(){},
+  drawn(){
+   if(!contextPreview)return;
+   contextPreview.remove();contextPreview=null;
+   status.textContent='3D снова доступно. Выбранная версия, поза и ракурс сохранены.';
+  },viewChanged(){},picked(){},ended(){},
   get:()=>({root:active.root,year,name:def.title,ground:def.ground}),
-  contextLost(){status.textContent='Временно недоступно 3D. Обновите страницу.'}
+  contextLost(){
+   if(!contextPreview){
+    contextPreview=previews.querySelector('img[src$="/'+year+'-overview.webp"]').cloneNode(false);
+    contextPreview.className='context-preview';
+    surface.append(contextPreview);
+   }
+   status.textContent='3D временно недоступно. Показан обзорный кадр базовой модели; это не текущая поза.';
+  }
  },{xr:false});
  paint(variant);
  if(initial.camera)viewer.frame(initial.camera.view,initial.camera);
