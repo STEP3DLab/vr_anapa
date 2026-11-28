@@ -6,7 +6,8 @@ import {makeMobot as make1987Lab} from './models/mobot-engineering-v24b-actuator
 const $=id=>document.getElementById(id);
 const year=new URLSearchParams(location.search).get('model')==='1987'?1987:1986;
 const def=machines[year], trialCode=year===1986?'v8-lab':'v24b-lab';
-const models=new Map(),surface=$('prototypeScene'),status=$('viewStatus');
+const models=new Map(),surface=$('prototypeScene'),status=$('viewStatus'),previews=$('staticPreviews');
+const activeControls=['versionControls','views','motion','hint','keyboardHelp'];
 let active,viewer,tool='gripper',pose={...def.initial};
 const ranges=new Map();
 const make=key=>{
@@ -26,8 +27,18 @@ function paint(key){
  status.textContent='Открыта '+code+'. Поза и ракурс сохраняются при смене версии.';
 }
 const selectYear=document.querySelector('[data-year="'+year+'"]');selectYear.setAttribute('aria-current','page');
+function showFallback(message){
+ viewer?.dispose();viewer=null;
+ delete surface.dataset.variant;
+ surface.replaceChildren();surface.hidden=true;previews.hidden=false;
+ $('modelTitle').textContent=def.title+' · '+year+' год';
+ $('variantDetail').textContent='3D недоступно. Ниже статичные кадры обеих базовых моделей.';
+ for(const id of activeControls)$(id).hidden=true;
+ status.textContent=message;
+}
 try{
  const ref=make('trial');def.pose(ref,pose);
+ surface.hidden=false;previews.hidden=true;
  surface.replaceChildren();
  viewer=createViewer(surface,{
   drawn(){},viewChanged(){},picked(){},ended(){},
@@ -49,8 +60,7 @@ try{
  $('reset').onclick=()=>reset(year===1987?demonstrations[tool].start:def.initial);
  $('trial').onclick=()=>paint('trial');$('baseline').onclick=()=>paint('baseline');
  for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>viewer.frame(button.dataset.view);
- for(const id of ['versionControls','views','motion'])$(id).hidden=false;
+ for(const id of activeControls)$(id).hidden=false;
 }catch(error){
- viewer?.dispose();surface.replaceChildren(Object.assign(document.createElement('img'),{src:'./media/'+year+'-overview.webp',alt:'Резервный кадр базовой модели '+year+' года'}));
- status.textContent='Интерактивный прототип не открылся. Показан базовый резервный кадр.';console.error(error);
+ showFallback('Интерактивный прототип не открылся.');console.error(error);
 }

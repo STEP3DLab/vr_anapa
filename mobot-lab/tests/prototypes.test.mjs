@@ -50,3 +50,14 @@ test('Prototype page keeps evidence labels, baseline and self-contained offline 
  assert.match(read('index.html'),/href="\.\/prototypes\.html"/);
  for(const p of ['prototypes.html','prototypes.js','models/mobot-ch-hv-1986-v8-lab-model.js','models/mobot-engineering-v24b-actuator-lab-model.js'])assert(worker.includes("'"+p+"'")&&read(p).length);
 });
+test('The static and early viewer error states do not attribute a base view to the wrong robot',()=>{
+ const html=read('prototypes.html'),script=read('prototypes.js');
+ assert.match(html,/<h2 id="modelTitle">Резервные кадры двух моделей/);
+ assert.match(html,/id="staticPreviews"[\s\S]*1986-overview.webp[\s\S]*1987-overview.webp/);
+ assert.match(html,/id="prototypeScene"[^>]* hidden><\/div>/);
+ assert.match(script,/catch\(error\)\{\s*showFallback\('/);
+ const fallback=script.slice(script.indexOf('function showFallback'),script.indexOf('\ntry{'));
+ assert.match(fallback,/surface.hidden=true;previews.hidden=false/);
+ assert.match(fallback,/modelTitle.*def.title.*year/);
+ assert.match(fallback,/for\(const id of activeControls\)\$\(id\).hidden=true/);
+});
