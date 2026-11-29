@@ -22,7 +22,7 @@ jobs:
       - name: Check archive registration, isolation, pose contacts and XR interactions
         run: node --test mobot-lab/tests/*.test.mjs
       - name: Prepare the browser test driver
-        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1
+        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1 gltf-validator@2.0.0-dev.3.10
       - name: Exercise desktop, mobile and offline exhibition
         env:
           MOBOT_CHROME_CHANNEL: chrome

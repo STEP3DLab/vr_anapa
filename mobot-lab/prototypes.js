@@ -22,7 +22,7 @@ const make=key=>{
 };
 const jawNode=()=>year===1987&&tool==='gripper'?active.mechanisms.fingerHead:null;
 const frame=(view,options={},detail=false)=>viewer.frame(view,{...options,node:detail?jawNode():null});
-const followJaw=()=>{const view=viewer.capture();if(view.detail&&jawNode())frame(view.view||null,view,true)};
+const followJaw=()=>{const view=viewer.capture();if(view.detail&&jawNode())frame(view.view||null,{...view,center:undefined,span:undefined},true)};
 const apply=()=>{if(year===1987)active.mechanisms.setWorkTool(tool);def.pose(active,pose);viewer?.draw()};
 function paint(key){
  const view=viewer&&active?viewer.capture():null;
@@ -36,6 +36,7 @@ function paint(key){
  if(!contextPreview)status.textContent='Открыта '+code+'. Поза и ракурс сохраняются при смене версии.';
 }
 const selectYear=document.querySelector('[data-year="'+year+'"]');selectYear.setAttribute('aria-current','page');
+$('openInLab').onclick=()=>{$('openInLab').href=sceneURL(new URL('./',location.href),{year,def,version:variant,mode:'drive',pose,tool,camera:viewer?.capture()})};
 function showFallback(message){
  viewer?.dispose();viewer=null;
  delete surface.dataset.variant;

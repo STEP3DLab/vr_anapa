@@ -69,3 +69,14 @@ test('Ordinary scene and VR links cannot inherit either comparison flag from the
     assert.equal(url.href,sceneURL(base,state));
   }
 });
+
+test('A moved mechanism keeps the actual camera centre and orthographic span in its scene link',()=>{
+  const state=scene(1987,'drive');state.version='jaw';
+  state.camera={...state.camera,center:[.326,-.115,1.235],span:2.75};
+  const restored=read(sceneURL(base,state),1987);
+  assert.equal(restored.version,'jaw');assert.deepEqual(restored.camera,state.camera);
+  for(const query of ['center=1,,3&span=2','center=1,2,Infinity&span=2','center=100,0,0&span=2','center=0,0,0&span=0','center=0,0,0&span=100']) {
+    const decoded=read(base+'?view=side&'+query,1987);
+    assert.equal(decoded.camera.center,undefined);assert.equal(decoded.camera.span,undefined);
+  }
+});

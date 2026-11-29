@@ -12,6 +12,9 @@ import {createIsolation} from './isolation.js';
 import {openDual} from './dual.js';
 import {researchPassport,setupResearch} from './research-ui.js';
 import {assessPose,assess1986Pose} from './pose-check.js';
+import {variants,getVariant,modelDefinition} from './variants.js';
+import {cyclesFor,sampleCycle,phaseProgress} from './cycles.js';
+import {exportSnapshot,encodeSnapshot} from './export-model.js';
 
 insertIcons();
 const $=id=>document.getElementById(id);
@@ -22,10 +25,12 @@ const params=new URLSearchParams(location.search);
 const canonical='https://step3dlab.github.io/vr_anapa/mobot-lab/';
 const cache=new Map(), saved=new Map();
 let year=Number(params.get('model'))===1987?1987:1986;
-let model,def,pose,tool='gripper',joint=0,viewer=null,mode='drive';
+let model,def,pose,tool='gripper',joint=0,viewer=null,mode='drive',version='baseline';
 let partId,photoIndex=0,marks=false,demoId=0,ready=false,auditTimer=0;
 let isolation=null,isolated=false;
 let dual=false;
+let cycle,cycleTime=0,cycleManual=true,cyclePhase=-1;
+const cycleEnvelopes=new Map();
 const archive=createArchive({openModal,closeModal,compare:compareFromGallery});
 const part=()=>inspections[year].find(p=>p.id===partId);
 const photo=()=>evidence[year].photos[photoIndex];
@@ -33,7 +38,7 @@ const unit=k=>k==='track'?'%':'°';
 const canUse=k=>year!==1987||k!=='claw'||tool==='gripper';
 
 function link(base=canonical,showDual=dual) {
-  return sceneURL(base,{year,def,mode,photo:photo(),part:partId,pose,tool,camera:viewer?.capture(),marks,isolated,dual:showDual});
+  return sceneURL(base,{year,def,version,mode,photo:photo(),part:partId,pose,tool,camera:viewer?.capture(),marks,isolated,dual:showDual});
 }
 let urlTimer=0, initialising=true;
 function storeView() {
@@ -46,15 +51,17 @@ function storeView() {
 }
 function setTool(value) {
   if(year!==1987) return;
+  const changed=tool!==value;
   tool=value;
   $('tool').value=tool;model?.mechanisms.setWorkTool(tool);
   const claw=$('j-claw');if(claw)claw.disabled=!viewer||!canUse('claw');
   if(!canUse(def.joints[joint][0])) joint=0;
+  if(changed)makeCycles();
 }
 function chooseTool(value) {
   if(!workTools.includes(value)||year!==1987)return;
   stopDemo();setTool(value);
-  pose={...demonstrations[value].start};apply();storeView();
+  pose={...demonstrations[value].start};makeCycles();apply();storeView();
   tell(value==='breaker-loader'?'Молоток установлен на поднятый погрузчик. Форма крепления восстановлена приближённо.':'');
 }
 function sync() {
@@ -80,30 +87,91 @@ function apply() {
 function stopDemo() {
   if(demoId)cancelAnimationFrame(demoId);
   demoId=0;press($('demo'),false);
-  $('demo').innerHTML=icon('play')+'<span>Демонстрация движения</span>';
+  $('demo').innerHTML=icon('play')+'<span>'+(cycleManual?'Демонстрация движения':cycleTime>=1?'Повторить цикл':'Продолжить цикл')+'</span>';
+}
+function updateCycle(progress) {
+  const sample=sampleCycle(cycle,progress);cycleTime=sample.progress;
+  $('cycleProgress').value=String(Math.round(cycleTime*1000));
+  const percent=Math.round(cycleTime*100)+'%';$('cyclePercent').value=percent;
+  $('cycleProgress').setAttribute('aria-valuetext',percent+' · '+sample.stage.title);
+  if(cyclePhase!==sample.index) {
+    cyclePhase=sample.index;
+    $('cycleDescription').textContent=sample.stage.description;
+    for(const button of $('cyclePhases').children) {
+      if(Number(button.dataset.phase)===sample.index)button.setAttribute('aria-current','step');
+      else button.removeAttribute('aria-current');
+    }
+  }
+  return sample;
+}
+function markManualPose() {
+  cycleManual=true;cycleTime=0;cyclePhase=-1;
+  $('cycleProgress').value='0';$('cyclePercent').value='0%';
+  $('cycleProgress').setAttribute('aria-valuetext','Ручная поза. Выберите этап или запустите цикл.');
+  $('cycleDescription').textContent='Выберите этап или запустите весь цикл. Показ начнётся с его исходной позы.';
+  for(const button of $('cyclePhases').children)button.removeAttribute('aria-current');
+  stopDemo();
+}
+function fitCycle() {
+  if(!model||!viewer||viewer.xr?.active)return;
+  const key=year+':'+version+':'+tool+':'+cycle.id;
+  if(!cycleEnvelopes.has(key)) {
+    const bounds=new T.Box3();
+    try {
+      for(let i=0;i<=48;i++) {
+        def.pose(model,sampleCycle(cycle,i/48).pose);model.root.updateMatrixWorld(true);
+        model.root.traverseVisible(node=>{if(node.isMesh)bounds.expandByObject(node,true)});
+      }
+      cycleEnvelopes.set(key,bounds.expandByScalar(.05));
+    } finally {def.pose(model,pose);}
+  }
+  const view=viewer.capture();
+  viewer.frame(view.view,{...view,center:undefined,span:undefined,zoom:1,bounds:cycleEnvelopes.get(key)});
+}
+function seekCycle(progress) {
+  stopDemo();cycleManual=false;
+  pose=updateCycle(progress).pose;apply();fitCycle();storeView();stopDemo();
+}
+function makeCycles() {
+  const items=cyclesFor(year,tool),selector=$('cycleSelect');
+  selector.replaceChildren(...items.map(item=>new Option(item.title,item.id)));
+  cycle=items[0];
+  function choices() {
+    $('cyclePhases').replaceChildren(...cycle.stages.map((stage,index)=>{
+      const button=document.createElement('button');button.type='button';button.textContent=stage.title;
+      button.dataset.phase=index;button.title=stage.description;button.disabled=!viewer;
+      button.onclick=()=>seekCycle(phaseProgress(cycle,index));return button;
+    }));
+    markManualPose();
+  }
+  selector.onchange=()=>{cycle=items.find(item=>item.id===selector.value);choices();seekCycle(0)};
+  selector.disabled=!viewer;$('cycleProgress').disabled=!viewer;$('cycleSpeed').disabled=!viewer;
+  $('cycleFit').disabled=!viewer;
+  choices();
 }
 function reset() {
   stopDemo();pose={...def.initial};if(year===1987)setTool('gripper');
-  apply();storeView();tell('Механизмы в исходном положении.');
+  makeCycles();apply();storeView();tell('Механизмы в исходном положении.');
 }
 function demo() {
   if(!model)return;
   if(demoId){stopDemo();inspectPose();storeView();return}
-  const path=year===1987?demonstrations[tool]:{start:def.initial,end:def.demo};
-  const start=performance.now();let last=-Infinity;
+  if(cycleManual||cycleTime>=1)cycleTime=0;
+  cycleManual=false;$('cycleControls').open=true;
+  const duration=cycle.seconds*1000/Number($('cycleSpeed').value);
+  const start=performance.now()-cycleTime*duration;let last=-Infinity;
   $('poseNotice').hidden=true;press($('demo'),true);
-  $('demo').innerHTML=icon('pause')+'<span>Остановить движение</span>';tell('');
+  $('demo').innerHTML=icon('pause')+'<span>Приостановить цикл</span>';tell('');
   const tick=now=>{
-    const t=Math.min(1,(now-start)/7400);
+    const t=Math.min(1,(now-start)/duration);
     if(now-last>(viewer.mode==='cpu'?95:32)||t===1){
-      const mix=(1-Math.cos(2*Math.PI*t))/2;
-      for(const [key,value] of Object.entries(path.end))pose[key]=path.start[key]+(value-path.start[key])*mix;
+      pose=updateCycle(t).pose;
       apply();last=now;
     }
     if(t<1)demoId=requestAnimationFrame(tick);
-    else{stopDemo();inspectPose();storeView()}
+    else{stopDemo();inspectPose();storeView();tell('Учебный цикл завершён. Можно повторить его или выбрать отдельный этап.')}
   };
-  pose={...path.start};demoId=requestAnimationFrame(tick);apply();
+  pose=updateCycle(cycleTime).pose;demoId=requestAnimationFrame(tick);apply();fitCycle();
 }
 function makeJoints() {
   $('joints').replaceChildren();$('moreJoints').replaceChildren();
@@ -112,36 +180,54 @@ function makeJoints() {
     el.innerHTML='<div class="joint-line"><label for="j-'+key+'">'+name+'</label><output id="o-'+key+'" class="range-value" for="j-'+key+'"></output></div>'+
       '<input type="range" id="j-'+key+'" min="'+min+'" max="'+max+'" step="1">';
     const input=el.querySelector('input');input.disabled=!viewer||!canUse(key);
-    input.oninput=()=>{stopDemo();joint=i;pose[key]=Number(input.value);apply();storeView()};
+    input.oninput=()=>{markManualPose();joint=i;pose[key]=Number(input.value);apply();storeView()};
     (i<3?$('joints'):$('moreJoints')).append(el);
   });
   sync();
 }
 function labelView(live) {
-  const shownCode=live?def.code:(def.posterCode||def.code);
+  const shownCode=live?def.code:(machines[year].posterCode||machines[year].code);
   $('sceneId').textContent=def.short+' / '+year+' · '+shownCode;
-  $('renderMode').textContent=live?'3D-РЕКОНСТРУКЦИЯ':'ОБЗОРНЫЙ ВИД';
+  $('renderMode').textContent=live?(version==='baseline'?'3D-РЕКОНСТРУКЦИЯ':'ОПЫТНАЯ 3D-ВЕРСИЯ'):'ОБЗОРНЫЙ ВИД';
 }
-function setYear(next) {
+function showVersion() {
+  const selector=$('versionSelect');
+  selector.replaceChildren(...variants[year].map(item=>new Option(item.label,item.id)));
+  selector.value=version;selector.disabled=!viewer||mode==='photo';
+  $('versionNote').textContent=mode==='photo'?'Фотосверка привязана к базовой '+machines[year].code+'. Опытную версию можно выбрать в режиме «Пульт» или «Узлы».':def.revision.description;
+  $('versionRow').hidden=false;$('versionRow').dataset.experimental=String(version!=='baseline');
+}
+function setYear(next,{revision}={}) {
   stopDemo();clearTimeout(auditTimer);
   isolation?.restore();isolated=false;
-  if(def)saved.set(year,{pose:{...pose},tool,partId,photoIndex,marks,
+  if(def)saved.set(year,{pose:{...pose},tool,partId,photoIndex,marks,version,
     camera:mode==='photo'||viewer?.xr?.active?saved.get(year)?.camera:viewer?.capture()});
-  year=next;def=machines[year];joint=0;ready=false;
+  year=next;joint=0;ready=false;
   const prev=saved.get(year);
+  version=getVariant(year,revision??prev?.version).id;def=modelDefinition(year,version);
   pose={...(prev?.pose||def.initial)};tool=prev?.tool||'gripper';
   partId=prev?.partId||inspections[year][0].id;photoIndex=prev?.photoIndex??0;marks=prev?.marks??false;
-  $('poster').src='./media/'+year+'-overview.webp';$('poster').alt='Обзорная реконструкция '+def.title+' · '+(def.posterCode||def.code);
+  $('poster').src='./media/'+year+'-overview.webp';$('poster').alt='Обзорная базовая реконструкция '+def.title+' · '+(machines[year].posterCode||machines[year].code);
   $('poster').hidden=!!viewer?.xr?.active;
   $('modelTitle').textContent=def.title;labelView(false);
   all('[data-year]').forEach(b=>press(b,Number(b.dataset.year)===year));
   $('toolRow').hidden=year!==1987;$('poseScope').hidden=year!==1986;$('poseScope').open=false;$('extra').open=false;$('poseNotice').hidden=true;tell('');
-  if(viewer){if(!cache.has(year))cache.set(year,def.create(T));model=cache.get(year)}
+  const key=year+':'+version;
+  if(viewer){if(!cache.has(key))cache.set(key,def.create(T));model=cache.get(key)}
   else model=null;
   isolation=model?createIsolation(model.root):null;
-  makeJoints();if(year===1987)setTool(tool);
+  makeJoints();makeCycles();showVersion();if(year===1987)setTool(tool);
   if(model){def.pose(model,pose);viewer.select(model,def)}
   return prev?.camera;
+}
+function selectVersion(revision) {
+  if(mode==='photo'||getVariant(year,revision).id===version)return;
+  const wasIsolated=isolated;
+  const camera=setYear(year,{revision});
+  setMode(mode,{match:false});
+  if(wasIsolated&&mode==='parts')toggleIsolation(true);
+  if(camera&&viewer)viewer.frame(camera.view,{...camera,node:mode==='parts'&&camera.detail?part().anchor(model):null});
+  storeView();tell('Открыта '+def.code+'. Поза и ракурс сохранены. '+def.revision.description);
 }
 function selectYear(next) {
   if(next===year)return;
@@ -222,7 +308,7 @@ function partsPanel() {
 function applyPhoto() {
   const reg=registrations[photoKey(photo())];
   if(!reg||!model)return;
-  stopDemo();if(year===1987)setTool(reg.tool);
+  markManualPose();if(year===1987)setTool(reg.tool);
   pose={...def.initial,...reg.pose};apply();
   viewer.frame(reg.direction?null:reg.view,{direction:reg.direction,up:reg.up});
   storeView();
@@ -239,7 +325,9 @@ function setMode(next,{match=next==='photo'}={}) {
   if(previous!=='photo'&&next==='photo'&&viewer&&!viewer.xr?.active){
     saved.set(year,{...saved.get(year),camera:viewer.capture()});
   }
-  mode=next;$('workbench').dataset.mode=mode;stopDemo();tell('');
+  const restoredBaseline=next==='photo'&&version!=='baseline';
+  if(restoredBaseline)setYear(year,{revision:'baseline'});
+  mode=next;$('workbench').dataset.mode=mode;stopDemo();tell('');showVersion();
   if(next!=='parts'&&isolated){isolation.restore();isolated=false;viewer?.frame('iso');}
   if(previous==='parts'&&next!=='parts'&&viewer?.capture().detail)viewer.frame('iso');
   for(const b of all('.mode-tabs [role=tab][data-mode]')){
@@ -250,6 +338,7 @@ function setMode(next,{match=next==='photo'}={}) {
   if(mode==='parts')partsPanel();
   if(mode==='photo'){if(match)applyPhoto();photoPanel()}
   if(mode==='drive')inspectPose();
+  if(restoredBaseline)tell('Для фотосверки открыта базовая '+def.code+'. Исследовательская поза снимка относится к этой версии.');
   storeView();
 }
 function compareFromGallery(y,i,marked) {
@@ -272,7 +361,7 @@ const getState=()=>{
 const callbacks={
   get:getState,switchModel:()=>selectYear(year===1986?1987:1986),
   nextJoint(){do{joint=(joint+1)%def.joints.length}while(!canUse(def.joints[joint][0]))},
-  change(dir){const [key,,min,max]=def.joints[joint];pose[key]=T.MathUtils.clamp(Math.round(pose[key]+dir*Math.max(1,(max-min)/12)),min,max);apply();storeView()},
+  change(dir){markManualPose();const [key,,min,max]=def.joints[joint];pose[key]=T.MathUtils.clamp(Math.round(pose[key]+dir*Math.max(1,(max-min)/12)),min,max);apply();storeView()},
   nextTool(){chooseTool(workTools[(workTools.indexOf(tool)+1)%workTools.length])},
   reset,ended(){if(mode==='photo')photoPanel();tell('Просмотр в VR завершён.');storeView()},
   viewChanged(view){all('[data-view]').forEach(b=>press(b,b.dataset.view===view));storeView()},
@@ -299,7 +388,7 @@ const callbacks={
   }
 };
 try {viewer=createViewer($('surface'),callbacks)} catch(e) {console.error('Просмотрщик',e)}
-setYear(year);
+setYear(year,{revision:params.get('version')});
 const initial=readScene(params,def,evidence[year].photos,inspections[year]);
 partId=initial.part;photoIndex=initial.photo;marks=initial.marks;
 if(!registrations[photoKey(photo())]&&initial.mode==='photo')photoIndex=0;
@@ -335,10 +424,33 @@ $('surface').addEventListener('pointerup',storeView);
 $('surface').addEventListener('keydown',storeView);
 $('fit').onclick=()=>viewer?.frame('iso');$('demo').onclick=demo;$('reset').onclick=reset;
 $('tool').onchange=e=>chooseTool(e.target.value);
+$('versionSelect').onchange=e=>selectVersion(e.target.value);
+$('cycleProgress').oninput=e=>seekCycle(Number(e.target.value)/1000);
+$('cycleSpeed').onchange=()=>{if(demoId){stopDemo();demo()}};
+$('cycleFit').onclick=()=>{fitCycle();storeView()};
+let exporting=false;
+$('exportModel').hidden=!viewer;
+$('exportModel').title='Видимые узлы в текущей позе. Масштаб модели условный.';
+$('exportModel').onclick=async()=>{
+  if(!model||exporting||viewer.xr?.active)return;
+  stopDemo();exporting=true;$('exportModel').disabled=true;
+  const metadata={year,code:def.code,version,tool,pose:{...pose},isolated,part:isolated?partId:null,sceneURL:link()};
+  const snapshot=exportSnapshot(model.root,metadata);
+  tell('Готовится GLB: '+def.title+' · '+def.code+(isolated?' · выбранный узел':'')+'…');
+  try {
+    const data=await encodeSnapshot(snapshot);
+    const blob=new Blob([data],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');
+    anchor.href=url;anchor.download='Mobot-'+metadata.year+'-'+metadata.code+(metadata.isolated?'-'+metadata.part:'')+'.glb';
+    document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    tell('Скачан GLB · '+metadata.year+' · '+metadata.code+'. Сохранены видимые узлы и текущая поза. Масштаб условный.');
+  } catch(error) {console.error('Экспорт GLB',error);tell('GLB не удалось подготовить. Повторите скачивание.');}
+  finally {exporting=false;$('exportModel').disabled=false;}
+};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&demoId){stopDemo();storeView()}});
 function openPassport(requestedYear=year) {
   const data=evidence[requestedYear],definition=machines[requestedYear];
-  openModal('ПАСПОРТ РЕКОНСТРУКЦИИ  /  '+requestedYear+' · '+definition.code,'<h2>'+h(definition.title)+'</h2><dl class="facts">'+
+  const trialNote=requestedYear===year&&version!=='baseline'?'<p class="evidence-note">На экране опытная '+h(def.code)+'. '+h(def.revision.description)+' Ниже приведён паспорт базовой '+definition.code+'.</p>':'';
+  openModal('ПАСПОРТ РЕКОНСТРУКЦИИ  /  '+requestedYear+' · '+definition.code,'<h2>'+h(definition.title)+'</h2>'+trialNote+'<dl class="facts">'+
     data.facts.map(f=>'<div><dt>'+h(f.label)+'</dt><dd>'+h(f.value)+'</dd></div>').join('')+'</dl><h3>Границы реконструкции</h3><p>'+h(data.note)+'</p>'+
     researchPassport(requestedYear)+
     '<div class="source-links"><a href="'+h(data.reference)+'" target="_blank" rel="noopener">Публикация разработчиков</a> <a href="'+definition.original+'" target="_blank" rel="noopener">Инженерная версия '+definition.code+'</a></div>',definition.title);

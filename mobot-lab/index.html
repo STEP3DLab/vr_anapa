@@ -59,7 +59,11 @@
   <div id="workbench">
     <div class="bench-toolbar">
       <div class="model-switch" role="group" aria-label="Выбор робота"><button data-year="1986" aria-pressed="true"><strong>Ч-ХВ</strong><span>1986</span></button><button data-year="1987" aria-pressed="false"><strong>Ч-ХВ-2</strong><span>1987</span></button></div>
-      <button class="text-btn passport-btn" id="passport"><i data-i="book"></i>Паспорт модели</button>
+      <div class="model-actions"><button class="text-btn" id="exportModel" hidden><i data-i="download"></i>Скачать 3D · GLB</button><button class="text-btn passport-btn" id="passport"><i data-i="book"></i>Паспорт модели</button></div>
+    </div>
+    <div id="versionRow" class="version-row" hidden>
+      <label for="versionSelect">Версия реконструкции</label><select id="versionSelect" aria-describedby="versionNote"></select>
+      <p id="versionNote"></p>
     </div>
     <div class="bench">
       <section class="viewblock" aria-label="Область просмотра">
@@ -88,6 +92,17 @@
           <div id="joints"></div><details id="extra"><summary>Другие механизмы <i data-i="down"></i></summary><div id="moreJoints"></div></details>
           <div id="poseNotice" class="pose-notice" hidden></div>
           <details id="poseScope" hidden><summary>Что проверяет пульт <i data-i="down"></i></summary><p class="match-note">Пять пар деталей и положение ковша и грейфера относительно условной опоры. Это проверка текущей позы цифровой модели, не всей траектории. <a href="./data/1986-pose-audit.txt" target="_blank" rel="noopener">Результаты и ограничения</a>.</p></details>
+          <details id="cycleControls" class="cycle-controls">
+            <summary>Рабочие циклы по шагам <i data-i="down"></i></summary>
+            <label class="select-title" for="cycleSelect">Учебный цикл</label><select id="cycleSelect"></select>
+            <div id="cyclePhases" class="cycle-phases" role="group" aria-label="Этапы рабочего цикла"></div>
+            <p id="cycleDescription" class="cycle-description" aria-live="polite"></p>
+            <label class="cycle-progress-label" for="cycleProgress">Ход цикла <output id="cyclePercent" for="cycleProgress">0%</output></label>
+            <input id="cycleProgress" class="cycle-progress" type="range" min="0" max="1000" step="1" value="0" aria-valuetext="Начало цикла">
+            <div class="cycle-options"><label for="cycleSpeed">Темп показа</label><select id="cycleSpeed"><option value="0.5">Медленно</option><option value="1" selected>Обычно</option><option value="2">Быстро</option></select></div>
+            <button class="text-btn cycle-fit" id="cycleFit" type="button"><i data-i="focus"></i>Вписать весь цикл</button>
+            <p class="cycle-note">Углы и время условны; груз и усилия не моделируются. <a href="https://sktbpr.ru/node/23" target="_blank" rel="noopener">Назначение механизмов</a>.</p>
+          </details>
           <button id="demo" class="demo" aria-pressed="false"><i data-i="play"></i><span>Демонстрация движения</span></button>
         </div>
         <div id="panel-parts" role="tabpanel" aria-labelledby="tab-parts" class="tab-body" hidden>
@@ -111,7 +126,7 @@
 <section id="research" class="research-section" aria-labelledby="researchTitle" tabindex="-1">
   <div class="archive-head"><div><p class="overline"><span class="line"></span>ЕДИНЫЙ ПРОЕКТ</p><h2 id="researchTitle">Паспорта и исходники</h2></div><a class="text-btn" href="#lab">К моделям</a></div>
   <p class="research-intro">Материалы обеих реконструкций собраны здесь: принятые версии, основания для деталей и вопросы, которые ещё предстоит уточнить.</p>
-  <p class="source-links"><a href="./prototypes.html">Открыть новые 3D-прототипы · v8-lab и v24b-lab</a></p>
+  <p class="source-links"><a href="./prototypes.html">Сравнить опытные 3D-версии · v8-lab, v24b-lab и v25-lab</a></p>
   <div id="researchContent"></div>
   <noscript><p><a href="./data/1986-passport.json">Паспорт 1986 · v7</a> · <a href="./data/1987-passport.json">Паспорт 1987 · v23</a></p><p><a href="./downloads/?file=mobot-research-sources.zip">Blender и фотосверка · ZIP, 14,2 МБ</a> · <a href="./downloads/?file=mobot-photo-archive-20261114.zip">Фотоархив · ZIP, 29,9 МБ</a> (для загрузки нужен JavaScript)</p><p>Blender-сцены относятся к раннему исследовательскому этапу и не являются экспортом актуальных v7/v23. Масштаб и часть кинематики условны.</p></noscript>
 </section>
