@@ -5,6 +5,7 @@ import {variants,modelDefinition} from '../variants.js';
 import {exportSnapshot,encodeSnapshot} from '../export-model.js';
 import {createIsolation} from '../isolation.js';
 import {inspections} from '../inspection.js';
+import {createExplosion} from '../explosion.js';
 globalThis.document={createElement:()=>({getContext:()=>null})};
 // Node provides Blob; FileReader is the browser adapter used by the upstream exporter.
 globalThis.FileReader=class {
@@ -62,4 +63,22 @@ test('Exporting an isolated assembly includes only the currently visible node an
   assert.equal(gltf.scenes[0].extras.reconstruction.part,'tool');
   assert.deepEqual(visible(model.root),subset);
   isolation.restore();assert.deepEqual(visible(model.root),all);
+});
+
+test('An exploded GLB preserves the presentation matrices and explicitly identifies schematic distances',async()=>{
+  const def=modelDefinition(1987,'jaw'),model=def.create(T);def.pose(model,def.initial);
+  const explosion=createExplosion(model,inspections[1987],def),assembled=visible(model.root);
+  explosion.set(65);const presented=visible(model.root);
+  assert(presented.some((row,i)=>JSON.stringify(row.matrix)!==JSON.stringify(assembled[i].matrix)));
+  const metadata={year:1987,code:def.code,version:'jaw',pose:def.initial,tool:'gripper',explosion:65};
+  const gltf=unpack(await encodeSnapshot(exportSnapshot(model.root,metadata)));
+  const info=gltf.scenes[0].extras.reconstruction;
+  assert.equal(info.explosion,65);assert.equal(info.physicalScaleKnown,false);assert.match(info.contents,/Offsets are schematic/);
+  assert.deepEqual(visible(model.root),presented);assert.equal(explosion.amount,65);
+  const arm=model.root.getObjectByName('Верхний продольный элемент стрелы');
+  const exported=gltf.nodes.find(node=>node.name===arm?.name);
+  assert(arm&&exported);
+  const expected=arm.matrix.toArray(),actual=exported.matrix;
+  assert(actual);actual.forEach((n,i)=>assert(Math.abs(n-expected[i])<1e-12));
+  explosion.restore();assert.deepEqual(visible(model.root),assembled);
 });

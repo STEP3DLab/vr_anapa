@@ -106,7 +106,16 @@
           <button id="demo" class="demo" aria-pressed="false"><i data-i="play"></i><span>Демонстрация движения</span></button>
         </div>
         <div id="panel-parts" role="tabpanel" aria-labelledby="tab-parts" class="tab-body" hidden>
-          <h3>Устройство машины</h3><div class="part-choices" id="partChoices" role="group" aria-label="Выбор узла"></div>
+          <h3>Устройство машины</h3>
+          <div class="assembly-tools">
+            <button id="explodeButton" class="secondary" type="button" aria-pressed="false"><i data-i="box"></i>Разнести узлы</button>
+            <div id="explosionControls" hidden>
+              <label for="explosionRange">Разнесение узлов <output id="explosionValue" for="explosionRange">0%</output></label>
+              <input id="explosionRange" type="range" min="0" max="100" step="1" value="0" aria-describedby="explosionNote">
+              <p id="explosionNote">Схема для осмотра. Расстояния и направления разнесения условны; порядок разборки по ним не устанавливается.</p>
+            </div>
+          </div>
+          <div class="part-choices" id="partChoices" role="group" aria-label="Выбор узла"></div>
           <div id="partDetail"></div>
         </div>
         <div id="panel-photo" role="tabpanel" aria-labelledby="tab-photo" class="tab-body" hidden></div>

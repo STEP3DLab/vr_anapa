@@ -70,6 +70,13 @@ dialog{width:min(760px,calc(100% - 24px));max-height:90dvh;padding:20px 23px;bor
 .cycle-options{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;margin:7px 0}
 .cycle-options select{width:auto;max-width:55%}
 .cycle-fit{font-size:14px;min-height:40px}
+.assembly-tools{padding:0 0 12px;margin:0 0 10px;border-bottom:1px solid var(--line)}
+.assembly-tools>button{font-size:14px;min-height:42px;width:100%}
+.assembly-tools>button[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:#fff}
+#explosionControls{padding-top:12px}#explosionControls label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+#explosionControls input{display:block;width:100%;min-height:36px;accent-color:#526e37;margin:0}
+#explosionControls p{font-size:14px;line-height:1.5;color:var(--sub);margin:5px 0 0}
+@media(max-width:760px){#workbench[data-exploded=true] .scene-id{max-width:55%;white-space:normal;text-align:right}}
 .cycle-note{font-size:14px;line-height:1.5;color:var(--sub);margin:10px 0 2px}
 @media(min-width:761px){#workbench:not(:fullscreen):not(.full-window) .viewblock{position:sticky;top:12px;align-self:start}#workbench:not(:fullscreen):not(.full-window) .stage{height:clamp(370px,32vw,520px);flex:none}}
 @media(max-width:1050px){.version-row{grid-template-columns:auto minmax(0,1fr)}.version-row p{grid-column:1/-1}}

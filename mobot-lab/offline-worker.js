@@ -1,10 +1,10 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-11-29.17-integrated-lab';
+const cacheName=prefix+'2026-11-29.18-exploded-inspection';
 const files=[
   'index.html','geometry-audit.html','prototypes.html','prototypes.js','style.css','app.js','catalog.js','evidence.js','inspection.js','registrations.js',
   'scene-link.js','archive.js','presentation.js','viewer.js','xr.js','icons.js','mark.svg',
-  'dual.js','isolation.js','research.js','research-ui.js','pose-check.js','variants.js','cycles.js','export-model.js','engine/contact.js',
+  'dual.js','isolation.js','explosion.js','research.js','research-ui.js','pose-check.js','variants.js','cycles.js','export-model.js','engine/contact.js',
   'engine/exporters/GLTFExporter.js','engine/THREE-LICENSE.txt',
   'data/1986-passport.json','data/1986-pose-audit.txt','data/chassis-camera-check.json','data/1987-passport.json','data/release-data.json',
   'downloads/README-RU.txt','downloads/manifest.json',
