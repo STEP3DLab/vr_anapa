@@ -747,7 +747,16 @@ async function integratedVersionsAndCycles(browser) {
       assert.equal(await page.locator('#j-yaw').inputValue(),'90');
       assert.equal(await page.locator('#j-bucket').inputValue(),'30');
       assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-      const before=await page.locator('#surface canvas').screenshot(),current=new URL(page.url());
+      // Locator screenshots can gain an outer pixel when a fractional CSS
+      // height starts at a different page offset after reloading. Compare the
+      // same integer interior crop and verify the actual canvas size separately.
+      const canvas=page.locator('#surface canvas');
+      const canvasSize=()=>canvas.evaluate(el=>[el.clientWidth,el.clientHeight]);
+      const capture=async()=>{
+        const box=await canvas.boundingBox();
+        return page.screenshot({clip:{x:Math.ceil(box.x)+2,y:Math.ceil(box.y)+2,width:Math.floor(box.width)-4,height:Math.floor(box.height)-4}});
+      };
+      const size=await canvasSize(),before=await capture(),current=new URL(page.url());
       const framing=()=>page.evaluate(()=>{const p=new URL(location.href).searchParams;return [p.get('center'),p.get('span'),p.get('pose')]});
       const original=await framing();
       await page.locator('#versionSelect').selectOption('baseline');
@@ -756,7 +765,8 @@ async function integratedVersionsAndCycles(browser) {
       await page.locator('#versionSelect').selectOption('jaw');
       await page.waitForFunction(()=>new URL(location.href).searchParams.get('version')==='jaw');
       await page.reload();await page.locator('#poster').waitFor({state:'hidden'});
-      const restored=await page.locator('#surface canvas').screenshot();
+      assert.deepEqual(await canvasSize(),size);
+      const restored=await capture();
       const difference=await screenshotDifference(page,before,restored);
       assert(difference.sameSize&&difference.rms<2,JSON.stringify({width,difference}));
       assert.equal(await page.locator('#versionSelect').inputValue(),'jaw');
