@@ -1,0 +1,26 @@
+import {machines} from './catalog.js';
+import {makeMobot1986V8Lab} from './models/mobot-ch-hv-1986-v8-lab-model.js';
+import {makeMobot as make1987} from './models/mobot-engineering-v25-jaw-edge-lab-model.js';
+
+// One registry for the accepted exhibits and the dated research candidates.
+// An experimental shape is always a separate choice, never a silent promotion.
+export const variants = {
+  1986: [
+    {id:'baseline',code:'v7',label:'v7 · базовая',description:'Принятая исследовательская модель. Размеры и скрытое устройство остаются условными.',create:machines[1986].create},
+    {id:'trial',code:'v8-lab',label:'v8-lab · подвес грейфера',description:'Опытная версия: открытая часть подвеса удлинена на 0,03 условной единицы относительно v7. Это гипотеза по двум снимкам.',create:T=>makeMobot1986V8Lab(T)}
+  ],
+  1987: [
+    {id:'baseline',code:'v23',label:'v23 · базовая',description:'Принятая исследовательская модель. Устройство приводов и профиль траков восстановлены приближённо.',create:machines[1987].create},
+    {id:'trial',code:'v24b-lab',label:'v24b-lab · приводы',description:'Опытная версия: корпуса и штоки трёх приводов сохраняют длину и входят друг в друга. Внутренняя конструкция не подтверждена.',create:T=>make1987(T,'mobile')},
+    {id:'jaw',code:'v25-lab',label:'v25-lab · приводы и схват',description:'Опытная версия: приводы v24b и выемки на внутренних кромках схвата по архивным фото. Шаг и глубина выемок приблизительные.',create:T=>make1987(T,'mobile',{jawEdgeTrial:true})}
+  ]
+};
+
+export function getVariant(year,id='baseline') {
+  return variants[year].find(item=>item.id===id)||variants[year][0];
+}
+
+export function modelDefinition(year,id) {
+  const revision=getVariant(year,id);
+  return {...machines[year],code:revision.code,create:revision.create,revision};
+}

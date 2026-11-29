@@ -30,5 +30,34 @@
     "directory": "research/mobot/consolidation-20261127/1987-batanov/",
     "geometryImported": false
   },
-  "passportNote": "Byte copies of the accepted passports. Dated limitations contain the chronological research history; current acceptance is described in releaseStatus/candidateChanges and research.js."
+  "passportNote": "Byte copies of the accepted passports. Dated limitations contain the chronological research history; current acceptance is described in releaseStatus/candidateChanges and research.js.",
+  "laboratory": {
+    "date": "2026-11-29",
+    "baseSource": "84cdf8555192bf65fef3a4a17cb8fa16c668fe22",
+    "accepted": {
+      "1986": "v7",
+      "1987": "v23"
+    },
+    "candidates": {
+      "1986": [
+        "v8-lab"
+      ],
+      "1987": [
+        "v24b-lab",
+        "v25-lab"
+      ]
+    },
+    "features": [
+      "integrated revision selector",
+      "six sequential teaching cycles",
+      "cycle envelope framing",
+      "exact static camera framing in scene links",
+      "visible-pose GLB export",
+      "offline assets"
+    ],
+    "sampledCyclePoses": 1936,
+    "physicalScaleKnown": false,
+    "continuousCollisionValidation": false,
+    "validation": "node --test mobot-lab/tests/*.test.mjs; current browser results in mobot-lab workflow"
+  }
 }

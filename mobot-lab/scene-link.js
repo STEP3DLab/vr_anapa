@@ -9,6 +9,11 @@ function vector(text) {
   const v = text.split(',').map(Number), length = Math.hypot(...v);
   return length > .98 && length < 1.02 ? v.map(n => n/length) : null;
 }
+function centre(text) {
+  if(!text||!text.split(',').every(n=>/^-?\d+(\.\d+)?$/.test(n)))return null;
+  const values=text?.split(',').map(Number);
+  return values?.length===3&&values.every(n=>Number.isFinite(n)&&Math.abs(n)<=50)?values:null;
+}
 export function readScene(params, def, photos, parts) {
   const mode = ['drive','parts','photo'].includes(params.get('mode')) ? params.get('mode') : 'drive';
   const photo = Math.max(0,photos.findIndex(p => photoKey(p) === params.get('photo')));
@@ -21,11 +26,14 @@ export function readScene(params, def, photos, parts) {
   const direction = vector(params.get('dir')), up = vector(params.get('up'));
   const safeUp = up && direction && Math.abs(up.reduce((v,n,i)=>v+n*direction[i],0)) < .998 ? up : undefined;
   const zoom = Number(params.get('z'));
+  const center=centre(params.get('center')),span=Number(params.get('span'));
   const camera = direction || views.includes(params.get('view')) ? {
     direction, up:safeUp, view:views.includes(params.get('view')) ? params.get('view') : null,
     zoom:zoom >= .4 && zoom <= 5 ? zoom : 1, detail:mode==='parts' && params.get('detail')==='1'
   } : null;
-  return {dual:params.get('compare')==='1'||params.get('dual')==='1',mode,photo,part,pose,tool:tools.includes(params.get('tool')) ? params.get('tool') : 'gripper',camera,marks:params.get('marks')==='1',isolated:mode==='parts'&&params.get('isolate')==='1'};
+  if(camera&&center&&span>=.03&&span<=50){camera.center=center;camera.span=span;}
+  const version=['trial','jaw'].includes(params.get('version'))?params.get('version'):'baseline';
+  return {version,dual:params.get('compare')==='1'||params.get('dual')==='1',mode,photo,part,pose,tool:tools.includes(params.get('tool')) ? params.get('tool') : 'gripper',camera,marks:params.get('marks')==='1',isolated:mode==='parts'&&params.get('isolate')==='1'};
 }
 
 // A direct comparison opens the two accepted models in their initial poses.
@@ -41,9 +49,10 @@ export function orientComparisonCamera(state, fromSide, toSide) {
   return {direction:rotate(state.direction),up:rotate(state.up),zoom:state.zoom};
 }
 
-export function sceneURL(base, {year,def,mode,photo,part,pose,tool,camera,marks,isolated,dual}) {
+export function sceneURL(base, {year,def,version='baseline',mode,photo,part,pose,tool,camera,marks,isolated,dual}) {
   const url = new URL(base); url.search = ''; url.hash = '';
   const p = url.searchParams; p.set('model',year);
+  if(version==='trial'||(version==='jaw'&&year===1987))p.set('version',version);
   if (dual === true) p.set('compare','1');
   if (mode !== 'drive') p.set('mode',mode);
   if (mode === 'photo') { p.set('photo',photoKey(photo)); if (marks) p.set('marks','1'); }
@@ -57,6 +66,9 @@ export function sceneURL(base, {year,def,mode,photo,part,pose,tool,camera,marks,
     if (camera.up.some((n,i)=>Math.abs(n-[0,1,0][i])>.001)) p.set('up',camera.up.map(n=>+n.toFixed(4)).join(','));
     if (Math.abs(camera.zoom-1)>.001) p.set('z',camera.zoom.toFixed(3));
     if (camera.detail && mode==='parts') p.set('detail','1');
+    if(camera.center?.length===3&&camera.center.every(Number.isFinite)&&Number.isFinite(camera.span)){
+      p.set('center',camera.center.map(n=>+n.toFixed(5)).join(','));p.set('span',camera.span.toFixed(5));
+    }
   }
   return url.href;
 }

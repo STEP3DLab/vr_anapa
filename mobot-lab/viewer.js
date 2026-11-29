@@ -43,7 +43,7 @@ export function createViewer(surface, callbacks, options = {}) {
     shadow.rotation.x=-Math.PI/2;shadow.position.y=.005;deck.add(shadow);
   }
   surface.classList.toggle('software',!!raster);
-  let current, definition, selectedView = 'iso', targetNode = null, frameId = 0;
+  let current, definition, selectedView = 'iso', targetNode = null, frameId = 0, fittingBounds = null;
   let contextLost = false, switchedInXR = false, disposed = false;
   if (gl) {
     canvas.addEventListener('webglcontextlost', event => {
@@ -52,7 +52,7 @@ export function createViewer(surface, callbacks, options = {}) {
     });
     canvas.addEventListener('webglcontextrestored', () => {
       if(disposed)return;
-      contextLost=false; resize(); draw();
+      contextLost=false; resize(true); draw();
     });
   }
   const xr = gl && options.xr !== false ? createXR(gl, {...callbacks, ended() {
@@ -100,7 +100,7 @@ export function createViewer(surface, callbacks, options = {}) {
     return {
       view: selectedView, zoom: camera.zoom, detail: !!targetNode,
       direction: camera.position.clone().sub(controls.target).normalize().toArray(),
-      up: camera.up.toArray()
+      up: camera.up.toArray(),center:controls.target.toArray(),span:(camera.top-camera.bottom)/2
     };
   }
   function frame(view = 'iso', options = {}) {
@@ -110,40 +110,56 @@ export function createViewer(surface, callbacks, options = {}) {
     const direction = new T.Vector3(...(options.direction || directions[view] || directions.iso)).normalize();
     targetNode = options.node || null;
     const root = targetNode || current.root;
+    fittingBounds=options.bounds?.clone()||null;
+    const visit=callback=>{
+      if(!fittingBounds){eachCorner(root,callback);return;}
+      for(const x of [fittingBounds.min.x,fittingBounds.max.x])
+      for(const y of [fittingBounds.min.y,fittingBounds.max.y])
+      for(const z of [fittingBounds.min.z,fittingBounds.max.z])callback(corner.set(x,y,z));
+    };
     const bounds = new T.Box3();
-    eachCorner(root, p => bounds.expandByPoint(p));
+    visit(p => bounds.expandByPoint(p));
     if (bounds.isEmpty()) return;
     const center = bounds.getCenter(new T.Vector3());
     camera.up.fromArray(options.up || [0,1,0]).normalize();
     camera.position.copy(center).addScaledVector(direction, 9);
     camera.lookAt(center); camera.updateMatrixWorld();
     const projected = new T.Box3();
-    eachCorner(root, p => projected.expandByPoint(p.applyMatrix4(camera.matrixWorldInverse)));
+    visit(p => projected.expandByPoint(p.applyMatrix4(camera.matrixWorldInverse)));
     const aspect = surface.clientWidth / surface.clientHeight;
     const width = projected.max.x - projected.min.x;
     const height = projected.max.y - projected.min.y;
     // A marker may identify a single pin. Keep enough of its assembly in view.
     const narrow = matchMedia('(max-width:760px)').matches;
-    const half = Math.max(height / (narrow ? 1.78 : 1.43), width / (aspect * 1.78), targetNode ? .36 : .48);
+    let half = Math.max(height / (narrow ? 1.78 : 1.43), width / (aspect * 1.78), targetNode ? .36 : .48);
     const offset = new T.Vector3((projected.min.x + projected.max.x)/2, (projected.min.y + projected.max.y)/2 + half*.04, 0);
     center.add(offset.applyQuaternion(camera.quaternion));
+    if(options.center?.length===3&&options.center.every(Number.isFinite)&&options.span>=.03&&options.span<=50){
+      center.fromArray(options.center);half=options.span;
+    }
     controls.target.copy(center); camera.position.copy(center).addScaledVector(direction, 9);
     Object.assign(camera, {left:-half*aspect, right:half*aspect, top:half, bottom:-half, zoom:T.MathUtils.clamp(options.zoom ?? 1,.4,5)});
     camera.updateProjectionMatrix(); controls.update();
     selectedView = view || null;
     callbacks.viewChanged(selectedView); draw();
   }
-  function resize() {
+  let measuredWidth=0,measuredHeight=0;
+  function resize(force=false) {
     if (!current || xr?.active) return;
     const width = surface.clientWidth, height = surface.clientHeight;
     if (!width || !height) return;
+    if(force!==true&&width===measuredWidth&&height===measuredHeight)return;
+    measuredWidth=width;measuredHeight=height;
     if (gl) gl.setSize(width, height, false);
     else {
       const scale = Math.min(1.35, 880/width, 720/height);
       raster.resize(Math.max(1, Math.round(width*scale)), Math.max(1, Math.round(height*scale)));
     }
     const state = capture();
-    frame(selectedView, {...state, node:targetNode});
+    // Resize fits the same subject to the new aspect ratio. Stored absolute
+    // framing is used for a scene-link restore, not for a different viewport.
+    delete state.center;delete state.span;
+    frame(selectedView, {...state, node:targetNode,bounds:fittingBounds});
   }
   const resizeObserver = new ResizeObserver(resize); resizeObserver.observe(surface);
   const picker = new T.Raycaster();
@@ -203,11 +219,11 @@ export function createViewer(surface, callbacks, options = {}) {
   return {xr, mode:gl?'gpu':'cpu', capture, project, frame, zoom,
     select(model, def) {
       if (current) scene.remove(current.root);
-      current = model; definition = def; targetNode = null;
+      current = model; definition = def; targetNode = null;fittingBounds=null;
       scene.add(model.root); deck.position.y = (model.groundY ?? def.ground)-.009;
       selectedView = 'iso';
       if (xr?.active) { switchedInXR=true; xr.modelChanged(); }
-      else { resize(); frame('iso'); }
+      else { resize(true); frame('iso'); }
     },
     draw() { if (xr?.active) xr.poseChanged(); else draw(); },
     dispose({models=false}={}) {

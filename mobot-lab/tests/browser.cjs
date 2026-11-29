@@ -490,7 +490,7 @@ async function exercise(browser, width, height, software) {
     assert.equal(await page.locator('#j-bucket').inputValue(),'36');
     assert(await page.locator('#j-claw').isDisabled());
     await page.locator('#demo').click();
-    await page.waitForFunction(()=>Number(document.querySelector('#j-yaw').value)>0);
+    await page.waitForFunction(()=>Number(document.querySelector('#j-bucket').value)<36);
     await page.locator('#demo').click();assert.equal(await page.locator('#demo').getAttribute('aria-pressed'),'false');
     await page.locator('#tab-photo').click();
     await page.locator('#photoSelect').selectOption('3');
@@ -728,9 +728,86 @@ async function staticRobots(browser) {
   }
   console.log('Both reconstructions and the original archive link are readable without JavaScript at 320 and 1440 px');
 }
+
+async function integratedVersionsAndCycles(browser) {
+  const fs=require('node:fs/promises');
+  const validator=require('gltf-validator');
+  for(const width of [1440,390,320]) {
+    const page=await browser.newPage({viewport:{width,height:900},acceptDownloads:true});
+    const errors=[];page.on('pageerror',error=>errors.push(error.message));
+    try {
+      await page.goto(base+'?model=1987&version=jaw');
+      await page.locator('#poster').waitFor({state:'hidden'});
+      assert.equal(await page.locator('#versionSelect').inputValue(),'jaw');
+      assert.match(await page.locator('#sceneId').innerText(),/v25-lab/);
+      await page.locator('#cycleControls summary').click();
+      await page.locator('#cycleSelect').selectOption('loader');
+      await page.locator('#cyclePhases button').filter({hasText:'Наклонить'}).click();
+      await page.waitForFunction(()=>new URL(location.href).searchParams.has('span'));
+      assert.equal(await page.locator('#j-yaw').inputValue(),'90');
+      assert.equal(await page.locator('#j-bucket').inputValue(),'30');
+      assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      // Locator screenshots can gain an outer pixel when a fractional CSS
+      // height starts at a different page offset after reloading. Compare the
+      // same integer interior crop and verify the actual canvas size separately.
+      const canvas=page.locator('#surface canvas');
+      const canvasSize=()=>canvas.evaluate(el=>[el.clientWidth,el.clientHeight]);
+      const capture=async()=>{
+        await canvas.scrollIntoViewIfNeeded();
+        const box=await canvas.boundingBox();
+        return page.screenshot({clip:{x:Math.ceil(box.x)+2,y:Math.ceil(box.y)+2,width:Math.floor(box.width)-4,height:Math.floor(box.height)-4}});
+      };
+      const size=await canvasSize(),before=await capture(),current=new URL(page.url());
+      const framing=()=>page.evaluate(()=>{const p=new URL(location.href).searchParams;return [p.get('center'),p.get('span'),p.get('pose')]});
+      const original=await framing();
+      await page.locator('#versionSelect').selectOption('baseline');
+      await page.waitForFunction(()=>!new URL(location.href).searchParams.has('version'));
+      assert.deepEqual(await framing(),original,'A revision switch preserves the exact pose and camera framing');
+      await page.locator('#versionSelect').selectOption('jaw');
+      await page.waitForFunction(()=>new URL(location.href).searchParams.get('version')==='jaw');
+      await page.reload();await page.locator('#poster').waitFor({state:'hidden'});
+      assert.deepEqual(await canvasSize(),size);
+      const restored=await capture();
+      const difference=await screenshotDifference(page,before,restored);
+      // A subpixel CSS offset can change antialiasing along high-contrast
+      // edges. Require 98.5% of pixels to agree within two RGB levels, as
+      // well as the exact serialized framing below.
+      assert(difference.sameSize&&difference.significantPixelFraction<.015,JSON.stringify({width,difference}));
+      assert.equal(await page.locator('#versionSelect').inputValue(),'jaw');
+      assert.equal(new URL(page.url()).search,current.search);
+      const downloadPromise=page.waitForEvent('download');await page.locator('#exportModel').click();
+      const download=await downloadPromise,bytes=await fs.readFile(await download.path());
+      assert.match(download.suggestedFilename(),/Mobot-1987-v25-lab\.glb$/);
+      const report=await validator.validateBytes(new Uint8Array(bytes),{uri:download.suggestedFilename()});
+      assert.equal(report.issues.numErrors,0,JSON.stringify(report.issues.messages.filter(m=>m.severity===0)));
+      const json=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
+      const metadata=json.scenes[0].extras.reconstruction;
+      assert.equal(metadata.code,'v25-lab');assert.equal(metadata.physicalScaleKnown,false);assert.equal(metadata.pose.yaw,90);
+      await page.locator('#cycleControls summary').click();
+      await page.locator('#demo').click();
+      await page.waitForFunction(()=>Number(document.querySelector('#cycleProgress').value)>5);
+      await page.locator('#demo').click();
+      assert.equal(await page.locator('#demo').getAttribute('aria-pressed'),'false');
+      const paused=await page.locator('#cycleProgress').inputValue();
+      await page.locator('#cycleSpeed').selectOption('0.5');
+      assert.equal(await page.locator('#cycleProgress').inputValue(),paused);
+      await page.locator('#tab-photo').click();
+      assert.equal(await page.locator('#versionSelect').inputValue(),'baseline');
+      assert(await page.locator('#versionSelect').isDisabled());
+      await page.locator('#tab-drive').click();await page.locator('#versionSelect').selectOption('jaw');
+      await page.locator('#tab-parts').click();await page.locator('#partChoices [data-part="tool"]').click();
+      await page.locator('#isolatePart').click();await page.locator('#versionSelect').selectOption('trial');
+      assert.equal(await page.locator('#isolatePart').getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('#partChoices [data-part="tool"]').getAttribute('aria-pressed'),'true');
+      assert.deepEqual(errors,[]);
+      console.log('Integrated revisions, sampled cycle framing, exact scene restore, pause and validated GLB:',width,'px,',bytes.length,'bytes,',report.issues.numWarnings,'validator warnings');
+    } finally {await page.close()}
+  }
+}
 (async()=>{
   const browser=await chromium.launch({channel:process.env.MOBOT_CHROME_CHANNEL || undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   try {
+    await integratedVersionsAndCycles(browser);
     await directComparison(browser);
     await exercise(browser,1440,960,false);
     await exercise(browser,390,844,false);
