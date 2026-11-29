@@ -753,6 +753,7 @@ async function integratedVersionsAndCycles(browser) {
       const canvas=page.locator('#surface canvas');
       const canvasSize=()=>canvas.evaluate(el=>[el.clientWidth,el.clientHeight]);
       const capture=async()=>{
+        await canvas.scrollIntoViewIfNeeded();
         const box=await canvas.boundingBox();
         return page.screenshot({clip:{x:Math.ceil(box.x)+2,y:Math.ceil(box.y)+2,width:Math.floor(box.width)-4,height:Math.floor(box.height)-4}});
       };
