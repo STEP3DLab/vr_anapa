@@ -804,9 +804,86 @@ async function integratedVersionsAndCycles(browser) {
     } finally {await page.close()}
   }
 }
+
+async function explodedInspection(browser) {
+  const fs=require('node:fs/promises'),validator=require('gltf-validator');
+  const cases=[{width:1440,year:1986,version:'trial',tool:'gripper'},
+    {width:390,year:1987,version:'jaw',tool:'breaker-loader'},
+    {width:320,year:1987,version:'baseline',tool:'gripper',software:true}];
+  for(const current of cases) {
+    const {width,year,version,tool}=current;
+    const page=await browser.newPage({viewport:{width,height:960},acceptDownloads:true});
+    const errors=[];page.on('pageerror',error=>errors.push(error.message));
+    try {
+      if(current.software)await page.addInitScript(()=>{
+        const original=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl2'?null:original.call(this,type,...args)};
+      });
+      const pose=year===1986?'37,18,16,8,10,0':tool==='breaker-loader'?'37,-8,4,90,36,0,0':'37,-8,7,90,12,0,0';
+      await page.goto(base+'?model='+year+'&version='+version+'&tool='+tool+'&pose='+pose);
+      await page.locator('#poster').waitFor({state:'hidden'});
+      const joints=()=>page.locator('#joints input,#moreJoints input').evaluateAll(inputs=>inputs.map(el=>[el.id,el.value]));
+      const originalJoints=await joints();
+      const downloadGLB=async()=>{
+        const pending=page.waitForEvent('download');await page.locator('#exportModel').click();
+        const download=await pending,bytes=await fs.readFile(await download.path());
+        return {filename:download.suggestedFilename(),bytes,json:JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString())};
+      };
+      const assembled=await downloadGLB();
+      await page.locator('#tab-parts').click();await page.locator('#explodeButton').click();
+      assert.equal(await page.locator('#explodeButton').getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('#explosionRange').inputValue(),'65');
+      assert.match(await page.locator('#renderMode').innerText(),/СХЕМА УЗЛОВ/);
+      await page.locator('#explosionRange').focus();await page.keyboard.press('ArrowRight');
+      assert.equal(await page.locator('#explosionRange').inputValue(),'66');
+      await page.locator('#share').click();const shared=new URL(await page.locator('#shareURL').inputValue());
+      assert.equal(shared.searchParams.get('explode'),'66');assert.equal(shared.searchParams.get('mode'),'parts');
+      await page.locator('#dialog').press('Escape');await page.goto(base+shared.search);
+      await page.locator('#poster').waitFor({state:'hidden'});
+      assert.equal(await page.locator('#explosionRange').inputValue(),'66');
+      const drawing=await downloadGLB(),metadata=drawing.json.scenes[0].extras.reconstruction;
+      assert.match(drawing.filename,/-exploded\.glb$/);assert.equal(metadata.explosion,66);
+      assert.equal(metadata.physicalScaleKnown,false);assert.match(metadata.contents,/Offsets are schematic/);
+      assert.notDeepEqual(drawing.json.nodes,assembled.json.nodes);
+      const validation=await validator.validateBytes(new Uint8Array(drawing.bytes),{uri:drawing.filename});
+      assert.equal(validation.issues.numErrors,0,JSON.stringify(validation.issues.messages.filter(m=>m.severity===0)));
+      const part=year===1986?'grab':'tool';
+      await page.locator('#partChoices [data-part="'+part+'"]').click();await page.locator('#isolatePart').click();
+      await page.locator('#versionSelect').selectOption(version==='baseline'?'trial':'baseline');
+      assert.equal(await page.locator('#explosionRange').inputValue(),'66');
+      assert.equal(await page.locator('#isolatePart').getAttribute('aria-pressed'),'true');
+      await page.locator('#versionSelect').selectOption(version);
+      await page.locator('#explosionRange').focus();await page.keyboard.press('Home');
+      assert.equal(await page.locator('#explodeButton').getAttribute('aria-pressed'),'false');
+      assert(await page.locator('#explodeButton').evaluate(el=>el===document.activeElement));
+      assert.equal(await page.locator('#isolatePart').getAttribute('aria-pressed'),'true');
+      await page.locator('#isolatePart').click();
+      const restored=await downloadGLB();
+      assert.deepEqual(restored.json.nodes,assembled.json.nodes,'Assembly restore must preserve the exported geometry hierarchy, pose, visibility and instance transforms');
+      await page.locator('#tab-drive').click();assert.deepEqual(await joints(),originalJoints);
+      assert.equal(await page.locator('#workbench').getAttribute('data-exploded'),'false');
+      await page.locator('#tab-parts').click();await page.locator('#explodeButton').click();await page.locator('#tab-photo').click();
+      assert.equal(await page.locator('#workbench').getAttribute('data-exploded'),'false');
+      assert.equal(await page.locator('#versionSelect').inputValue(),'baseline');
+      assert(!((await page.locator('#sceneId').innerText()).includes('разнесено')));
+      assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      if(width===320) {
+        await page.locator('#offline').click();
+        await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('сохранены'));
+        await page.context().setOffline(true);
+        await page.goto(base+'?model=1987&mode=parts&explode=75');await page.locator('#poster').waitFor({state:'hidden'});
+        assert.equal(await page.locator('#explosionRange').inputValue(),'75');
+        await page.locator('#explodeButton').click();assert.equal(await page.locator('#workbench').getAttribute('data-exploded'),'false');
+      }
+      assert.deepEqual(errors,[]);
+      console.log('Exploded inspection: exact assembly return, hidden tools, links, schematic GLB, keyboard focus and photo transition:',width,'px',current.software?'software + offline':'WebGL2');
+    } finally {await page.context().setOffline(false);await page.close()}
+  }
+}
 (async()=>{
   const browser=await chromium.launch({channel:process.env.MOBOT_CHROME_CHANNEL || undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   try {
+    await explodedInspection(browser);
     await integratedVersionsAndCycles(browser);
     await directComparison(browser);
     await exercise(browser,1440,960,false);

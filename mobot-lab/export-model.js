@@ -10,7 +10,9 @@ export function exportSnapshot(root,metadata) {
     physicalScaleKnown:false,
     coordinateUnits:'Uncalibrated model units; values are not verified metres.',
     geometryStatus:metadata.version==='baseline'?'accepted research model':'experimental research candidate',
-    contents:'Visible geometry in the current static pose. No animations, loads or manufacturing tolerances.',
+    contents:metadata.explosion>0
+      ? 'Exploded presentation of the visible assemblies. Offsets are schematic, not operating positions or verified assembly distances. No animations, loads or manufacturing tolerances.'
+      : 'Visible geometry in the current static pose. No animations, loads or manufacturing tolerances.',
     sourceProject:'https://step3dlab.github.io/vr_anapa/mobot-lab/'
   };
   scene.add(copy);scene.updateMatrixWorld(true);return scene;

@@ -53,11 +53,18 @@
       "cycle envelope framing",
       "exact static camera framing in scene links",
       "visible-pose GLB export",
-      "offline assets"
+      "offline assets",
+      "reversible exploded inspection with schematic GLB and scene links"
     ],
     "sampledCyclePoses": 1936,
     "physicalScaleKnown": false,
     "continuousCollisionValidation": false,
-    "validation": "node --test mobot-lab/tests/*.test.mjs; current browser results in mobot-lab workflow"
+    "validation": "node --test mobot-lab/tests/*.test.mjs; current browser results in mobot-lab workflow",
+    "explodedInspectionChecks": {
+      "stateCombinations": 110,
+      "modelRevisions": 5,
+      "geometryChanged": false,
+      "manufacturingAssemblySequenceKnown": false
+    }
   }
 }

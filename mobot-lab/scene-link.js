@@ -33,7 +33,9 @@ export function readScene(params, def, photos, parts) {
   } : null;
   if(camera&&center&&span>=.03&&span<=50){camera.center=center;camera.span=span;}
   const version=['trial','jaw'].includes(params.get('version'))?params.get('version'):'baseline';
-  return {version,dual:params.get('compare')==='1'||params.get('dual')==='1',mode,photo,part,pose,tool:tools.includes(params.get('tool')) ? params.get('tool') : 'gripper',camera,marks:params.get('marks')==='1',isolated:mode==='parts'&&params.get('isolate')==='1'};
+  const rawExplosion=params.get('explode');
+  const explosion=mode==='parts'&&rawExplosion&&/^-?\d+(\.\d+)?$/.test(rawExplosion)?Math.max(0,Math.min(100,Math.round(Number(rawExplosion)))):0;
+  return {explosion,version,dual:params.get('compare')==='1'||params.get('dual')==='1',mode,photo,part,pose,tool:tools.includes(params.get('tool')) ? params.get('tool') : 'gripper',camera,marks:params.get('marks')==='1',isolated:mode==='parts'&&params.get('isolate')==='1'};
 }
 
 // A direct comparison opens the two accepted models in their initial poses.
@@ -49,7 +51,7 @@ export function orientComparisonCamera(state, fromSide, toSide) {
   return {direction:rotate(state.direction),up:rotate(state.up),zoom:state.zoom};
 }
 
-export function sceneURL(base, {year,def,version='baseline',mode,photo,part,pose,tool,camera,marks,isolated,dual}) {
+export function sceneURL(base, {year,def,version='baseline',mode,photo,part,pose,tool,camera,marks,isolated,explosion=0,dual}) {
   const url = new URL(base); url.search = ''; url.hash = '';
   const p = url.searchParams; p.set('model',year);
   if(version==='trial'||(version==='jaw'&&year===1987))p.set('version',version);
@@ -58,6 +60,7 @@ export function sceneURL(base, {year,def,version='baseline',mode,photo,part,pose
   if (mode === 'photo') { p.set('photo',photoKey(photo)); if (marks) p.set('marks','1'); }
   if (mode === 'parts') p.set('part',part);
   if (mode === 'parts' && isolated) p.set('isolate','1');
+  if(mode==='parts'&&Number.isFinite(explosion)&&explosion>0)p.set('explode',String(Math.min(100,Math.round(explosion))));
   if (year===1987 && tool!=='gripper') p.set('tool',tool);
   p.set('pose',def.joints.map(([key])=>+pose[key].toFixed(3)).join(','));
   if (camera) {

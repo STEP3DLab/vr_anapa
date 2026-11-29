@@ -9,6 +9,7 @@ import {photoKey,readScene,sceneURL,comparisonURL,tools as workTools} from './sc
 import {createArchive,escapeHTML as h} from './archive.js';
 import {openModal,closeModal,setupPresentation,onModalCleanup} from './presentation.js';
 import {createIsolation} from './isolation.js';
+import {createExplosion} from './explosion.js';
 import {openDual} from './dual.js';
 import {researchPassport,setupResearch} from './research-ui.js';
 import {assessPose,assess1986Pose} from './pose-check.js';
@@ -27,7 +28,7 @@ const cache=new Map(), saved=new Map();
 let year=Number(params.get('model'))===1987?1987:1986;
 let model,def,pose,tool='gripper',joint=0,viewer=null,mode='drive',version='baseline';
 let partId,photoIndex=0,marks=false,demoId=0,ready=false,auditTimer=0;
-let isolation=null,isolated=false;
+let isolation=null,isolated=false,explosion=null;
 let dual=false;
 let cycle,cycleTime=0,cycleManual=true,cyclePhase=-1;
 const cycleEnvelopes=new Map();
@@ -38,7 +39,7 @@ const unit=k=>k==='track'?'%':'°';
 const canUse=k=>year!==1987||k!=='claw'||tool==='gripper';
 
 function link(base=canonical,showDual=dual) {
-  return sceneURL(base,{year,def,version,mode,photo:photo(),part:partId,pose,tool,camera:viewer?.capture(),marks,isolated,dual:showDual});
+  return sceneURL(base,{year,def,version,mode,photo:photo(),part:partId,pose,tool,camera:viewer?.capture(),marks,isolated,explosion:explosion?.amount||0,dual:showDual});
 }
 let urlTimer=0, initialising=true;
 function storeView() {
@@ -80,7 +81,10 @@ function inspectPose() {
   $('poseNotice').hidden=!notes.length;
 }
 function apply() {
+  const wasExploded=explosion?.active;
+  if(wasExploded)explosion.restore();
   if(model){def.pose(model,pose);viewer.draw()}
+  if(wasExploded){syncExplosionUI();refitInspection();}
   sync();clearTimeout(auditTimer);
   if(!demoId&&mode==='drive') auditTimer=setTimeout(inspectPose,140);
 }
@@ -187,8 +191,33 @@ function makeJoints() {
 }
 function labelView(live) {
   const shownCode=live?def.code:(machines[year].posterCode||machines[year].code);
-  $('sceneId').textContent=def.short+' / '+year+' · '+shownCode;
-  $('renderMode').textContent=live?(version==='baseline'?'3D-РЕКОНСТРУКЦИЯ':'ОПЫТНАЯ 3D-ВЕРСИЯ'):'ОБЗОРНЫЙ ВИД';
+  const amount=live?explosion?.amount||0:0;
+  $('sceneId').textContent=def.short+' / '+year+' · '+shownCode+(amount?' · разнесено '+amount+'%':'');
+  $('renderMode').textContent=live?(amount?'СХЕМА УЗЛОВ':version==='baseline'?'3D-РЕКОНСТРУКЦИЯ':'ОПЫТНАЯ 3D-ВЕРСИЯ'):'ОБЗОРНЫЙ ВИД';
+}
+function syncExplosionUI() {
+  const amount=explosion?.amount||0,button=$('explodeButton'),controls=$('explosionControls');
+  if(!amount&&controls.contains(document.activeElement))button.focus({preventScroll:true});
+  button.disabled=!viewer;button.innerHTML=icon('box')+(amount?'Собрать машину':'Разнести узлы');press(button,amount>0);
+  controls.hidden=!amount;$('explosionRange').disabled=!viewer;
+  $('explosionRange').value=String(amount);$('explosionValue').value=amount+'%';
+  $('explosionRange').setAttribute('aria-valuetext',amount+'% · '+(amount?'схематическое разнесение узлов':'машина собрана'));
+  $('workbench').dataset.exploded=String(amount>0);
+  $('exportModel').innerHTML=icon('download')+(amount?'Скачать схему · GLB':'Скачать 3D · GLB');
+  $('exportModel').title=amount?'Видимые узлы в разнесённом виде. Расстояния схемы условны.':'Видимые узлы в текущей позе. Масштаб модели условный.';
+  if(def)labelView(ready);
+}
+function refitInspection() {
+  if(!viewer||viewer.xr?.active)return;
+  const view=viewer.capture();
+  viewer.frame(view.view,{...view,center:undefined,span:undefined,node:null,zoom:1});
+}
+function setExplosion(amount,{fit=true,announce=true}={}) {
+  if(!model||!viewer||mode!=='parts')return;
+  stopDemo();explosion.set(amount);syncExplosionUI();
+  if(fit)refitInspection();
+  viewer.draw();markers();storeView();
+  if(announce)tell(explosion.active?'Узлы разнесены для осмотра. Это условная схема расположения.':'Машина собрана. Поза механизмов и выбранный инструмент сохранены.');
 }
 function showVersion() {
   const selector=$('versionSelect');
@@ -199,7 +228,10 @@ function showVersion() {
 }
 function setYear(next,{revision}={}) {
   stopDemo();clearTimeout(auditTimer);
+  const wasExploded=explosion?.active;
+  explosion?.restore();
   isolation?.restore();isolated=false;
+  if(wasExploded)refitInspection();
   if(def)saved.set(year,{pose:{...pose},tool,partId,photoIndex,marks,version,
     camera:mode==='photo'||viewer?.xr?.active?saved.get(year)?.camera:viewer?.capture()});
   year=next;joint=0;ready=false;
@@ -218,15 +250,19 @@ function setYear(next,{revision}={}) {
   isolation=model?createIsolation(model.root):null;
   makeJoints();makeCycles();showVersion();if(year===1987)setTool(tool);
   if(model){def.pose(model,pose);viewer.select(model,def)}
+  explosion=model?createExplosion(model,inspections[year],def):null;syncExplosionUI();
   return prev?.camera;
 }
 function selectVersion(revision) {
   if(mode==='photo'||getVariant(year,revision).id===version)return;
   const wasIsolated=isolated;
+  const amount=explosion?.amount||0,explodedCamera=amount?viewer?.capture():null;
   const camera=setYear(year,{revision});
   setMode(mode,{match:false});
+  if(amount)setExplosion(amount,{fit:false,announce:false});
   if(wasIsolated&&mode==='parts')toggleIsolation(true);
-  if(camera&&viewer)viewer.frame(camera.view,{...camera,node:mode==='parts'&&camera.detail?part().anchor(model):null});
+  const retained=explodedCamera||camera;
+  if(retained&&viewer)viewer.frame(retained.view,{...retained,node:mode==='parts'&&retained.detail?part().anchor(model):null});
   storeView();tell('Открыта '+def.code+'. Поза и ракурс сохранены. '+def.revision.description);
 }
 function selectYear(next) {
@@ -267,7 +303,7 @@ function toggleIsolation(on=!isolated) {
   const button=$('isolatePart');
   if(button){press(button,isolated);button.textContent=isolated?'Показать всю машину':'Только этот узел';}
   viewer.frame(part().view);markers();storeView();
-  tell(isolated?'Показан выбранный узел. Его положение и связи с моделью сохранены.':'Показана вся машина.');
+  tell(isolated?(explosion?.active?'Показан выбранный узел в разнесённом виде.':'Показан выбранный узел. Его положение и связи с моделью сохранены.'):'Показана вся машина.');
 }
 function showPart(id) {
   const item=inspections[year].find(p=>p.id===id);
@@ -322,6 +358,9 @@ function photoPanel() {
 }
 function setMode(next,{match=next==='photo'}={}) {
   const previous=mode;
+  const wasExploded=next!=='parts'&&explosion?.active;
+  if(wasExploded)explosion.restore();
+  if(wasExploded)refitInspection();
   if(previous!=='photo'&&next==='photo'&&viewer&&!viewer.xr?.active){
     saved.set(year,{...saved.get(year),camera:viewer.capture()});
   }
@@ -330,6 +369,7 @@ function setMode(next,{match=next==='photo'}={}) {
   mode=next;$('workbench').dataset.mode=mode;stopDemo();tell('');showVersion();
   if(next!=='parts'&&isolated){isolation.restore();isolated=false;viewer?.frame('iso');}
   if(previous==='parts'&&next!=='parts'&&viewer?.capture().detail)viewer.frame('iso');
+  syncExplosionUI();
   for(const b of all('.mode-tabs [role=tab][data-mode]')){
     const on=b.dataset.mode===mode;
     b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;$('panel-'+b.dataset.mode).hidden=!on;
@@ -394,6 +434,7 @@ partId=initial.part;photoIndex=initial.photo;marks=initial.marks;
 if(!registrations[photoKey(photo())]&&initial.mode==='photo')photoIndex=0;
 setMode(initial.mode);
 if(initial.pose){setTool(initial.tool);pose={...initial.pose};apply()}
+if(initial.explosion)setExplosion(initial.explosion,{fit:!initial.camera,announce:false});
 if(initial.isolated)toggleIsolation(true);
 if(initial.camera && viewer){
   const c=initial.camera;viewer.frame(c.view,{...c,node:c.detail?part().anchor(model):null});
@@ -428,21 +469,22 @@ $('versionSelect').onchange=e=>selectVersion(e.target.value);
 $('cycleProgress').oninput=e=>seekCycle(Number(e.target.value)/1000);
 $('cycleSpeed').onchange=()=>{if(demoId){stopDemo();demo()}};
 $('cycleFit').onclick=()=>{fitCycle();storeView()};
+$('explodeButton').onclick=()=>setExplosion(explosion?.active?0:65);
+$('explosionRange').oninput=e=>setExplosion(Number(e.target.value),{announce:false});
 let exporting=false;
 $('exportModel').hidden=!viewer;
-$('exportModel').title='Видимые узлы в текущей позе. Масштаб модели условный.';
 $('exportModel').onclick=async()=>{
   if(!model||exporting||viewer.xr?.active)return;
   stopDemo();exporting=true;$('exportModel').disabled=true;
-  const metadata={year,code:def.code,version,tool,pose:{...pose},isolated,part:isolated?partId:null,sceneURL:link()};
+  const metadata={year,code:def.code,version,tool,pose:{...pose},isolated,part:isolated?partId:null,explosion:explosion?.amount||0,sceneURL:link()};
   const snapshot=exportSnapshot(model.root,metadata);
   tell('Готовится GLB: '+def.title+' · '+def.code+(isolated?' · выбранный узел':'')+'…');
   try {
     const data=await encodeSnapshot(snapshot);
     const blob=new Blob([data],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');
-    anchor.href=url;anchor.download='Mobot-'+metadata.year+'-'+metadata.code+(metadata.isolated?'-'+metadata.part:'')+'.glb';
+    anchor.href=url;anchor.download='Mobot-'+metadata.year+'-'+metadata.code+(metadata.explosion?'-exploded':'')+(metadata.isolated?'-'+metadata.part:'')+'.glb';
     document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    tell('Скачан GLB · '+metadata.year+' · '+metadata.code+'. Сохранены видимые узлы и текущая поза. Масштаб условный.');
+    tell('Скачан GLB · '+metadata.year+' · '+metadata.code+(metadata.explosion?'. Сохранён разнесённый вид; расстояния схемы условны.':'. Сохранены видимые узлы и текущая поза. Масштаб условный.'));
   } catch(error) {console.error('Экспорт GLB',error);tell('GLB не удалось подготовить. Повторите скачивание.');}
   finally {exporting=false;$('exportModel').disabled=false;}
 };
@@ -487,7 +529,7 @@ checkVR();navigator.xr?.addEventListener('devicechange',checkVR);
 $('vr').onclick=async()=>{
   if(busy)return;
   if(!vrSupported){presentation.vrHelp('На этом устройстве не обнаружен доступный режим VR. Обе модели можно изучать на этой странице без шлема.');return}
-  stopDemo();if(isolated)toggleIsolation(false);
+  stopDemo();if(explosion?.active)setExplosion(0,{announce:false});if(isolated)toggleIsolation(false);
   busy=true;let session;
   try {
     session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
