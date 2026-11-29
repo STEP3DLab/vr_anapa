@@ -3,7 +3,7 @@ import {machines,demonstrations} from './catalog.js';
 import {readScene,sceneURL} from './scene-link.js';
 import {createViewer} from './viewer.js';
 import {makeMobot1986V8Lab} from './models/mobot-ch-hv-1986-v8-lab-model.js';
-import {makeMobot as make1987Lab} from './models/mobot-engineering-v24b-actuator-lab-model.js';
+import {makeMobot as make1987Lab} from './models/mobot-engineering-v25-jaw-edge-lab-model.js';
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const year=params.get('model')==='1987'?1987:1986;

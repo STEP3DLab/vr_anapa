@@ -6,6 +6,7 @@ import {machines} from '../catalog.js';
 import {assess1986Pose} from '../pose-check.js';
 import {makeMobot1986V8Lab} from '../models/mobot-ch-hv-1986-v8-lab-model.js';
 import {makeMobot} from '../models/mobot-engineering-v24b-actuator-lab-model.js';
+import {makeMobot as makeV25} from '../models/mobot-engineering-v25-jaw-edge-lab-model.js';
 globalThis.document={createElement:()=>({getContext:()=>null})};
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('1986 lab variant has a longer physical assembly in the 3D scene, with its original available separately',()=>{
@@ -48,7 +49,7 @@ test('Prototype page keeps evidence labels, baseline and self-contained offline 
  const html=read('prototypes.html'),worker=read('offline-worker.js');
  assert.match(html,/Базовые v7 и v23.*не заменены/);
  assert.match(read('index.html'),/href="\.\/prototypes\.html"/);
- for(const p of ['prototypes.html','prototypes.js','models/mobot-ch-hv-1986-v8-lab-model.js','models/mobot-engineering-v24b-actuator-lab-model.js'])assert(worker.includes("'"+p+"'")&&read(p).length);
+ for(const p of ['prototypes.html','prototypes.js','models/mobot-ch-hv-1986-v8-lab-model.js','models/mobot-engineering-v24b-actuator-lab-model.js','models/mobot-engineering-v25-jaw-edge-lab-model.js'])assert(worker.includes("'"+p+"'")&&read(p).length);
 });
 test('The static and early viewer error states do not attribute a base view to the wrong robot',()=>{
  const html=read('prototypes.html'),script=read('prototypes.js');
@@ -77,7 +78,7 @@ test('Prototype share state reuses the bounded parser without non-prototype stat
  assert(read('offline-worker.js').includes("'scene-link.js'"));
 });
 test('V25 changes only visible jaw edges without adding to their local bounding envelope',()=>{
- const standard=makeMobot(T,'mobile'),trial=makeMobot(T,'mobile',{jawEdgeTrial:true});
+ const standard=makeMobot(T,'mobile'),trial=makeV25(T,'mobile',{jawEdgeTrial:true});
  assert.equal(trial.root.userData.version,'v25-jaw-edge-lab');
  assert.equal(trial.root.userData.jawEdgeExperiment.exactProfileKnown,false);
  const shells=model=>model.mechanisms.fingers.map(f=>f.group.children.filter(o=>o.geometry));
