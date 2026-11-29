@@ -12,19 +12,19 @@
 <main>
 <p><a href="./?compare=1">← Основная лаборатория: обе модели</a></p>
 <p class="kicker">ИССЛЕДОВАТЕЛЬСКИЕ ВЕРСИИ</p>
-<h1>Два новых 3D-прототипа «Мобота»</h1>
+<h1>3D-прототипы двух «Моботов»</h1>
 <p>Это отдельные движущиеся модели для проверки гипотез. Базовые v7 и v23 в основной лаборатории не заменены. Скрытые детали и размеры не подтверждены обмерами.</p>
 <nav class="toolbar" aria-label="Выбор робота"><a href="?model=1986" data-year="1986">1986 · Ч-ХВ</a><a href="?model=1987" data-year="1987">1987 · Ч-ХВ-2</a></nav>
 <h2 id="modelTitle">Резервные кадры двух моделей</h2>
 <p id="variantDetail">Статичные кадры базовых моделей, не опытных версий.</p>
-<div class="toolbar" id="versionControls" hidden role="group" aria-label="Версия модели"><button id="trial" aria-pressed="true">Опытная</button><button id="baseline" aria-pressed="false">Базовая</button></div>
+<div class="toolbar" id="versionControls" hidden role="group" aria-label="Версия модели"><button id="trial" aria-pressed="true">Опытная</button><button id="jaw" hidden aria-pressed="false">Опытная · кромки схвата</button><button id="baseline" aria-pressed="false">Базовая</button></div>
 <div class="fallback-grid" id="staticPreviews" aria-label="Кадры базовых моделей">
 <figure><img src="./media/1986-overview.webp" alt="Базовая 3D-модель робота Мобот-Ч-ХВ"><figcaption>1986 · Мобот-Ч-ХВ</figcaption></figure>
 <figure><img src="./media/1987-overview.webp" alt="Базовая 3D-модель робота Мобот-Ч-ХВ-2"><figcaption>1987 · Мобот-Ч-ХВ-2</figcaption></figure>
 </div>
 <div class="surface" id="prototypeScene" aria-label="Интерактивная модель" hidden></div>
 <p id="viewStatus" role="status">Если 3D-просмотрщик не открылся, доступны кадры обеих базовых моделей.</p>
-<div class="views" id="views" hidden role="group" aria-label="Ракурс"><button data-view="iso">Общий</button><button data-view="side">Сбоку</button><button data-view="front">Спереди</button><button data-view="top">Сверху</button><button id="reset">Сбросить позу</button></div>
+<div class="views" id="views" hidden role="group" aria-label="Ракурс"><button data-view="iso">Общий</button><button data-view="side">Сбоку</button><button data-view="front">Спереди</button><button data-view="top">Сверху</button><button id="jawView" hidden>Крупно: схват</button><button id="reset">Сбросить позу</button></div>
 <fieldset id="motion" hidden><legend>Подвижные узлы</legend>
 <label id="toolLabel" hidden>Комплектация <select id="tool"><option value="gripper">Схват</option><option value="breaker-arm">Молоток на стреле</option><option value="breaker-loader">Молоток на погрузчике</option></select></label>
 <div id="sliders" class="sliders"></div>
@@ -38,9 +38,10 @@
 <h2>Что изменено в 3D</h2>
 <p><strong>1986 · v8-lab:</strong> параметр открытой части подвеса увеличен с 0,105 до 0,135 условной единицы. В архивной сверке он уменьшает остаток на обоих опорных кадрах, но не устраняет его. Это пробная длина, не обмер. <a href="../research/mobot/1986/v7/experiments/final-hanger.json">Расчёт по кадрам</a>.</p>
 <p><strong>1987 · v24b-lab:</strong> у трёх условных приводов корпус и шток сохраняют собственную длину при движении, а не растягиваются как части одного цилиндра. Оси и внешний габарит приводов не расширены относительно v23. Это исправление анимации модели, не утверждение о конструкции оригинала. <a href="../research/mobot/1987/2026-11-27-actuator-collision-review.md">Протокол проверки</a>.</p>
+<p><strong>1987 · v25-lab:</strong> на внутренних кромках губок схвата добавлены выемки, видимые на <a href="https://vistav2.wixsite.com/chernobl/blank-3">снимке А. В. Кузина, ЦГА Москвы, ОХАД 1-60933</a> и на <a href="https://sktbpr.ru/foto-alb/65">кадре № 2 СКТБ ПР</a>. Профиль, шаг и глубина выемок приблизительные. Ковш и кинематика приводов не менялись. Выберите «Схват» и нажмите «Крупно: схват», чтобы увидеть разницу.</p>
 </aside>
 <p id="hint" hidden>Потяните модель, чтобы повернуть; прокрутка меняет масштаб.</p><p id="keyboardHelp" hidden>Можно выбрать готовый ракурс кнопками. Ползунки работают клавишами со стрелками.</p>
 <noscript><p>Для вращения и изменения позы включите JavaScript. Сведения о двух прототипах доступны и без него.</p></noscript>
 </main>
-<script type="module" src="./prototypes.js?v=20261128-prototype-recovery"></script>
+<script type="module" src="./prototypes.js?v=20261129-jaw-edge"></script>
 </html>

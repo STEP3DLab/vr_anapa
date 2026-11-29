@@ -1,7 +1,7 @@
 import { PROFILE_V15, auditBucketPose as sharedAudit, sweepBucketEnvelope as sharedSweep } from './mobot-kinematics-v15.js';
 // v24b-actuator-lab: experimental track mesh derived from v22. All geometry uses uncalibrated scene units; no new historical measurements.
 // Photo 2: measured image coordinates in mobot-qa/demo-2026-11-18/sktb-2-landmarks-manual.json.
-export function makeMobot(THREE, quality='auto') {
+export function makeMobot(THREE, quality='auto', {jawEdgeTrial=false}={}) {
   const root=new THREE.Group(); root.name='Мобот-Ч-ХВ-2 / исследовательская реконструкция';
   const parts={}, meshes=[], materialRegistry={};
   const isMobile=quality==='mobile'||(quality==='auto'&&window.innerWidth<760);
@@ -141,10 +141,10 @@ export function makeMobot(THREE, quality='auto') {
     const line=new THREE.CatmullRomCurve3(pts.map(V));
     return mesh(parent,new THREE.TubeGeometry(line,seg,r,7,false),material,id);
   }
-  function plate(parent,points,depth,z,material,id){
+  function plate(parent,points,depth,z,material,id,bevel=[.009,.012]){
     const s=new THREE.Shape();
     points.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();
-    const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelThickness:.009,bevelSize:.012,bevelSegments:1,steps:1,curveSegments:8});
+    const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelThickness:bevel[0],bevelSize:bevel[1],bevelSegments:1,steps:1,curveSegments:8});
     const p=mesh(parent,g,material,id);p.position.z=z;return p;
   }
   // v10: instanced engineering fasteners. Identical local bolt meshes share a
@@ -457,8 +457,23 @@ export function makeMobot(THREE, quality='auto') {
     }
     const cheek=[[-.18,side*.18],[-.304,side*.18],[-.367,side*.164],
       [-.405,side*.025],[-.23,side*.025]];
-    for(const z of [-.155,.133])plate(jaw,cheek,.022,z,m.panel,'gripper');
-    box(jaw,[.175,.024,.31],[-.3175,side*.025,0],m.panel,'gripper');
+    if(jawEdgeTrial){
+      // Recesses, not extra protruding teeth. The clear ridge pattern is
+      // visible in Kuzin OХАД 1-60933 and SKTB photo 2. Pitch and depth are
+      // visual placeholders in scene units, not an implied tooth count/scale.
+      const edgeCount=8;
+      for(let i=1;i<edgeCount*8;i++){
+        const t=i/(edgeCount*8);
+        cheek.splice(3+i,0,[-.405+.175*t,side*(.025+.010*Math.sin(Math.PI*edgeCount*t)**2)]);
+      }
+    }
+    for(const z of [-.155,.133]){
+      const shell=plate(jaw,cheek,.022,z,m.panel,'gripper',jawEdgeTrial?[.0015,.002]:undefined);
+      if(jawEdgeTrial)shell.name='Волнистая кромка губки';
+    }
+    // The original connecting sheet covers the recessed edge; set back just
+    // its lip within the former envelope, keeping joint positions unchanged.
+    box(jaw,[.175,jawEdgeTrial?.002:.024,.31],[-.3175,side*(jawEdgeTrial?.036:.025),0],m.panel,'gripper');
     fingerMechanisms.push({side,group:jaw,links,end,fixedPins,jawPins});
   }
   tube(fingerHead,[[.03,.08,-.09],[.10,.17,-.09],[-.20,.17,-.09],[-.34,.09,-.09]],.009,m.cable,'gripper');
@@ -780,7 +795,11 @@ export function makeMobot(THREE, quality='auto') {
   root.userData.nominalTrackLengthNote='Estimated longest crawler X-span in uncalibrated MODEL coordinates, not the real length.';
   root.userData.fastenerInstances=fastenerInstanceCount;
   root.userData.fastenerLOD='v10 instancing: retain fastener geometry in desktop and mobile profiles';
-  root.userData.version='v24b-actuator-lab';
+  root.userData.version=jawEdgeTrial?'v25-jaw-edge-lab':'v24b-actuator-lab';
+  if(jawEdgeTrial)root.userData.jawEdgeExperiment={
+    source:'ЦГА Москвы, ОХАД 1-60933; СКТБ ПР, фото 2',
+    corroboratedFeature:'recessed, repeated inner edge detail', exactProfileKnown:false, physicalScaleKnown:false
+  };
   root.userData.actuatorExperiment={evidenceClass:'C',released:false,baseline:'v23',fixedHousingAndRodLengths:true,envelopeConstrainedToV23:true,physicalScaleKnown:false};
   root.userData.trackExperiment={evidenceClass:'C',released:true,baseline:'v22',periodicTangent:true,innerPadChamferScene:.004,outerCleatInsetScene:.0011,physicalScaleKnown:false,physicalContactVerified:false};
   root.userData.workToolEvidence={

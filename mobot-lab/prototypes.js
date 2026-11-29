@@ -14,22 +14,25 @@ const initial=readScene(params,def,[],[]);
 let tool=year===1987?initial.tool:'gripper';
 const defaultPose=()=>year===1987?demonstrations[tool].start:def.initial;
 let pose=initial.pose?Object.fromEntries(Object.entries(initial.pose).map(([k,v])=>[k,Math.round(v)])):{...defaultPose()};
-let active,viewer,variant=params.get('version')==='baseline'?'baseline':'trial',copyAttempt=0,contextPreview;
+let active,viewer,variant=params.get('version')==='baseline'?'baseline':year===1987&&params.get('version')==='jaw'?'jaw':'trial',copyAttempt=0,contextPreview;
 const ranges=new Map();
 const make=key=>{
- if(!models.has(key))models.set(key,key==='baseline'?def.create(T):year===1986?makeMobot1986V8Lab(T):make1987Lab(T,'mobile'));
+ if(!models.has(key))models.set(key,key==='baseline'?def.create(T):year===1986?makeMobot1986V8Lab(T):make1987Lab(T,'mobile',{jawEdgeTrial:key==='jaw'}));
  return models.get(key);
 };
+const jawNode=()=>year===1987&&tool==='gripper'?active.mechanisms.fingerHead:null;
+const frame=(view,options={},detail=false)=>viewer.frame(view,{...options,node:detail?jawNode():null});
+const followJaw=()=>{const view=viewer.capture();if(view.detail&&jawNode())frame(view.view||null,view,true)};
 const apply=()=>{if(year===1987)active.mechanisms.setWorkTool(tool);def.pose(active,pose);viewer?.draw()};
 function paint(key){
  const view=viewer&&active?viewer.capture():null;
  variant=key;active=make(key);apply();viewer.select(active,def);
- if(view)viewer.frame(view.view||null,view);
- const code=key==='trial'?trialCode:def.code;
+ if(view)frame(view.view||null,view,view.detail);
+ const code=key==='jaw'?'v25-lab':key==='trial'?trialCode:def.code;
  surface.dataset.variant=code;
  $('modelTitle').textContent=def.title+' · '+code;
- $('variantDetail').textContent=key==='baseline'?'Базовая модель для сравнения в той же позе.':year===1986?'Опытный удлинённый подвес грейфера.':'Опытные приводы: корпус и шток сохраняют свою длину.';
- $('trial').setAttribute('aria-pressed',String(key==='trial'));$('baseline').setAttribute('aria-pressed',String(key==='baseline'));
+ $('variantDetail').textContent=key==='baseline'?'Базовая модель для сравнения в той же позе.':key==='jaw'?'Опытный схват: выемки на внутренних кромках губок. Профиль приблизительный.':year===1986?'Опытный удлинённый подвес грейфера.':'Опытные приводы: корпус и шток сохраняют свою длину.';
+ $('trial').setAttribute('aria-pressed',String(key==='trial'));$('baseline').setAttribute('aria-pressed',String(key==='baseline'));$('jaw').setAttribute('aria-pressed',String(key==='jaw'));
  if(!contextPreview)status.textContent='Открыта '+code+'. Поза и ракурс сохраняются при смене версии.';
 }
 const selectYear=document.querySelector('[data-year="'+year+'"]');selectYear.setAttribute('aria-current','page');
@@ -63,11 +66,11 @@ try{
   }
  },{xr:false});
  paint(variant);
- if(initial.camera)viewer.frame(initial.camera.view,initial.camera);
+ if(initial.camera||params.get('focus')==='jaw')frame(initial.camera?.view||'iso',initial.camera??{},params.get('focus')==='jaw');
  for(const [key,label,min,max] of def.joints){
   const row=document.createElement('label'),text=document.createElement('span'),value=document.createElement('output'),input=document.createElement('input');
   text.textContent=label;input.type='range';input.min=min;input.max=max;input.step=1;input.value=pose[key];input.setAttribute('aria-label',label);
-  value.value=input.value;input.oninput=()=>{pose[key]=Number(input.value);value.value=input.value;apply()};
+  value.value=input.value;input.oninput=()=>{pose[key]=Number(input.value);value.value=input.value;apply();followJaw()};
   row.append(text,value,input);$('sliders').append(row);ranges.set(key,[input,value]);
  }
  function reset(next){
@@ -75,15 +78,25 @@ try{
  }
  $('toolLabel').hidden=year!==1987;
  $('tool').value=tool;
- $('tool').onchange=e=>{tool=e.target.value;reset(demonstrations[tool].start)};
+ const jawView=$('jawView');
+ const syncJawView=()=>{const visible=year===1987&&tool==='gripper';if(!visible&&document.activeElement===jawView)$('tool').focus();jawView.hidden=!visible};
+ syncJawView();jawView.onclick=()=>{if(jawNode())frame('iso',{},true)};
+ $('tool').onchange=e=>{
+  const old=viewer.capture();tool=e.target.value;reset(demonstrations[tool].start);
+  if(old.detail&&!jawNode())frame('iso');syncJawView();
+ };
  $('reset').onclick=()=>reset(defaultPose());
+ if(year===1987)$('trial').textContent='Опытная · приводы';
  $('trial').onclick=()=>paint('trial');$('baseline').onclick=()=>paint('baseline');
+ $('jaw').hidden=year!==1987;$('jaw').onclick=()=>paint('jaw');
  for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>viewer.frame(button.dataset.view);
  $('copyScene').onclick=async()=>{
   if(!viewer)return;
   const attempt=++copyAttempt;
-  const url=new URL(sceneURL(location.href,{year,def,mode:'drive',pose,tool,camera:viewer.capture()}));
-  if(variant==='baseline')url.searchParams.set('version',variant);
+  const camera=viewer.capture();
+  const url=new URL(sceneURL(location.href,{year,def,mode:'drive',pose,tool,camera}));
+  if(camera.detail&&jawNode())url.searchParams.set('focus','jaw');
+  if(variant!=='trial')url.searchParams.set('version',variant);
   const field=$('sceneLink');
   field.value=url.href;
   $('sceneLinkLabel').hidden=false;

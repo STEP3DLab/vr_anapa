@@ -76,3 +76,39 @@ test('Prototype share state reuses the bounded parser without non-prototype stat
  assert.match(read('prototypes.html'),/id="sceneLink" type="text" readonly/);
  assert(read('offline-worker.js').includes("'scene-link.js'"));
 });
+test('V25 changes only visible jaw edges without adding to their local bounding envelope',()=>{
+ const standard=makeMobot(T,'mobile'),trial=makeMobot(T,'mobile',{jawEdgeTrial:true});
+ assert.equal(trial.root.userData.version,'v25-jaw-edge-lab');
+ assert.equal(trial.root.userData.jawEdgeExperiment.exactProfileKnown,false);
+ const shells=model=>model.mechanisms.fingers.map(f=>f.group.children.filter(o=>o.geometry));
+ const a=shells(standard),b=shells(trial);
+ const look=(o)=>o.geometry.getAttribute('position');
+ for(let i=0;i<2;i++){
+  assert.equal(a[i].length,b[i].length);
+  for(let j=0;j<a[i].length;j++){
+   const x=a[i][j],y=b[i][j];
+   if(y.name==='Волнистая кромка губки')assert(look(y).count>look(x).count*3);
+   x.geometry.computeBoundingBox();y.geometry.computeBoundingBox();
+   const A=x.geometry.boundingBox.clone().translate(x.position).expandByScalar(1e-8);
+   assert(A.containsBox(y.geometry.boundingBox.clone().translate(y.position)));
+  }
+ }
+ const blocked=new Set([...a.flat(),...b.flat()]);
+ const all=m=>{const list=[];m.root.traverse(o=>{if(o.geometry&&!blocked.has(o))list.push(o)});return list;};
+ const m=all(standard),n=all(trial);
+ assert.equal(m.length,n.length);
+ for(let i=0;i<m.length;i++){
+  assert.equal(m[i].name,n[i].name);assert.deepEqual(look(m[i]).array,look(n[i]).array);
+ }
+ for(const tool of ['gripper','breaker-arm','breaker-loader'])
+ for(const claw of [0,8,16,24])for(const wrist of [55,90,115])for(const arm of [-18,0,25]){
+  const p={...machines[1987].initial,arm,wrist,claw};for(const model of [standard,trial]){
+   model.mechanisms.setWorkTool(tool);machines[1987].pose(model,p);model.root.updateMatrixWorld(true)
+  }
+  for(let j=0;j<2;j++){
+   const s=standard.mechanisms.fingers[j],t=trial.mechanisms.fingers[j];
+   assert(s.group.matrixWorld.equals(t.group.matrixWorld));
+   assert.equal(s.group.visible,t.group.visible);
+  }
+ }
+});
