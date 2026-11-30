@@ -37,6 +37,10 @@ async function rgsuBrandPresentation(browser) {
     try {
       const response=await page.goto(report.url);assert(response.ok(),name+' must load successfully');
       await page.locator(ready).first().waitFor({state:'visible',timeout:15000});
+      if(name==='photo-observations')for(const selector of ['#observationPhoto','#observationCrop']) {
+        const image=page.locator(selector);await image.evaluate(img=>img.decode());
+        assert(await image.evaluate(img=>img.naturalWidth>0),selector+' must decode before review screenshots');
+      }
       report.fonts=await rgsuFontFaces(page);
       await page.locator('.rgsu-header img').evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -71,7 +75,34 @@ async function rgsuBrandPresentation(browser) {
       report.errors=errors;
       try {
         await page.screenshot({path:directory+'/'+name+'-'+width+'-viewport.png',animations:'disabled'});
-        await page.screenshot({path:directory+'/'+name+'-'+width+'-full.png',fullPage:true,animations:'disabled'});
+        const documentHeight=await page.evaluate(()=>document.documentElement.scrollHeight);
+        if(documentHeight>7000) {
+          report.fullPageOmitted='height '+documentHeight+'px exceeds 7000px; saved viewport tiles';
+          report.tileScrolls=[];
+          let top=0;
+          for(let tile=0;;tile++) {
+            const position=await page.evaluate(async top=>{
+              scrollTo({top,left:0,behavior:'instant'});
+              await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+              return {requested:top,actual:scrollY,viewportHeight:innerHeight,documentHeight:document.documentElement.scrollHeight};
+            },top);
+            const file=name+'-'+width+'-tile'+String(tile).padStart(2,'0')+'.png';
+            await page.screenshot({path:directory+'/'+file,animations:'disabled'});
+            report.tileScrolls.push({...position,file});
+            if(position.actual+position.viewportHeight>=position.documentHeight-1)break;
+            top=Math.min(position.actual+position.viewportHeight-80,position.documentHeight-position.viewportHeight);
+            assert(top>position.actual,'Review tiles must advance toward the document bottom');
+          }
+        } else {
+          // Visit lazy archive thumbnails as a reader would before capturing
+          // the entire document; fullPage alone does not trigger their load.
+          for(const image of await page.locator('img[loading="lazy"]').all()) {
+            await image.scrollIntoViewIfNeeded();
+            await image.evaluate(img=>img.decode());
+          }
+          await page.evaluate(async()=>{scrollTo({top:0,left:0,behavior:'instant'});await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))});
+          await page.screenshot({path:directory+'/'+name+'-'+width+'-full.png',fullPage:true,animations:'disabled'});
+        }
       } catch(error) {report.screenshotError=String(error);failures.push(name+' '+width+'px screenshot: '+error.message)}
       reports.push(report);
       await fs.writeFile(directory+'/measurements.json',JSON.stringify(reports,null,2));
@@ -1108,9 +1139,9 @@ async function integratedVersionsAndCycles(browser) {
       assert.equal(await page.locator('#j-yaw').inputValue(),'90');
       assert.equal(await page.locator('#j-bucket').inputValue(),'30');
       assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-      // Locator screenshots can gain an outer pixel when a fractional CSS
-      // height starts at a different page offset after reloading. Compare the
-      // same integer interior crop and verify the actual canvas size separately.
+      // A sticky canvas can start at a fractional CSS pixel after reloading.
+      // Align only its presentation to device pixels for this capture, without
+      // changing layout, buffer dimensions, camera or the production stylesheet.
       const canvas=page.locator('#surface canvas');
       const canvasSize=()=>canvas.evaluate(el=>[el.clientWidth,el.clientHeight]);
       const captureState=()=>canvas.evaluate(el=>{
@@ -1120,10 +1151,7 @@ async function integratedVersionsAndCycles(browser) {
           client:[el.clientWidth,el.clientHeight],buffer:[el.width,el.height],
           cycleOpen:document.querySelector('#cycleControls').open};
       });
-      const capture=async label=>{
-        await page.evaluate(()=>document.fonts.ready.then(()=>{}));
-        await canvas.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
-        await canvas.evaluate(async el=>{
+      const settleCanvas=()=>canvas.evaluate(async el=>{
           let previous,stable=0;
           for(let frame=0;frame<120;frame++){
             await new Promise(requestAnimationFrame);
@@ -1134,16 +1162,40 @@ async function integratedVersionsAndCycles(browser) {
           }
           throw Error('Canvas bounds did not settle for the scene screenshot');
         });
-        const before=await captureState(),box=before.rect;
-        const clip={x:Math.ceil(box.x)+2,y:Math.ceil(box.y)+2,width:Math.floor(box.width)-4,height:Math.floor(box.height)-4};
-        captures[label]={before,clip};
-        images[label]=await page.screenshot({clip});
-        const after=await captureState();captures[label].after=after;
-        assert.deepEqual(after.framing,before.framing,'Serialized framing changed during screenshot');
-        assert.equal(after.url,before.url,'Scene URL changed during screenshot');
-        assert(Object.keys(box).every(k=>Math.abs(after.rect[k]-box[k])<.01),'Canvas bounds moved during screenshot');
-        assert(after.scroll.every((n,i)=>Math.abs(n-before.scroll[i])<.01),'Page scrolled during screenshot');
-        return images[label];
+      const capture=async label=>{
+        await page.evaluate(()=>document.fonts.ready.then(()=>{}));
+        await canvas.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+        await settleCanvas();
+        const unaligned=await captureState();
+        const alignment={x:Math.round(unaligned.rect.x)-unaligned.rect.x,y:Math.round(unaligned.rect.y)-unaligned.rect.y};
+        const previous=await canvas.evaluate(el=>({value:el.style.getPropertyValue('translate'),priority:el.style.getPropertyPriority('translate'),computed:getComputedStyle(el).translate}));
+        assert.equal(previous.computed,'none','Capture alignment must not replace an existing canvas transform');
+        captures[label]={unaligned,alignment};
+        try {
+          await canvas.evaluate((el,offset)=>el.style.setProperty('translate',offset.x+'px '+offset.y+'px'),alignment);
+          await settleCanvas();
+          const before=await captureState(),box=before.rect;
+          captures[label].before=before;
+          assert(Math.abs(box.x-Math.round(box.x))<.01&&Math.abs(box.y-Math.round(box.y))<.01,'Canvas capture origin must align to whole pixels');
+          assert.deepEqual(before.framing,unaligned.framing,'Pixel alignment must preserve camera and pose');
+          assert.equal(before.url,unaligned.url,'Pixel alignment must preserve the complete scene URL');
+          assert.deepEqual(before.client,unaligned.client,'Pixel alignment must preserve CSS dimensions');
+          assert.deepEqual(before.buffer,unaligned.buffer,'Pixel alignment must preserve rendering resolution');
+          assert.deepEqual(before.scroll,unaligned.scroll,'Pixel alignment must preserve page scroll');
+          assert.equal(box.width,unaligned.rect.width);assert.equal(box.height,unaligned.rect.height);
+          const clip={x:Math.round(box.x)+2,y:Math.round(box.y)+2,width:Math.floor(box.width)-4,height:Math.floor(box.height)-4};
+          captures[label].clip=clip;
+          images[label]=await page.screenshot({clip});
+          const after=await captureState();captures[label].after=after;
+          assert.deepEqual(after.framing,before.framing,'Serialized framing changed during screenshot');
+          assert.equal(after.url,before.url,'Scene URL changed during screenshot');
+          assert.deepEqual(after.client,before.client);assert.deepEqual(after.buffer,before.buffer);
+          assert(Object.keys(box).every(k=>Math.abs(after.rect[k]-box[k])<.01),'Canvas bounds moved during screenshot');
+          assert(after.scroll.every((n,i)=>Math.abs(n-before.scroll[i])<.01),'Page scrolled during screenshot');
+          return images[label];
+        } finally {
+          await canvas.evaluate((el,style)=>{if(style.value)el.style.setProperty('translate',style.value,style.priority);else el.style.removeProperty('translate')},previous);
+        }
       };
       const size=await canvasSize(),before=await capture('before'),current=new URL(page.url());
       const framing=()=>page.evaluate(()=>{const p=new URL(location.href).searchParams;return [p.get('center'),p.get('span'),p.get('pose')]});
@@ -1156,6 +1208,7 @@ async function integratedVersionsAndCycles(browser) {
       await page.reload();await page.locator('#poster').waitFor({state:'hidden'});
       assert.deepEqual(await canvasSize(),size);
       const restored=await capture('restored');
+      assert.deepEqual(captures.restored.before.buffer,captures.before.before.buffer,'Reload must preserve rendering resolution');
       assert.equal(await page.locator('#versionSelect').inputValue(),'jaw');
       assert.equal(new URL(page.url()).search,current.search,'Reload must restore the same serialized scene before pixel comparison');
       assert.deepEqual(await framing(),original,'Reload must restore the same framing before pixel comparison');

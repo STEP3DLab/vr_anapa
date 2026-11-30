@@ -194,7 +194,9 @@
 .rgsu-audit .audit-align dt { min-width: 0; }
 
 /* Download states are still controlled by the existing checksum workflow. */
-.rgsu-downloads main { max-width: 900px; padding-top: 20px; }
+.rgsu-downloads { display: flex; flex-direction: column; min-height: 100svh; }
+.rgsu-downloads .rgsu-header { flex-shrink: 0; }
+.rgsu-downloads main { flex: 1; max-width: 900px; padding-top: 20px; }
 .rgsu-downloads :is(.card, .choices a) { border-color: var(--line); border-radius: 6px; background: #fff; }
 .rgsu-downloads :is(.description, .progress-copy, .guidance, .choices span, .footer) { color: var(--muted); }
 .rgsu-downloads :is(button, .save) { min-height: 46px; border-color: var(--rgsu-blue); border-radius: 5px; font-size: 16px; }
