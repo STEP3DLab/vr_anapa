@@ -88,7 +88,7 @@ try{
   const old=viewer.capture();tool=e.target.value;reset(demonstrations[tool].start);
   if(old.detail&&!jawNode())frame('iso');syncJawView();
  };
- $('reset').onclick=()=>reset(defaultPose());
+ $('reset').onclick=()=>{reset(defaultPose());followJaw()};
  if(year===1987)$('trial').textContent='Опытная · приводы';
  $('trial').onclick=()=>paint('trial');$('baseline').onclick=()=>paint('baseline');
  $('jaw').hidden=year!==1987;$('jaw').onclick=()=>paint('jaw');

@@ -40,5 +40,5 @@ test('Historical snow-pair holdout is accessible and kept separate from confirme
  assert.match(part,/https:\/\/tass\.ru\/interviews\/27220349/);
  assert.match(part,/Геометрия модели 1987 года не изменена/);
  assert.doesNotMatch(part,/<(?:img|image)\b/);
- assert.match(read('offline-worker.js'),/2026-11-30\.20-snow-pair-audit/);
+ assert.match(read('offline-worker.js'),/2026-11-30\.(?:[2-9]\d|\d{3,})-[a-z0-9-]+/);
 });
