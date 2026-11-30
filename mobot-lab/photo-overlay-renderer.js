@@ -32,8 +32,12 @@ export function createPhotoOverlayRenderer(surface,key,{onState}={}) {
     if(disposed||lost||frame||!model)return;
     frame=requestAnimationFrame(()=>{
       frame=0;if(disposed||lost||!model)return;
-      if(gl)gl.render(scene,camera);
-      else raster.render(model.root,camera);
+      try {
+        if(gl)gl.render(scene,camera);
+        else raster.render(model.root,camera);
+      } catch {
+        lost=true;announce('lost');return;
+      }
       announce('ready');
     });
   }
