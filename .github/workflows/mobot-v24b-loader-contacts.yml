@@ -1,0 +1,55 @@
+name: Mobot loader contact research
+on:
+  push:
+    paths:
+      - 'scripts/mobot-v24b-loader-contact-audit.mjs'
+      - 'research/mobot/1987/2026-11-30-loader-contact-audit-qa.json'
+      - 'mobot-engineering-v23-model.js'
+      - 'mobot-engineering-v24b-actuator-lab-model.js'
+      - 'mobot-assets/three.core.min.js'
+      - 'mobot-kinematics-v15.js'
+      - '.github/workflows/mobot-v24b-loader-contacts.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reproduce strict surface witnesses in Node
+        run: |
+          node --check scripts/mobot-v24b-loader-contact-audit.mjs
+          mkdir -p /tmp/mobot-loader-audit
+          node scripts/mobot-v24b-loader-contact-audit.mjs > /tmp/mobot-loader-audit/node.json
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const actual=JSON.parse(fs.readFileSync('/tmp/mobot-loader-audit/node.json'));
+          const expected=JSON.parse(fs.readFileSync('research/mobot/1987/2026-11-30-loader-contact-audit-qa.json'));
+          assert.equal(actual.threeRevision,expected.threeRevision);
+          for(const q of ['desktop','mobile'])for(const t of ['gripper','breaker-arm']){
+            const a=actual.qualities[q][t],e=expected.qualities[q][t];
+            for(const key of ['poses','candidateOnlyWitnessPoses','baselineOnlyWitnessPoses'])assert.equal(a[key],e[key]);
+            for(const v of ['baseline','candidate'])for(const key of ['posesWithWitness','broadPairs'])assert.equal(a[v][key],e[v][key]);
+            assert.deepEqual(a.byYaw,e.byYaw);
+          }
+          console.log('Verified stored V8 counts independently with Node',process.version);
+          JS
+      - name: Check accepted public release bytes (not browser or historical validation)
+        run: |
+          base=https://step3dlab.github.io/vr_anapa/
+          for f in mobot-latest.html mobot-engineering-v23.html mobot-engineering-v23-model.js mobot-engineering-v23-passport.json; do
+            curl -fsSL --retry 2 --max-time 30 "$base$f" -o "/tmp/mobot-loader-audit/$f"
+            cmp "$f" "/tmp/mobot-loader-audit/$f"
+          done
+          grep -q 'mobot-engineering-v23.html' /tmp/mobot-loader-audit/mobot-latest.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobot-loader-contact-research
+          path: /tmp/mobot-loader-audit/
