@@ -31,3 +31,14 @@ test('Fixed wheel-only camera fits agree at the marked wheels, but disagree away
  assert.match(read('geometry-audit.html'),/Камера по шасси/);
  assert.match(read('offline-worker.js'),/data\/chassis-camera-check.json/);
 });
+
+test('Historical snow-pair holdout is accessible and kept separate from confirmed geometry',()=>{
+ const text=read('geometry-audit.html');
+ const part=text.match(/<section id="snow-pair-check">([\s\S]*?)<\/section>/)?.[1];
+ assert(part);
+ assert.match(text,/href="#snow-pair-check"/);
+ assert.match(part,/https:\/\/tass\.ru\/interviews\/27220349/);
+ assert.match(part,/Геометрия модели 1987 года не изменена/);
+ assert.doesNotMatch(part,/<(?:img|image)\b/);
+ assert.match(read('offline-worker.js'),/2026-11-30\.20-snow-pair-audit/);
+});
