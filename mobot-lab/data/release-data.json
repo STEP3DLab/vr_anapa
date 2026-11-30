@@ -40,7 +40,8 @@
     },
     "candidates": {
       "1986": [
-        "v8-lab"
+        "v8-lab",
+        "v9-lab"
       ],
       "1987": [
         "v24b-lab",
@@ -56,6 +57,15 @@
       "offline assets",
       "reversible exploded inspection with schematic GLB and scene links"
     ],
+    "laterGeometryCandidate": {
+      "date": "2026-11-30",
+      "model": "1986 v9-lab",
+      "base": "1986 v8-lab",
+      "change": "Six raised details on the filmed right rear wheel cover, no bilateral inference",
+      "source": "https://storage.arsenal-otechestva.ru/article/2375-chernobylskaya-krysha",
+      "figure": 3,
+      "physicalScaleKnown": false
+    },
     "sampledCyclePoses": 1936,
     "physicalScaleKnown": false,
     "continuousCollisionValidation": false,

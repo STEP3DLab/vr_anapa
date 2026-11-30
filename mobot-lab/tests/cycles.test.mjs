@@ -28,7 +28,7 @@ test('All teaching cycles have bounded continuous keyframes and return to their 
   }
 });
 
-test('Sampled cycles avoid the checked contact pairs in all five model revisions and three tool selections',()=>{
+test('Sampled cycles avoid the checked contact pairs in all model revisions and three tool selections',()=>{
   let count=0;
   for(const year of [1986,1987])for(const revision of variants[year]) {
     const def=modelDefinition(year,revision.id),model=def.create(T);
