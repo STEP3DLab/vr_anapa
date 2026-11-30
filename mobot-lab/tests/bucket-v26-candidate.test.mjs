@@ -73,3 +73,28 @@ test('record candidate contact/ground diagnostics on the same teaching poses as 
   assert.deepEqual(summary.changed,[]);
   assert(summary.minClearance.candidate>0);
 });
+
+test('full slider grid exposes the new nominal-ground tradeoff of the actual blade probes',()=>{
+  const models=[makeMobot(T,'mobile'),makeMobotV26Lab(T)];
+  const summary=models.map(model=>{
+    const m=model.mechanisms,rows=[],info={below:0,belowTolerance:0,min:Infinity,at:null};
+    for(let lift=-8;lift<=36;lift++)for(let tip=-25;tip<=25;tip++){
+      const result=m.auditBucketPose(-lift*Math.PI/180,tip*Math.PI/180),c=result.minClearanceScene;
+      rows.push(c);
+      if(c<0)info.below++;
+      if(c<-.005)info.belowTolerance++;
+      if(c<info.min){info.min=c;info.at=[lift,tip]}
+    }
+    return {...info,rows};
+  });
+  const [a,b]=summary;
+  assert.equal(a.rows.length,2295);assert.equal(b.rows.length,2295);
+  assert.equal(a.below,253);assert.equal(b.below,293);
+  assert.equal(a.belowTolerance,244);assert.equal(b.belowTolerance,284);
+  close(a.min,-.3615303093417399,1e-6);close(b.min,-.3075440986712601,1e-6);
+  assert.deepEqual(a.at,[-8,25]);assert.deepEqual(b.at,[-8,25]);
+  const changes=a.rows.reduce((o,v,i)=>{if(v>=0&&b.rows[i]<0)o.newBelow++;if(v<0&&b.rows[i]>=0)o.recovered++;return o},{newBelow:0,recovered:0});
+  assert.deepEqual(changes,{newBelow:50,recovered:10});
+  const stats=summary.map(({rows,...s})=>s);
+  console.log('V26_BLADE_GRID '+JSON.stringify({samplesPerVersion:2295,baseline:stats[0],candidate:stats[1],changes}));
+});
