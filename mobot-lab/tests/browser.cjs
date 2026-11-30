@@ -1198,6 +1198,38 @@ async function explodedInspection(browser) {
     } finally {await page.context().setOffline(false);await page.close()}
   }
 }
+async function parameterStudy(browser){
+  for(const width of [320,1440]){
+    const page=await browser.newPage({viewport:{width,height:900}});
+    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    try{
+      await page.goto(base+'parameter-study.html?frame=fig9&variant=shift');
+      await page.waitForFunction(()=>document.querySelector('#metrics').rows.length===2);
+      assert.match(await page.locator('#parameters').innerText(),/0,18/);
+      assert.equal(await page.locator('#diagram image').count(),1);
+      await page.locator('#variant').selectOption('length');
+      await page.locator('#length').selectOption('3');
+      assert.match(await page.locator('#parameters').innerText(),/0,10/);
+      await page.locator('#frame').selectOption('SKTB2');
+      await page.locator('#variant').selectOption('robust');
+      assert.equal(await page.locator('#metrics tr').count(),4);
+      assert.match(await page.locator('#conclusion').innerText(),/Видимый конец/);
+      assert.equal(await page.locator('#diagram polyline').count(),2);
+      await page.locator('#showBase').uncheck();
+      assert.equal(await page.locator('#diagram polyline').count(),1);
+      await page.locator('#zoom').uncheck();
+      assert.equal(await page.locator('#diagram').getAttribute('viewBox'),'0 0 1000 756');
+      await page.reload();
+      await page.waitForFunction(()=>document.querySelector('#metrics').rows.length===4);
+      assert.equal(await page.locator('#variant').inputValue(),'robust');
+      assert.equal(await page.locator('#showBase').isChecked(),false);
+      assert.equal(await page.locator('#zoom').isChecked(),false);
+      assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      assert.deepEqual(errors,[]);
+    }finally{await page.close()}
+  }
+  console.log('Parameter study: four-frame controls, source-coordinate overlays and shareable state on mobile and desktop');
+}
 (async()=>{
   const browser=await chromium.launch({channel:process.env.MOBOT_CHROME_CHANNEL || undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   try {
@@ -1206,6 +1238,7 @@ async function explodedInspection(browser) {
     await directComparison(browser);
     await loaderContactNotice(browser);
     await archivalPhotoOverlay(browser);
+    await parameterStudy(browser);
     await exercise(browser,1440,960,false);
     await exercise(browser,390,844,false);
     await exercise(browser,360,800,true);

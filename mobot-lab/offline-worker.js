@@ -1,8 +1,8 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-11-30.24-photo-projection';
+const cacheName=prefix+'2026-11-30.25-parameter-study';
 const files=[
-  'index.html','geometry-audit.html','prototypes.html','prototypes.js','style.css','app.js','catalog.js','evidence.js','inspection.js','registrations.js',
+  'index.html','parameter-study.html','parameter-study.css','parameter-study-ui.mjs','research/parameter-study.mjs','research/parameter-study-results.json','research/parameter-study-robustness-results.json','research/parameter-study.md','research/parameter-study-robustness.md','geometry-audit.html','prototypes.html','prototypes.js','style.css','app.js','catalog.js','evidence.js','inspection.js','registrations.js',
   'operations.html','operations.css','operations.js','operations-scene.js',
   'photo-observations.html','photo-observations.css','photo-observations.js',
   'photo-overlay.js','photo-overlay-renderer.js','photo-projection.js','photo-projection-notes.js',
