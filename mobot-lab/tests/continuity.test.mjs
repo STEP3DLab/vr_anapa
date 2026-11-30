@@ -80,3 +80,24 @@ test('A moved mechanism keeps the actual camera centre and orthographic span in 
     assert.equal(decoded.camera.center,undefined);assert.equal(decoded.camera.span,undefined);
   }
 });
+
+test('A loader inspection link retains its underlying 1987 pose and camera, with a narrowly scoped entry flag',()=>{
+  const state={...scene(1987,'drive'),version:'jaw',tool:'gripper',
+    pose:{yaw:-90,arm:25,claw:24,wrist:115,bucket:36,tip:25,track:0}};
+  state.camera={...state.camera,center:[.326,-.115,1.235],span:2.75};
+  const ordinary=sceneURL(base,state),linked=new URL(sceneURL(base,{...state,contact:true}));
+  assert.equal(linked.searchParams.get('contact'),'loader');
+  assert.deepEqual(read(linked,1987),{...read(ordinary,1987),contact:true});
+  linked.searchParams.delete('contact');assert.equal(linked.href,ordinary);
+
+  for(const [year,mode,dual] of [[1986,'drive',false],[1987,'parts',false],[1987,'photo',false],[1987,'drive',true]]) {
+    const url=sceneURL(base+'?contact=loader',{...scene(year,mode),contact:true,dual});
+    assert.equal(new URL(url).searchParams.has('contact'),false,JSON.stringify({year,mode,dual}));
+    assert.equal(read(url,year).contact,false);
+  }
+  for(const value of ['','1','true','Loader','unknown'])assert.equal(read(base+'?model=1987&contact='+value,1987).contact,false);
+  for(const [year,mode] of [[1986,'drive'],[1987,'parts'],[1987,'photo']]) {
+    assert.equal(read(base+'?model='+year+'&mode='+mode+'&contact=loader',year).contact,false);
+  }
+  assert.equal(sceneURL(base+'?contact=loader',state),ordinary,'An ordinary scene cannot inherit an inspection request');
+});
