@@ -1232,6 +1232,36 @@ async function bucketCandidate(browser){
       await page.locator('#tab-photo').click();
       assert.equal(await page.locator('#versionSelect').inputValue(),'baseline');
       assert(await page.locator('#versionSelect').isDisabled());
+      await page.goto(base+'prototypes.html?model=1987&version=bucket&focus=bucket&pose='+pose);
+      await page.waitForFunction(()=>document.querySelector('#prototypeScene').dataset.variant==='v26-lab');
+      const lift=page.getByRole('slider',{name:'Подъём погрузчика',exact:true});
+      const tip=page.getByRole('slider',{name:'Наклон ковша',exact:true});
+      assert.equal(await lift.inputValue(),'3.75');
+      assert.equal(await tip.inputValue(),'22.25');
+      assert.equal(await lift.getAttribute('step'),'0.25');
+      assert.equal(await tip.getAttribute('step'),'0.25');
+      await lift.press('ArrowRight');assert.equal(await lift.inputValue(),'4');
+      await lift.press('ArrowLeft');assert.equal(await lift.inputValue(),'3.75');
+      await page.locator('#copyScene').click();
+      const prototypeURL=new URL(await page.locator('#sceneLink').inputValue());
+      assert.equal(prototypeURL.searchParams.get('pose'),pose);
+      assert.equal(prototypeURL.searchParams.get('focus'),'bucket');
+      await page.goto(prototypeURL.href);
+      await page.waitForFunction(()=>document.querySelector('#prototypeScene').dataset.variant==='v26-lab');
+      assert.equal(await lift.inputValue(),'3.75');
+      assert.equal(await tip.inputValue(),'22.25');
+      await page.locator('#baseline').click();
+      await page.locator('#copyScene').click();
+      assert.equal(new URL(await page.locator('#sceneLink').inputValue()).searchParams.get('pose'),pose);
+      await page.locator('#bucket').click();
+      assert.equal(await lift.inputValue(),'3.75');
+      assert.equal(await tip.inputValue(),'22.25');
+      await page.locator('#openInLab').click();
+      await page.locator('#poster').waitFor({state:'hidden'});
+      assert.equal(await page.locator('#versionSelect').inputValue(),'bucket');
+      assert.equal(new URL(page.url()).searchParams.get('pose'),pose);
+      assert.equal(await page.locator('#j-bucket').inputValue(),'3.75');
+      assert.equal(await page.locator('#j-tip').inputValue(),'22.25');
       if(width===320){
         await page.locator('#offline').click();
         await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('сохранены'));
@@ -1247,7 +1277,7 @@ async function bucketCandidate(browser){
       assert.deepEqual(errors,[]);
     }finally{await page.close()}
   }
-  console.log('v26-lab: fitted pose, quarter-degree controls, restored link, validated GLB, baseline guard, mobile offline');
+  console.log('v26-lab: fitted pose, prototype quarter-degree controls and shared-link roundtrip, validated GLB, baseline guard, mobile offline');
 }
 async function parameterStudy(browser){
   for(const width of [320,1440]){
