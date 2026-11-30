@@ -21,9 +21,11 @@ const make=key=>{
  return models.get(key);
 };
 const jawNode=()=>year===1987&&tool==='gripper'?active.mechanisms.fingerHead:null;
-const detailNode=()=>year===1986?rearRightCover(active):jawNode();
+let detailKind=year===1986?'cover':params.get('focus')==='bucket'?'bucket':'jaw';
+const bucketNode=()=>year===1987&&tool!=='breaker-loader'?active.mechanisms.scoopShell:null;
+const detailNode=()=>year===1986?rearRightCover(active):detailKind==='bucket'?bucketNode():jawNode();
 const frame=(view,options={},detail=false)=>viewer.frame(view,{...options,node:detail?detailNode():null});
-const followJaw=()=>{const view=viewer.capture();if(view.detail&&jawNode())frame(view.view||null,{...view,center:undefined,span:undefined},true)};
+const followJaw=()=>{const view=viewer.capture();if(view.detail&&detailNode())frame(view.view||null,{...view,center:undefined,span:undefined},true)};
 const apply=()=>{if(year===1987)active.mechanisms.setWorkTool(tool);def.pose(active,pose);viewer?.draw()};
 function paint(key){
  const view=viewer&&active?viewer.capture():null;
@@ -33,7 +35,7 @@ function paint(key){
  surface.dataset.variant=code;
  $('modelTitle').textContent=def.title+' · '+code;
  $('variantDetail').textContent=revision.description;
- $('trial').setAttribute('aria-pressed',String(key==='trial'));$('baseline').setAttribute('aria-pressed',String(key==='baseline'));$('jaw').setAttribute('aria-pressed',String(key==='jaw'));$('cover').setAttribute('aria-pressed',String(key==='cover'));
+ $('trial').setAttribute('aria-pressed',String(key==='trial'));$('baseline').setAttribute('aria-pressed',String(key==='baseline'));$('jaw').setAttribute('aria-pressed',String(key==='jaw'));$('cover').setAttribute('aria-pressed',String(key==='cover'));$('bucket').setAttribute('aria-pressed',String(key==='bucket'));
  if(!contextPreview)status.textContent='Открыта '+code+'. Поза и ракурс сохраняются при смене версии.';
 }
 const selectYear=document.querySelector('[data-year="'+year+'"]');selectYear.setAttribute('aria-current','page');
@@ -68,8 +70,7 @@ try{
   }
  },{xr:false});
  paint(variant);
- const focus=year===1986?'cover':'jaw';
- if(initial.camera||params.get('focus')===focus)frame(initial.camera?.view||(year===1986?'side':'iso'),initial.camera??(year===1986?{zoom:1.65}:{}),params.get('focus')===focus);
+ if(initial.camera||params.get('focus')===detailKind)frame(initial.camera?.view||(year===1986?'side':'iso'),initial.camera??(year===1986?{zoom:1.65}:{}),params.get('focus')===detailKind&&!!detailNode());
  for(const [key,label,min,max] of def.joints){
   const row=document.createElement('label'),text=document.createElement('span'),value=document.createElement('output'),input=document.createElement('input');
   text.textContent=label;input.type='range';input.min=min;input.max=max;input.step=1;input.value=pose[key];input.setAttribute('aria-label',label);
@@ -82,16 +83,16 @@ try{
  $('toolLabel').hidden=year!==1987;
  $('tool').value=tool;
  const jawView=$('jawView');
- const syncJawView=()=>{const visible=year===1987&&tool==='gripper';if(!visible&&document.activeElement===jawView)$('tool').focus();jawView.hidden=!visible};
- syncJawView();jawView.onclick=()=>{if(jawNode())frame('iso',{},true)};
+ const syncJawView=()=>{const visible=year===1987&&tool==='gripper';if(!visible&&document.activeElement===jawView)$('tool').focus();jawView.hidden=!visible;const bucketVisible=year===1987&&tool!=='breaker-loader';$('bucketView').hidden=!bucketVisible;};
+ syncJawView();jawView.onclick=()=>{detailKind='jaw';if(jawNode())frame('iso',{},true)};$('bucketView').onclick=()=>{detailKind='bucket';if(bucketNode())frame('side',{},true)};
  $('tool').onchange=e=>{
   const old=viewer.capture();tool=e.target.value;reset(demonstrations[tool].start);
-  if(old.detail&&!jawNode())frame('iso');syncJawView();
+  if(old.detail&&!detailNode())frame('iso');syncJawView();
  };
  $('reset').onclick=()=>{reset(defaultPose());followJaw()};
  if(year===1987)$('trial').textContent='Опытная · приводы';
  $('trial').onclick=()=>paint('trial');$('baseline').onclick=()=>paint('baseline');
- $('jaw').hidden=year!==1987;$('jaw').onclick=()=>paint('jaw');
+ $('jaw').hidden=year!==1987;$('jaw').onclick=()=>paint('jaw');$('bucket').hidden=year!==1987;$('bucket').onclick=()=>paint('bucket');
  $('cover').hidden=year!==1986;$('cover').onclick=()=>paint('cover');
  $('coverView').hidden=year!==1986;$('coverView').onclick=()=>frame('side',{zoom:1.65},true);
  for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>viewer.frame(button.dataset.view);
@@ -100,7 +101,7 @@ try{
   const attempt=++copyAttempt;
   const camera=viewer.capture();
   const url=new URL(sceneURL(location.href,{year,def,mode:'drive',pose,tool,camera}));
-  if(camera.detail&&detailNode())url.searchParams.set('focus',focus);
+  if(camera.detail&&detailNode())url.searchParams.set('focus',detailKind);
   if(variant!=='trial')url.searchParams.set('version',variant);
   const field=$('sceneLink');
   field.value=url.href;

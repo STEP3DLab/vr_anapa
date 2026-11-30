@@ -1198,6 +1198,57 @@ async function explodedInspection(browser) {
     } finally {await page.context().setOffline(false);await page.close()}
   }
 }
+async function bucketCandidate(browser){
+  const fs=require('node:fs/promises'),validator=require('gltf-validator');
+  for(const width of [320,1440]){
+    const page=await browser.newPage({viewport:{width,height:900},acceptDownloads:true});
+    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    try{
+      await page.goto(base+'parameter-study.html?frame=SKTB4&variant=profile');
+      await page.waitForFunction(()=>document.querySelector('#metrics').rows.length===4);
+      await page.locator('#trialLink').click();
+      await page.locator('#poster').waitFor({state:'hidden'});
+      assert.equal(await page.locator('#versionSelect').inputValue(),'bucket');
+      assert.match(await page.locator('#sceneId').innerText(),/v26-lab/);
+      assert.equal(await page.locator('#j-bucket').inputValue(),'3.75');
+      assert.equal(await page.locator('#j-tip').inputValue(),'22.25');
+      const pose=new URL(page.url()).searchParams.get('pose');
+      assert.equal(pose,'180,-1,4,90,3.75,22.25,0');
+      await page.reload();await page.locator('#poster').waitFor({state:'hidden'});
+      assert.equal(await page.locator('#versionSelect').inputValue(),'bucket');
+      assert.equal(new URL(page.url()).searchParams.get('pose'),pose);
+      const dp=page.waitForEvent('download');await page.locator('#exportModel').click();
+      const download=await dp,bytes=await fs.readFile(await download.path());
+      assert.match(download.suggestedFilename(),/Mobot-1987-v26-lab\.glb$/);
+      const report=await validator.validateBytes(new Uint8Array(bytes),{uri:download.suggestedFilename()});
+      assert.equal(report.issues.numErrors,0);
+      const json=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
+      assert.equal(json.scenes[0].extras.reconstruction.code,'v26-lab');
+      assert.equal(json.scenes[0].extras.reconstruction.pose.bucket,3.75);
+      await page.locator('#versionSelect').selectOption('baseline');
+      await page.waitForFunction(()=>!new URL(location.href).searchParams.has('version'));
+      assert.equal(new URL(page.url()).searchParams.get('pose'),pose);
+      await page.locator('#versionSelect').selectOption('bucket');
+      await page.locator('#tab-photo').click();
+      assert.equal(await page.locator('#versionSelect').inputValue(),'baseline');
+      assert(await page.locator('#versionSelect').isDisabled());
+      if(width===320){
+        await page.locator('#offline').click();
+        await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('сохранены'));
+        await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+        await page.context().setOffline(true);
+        try{
+          await page.goto(base+'?model=1987&version=bucket&pose='+pose);
+          await page.locator('#poster').waitFor({state:'hidden'});
+          assert.equal(await page.locator('#versionSelect').inputValue(),'bucket');
+        }finally{await page.context().setOffline(false)}
+      }
+      assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      assert.deepEqual(errors,[]);
+    }finally{await page.close()}
+  }
+  console.log('v26-lab: fitted pose, quarter-degree controls, restored link, validated GLB, baseline guard, mobile offline');
+}
 async function parameterStudy(browser){
   for(const width of [320,1440]){
     const page=await browser.newPage({viewport:{width,height:900}});
@@ -1214,6 +1265,12 @@ async function parameterStudy(browser){
       await page.locator('#variant').selectOption('robust');
       assert.equal(await page.locator('#metrics tr').count(),4);
       assert.match(await page.locator('#conclusion').innerText(),/Видимый конец/);
+      await page.locator('#variant').selectOption('profile');
+      assert.match(await page.locator('#parameters').innerText(),/0,625/);
+      const candidateURL=new URL(await page.locator('#trialLink').getAttribute('href'),page.url());
+      assert.equal(candidateURL.searchParams.get('version'),'bucket');
+      assert.equal(candidateURL.searchParams.get('pose'),'0,0,7,90,18.5,-5,0');
+      await page.locator('#variant').selectOption('robust');
       assert.equal(await page.locator('#diagram polyline').count(),2);
       await page.locator('#showBase').uncheck();
       assert.equal(await page.locator('#diagram polyline').count(),1);
@@ -1251,6 +1308,7 @@ async function parameterStudy(browser){
     await loaderContactNotice(browser);
     await archivalPhotoOverlay(browser);
     await parameterStudy(browser);
+    await bucketCandidate(browser);
     await exercise(browser,1440,960,false);
     await exercise(browser,390,844,false);
     await exercise(browser,360,800,true);

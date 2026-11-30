@@ -70,7 +70,8 @@ function chooseTool(value) {
 function sync() {
   for(const [key,,min,max] of def.joints) {
     const input=$('j-'+key);if(!input)continue;
-    const value=Math.round(pose[key]),formatted=value+unit(key);
+    const fine=version==='bucket'&&['bucket','tip'].includes(key);
+    const value=fine?Math.round(pose[key]*4)/4:Math.round(pose[key]),formatted=value+unit(key);
     input.value=String(value);input.style.setProperty('--pct',((value-min)/(max-min)*100)+'%');
     $('o-'+key).value=formatted;input.setAttribute('aria-valuetext',formatted);
   }
@@ -207,7 +208,7 @@ function makeJoints() {
   def.joints.forEach(([key,name,min,max],i)=>{
     const el=document.createElement('div');el.className='joint';
     el.innerHTML='<div class="joint-line"><label for="j-'+key+'">'+name+'</label><output id="o-'+key+'" class="range-value" for="j-'+key+'"></output></div>'+
-      '<input type="range" id="j-'+key+'" min="'+min+'" max="'+max+'" step="1">';
+      '<input type="range" id="j-'+key+'" min="'+min+'" max="'+max+'" step="'+(version==='bucket'&&['bucket','tip'].includes(key)?'.25':'1')+'">';
     const input=el.querySelector('input');input.disabled=!viewer||!canUse(key);
     input.oninput=()=>{markManualPose();joint=i;pose[key]=Number(input.value);apply();storeView()};
     (i<3?$('joints'):$('moreJoints')).append(el);
