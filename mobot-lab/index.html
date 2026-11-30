@@ -10,9 +10,20 @@
   <link rel="icon" href="./mark.svg?v=20261130-rgsu" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./rgsu-brand.css">
-  <script type="module" src="./app.js"></script>
-  <noscript><style>
-    #workbench, #archive, .navarch, .launch, .footer-actions {display:none!important}
+  <script type="module">
+    import('./app.js').catch(() => {
+      const movingFrom = document.activeElement;
+      const insideUnavailable = movingFrom?.closest('#workbench, #archive, .navarch, .launch, .footer-actions, #compareModels, .model-entry');
+      const enteringUnavailable = movingFrom === document.body && ['#modelView', '#labControls', '#archive'].includes(location.hash);
+      document.documentElement.classList.add('mobot-start-failed');
+      if (insideUnavailable || enteringUnavailable) document.getElementById('staticExhibitTitle').focus();
+    });
+  </script>
+  <style>
+    .static-exhibit, .startup-note {display:none}
+    .mobot-start-failed :is(#workbench, #archive, .navarch, .launch, .footer-actions, #compareModels, .model-entry) {display:none!important}
+    .mobot-start-failed .static-exhibit,
+    .mobot-start-failed .startup-note {display:block}
     .static-exhibit {margin:12px 0 44px}
     .static-exhibit p {max-width:64ch;margin:0 0 16px}
     .static-exhibit a {text-decoration:underline;text-underline-offset:.16em}
@@ -21,6 +32,10 @@
     .static-models img {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#e9f0fa}
     .static-models figcaption {padding:12px 15px;font-weight:700}
     @media(max-width:620px){.static-models{grid-template-columns:1fr}}
+  </style>
+  <noscript><style>
+    #workbench, #archive, .navarch, .launch, .footer-actions {display:none!important}
+    .static-exhibit {display:block}
   </style></noscript>
 </head>
 <body class="rgsu-themed mobot-home">
@@ -47,18 +62,17 @@
     <h1 id="title">Лаборатория «Мобот»</h1><p class="lead">Две цифровые реконструкции роботов для расчистки кровли ЧАЭС. Выберите машину, изучите её узлы или сравните модель с архивным снимком.</p><div class="intro-links"><a class="major model-entry" href="#lab" data-model-entry hidden><i data-i="box"></i>К 3D-модели</a><button id="compareModels" class="text-btn compare-models" hidden>Два робота рядом</button><a class="text-btn" href="./operations.html">Работа на кровле <span aria-hidden="true">↗</span></a></div></div>
     <div class="launch"><button id="share" class="secondary"><i data-i="link"></i><span>Ссылка на вид</span></button><button class="vr secondary" id="vr"><i data-i="vr"></i><span id="vrLabel">Как открыть в VR</span></button></div>
   </div>
-  <noscript>
-    <section class="static-exhibit" aria-labelledby="staticExhibitTitle">
-      <h2 id="staticExhibitTitle">Обе модели без JavaScript</h2>
-      <p>Ниже показаны цифровые реконструкции. Для вращения моделей, управления механизмами и 3D-сверки с архивными кадрами включите JavaScript.</p>
+  <section class="static-exhibit" aria-labelledby="staticExhibitTitle">
+      <h2 id="staticExhibitTitle" tabindex="-1">Обзор обеих моделей</h2>
+      <p class="startup-note">Интерактивная сцена не загрузилась. Можно обновить страницу или посмотреть снимки ниже.</p>
+      <noscript><p>Для вращения моделей, управления механизмами и 3D-сверки с архивными кадрами включите JavaScript.</p></noscript>
       <div class="static-models">
-        <figure><img src="./media/1986-overview.webp" alt="Общий вид цифровой модели Мобот-Ч-ХВ"><figcaption>1986 · Мобот-Ч-ХВ</figcaption></figure>
-        <figure><img src="./media/1987-overview.webp" alt="Общий вид цифровой модели Мобот-Ч-ХВ-2"><figcaption>1987 · Мобот-Ч-ХВ-2</figcaption></figure>
+        <figure><img src="./media/1986-overview.webp" loading="lazy" alt="Общий вид цифровой модели Мобот-Ч-ХВ"><figcaption>1986 · Мобот-Ч-ХВ</figcaption></figure>
+        <figure><img src="./media/1987-overview.webp" loading="lazy" alt="Общий вид цифровой модели Мобот-Ч-ХВ-2"><figcaption>1987 · Мобот-Ч-ХВ-2</figcaption></figure>
       </div>
       <p>Резервный кадр машины 1987 года сделан на версии v22. Интерактивные версии: <a href="../mobot-ch-hv-1986-research-v7.html">1986 · v7</a> и <a href="../mobot-engineering-v23.html">1987 · v23</a>.</p>
-      <a href="https://sktbpr.ru/node/23">История машин у разработчика</a>
-    </section>
-  </noscript>
+      <p><a href="./photo-observations.html">Архивные снимки и разметка</a> · <a href="https://sktbpr.ru/node/23">История машин у разработчика</a></p>
+  </section>
   <div id="workbench">
     <div class="bench-toolbar">
       <div class="model-switch" role="group" aria-label="Выбор робота"><button data-year="1986" aria-pressed="true"><strong>Ч-ХВ</strong><span>1986</span></button><button data-year="1987" aria-pressed="false"><strong>Ч-ХВ-2</strong><span>1987</span></button></div>
