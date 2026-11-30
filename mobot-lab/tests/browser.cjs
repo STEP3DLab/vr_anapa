@@ -122,8 +122,44 @@ async function labNavigation(browser) {
     {width:1440,height:960},{width:320,height:600}];
   for(const {width,height,mode} of cases) {
     const page=await browser.newPage({viewport:{width,height},hasTouch:width<760,reducedMotion:'reduce'}),errors=[];
-    const report={width,height,steps:[]},prefix=directory+'/navigation-'+width+'x'+height;
+    const report={width,height,steps:[],loads:[]},prefix=directory+'/navigation-'+width+'x'+height;
     page.setDefaultTimeout(10000);page.on('pageerror',error=>errors.push(error.message));
+    page.on('domcontentloaded',()=>report.loads.push({event:'domcontentloaded',url:page.url()}));
+    await page.addInitScript(()=>{
+      window.navigationTrace=[];
+      const record=event=>{
+        const target=event.target instanceof Element?event.target:null;
+        const link=target?.closest('a'),nav=document.querySelector('.viewer-navigation a[href="#labControls"]');
+        const r=nav?.getBoundingClientRect();
+        window.navigationTrace.push({event:event.type,target:target?.id||target?.tagName,
+          href:link?.getAttribute('href'),url:location.href,scroll:scrollY,
+          focus:document.activeElement?.id||document.activeElement?.tagName,
+          controlsLink:r?{top:r.top,bottom:r.bottom}:null});
+        if(window.navigationTrace.length>60)window.navigationTrace.shift();
+      };
+      for(const name of ['pointerdown','pointerup','click','focusin','popstate','hashchange'])window.addEventListener(name,record);
+    });
+    await page.addInitScript(()=>{
+      const trace=[];window.__labNavigationTrace=trace;
+      const describe=node=>node?{tag:node.tagName||null,id:node.id||null,href:node.closest?.('a')?.getAttribute('href')||null}:null;
+      const bounds=selector=>{
+        const element=document.querySelector(selector);if(!element)return null;
+        const r=element.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};
+      };
+      for(const type of ['pointerdown','pointerup','click','focusin','popstate','hashchange']) {
+        window.addEventListener(type,event=>{
+          const target=describe(event.target);
+          const record=phase=>{
+            trace.push({type,phase,time:performance.now(),target,button:event.button,
+              focused:describe(document.activeElement),hash:location.hash,query:location.search,scrollY,
+              controlsLink:bounds('.viewer-navigation a[href="#labControls"]'),viewer:bounds('.viewblock')});
+            if(trace.length>40)trace.shift();
+          };
+          record('event');
+          if(type==='pointerdown'||type==='popstate'||type==='hashchange')requestAnimationFrame(()=>record('next-frame'));
+        },true);
+      }
+    });
     const canvas=page.locator('#surface canvas');
     const settle=()=>page.evaluate(async()=>{
       await document.fonts.ready;
@@ -258,9 +294,11 @@ async function labNavigation(browser) {
       assert.deepEqual(errors,[]);
     } catch(error) {
       report.error=String(error);failures.push(width+'x'+height+': '+error.message);
+      report.trace=await page.evaluate(()=>window.navigationTrace).catch(()=>[]);
       await page.screenshot({path:prefix+'-failure.png',animations:'disabled'}).catch(()=>{});
     } finally {
       report.url=page.url();report.errors=errors;reports.push(report);
+      if(report.error)report.eventTrace=await page.evaluate(()=>window.__labNavigationTrace||[]).catch(()=>[]);
       await fs.writeFile(directory+'/navigation-measurements.json',JSON.stringify(reports,null,2));
       await page.close();
     }

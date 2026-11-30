@@ -48,10 +48,15 @@ export function setupLabNavigation({reconcileSceneAddress=()=>{}}={}) {
     reveal(hash);
   });
   // Back/forward and pasted fragment links also arrive at the visible target.
-  window.addEventListener('hashchange',()=>{
+  let historyFrame=0;
+  function restoreDestination() {
     reconcileSceneAddress();
-    reveal(location.hash);
-  });
+    cancelAnimationFrame(historyFrame);
+    // Let the browser finish restoring scroll/focus before exposing our target.
+    historyFrame=requestAnimationFrame(()=>reveal(location.hash));
+  }
+  window.addEventListener('popstate',restoreDestination);
+  window.addEventListener('hashchange',restoreDestination);
   const initialHash=location.hash;
   document.fonts.ready.then(()=>{
     measureViewer();

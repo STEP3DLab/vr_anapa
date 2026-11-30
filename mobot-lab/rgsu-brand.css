@@ -235,6 +235,7 @@ header.rgsu-header {
 .mobot-home .intro-links { margin-top: 17px; gap: 10px 18px; }
 .mobot-home .model-entry { min-height: 44px; padding: 11px 16px; font-size: 14px; text-decoration: none; }
 .mobot-home #modelView, .mobot-home #labControls { scroll-margin-block-start: 8px; }
+.mobot-home #modelView { overflow-anchor: none; }
 .mobot-home .viewer-navigation { display: none; }
 @media (max-width: 760px) {
   .mobot-home .viewer-navigation { display: grid; grid-template-columns: 1fr 1fr; flex: none; border-top: 1px solid var(--line); background: #fff; }
