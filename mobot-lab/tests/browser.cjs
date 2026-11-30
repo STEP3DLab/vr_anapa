@@ -126,20 +126,6 @@ async function labNavigation(browser) {
     page.setDefaultTimeout(10000);page.on('pageerror',error=>errors.push(error.message));
     page.on('domcontentloaded',()=>report.loads.push({event:'domcontentloaded',url:page.url()}));
     await page.addInitScript(()=>{
-      window.navigationTrace=[];
-      const record=event=>{
-        const target=event.target instanceof Element?event.target:null;
-        const link=target?.closest('a'),nav=document.querySelector('.viewer-navigation a[href="#labControls"]');
-        const r=nav?.getBoundingClientRect();
-        window.navigationTrace.push({event:event.type,target:target?.id||target?.tagName,
-          href:link?.getAttribute('href'),url:location.href,scroll:scrollY,
-          focus:document.activeElement?.id||document.activeElement?.tagName,
-          controlsLink:r?{top:r.top,bottom:r.bottom}:null});
-        if(window.navigationTrace.length>60)window.navigationTrace.shift();
-      };
-      for(const name of ['pointerdown','pointerup','click','focusin','popstate','hashchange'])window.addEventListener(name,record);
-    });
-    await page.addInitScript(()=>{
       const trace=[];window.__labNavigationTrace=trace;
       const describe=node=>node?{tag:node.tagName||null,id:node.id||null,href:node.closest?.('a')?.getAttribute('href')||null}:null;
       const bounds=selector=>{
@@ -294,7 +280,6 @@ async function labNavigation(browser) {
       assert.deepEqual(errors,[]);
     } catch(error) {
       report.error=String(error);failures.push(width+'x'+height+': '+error.message);
-      report.trace=await page.evaluate(()=>window.navigationTrace).catch(()=>[]);
       await page.screenshot({path:prefix+'-failure.png',animations:'disabled'}).catch(()=>{});
     } finally {
       report.url=page.url();report.errors=errors;reports.push(report);
