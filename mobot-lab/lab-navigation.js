@@ -58,11 +58,19 @@ export function setupLabNavigation({reconcileSceneAddress=()=>{}}={}) {
   window.addEventListener('popstate',restoreDestination);
   window.addEventListener('hashchange',restoreDestination);
   const initialHash=location.hash;
-  document.fonts.ready.then(()=>{
-    measureViewer();
-    if(location.hash===initialHash&&targets.has(initialHash)&&
-       (document.activeElement===document.body||targets.has('#'+document.activeElement?.id))) {
-      reveal(initialHash,{behavior:'instant'});
-    }
-  });
+  if(targets.has(initialHash)) {
+    let interacted=false;
+    const input=new AbortController();
+    for(const type of ['pointerdown','keydown','wheel'])window.addEventListener(type,()=>{interacted=true},{passive:true,signal:input.signal});
+    const shown=document.readyState==='complete'?Promise.resolve():new Promise(resolve=>window.addEventListener('pageshow',resolve,{once:true}));
+    // Reload may restore a previously scrolled position after fonts are ready.
+    // An explicit fragment wins once the page is shown, unless the user moved.
+    Promise.all([document.fonts.ready,shown]).then(()=>requestAnimationFrame(()=>{
+      input.abort();
+      measureViewer();
+      if(!interacted&&location.hash===initialHash&&!document.querySelector('dialog[open]')) {
+        reveal(initialHash,{behavior:'instant'});
+      }
+    }));
+  }
 }

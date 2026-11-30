@@ -177,8 +177,12 @@ async function labNavigation(browser) {
       const result=await target.evaluate(el=>{
         const box=node=>{const r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom}};
         const rect=box(el),hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+        // A part pin is an intentional interactive layer on the model, not an
+        // obstruction by the sticky viewer or another page section.
+        const partPin=el.tagName==='CANVAS'&&document.querySelector('#workbench').dataset.mode==='parts'&&hit?.matches('#markers .pin');
         return {rect,viewer:box(document.querySelector('.viewblock')),viewport:[innerWidth,innerHeight],
-          focused:document.activeElement===el,hit:hit===el||el.contains(hit),
+          focused:document.activeElement===el,hit:hit===el||el.contains(hit)||!!partPin,
+          hitElement:hit?{tag:hit.tagName,id:hit.id,className:hit.getAttribute('class')}:null,
           documentWidth:document.documentElement.scrollWidth,hash:location.hash,scroll:scrollY};
       });
       report.steps.push({label,kind,...result});
