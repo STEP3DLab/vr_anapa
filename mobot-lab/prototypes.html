@@ -17,14 +17,14 @@
 <nav class="toolbar" aria-label="Выбор робота"><a href="?model=1986" data-year="1986">1986 · Ч-ХВ</a><a href="?model=1987" data-year="1987">1987 · Ч-ХВ-2</a></nav>
 <h2 id="modelTitle">Резервные кадры двух моделей</h2>
 <p id="variantDetail">Статичные кадры базовых моделей, не опытных версий.</p>
-<div class="toolbar" id="versionControls" hidden role="group" aria-label="Версия модели"><button id="trial" aria-pressed="true">Опытная</button><button id="jaw" hidden aria-pressed="false">Опытная · кромки схвата</button><button id="cover" hidden aria-pressed="false">Опытная · крышка колеса</button><button id="baseline" aria-pressed="false">Базовая</button></div>
+<div class="toolbar" id="versionControls" hidden role="group" aria-label="Версия модели"><button id="trial" aria-pressed="true">Опытная</button><button id="jaw" hidden aria-pressed="false">Опытная · кромки схвата</button><button id="cover" hidden aria-pressed="false">Опытная · крышка колеса</button><button id="bucket" hidden aria-pressed="false">Опытная · профиль ковша</button><button id="baseline" aria-pressed="false">Базовая</button></div>
 <div class="fallback-grid" id="staticPreviews" aria-label="Кадры базовых моделей">
 <figure><img src="./media/1986-overview.webp" alt="Базовая 3D-модель робота Мобот-Ч-ХВ"><figcaption>1986 · Мобот-Ч-ХВ</figcaption></figure>
 <figure><img src="./media/1987-overview.webp" alt="Базовая 3D-модель робота Мобот-Ч-ХВ-2"><figcaption>1987 · Мобот-Ч-ХВ-2</figcaption></figure>
 </div>
 <div class="surface" id="prototypeScene" aria-label="Интерактивная модель" hidden></div>
 <p id="viewStatus" role="status">Если 3D-просмотрщик не открылся, доступны кадры обеих базовых моделей.</p>
-<div class="views" id="views" hidden role="group" aria-label="Ракурс"><button data-view="iso">Общий</button><button data-view="side">Сбоку</button><button data-view="front">Спереди</button><button data-view="top">Сверху</button><button id="jawView" hidden>Крупно: схват</button><button id="coverView" hidden>Крупно: крышка колеса</button><button id="reset">Сбросить позу</button></div>
+<div class="views" id="views" hidden role="group" aria-label="Ракурс"><button data-view="iso">Общий</button><button data-view="side">Сбоку</button><button data-view="front">Спереди</button><button data-view="top">Сверху</button><button id="jawView" hidden>Крупно: схват</button><button id="coverView" hidden>Крупно: крышка колеса</button><button id="bucketView" hidden>Крупно: ковш</button><button id="reset">Сбросить позу</button></div>
 <fieldset id="motion" hidden><legend>Подвижные узлы</legend>
 <label id="toolLabel" hidden>Комплектация <select id="tool"><option value="gripper">Схват</option><option value="breaker-arm">Молоток на стреле</option><option value="breaker-loader">Молоток на погрузчике</option></select></label>
 <div id="sliders" class="sliders"></div>
@@ -40,6 +40,7 @@
 <p><strong>1986 · v9-lab:</strong> на крышке правого заднего колеса добавлены шесть рельефных точек с <a href="https://storage.arsenal-otechestva.ru/article/2375-chernobylskaya-krysha">рис. 3 статьи А. Ф. Батанова и В. Лосицкого</a>. На остальных кадрах крепёж не различим с такой же ясностью. Форму и высоту выступов восстановили приблизительно; левую крышку, колесо и ходовую не меняли.</p>
 <p><strong>1987 · v24b-lab:</strong> у трёх условных приводов корпус и шток сохраняют собственную длину при движении, а не растягиваются как части одного цилиндра. Оси и внешний габарит приводов не расширены относительно v23. Это исправление анимации модели, не утверждение о конструкции оригинала. <a href="../research/mobot/1987/2026-11-27-actuator-collision-review.md">Протокол проверки</a>.</p>
 <p><strong>1987 · v25-lab:</strong> на внутренних кромках губок схвата добавлены выемки, видимые на <a href="https://vistav2.wixsite.com/chernobl/blank-3">снимке А. В. Кузина, ЦГА Москвы, ОХАД 1-60933</a> и на <a href="https://sktbpr.ru/foto-alb/65">кадре № 2 СКТБ ПР</a>. Профиль, шаг и глубина выемок приблизительные. Ковш и кинематика приводов не менялись. Выберите «Схват» и нажмите «Крупно: схват», чтобы увидеть разницу.</p>
+<p><strong>1987 · v26-lab:</strong> отдельная гипотеза от v23, не продолжение v25. Плоский профиль ковша пересчитан, ось и опоры перенесены. <a href="./parameter-study.html?frame=SKTB2&amp;variant=profile">Расчёт по двум фото</a>. Не подтверждены масштаб, прочность и действительный привод наклона.</p>
 </aside>
 <p id="hint" hidden>Потяните модель, чтобы повернуть; прокрутка меняет масштаб.</p><p id="keyboardHelp" hidden>Можно выбрать готовый ракурс кнопками. Ползунки работают клавишами со стрелками.</p>
 <noscript><p>Для вращения и изменения позы включите JavaScript. Сведения о двух прототипах доступны и без него.</p></noscript>

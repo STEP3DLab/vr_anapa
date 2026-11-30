@@ -53,8 +53,8 @@ test('record candidate contact/ground diagnostics on the same teaching poses as 
   const base=makeMobot(T,'mobile'),trial=makeMobotV26Lab(T),summary={samples:0,baseline:{},candidate:{},changed:[],minClearance:{baseline:Infinity,candidate:Infinity}};
   for(const tool of ['gripper','breaker-arm','breaker-loader']){
     base.mechanisms.setWorkTool(tool);trial.mechanisms.setWorkTool(tool);
-    for(const cycle of cyclesFor(1987,tool))for(let i=0;i<=30;i++){
-      const {pose}=sampleCycle(cycle,i/30);const statuses=[];
+    for(const cycle of cyclesFor(1987,tool))for(let i=0;i<=120;i++){
+      const {pose}=sampleCycle(cycle,i/120);const statuses=[];
       for(const [label,model] of [['baseline',base],['candidate',trial]]){
         model.mechanisms.setPose(pose);const {report,messages}=assessPose(model,tool);
         assert.notEqual(report.status,'unavailable');assert.notEqual(report.status,'broad-only');
@@ -64,9 +64,12 @@ test('record candidate contact/ground diagnostics on the same teaching poses as 
         statuses.push({status:report.status,messages});
       }
       summary.samples++;
-      if(statuses[0].status!==statuses[1].status)summary.changed.push({tool,cycle:cycle.id,t:i/30,pose,baseline:statuses[0].status,candidate:statuses[1].status,messages:statuses[1].messages});
+      if(statuses[0].status!==statuses[1].status)summary.changed.push({tool,cycle:cycle.id,t:i/120,pose,baseline:statuses[0].status,candidate:statuses[1].status,messages:statuses[1].messages});
     }
   }
   console.log('V26_CANDIDATE_DIAGNOSTICS '+JSON.stringify(summary));
-  assert.equal(summary.samples,124);
+  assert.equal(summary.samples,484);
+  assert.equal(summary.candidate['clear-in-checked-scope'],484,JSON.stringify(summary));
+  assert.deepEqual(summary.changed,[]);
+  assert(summary.minClearance.candidate>0);
 });

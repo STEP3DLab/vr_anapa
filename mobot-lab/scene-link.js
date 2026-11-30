@@ -40,7 +40,7 @@ export function readScene(params, def, photos, parts) {
   if(camera&&center&&span>=.03&&span<=50){camera.center=center;camera.span=span;}
   const requestedVersion=params.get('version');
   const year=Number(params.get('model'))||(def.joints.some(([key])=>key==='grab')?1986:1987);
-  const version=requestedVersion==='trial'||(requestedVersion==='cover'&&year===1986)||(requestedVersion==='jaw'&&year===1987)?requestedVersion:'baseline';
+  const version=requestedVersion==='trial'||(requestedVersion==='cover'&&year===1986)||(['jaw','bucket'].includes(requestedVersion)&&year===1987)?requestedVersion:'baseline';
   const rawExplosion=params.get('explode');
   const explosion=mode==='parts'&&rawExplosion&&/^-?\d+(\.\d+)?$/.test(rawExplosion)?Math.max(0,Math.min(100,Math.round(Number(rawExplosion)))):0;
   const photoOverlay=mode==='photo'&&params.get('overlay')==='1'?normalizePhotoOverlay({
@@ -67,7 +67,7 @@ export function orientComparisonCamera(state, fromSide, toSide) {
 export function sceneURL(base, {year,def,version='baseline',mode,photo,part,pose,tool,camera,marks,isolated,explosion=0,dual,contact=false,photoOverlay=null}) {
   const url = new URL(base); url.search = ''; url.hash = '';
   const p = url.searchParams; p.set('model',year);
-  if(version==='trial'||(version==='jaw'&&year===1987)||(version==='cover'&&year===1986))p.set('version',version);
+  if(version==='trial'||(['jaw','bucket'].includes(version)&&year===1987)||(version==='cover'&&year===1986))p.set('version',version);
   if (dual === true) p.set('compare','1');
   if (contact===true&&year===1987&&mode==='drive'&&!dual) p.set('contact','loader');
   if (mode !== 'drive') p.set('mode',mode);
