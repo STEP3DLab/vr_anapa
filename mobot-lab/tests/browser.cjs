@@ -1205,11 +1205,11 @@ async function parameterStudy(browser){
     try{
       await page.goto(base+'parameter-study.html?frame=fig9&variant=shift');
       await page.waitForFunction(()=>document.querySelector('#metrics').rows.length===2);
-      assert.match(await page.locator('#parameters').innerText(),/0,18/);
+      assert.match(await page.locator('#parameters').innerText(),/0,180/);
       assert.equal(await page.locator('#diagram image').count(),1);
       await page.locator('#variant').selectOption('length');
       await page.locator('#length').selectOption('3');
-      assert.match(await page.locator('#parameters').innerText(),/0,10/);
+      assert.match(await page.locator('#parameters').innerText(),/0,105/);
       await page.locator('#frame').selectOption('SKTB2');
       await page.locator('#variant').selectOption('robust');
       assert.equal(await page.locator('#metrics tr').count(),4);
@@ -1225,6 +1225,18 @@ async function parameterStudy(browser){
       assert.equal(await page.locator('#showBase').isChecked(),false);
       assert.equal(await page.locator('#zoom').isChecked(),false);
       assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      if(width===320){
+        await page.goto(base);await page.locator('#offline').click();
+        await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('сохранены'));
+        await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+        await page.context().setOffline(true);
+        try{
+          const response=await page.goto(base+'parameter-study.html?frame=SKTB4&variant=robust');
+          assert(response.fromServiceWorker());
+          await page.waitForFunction(()=>document.querySelector('#metrics').rows.length===4);
+          assert.equal(await page.locator('#frame').inputValue(),'SKTB4');
+        }finally{await page.context().setOffline(false)}
+      }
       assert.deepEqual(errors,[]);
     }finally{await page.close()}
   }
