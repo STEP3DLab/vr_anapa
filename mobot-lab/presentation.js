@@ -123,9 +123,9 @@ export function setupLinkSharing(link,{canvas,input,copy,status}) {
   input.value=link;
   if(canvas)putQR(link,canvas);
   let attempt=0;
-  copy.onclick=async()=>{
+  copy.onclick=async function shareLink(){
     const id=++attempt;
-    const current=()=>dialog.open&&copy.isConnected&&id===attempt;
+    const current=()=>dialog.open&&copy.isConnected&&copy.onclick===shareLink&&id===attempt;
     try {
       await navigator.clipboard.writeText(link);
       if(current())status.textContent='Ссылка скопирована.';

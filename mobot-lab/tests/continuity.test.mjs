@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {machines, demonstrations} from '../catalog.js';
 import {evidence} from '../evidence.js';
 import {inspections} from '../inspection.js';
-import {readScene, sceneURL} from '../scene-link.js';
+import {readScene, sceneURL, normalizePhotoOverlay} from '../scene-link.js';
 
 const base='https://example.test/mobot-lab/';
 function read(url,year) {
@@ -100,4 +100,79 @@ test('A loader inspection link retains its underlying 1987 pose and camera, with
     assert.equal(read(base+'?model='+year+'&mode='+mode+'&contact=loader',year).contact,false);
   }
   assert.equal(sceneURL(base+'?contact=loader',state),ordinary,'An ordinary scene cannot inherit an inspection request');
+});
+
+test('Archival overlay controls normalize bounded opacity, a zero-based landmark and explicit layer choices',()=>{
+  const defaults={opacity:55,point:null,layer:'blend',marks:false};
+  for(const value of [undefined,null,{}, {opacity:NaN,point:'0',layer:'unknown',marks:'true'},
+    {opacity:Infinity,point:4,layer:'MODEL',marks:1}, {opacity:'75',point:-1}]) {
+    assert.deepEqual(normalizePhotoOverlay(value),defaults);
+  }
+  for(const [opacity,expected] of [[-20,0],[0,0],[23.6,24],[100,100],[150,100]]) {
+    const input={opacity,point:0,layer:'photo',marks:true};
+    assert.deepEqual(normalizePhotoOverlay(input),{opacity:expected,point:0,layer:'photo',marks:true});
+    assert.equal(input.opacity,opacity,'Normalizing a link cannot mutate its caller state');
+  }
+  assert.deepEqual(normalizePhotoOverlay({opacity:42,point:3,layer:'model',marks:false}),
+    {opacity:42,point:3,layer:'model',marks:false});
+  assert.equal(normalizePhotoOverlay({point:1.5}).point,null);
+});
+
+test('An overlay share link preserves the underlying photo scene and cannot leak into another mode or comparison',()=>{
+  const keys=['overlay','mix','point','layer','points'];
+  const dirty=base+'?overlay=1&mix=87&point=2&layer=model&points=1#archive';
+  for(const year of [1986,1987]) {
+    const state={...scene(year,'photo'),photo:evidence[year].photos[year===1986?1:2]};
+    state.camera={...state.camera,center:[.326,-.115,1.235],span:2.75};
+    const ordinary=sceneURL(base,state);
+    for(const layer of ['photo','blend','model']) {
+      const photoOverlay={opacity:37,point:0,layer,marks:true};
+      const shared=new URL(sceneURL(dirty,{...state,photoOverlay}));
+      assert.equal(shared.searchParams.get('overlay'),'1');
+      assert.equal(shared.searchParams.get('mix'),'37');
+      assert.equal(shared.searchParams.get('point'),'0');
+      assert.equal(shared.searchParams.get('layer'),layer==='blend'?null:layer);
+      assert.equal(shared.searchParams.get('points'),'1');
+      assert.deepEqual(read(shared,year),{...read(ordinary,year),photoOverlay});
+      for(const key of keys)shared.searchParams.delete(key);
+      assert.equal(shared.href,ordinary,'Overlay controls cannot change the main camera, pose, tool, photo or marks');
+    }
+    const minimal=new URL(sceneURL(dirty,{...state,photoOverlay:{}}));
+    assert.equal(minimal.searchParams.get('overlay'),'1');
+    for(const key of keys.slice(1))assert.equal(minimal.searchParams.has(key),false,key);
+    assert.equal(sceneURL(dirty,state),ordinary,'Closing the overlay discards all previous overlay flags');
+    for(const [mode,dual] of [['drive',false],['parts',false],['photo',true]]) {
+      const linked=new URL(sceneURL(dirty,{...state,mode,dual,photoOverlay:{opacity:100,point:2,layer:'model',marks:true}}));
+      for(const key of keys)assert.equal(linked.searchParams.has(key),false,mode+' '+key);
+      assert.equal(read(linked,year).photoOverlay,null);
+    }
+    const clamped=read(sceneURL(base,{...state,photoOverlay:{opacity:150.5,point:4,layer:'unknown',marks:'1'}}),year);
+    assert.deepEqual(clamped.photoOverlay,{opacity:100,point:null,layer:'blend',marks:false});
+  }
+});
+
+test('Only an exact photo overlay entry flag activates safely parsed control parameters',()=>{
+  const photo=base+'?model=1986&mode=photo&photo=1986-fig9';
+  const defaults={opacity:55,point:null,layer:'blend',marks:false};
+  for(const value of [null,'','0','false','true','2','01','-1']) {
+    const url=new URL(photo);if(value!==null)url.searchParams.set('overlay',value);
+    assert.equal(read(url,1986).photoOverlay,null,'overlay='+String(value));
+  }
+  for(const mode of ['drive','parts','unknown']) {
+    assert.equal(read(base+'?mode='+mode+'&overlay=1&mix=75&point=0&points=1',1986).photoOverlay,null,mode);
+  }
+  assert.deepEqual(read(photo+'&overlay=1',1986).photoOverlay,defaults);
+  for(const value of ['','NaN','Infinity','0x10','1e2','.5','75px']) {
+    assert.equal(read(photo+'&overlay=1&mix='+value,1986).photoOverlay.opacity,55,'mix='+value);
+  }
+  for(const [value,expected] of [['-9',0],['0',0],['37.6',38],['100',100],['999',100]]) {
+    assert.equal(read(photo+'&overlay=1&mix='+value,1986).photoOverlay.opacity,expected,'mix='+value);
+  }
+  for(const value of ['','-1','4','00','1.0','NaN']) {
+    assert.equal(read(photo+'&overlay=1&point='+value,1986).photoOverlay.point,null,'point='+value);
+  }
+  const restored=read(photo+'&overlay=1&point=3&layer=model&points=1',1986);
+  assert.deepEqual(restored.photoOverlay,{opacity:55,point:3,layer:'model',marks:true});
+  assert.equal(restored.marks,false,'Overlay points are independent of the main archival marks');
+  assert.deepEqual(read(photo+'&overlay=1&layer=unknown&points=true&marks=1',1986).photoOverlay,defaults);
 });

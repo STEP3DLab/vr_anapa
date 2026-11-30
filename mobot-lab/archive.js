@@ -2,6 +2,7 @@ import {icon} from './icons.js';
 import {evidence} from './evidence.js';
 import {registrations,landmarkDifferences} from './registrations.js';
 import {photoKey} from './scene-link.js';
+import {photoProjections} from './photo-projection.js';
 
 export const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const h = escapeHTML;
@@ -38,7 +39,7 @@ function measurements(overlay) {
     '</tbody></table></details>';
 }
 
-export function createArchive({openModal, closeModal, compare}) {
+export function createArchive({openModal, closeModal, compare, overlay}) {
   let filter = 'all', expanded = false, gallery = null;
   const dialog = $('dialog'), announcement = $('galleryAnnouncement');
   const archive = Object.entries(evidence);
@@ -102,11 +103,13 @@ export function createArchive({openModal, closeModal, compare}) {
       '<button class="photo-zoom" id="photoEnlarge" aria-label="Увеличить архивный снимок">'+photoImage(photo,marks,false)+'<span>'+icon('expand')+'</span></button>'+
       (reg?.overlay?'<label class="overlay-toggle"><input id="overlayToggle" type="checkbox"'+(marks?' checked':'')+'>Разметка на снимке</label>':'')+
       (marks&&reg?.overlay?legend:'')+'<p class="match-note">'+h(reg?.note || photo.note)+'</p>'+
+      (live&&overlay&&photoProjections[photoKey(photo)]?'<button class="modal-action projection-open" id="openPhotoOverlay">Наложить 3D на фото</button>':'')+
       '<div class="match-actions"><button class="secondary" id="restorePhoto"'+(live&&reg?'':' disabled')+'>'+icon('reset')+'Вернуть позу по снимку</button>'+external(photo.source,'Источник')+'</div>';
     $('photoSelect').onchange=e=>select(Number(e.target.value));
     $('photoEnlarge').onclick=()=>openPhoto(year,index,marks);
     if ($('overlayToggle')) $('overlayToggle').onchange=e=>toggle(e.target.checked);
     $('restorePhoto').onclick=()=>restore();
+    if($('openPhotoOverlay'))$('openPhotoOverlay').onclick=()=>overlay();
   }
   renderCards();
   return {renderComparison,openPhoto};

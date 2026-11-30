@@ -1,6 +1,12 @@
 const views = ['iso','side','front','top'];
 export const tools = ['gripper','breaker-arm','breaker-loader'];
 
+export function normalizePhotoOverlay(value={}) {
+  return {opacity:Number.isFinite(value?.opacity)?Math.max(0,Math.min(100,Math.round(value.opacity))):55,
+    point:Number.isInteger(value?.point)&&value.point>=0&&value.point<=3?value.point:null,
+    layer:['photo','blend','model'].includes(value?.layer)?value.layer:'blend',marks:value?.marks===true};
+}
+
 export function photoKey(photo) {
   return photo.file.split('/').at(-1).replace(/\.webp$/, '');
 }
@@ -37,7 +43,12 @@ export function readScene(params, def, photos, parts) {
   const version=requestedVersion==='trial'||(requestedVersion==='cover'&&year===1986)||(requestedVersion==='jaw'&&year===1987)?requestedVersion:'baseline';
   const rawExplosion=params.get('explode');
   const explosion=mode==='parts'&&rawExplosion&&/^-?\d+(\.\d+)?$/.test(rawExplosion)?Math.max(0,Math.min(100,Math.round(Number(rawExplosion)))):0;
-  return {explosion,version,dual:params.get('compare')==='1'||params.get('dual')==='1',contact:year===1987&&mode==='drive'&&params.get('contact')==='loader',mode,photo,part,pose,tool:tools.includes(params.get('tool')) ? params.get('tool') : 'gripper',camera,marks:params.get('marks')==='1',isolated:mode==='parts'&&params.get('isolate')==='1'};
+  const photoOverlay=mode==='photo'&&params.get('overlay')==='1'?normalizePhotoOverlay({
+    opacity:/^-?\d+(\.\d+)?$/.test(params.get('mix')||'')?Number(params.get('mix')):undefined,
+    point:/^[0-3]$/.test(params.get('point')||'')?Number(params.get('point')):null,
+    layer:params.get('layer'),marks:params.get('points')==='1'
+  }):null;
+  return {explosion,version,photoOverlay,dual:params.get('compare')==='1'||params.get('dual')==='1',contact:year===1987&&mode==='drive'&&params.get('contact')==='loader',mode,photo,part,pose,tool:tools.includes(params.get('tool')) ? params.get('tool') : 'gripper',camera,marks:params.get('marks')==='1',isolated:mode==='parts'&&params.get('isolate')==='1'};
 }
 
 // A direct comparison opens the two accepted models in their initial poses.
@@ -53,7 +64,7 @@ export function orientComparisonCamera(state, fromSide, toSide) {
   return {direction:rotate(state.direction),up:rotate(state.up),zoom:state.zoom};
 }
 
-export function sceneURL(base, {year,def,version='baseline',mode,photo,part,pose,tool,camera,marks,isolated,explosion=0,dual,contact=false}) {
+export function sceneURL(base, {year,def,version='baseline',mode,photo,part,pose,tool,camera,marks,isolated,explosion=0,dual,contact=false,photoOverlay=null}) {
   const url = new URL(base); url.search = ''; url.hash = '';
   const p = url.searchParams; p.set('model',year);
   if(version==='trial'||(version==='jaw'&&year===1987)||(version==='cover'&&year===1986))p.set('version',version);
@@ -61,6 +72,13 @@ export function sceneURL(base, {year,def,version='baseline',mode,photo,part,pose
   if (contact===true&&year===1987&&mode==='drive'&&!dual) p.set('contact','loader');
   if (mode !== 'drive') p.set('mode',mode);
   if (mode === 'photo') { p.set('photo',photoKey(photo)); if (marks) p.set('marks','1'); }
+  if (mode==='photo'&&photoOverlay&&!dual) {
+    const state=normalizePhotoOverlay(photoOverlay);p.set('overlay','1');
+    if(state.opacity!==55)p.set('mix',String(state.opacity));
+    if(state.point!==null)p.set('point',String(state.point));
+    if(state.layer!=='blend')p.set('layer',state.layer);
+    if(state.marks)p.set('points','1');
+  }
   if (mode === 'parts') p.set('part',part);
   if (mode === 'parts' && isolated) p.set('isolate','1');
   if(mode==='parts'&&Number.isFinite(explosion)&&explosion>0)p.set('explode',String(Math.min(100,Math.round(explosion))));
