@@ -822,6 +822,161 @@ async function loaderContactNotice(browser) {
   }
 }
 
+async function archivalPhotoOverlay(browser) {
+  const cases=[{width:390,software:false,year:1986,photo:'1986-fig9',source:[864,1170]},
+    {width:320,software:true,year:1987,photo:'1987-snow-side',source:[1000,716]}];
+  for(const {width,software,year,photo,source} of cases) {
+    const page=await browser.newPage({viewport:{width,height:844},hasTouch:true,reducedMotion:'reduce'});
+    const errors=[];page.on('pageerror',error=>errors.push(error.message));
+    try {
+      if(software)await page.addInitScript(()=>{
+        const original=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl2'?null:original.call(this,type,...args)};
+      });
+      const dialog=page.locator('#dialog'),opener=page.locator('#openPhotoOverlay');
+      const ready=()=>page.waitForFunction(()=>{
+        const image=document.querySelector('#projectionPhoto'),canvas=document.querySelector('#projectionModel canvas');
+        return image?.complete&&image.naturalWidth>0&&canvas?.width>0&&document.querySelector('#projectionStatus')?.textContent==='';
+      });
+      const entry=software?'overlay=1&mix=151&point=3&layer=unknown&points=true':'overlay=0&mix=23&point=0&layer=model&points=1';
+      await page.goto(base+'?model='+year+'&mode=photo&photo='+photo+'&marks=1&view=side&z=1.25&'+entry);
+      await page.locator('#poster').waitFor({state:'hidden'});
+      if(software) {
+        await page.locator('#dialog.projection-dialog').waitFor({state:'visible'});await ready();
+        assert.equal(await page.locator('#projectionOpacity').inputValue(),'100');
+        assert.equal(await page.locator('#projectionPoint').inputValue(),'all','A fourth landmark cannot be selected in a three-landmark photo');
+        assert.equal(await page.locator('[data-projection-layer="blend"]').getAttribute('aria-pressed'),'true');
+        assert.equal(await page.locator('#projectionPoints').isChecked(),false);
+        await dialog.press('Escape');await dialog.waitFor({state:'hidden'});
+      } else assert.equal(await dialog.isVisible(),false,'Only overlay=1 may open the projection dialog');
+      await page.locator('#in').click();
+      await page.waitForFunction(()=>{
+        const p=new URL(location.href).searchParams;
+        return !p.has('overlay')&&p.get('view')==='side'&&Number(p.get('z'))===1.525&&p.has('center')&&p.has('span');
+      });
+      const underlying=()=>{
+        const p=new URL(page.url()).searchParams;
+        for(const key of ['overlay','mix','point','layer','points'])p.delete(key);
+        return [...p].sort(([a],[b])=>a.localeCompare(b));
+      };
+      const joints=()=>page.locator('#joints input,#moreJoints input').evaluateAll(inputs=>inputs.map(el=>[el.id,el.value]));
+      const originalURL=underlying(),originalJoints=await joints(),originalScene=await page.locator('#sceneId').innerText();
+      assert.match(originalScene,new RegExp(year===1986?'v7$':'v23$'));
+      assert.equal(await page.locator('#versionSelect').inputValue(),'baseline');
+      await opener.click();await page.locator('#dialog.projection-dialog').waitFor({state:'visible'});await ready();
+      const opacity=page.locator('#projectionOpacity'),point=page.locator('#projectionPoint'),marks=page.locator('#projectionMarks');
+      const canvas=page.locator('#projectionModel canvas');
+      assert.equal(await opacity.inputValue(),'55');assert.equal(await point.inputValue(),'all');
+      assert.equal(await marks.getAttribute('hidden'),'');
+      assert.equal(await page.locator('#projectionModel').evaluate(el=>el.classList.contains('software')),software);
+      const pixels=()=>canvas.evaluate(el=>{
+        const data=el.getContext('2d').getImageData(0,0,el.width,el.height).data;
+        let painted=0,transparent=0,hash=2166136261;
+        for(let i=0;i<data.length;i+=4){
+          if(data[i+3])painted++;else transparent++;
+          for(let c=0;c<4;c++)hash=Math.imul(hash^data[i+c],16777619);
+        }
+        return {painted,transparent,hash:hash>>>0};
+      });
+      const originalPixels=software?await pixels():null;
+      if(software){assert(originalPixels.painted>100,'The CPU overlay must render model geometry');assert(originalPixels.transparent>100,'The photo must remain visible through the transparent canvas background');}
+      const geometry=async()=>{
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        return page.evaluate(()=>{
+          const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}};
+          const canvas=document.querySelector('#projectionModel canvas');
+          return {plane:rect('#projectionPlane'),photo:rect('#projectionPhoto'),model:rect('#projectionModel canvas'),
+            marks:rect('#projectionMarks'),clip:rect('#projectionClip'),stage:rect('#projectionStage'),buffer:[canvas.width,canvas.height],
+            overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1||document.querySelector('#dialog').scrollWidth>document.querySelector('#dialog').clientWidth+1};
+        });
+      };
+      const aligned=state=>{
+        for(const name of ['photo','model','marks'])for(const dimension of ['x','y','width','height']) {
+          assert(Math.abs(state[name][dimension]-state.plane[dimension])<.1,name+' '+dimension+' must follow the common image plane');
+        }
+        assert(Math.abs(state.plane.width/state.plane.height-source[0]/source[1])<.001,'All layers must retain the measured source aspect ratio');
+        assert(state.clip.width<=state.stage.width+1&&state.clip.height<=state.stage.height+1);
+        assert.equal(state.overflow,false,'Photo controls and cropped layers cannot overflow the narrow viewport');
+      };
+      const full=await geometry();
+      await point.selectOption('0');
+      assert.equal(await page.locator('#projectionPoints').isChecked(),true);
+      assert.equal(await marks.getAttribute('hidden'),null);
+      assert.equal(await page.locator('#projectionDetailTitle').innerText(),await point.locator('option[value="0"]').innerText());
+      assert.match(await page.locator('#projectionDistance').innerText(),/px/);
+      await opacity.focus();await page.keyboard.press('ArrowRight');
+      assert.equal(await opacity.inputValue(),'56');
+      assert.equal(await page.locator('#projectionModel').evaluate(el=>el.style.opacity),'0.56');
+      await page.locator('[data-projection-layer="photo"]').click();
+      assert.equal(await page.locator('#projectionModel').evaluate(el=>el.style.opacity),'0');
+      assert.equal(await opacity.isDisabled(),true);assert.equal(await marks.getAttribute('hidden'),'');
+      await page.locator('[data-projection-layer="model"]').click();
+      assert.equal(await page.locator('#projectionPhoto').evaluate(el=>el.style.visibility),'hidden');
+      assert.equal(await page.locator('#projectionModel').evaluate(el=>el.style.opacity),'1');
+      await point.selectOption('0');
+      assert.equal(await page.locator('[data-projection-layer="blend"]').getAttribute('aria-pressed'),'true','Selecting an orientation landmark restores the combined layers');
+      assert.equal(await page.locator('#projectionPhoto').evaluate(el=>el.style.visibility),'visible');
+      const cropped=await geometry();aligned(cropped);
+      assert(cropped.plane.width>full.plane.width*1.5,'A landmark selection must visibly magnify the common plane');
+      assert(cropped.plane.width>cropped.clip.width||cropped.plane.height>cropped.clip.height);
+      await page.setViewportSize({width:software?360:350,height:760});
+      const resized=await geometry();aligned(resized);
+      assert.notEqual(resized.stage.width,cropped.stage.width);assert.deepEqual(resized.buffer,full.buffer);
+      await page.setViewportSize({width,height:844});aligned(await geometry());
+      if(software)assert.deepEqual(await pixels(),originalPixels,'Crop, opacity and viewport changes must not refit or rerender the fixed archival camera');
+      await page.locator('[data-projection-layer="model"]').click();
+      const shared=new URL(await page.locator('#projectionURL').inputValue());
+      assert.equal(shared.pathname,'/vr_anapa/mobot-lab/');
+      for(const [key,value] of Object.entries({overlay:'1',mix:'56',point:'0',layer:'model',points:'1',marks:'1',photo}))assert.equal(shared.searchParams.get(key),value,key);
+      await page.waitForFunction(()=>new URL(location.href).searchParams.get('layer')==='model');
+      assert.deepEqual(underlying(),originalURL);assert.deepEqual(await joints(),originalJoints);
+      await dialog.press('Escape');await dialog.waitFor({state:'hidden'});
+      assert(await opener.evaluate(el=>el===document.activeElement),'Escape returns focus to the photo-overlay trigger');
+      await page.waitForFunction(()=>!new URL(location.href).searchParams.has('overlay'));
+      assert.deepEqual(underlying(),originalURL,'Overlay controls preserve the main photo, pose, camera and accepted revision');
+      assert.equal(await page.locator('#sceneId').innerText(),originalScene);
+      assert.equal(await page.locator('#versionSelect').inputValue(),'baseline');
+
+      const local=new URL(base);local.search=shared.search;
+      const restored=async()=>{
+        await page.locator('#dialog.projection-dialog').waitFor({state:'visible'});await ready();
+        assert.equal(await point.inputValue(),'0');assert.equal(await opacity.inputValue(),'56');
+        assert.equal(await page.locator('[data-projection-layer="model"]').getAttribute('aria-pressed'),'true');
+        assert.equal(await page.locator('#projectionPoints').isChecked(),true);
+        assert.equal(await marks.getAttribute('hidden'),'');
+        assert.equal(await page.locator('#projectionURL').inputValue(),shared.href);
+      };
+      await page.goto(local.href);await restored();
+      await page.locator('[data-projection-layer="blend"]').click();await page.locator('#projectionFull').click();
+      assert.equal(await point.inputValue(),'all');assert.equal(await opacity.inputValue(),'56');
+      assert.equal(new URL(await page.locator('#projectionURL').inputValue()).searchParams.has('point'),false);
+      const reset=await geometry();aligned(reset);
+      assert(Math.abs(reset.plane.width-reset.clip.width)<.1&&Math.abs(reset.plane.height-reset.clip.height)<.1,'Full view restores the entire shared image plane');
+      await page.locator('#projectionPoints').uncheck();assert.equal(await marks.getAttribute('hidden'),'');
+      assert.equal(new URL(await page.locator('#projectionURL').inputValue()).searchParams.has('points'),false);
+      assert.equal(new URL(await page.locator('#projectionURL').inputValue()).searchParams.get('marks'),'1');
+      await dialog.press('Escape');await dialog.waitFor({state:'hidden'});
+      if(software) {
+        await page.locator('#offline').click();
+        await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('сохранены')&&!!navigator.serviceWorker.controller);
+        await page.context().setOffline(true);
+        const offline=await page.goto(local.href);assert(offline.fromServiceWorker());await restored();
+        const cachedPixels=await pixels();assert(cachedPixels.painted>100&&cachedPixels.transparent>100);
+        await page.context().setOffline(false);await dialog.press('Escape');await dialog.waitFor({state:'hidden'});
+        await page.goto(base+'?model=1987&mode=photo&photo=1987-front&overlay=1');
+        await page.locator('#poster').waitFor({state:'hidden'});
+        await page.waitForFunction(()=>!new URL(location.href).searchParams.has('overlay'));
+        assert.equal(await dialog.isVisible(),false);assert.equal(await opener.count(),0,'A local tool alignment cannot offer a whole-machine overlay');
+        await page.locator('#photoSelect').selectOption('3');assert.equal(await opener.count(),0,'The breaker photo has no whole-machine registration');
+      }
+      await page.locator('#photoSelect').selectOption('0');await opener.waitFor({state:'visible'});
+      assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      assert.deepEqual(errors,[]);
+      console.log(width+'px '+(software?'CPU + offline':'WebGL2')+': archival overlay, fixed transparent projection, shared crop/layers, responsive alignment, scene continuity and entry guards passed');
+    } finally {await page.context().setOffline(false);await page.close()}
+  }
+}
+
 async function staticRobots(browser) {
   for(const width of [320,1440]) {
     const context=await browser.newContext({javaScriptEnabled:false,viewport:{width,height:760}});
@@ -1050,6 +1205,7 @@ async function explodedInspection(browser) {
     await integratedVersionsAndCycles(browser);
     await directComparison(browser);
     await loaderContactNotice(browser);
+    await archivalPhotoOverlay(browser);
     await exercise(browser,1440,960,false);
     await exercise(browser,390,844,false);
     await exercise(browser,360,800,true);

@@ -1,10 +1,11 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-11-30.23-contact-inspection';
+const cacheName=prefix+'2026-11-30.24-photo-projection';
 const files=[
   'index.html','geometry-audit.html','prototypes.html','prototypes.js','style.css','app.js','catalog.js','evidence.js','inspection.js','registrations.js',
   'operations.html','operations.css','operations.js','operations-scene.js',
   'photo-observations.html','photo-observations.css','photo-observations.js',
+  'photo-overlay.js','photo-overlay-renderer.js','photo-projection.js','photo-projection-notes.js',
   'scene-link.js','archive.js','presentation.js','viewer.js','xr.js','icons.js','mark.svg',
   'dual.js','isolation.js','explosion.js','research.js','research-ui.js','pose-check.js','loader-contact.js','contact-inspection.js','contact-scene.js','variants.js','cycles.js','export-model.js','engine/contact.js',
   'engine/exporters/GLTFExporter.js','engine/THREE-LICENSE.txt',

@@ -178,6 +178,52 @@ dialog{width:min(760px,calc(100% - 24px));max-height:90dvh;padding:20px 23px;bor
 .graphics-status{margin:0;padding:6px 10px;border-top:1px solid var(--line);color:var(--sub);font-size:12px;line-height:1.4}
 .graphics-status:empty{padding:0;border:0}
 
+.projection-open{width:100%;min-height:42px;margin:6px 0 12px;font-size:14px}
+dialog.projection-dialog{width:min(1120px,calc(100% - 24px))}
+.projection-dialog .projection-caption{font-size:16px;line-height:1.5;color:var(--sub);margin-top:-3px}
+.projection-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:18px}
+.projection-visual,.projection-controls{min-width:0}
+.projection-stage{width:100%;height:clamp(330px,53dvh,550px);position:relative;overflow:hidden;background:#24332b;border:1px solid #526657;border-radius:8px}
+.projection-clip,.projection-plane{position:absolute;overflow:hidden}
+.projection-clip{background:#dce3df}
+.projection-plane>img,.projection-plane>#projectionModel,.projection-marks-svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.projection-plane>img{object-fit:fill}
+.projection-marks-svg{pointer-events:none;overflow:visible}
+.projection-marks-svg[hidden]{display:none}
+.projection-gap{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:5 4;filter:drop-shadow(0 0 1px #000)}
+.projection-picked{fill:#ffcf66;stroke:#32240e;stroke-width:2}
+.projection-cross{fill:none;stroke:#083b50;stroke-width:4;filter:drop-shadow(0 0 1px #fff)}
+.projection-view-label{position:absolute;left:10px;top:10px;background:#15251fe8;color:#fff;padding:5px 8px;border-radius:4px;font-size:13px;line-height:1.4;pointer-events:none}
+.projection-dialog .projection-key{display:flex;flex-wrap:wrap;gap:5px 16px;font-size:13px;line-height:1.45;margin:10px 0;color:var(--sub)}
+.projection-blue{display:inline-block;width:12px;height:12px;margin-right:6px;border:1px solid #226175;border-radius:2px;background:#69d9f2;vertical-align:-1px}
+.projection-layers{display:flex;gap:5px;margin-bottom:20px}
+.projection-layers button{flex:1 1 auto;min-width:0;min-height:40px;padding:6px;border:1px solid var(--line);border-radius:5px;font-size:14px;background:#f4f6ef}
+.projection-layers button[aria-pressed=true]{background:#304d37;color:white;border-color:#304d37}
+.projection-range-label{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:650}
+#projectionOpacity{width:100%;height:30px;margin:7px 0 18px;accent-color:#355c37}
+.projection-controls .select-title{font-size:14px}.projection-controls select{font-size:14px;min-height:42px;white-space:normal}
+#projectionFull{width:100%;min-height:40px;margin:9px 0 14px;font-size:14px}
+.projection-marks{display:flex;align-items:center;gap:7px;font-size:14px;min-height:32px}
+.projection-marks input{width:17px;height:17px;accent-color:#355c37}
+.projection-dialog .projection-point-key{font-size:13px;line-height:1.45;color:var(--sub)}
+.projection-detail{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.projection-detail h3{margin:0 0 7px;font-size:18px;line-height:1.35}
+.projection-role{display:inline-block;font-size:12px;line-height:1.4;padding:4px 7px;border-radius:4px;background:#e8eee1;color:#355039}
+.projection-dialog .projection-detail p{font-size:15px;line-height:1.5;margin:10px 0}
+#projectionDistance{font-variant-numeric:tabular-nums;color:#3b583d}
+.projection-evidence{border-left:3px solid #8da57c;padding:1px 15px;margin-top:20px;background:#eef2e8}
+.projection-dialog .projection-evidence p{font-size:14px;line-height:1.55;margin:10px 0}
+.projection-details{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+.projection-details summary{font-size:15px;font-weight:650;min-height:30px;cursor:pointer}
+.projection-sources{display:flex;flex-wrap:wrap;gap:10px 18px;margin:12px 0;font-size:14px;line-height:1.5}
+.projection-sources a{overflow-wrap:anywhere;text-underline-offset:3px}
+#projectionStatus{font-size:14px;line-height:1.45}#projectionStatus:empty{display:none}
+@media(max-width:760px){
+  .projection-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+  .projection-stage{height:auto;min-height:220px;max-height:48dvh;aspect-ratio:var(--projection-aspect,1)}
+  .projection-layers{margin-bottom:15px}
+}
+
 /* A separate diagnostic snapshot keeps the accepted exhibit and its camera intact. */
 .contact-open{width:100%;min-height:40px;margin:0 0 12px;font-size:14px}
 .contact-example{min-height:40px;margin-top:3px;font-size:14px}

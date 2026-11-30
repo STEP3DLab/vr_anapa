@@ -5,7 +5,7 @@ import {inspections} from './inspection.js';
 import {registrations} from './registrations.js';
 import {evidence} from './evidence.js';
 import {createViewer} from './viewer.js';
-import {photoKey,readScene,sceneURL,comparisonURL,tools as workTools} from './scene-link.js';
+import {photoKey,readScene,sceneURL,comparisonURL,normalizePhotoOverlay,tools as workTools} from './scene-link.js';
 import {createArchive,escapeHTML as h} from './archive.js';
 import {openModal,closeModal,setupPresentation,onModalCleanup} from './presentation.js';
 import {createIsolation} from './isolation.js';
@@ -17,6 +17,7 @@ import {variants,getVariant,modelDefinition} from './variants.js';
 import {cyclesFor,sampleCycle,phaseProgress} from './cycles.js';
 import {exportSnapshot,encodeSnapshot} from './export-model.js';
 import {openContactInspection,loaderContactExample} from './contact-inspection.js';
+import {openPhotoOverlay as showPhotoOverlay} from './photo-overlay.js';
 
 insertIcons();
 const $=id=>document.getElementById(id);
@@ -30,17 +31,17 @@ let year=Number(params.get('model'))===1987?1987:1986;
 let model,def,pose,tool='gripper',joint=0,viewer=null,mode='drive',version='baseline';
 let partId,photoIndex=0,marks=false,demoId=0,ready=false,auditTimer=0;
 let isolation=null,isolated=false,explosion=null;
-let dual=false,contactOpen=false;
+let dual=false,contactOpen=false,photoOverlay=null;
 let cycle,cycleTime=0,cycleManual=true,cyclePhase=-1;
 const cycleEnvelopes=new Map();
-const archive=createArchive({openModal,closeModal,compare:compareFromGallery});
+const archive=createArchive({openModal,closeModal,compare:compareFromGallery,overlay:openPhotoOverlay});
 const part=()=>inspections[year].find(p=>p.id===partId);
 const photo=()=>evidence[year].photos[photoIndex];
 const unit=k=>k==='track'?'%':'°';
 const canUse=k=>year!==1987||k!=='claw'||tool==='gripper';
 
 function link(base=canonical,showDual=dual) {
-  return sceneURL(base,{year,def,version,mode,photo:photo(),part:partId,pose,tool,camera:viewer?.capture(),marks,isolated,explosion:explosion?.amount||0,dual:showDual,contact:contactOpen});
+  return sceneURL(base,{year,def,version,mode,photo:photo(),part:partId,pose,tool,camera:viewer?.capture(),marks,isolated,explosion:explosion?.amount||0,dual:showDual,contact:contactOpen,photoOverlay});
 }
 let urlTimer=0, initialising=true;
 function storeView() {
@@ -380,6 +381,16 @@ function photoPanel() {
     restore:()=>{applyPhoto();tell('Положение механизмов и ракурс восстановлены по выбранному снимку.')}
   });
 }
+function openPhotoOverlay(state) {
+  if(!viewer||!model||mode!=='photo'||viewer.xr?.active)return;
+  stopDemo();photoOverlay=normalizePhotoOverlay(state);
+  const opened=showPhotoOverlay({key:photoKey(photo()),photo:photo(),initial:photoOverlay,openModal,onModalCleanup,
+    onChange(next){photoOverlay=next;storeView()},getLink:()=>link(canonical,false),
+    closed(){photoOverlay=null;storeView()}
+  });
+  if(!opened){photoOverlay=null;tell('Для этого снимка сохранено только локальное совмещение рабочего органа. Камера всей машины не установлена.');}
+  storeView();
+}
 function setMode(next,{match=next==='photo'}={}) {
   const previous=mode;
   const wasExploded=next!=='parts'&&explosion?.active;
@@ -577,4 +588,6 @@ if(initial.dual){
   compareModels();
 } else if(initial.contact){
   inspectPose();$('inspectContact').focus({preventScroll:true});inspectContact();
+} else if(initial.photoOverlay){
+  $('openPhotoOverlay')?.focus({preventScroll:true});openPhotoOverlay(initial.photoOverlay);
 }
