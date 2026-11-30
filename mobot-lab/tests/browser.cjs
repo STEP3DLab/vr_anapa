@@ -3,6 +3,85 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const base = process.env.MOBOT_LAB_URL || 'http://127.0.0.1:4200/mobot-lab/';
 
+async function rgsuFontFaces(page) {
+  const fonts=await page.evaluate(async()=>{
+    await document.fonts.ready;
+    const sample='Лаборатория «Мобот» · РГСУ · Ёж';
+    return {
+      faces:[...document.fonts].map(face=>({family:face.family.replace(/["']/g,''),weight:face.weight,status:face.status})),
+      cyrillic:['400 16px "Evolventa"','700 16px "Evolventa"','700 16px "Bebas Neue"'].map(font=>document.fonts.check(font,sample)),
+      resources:performance.getEntriesByType('resource').map(entry=>new URL(entry.name)).filter(url=>url.origin===location.origin&&url.pathname.includes('/media/brand-fonts/')).map(url=>url.pathname)
+    };
+  });
+  for(const [family,weight,file] of [['Evolventa','400','Evolventa-Regular.woff'],['Evolventa','700','Evolventa-Bold.woff'],['Bebas Neue','700','BebasNeue-Bold.woff']]) {
+    assert(fonts.faces.some(face=>face.family===family&&face.weight===weight&&face.status==='loaded'),family+' '+weight+' must be an actually loaded FontFace');
+    assert(fonts.resources.some(path=>path.endsWith('/'+file)),file+' must load from the local exhibition');
+  }
+  assert(fonts.cyrillic.every(Boolean),'All three local brand faces must be available for Cyrillic text');
+  return fonts;
+}
+
+// Keep review images even when another case fails, so all seven page layouts
+// can be inspected before publishing. No pixel baseline or CSS-value snapshot.
+async function rgsuBrandPresentation(browser) {
+  const fs=require('node:fs/promises'),directory='test-results/mobot-brand',reports=[],failures=[];
+  const pages=[['index','', '#surface canvas'],['operations','operations.html','#opsSurface canvas'],
+    ['photo-observations','photo-observations.html','#observationsContent:not([hidden])'],
+    ['parameter-study','parameter-study.html','#metrics tr'],['prototypes','prototypes.html','#prototypeScene[data-variant] canvas'],
+    ['geometry-audit','geometry-audit.html','main h1'],['downloads','downloads/index.html','#choices:not([hidden])']];
+  await fs.mkdir(directory,{recursive:true});
+  for(const width of [320,1440])for(const [name,path,ready] of pages) {
+    const page=await browser.newPage({viewport:{width,height:960},reducedMotion:'reduce'}),errors=[];
+    const report={name,width,url:new URL(path,base).href};
+    page.on('pageerror',error=>errors.push(error.message));
+    try {
+      const response=await page.goto(report.url);assert(response.ok(),name+' must load successfully');
+      await page.locator(ready).first().waitFor({state:'visible',timeout:15000});
+      report.fonts=await rgsuFontFaces(page);
+      await page.locator('.rgsu-header img').evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      report.layout=await page.evaluate(()=>{
+        const bounds=element=>{const r=element.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}};
+        const image=selector=>{const img=document.querySelector(selector);return {src:img.currentSrc,natural:[img.naturalWidth,img.naturalHeight],box:bounds(img),parent:bounds(img.parentElement)}};
+        return {
+          viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,
+          university:image('.rgsu-university img'),robot:image('.rgsu-project img'),
+          links:[...document.querySelectorAll('.rgsu-navigation nav a')].map(link=>{
+            const range=document.createRange();range.selectNodeContents(link);
+            const r=range.getBoundingClientRect(),style=getComputedStyle(link);
+            return {text:link.innerText,box:bounds(link),textBox:{x:r.x,y:r.y,width:r.width,height:r.height},visible:style.visibility==='visible'&&style.display!=='none'};
+          })
+        };
+      });
+      const {layout}=report;
+      const fits=(box,outer={x:0,y:0,width,height:960})=>box.width>0&&box.height>0&&box.x>=outer.x-1&&box.y>=outer.y-1&&box.x+box.width<=outer.x+outer.width+1&&box.y+box.height<=outer.y+outer.height+1;
+      assert(new URL(layout.university.src).pathname.endsWith('/media/rgsu.png'),'Use the original university logo');
+      for(const [label,item] of [['University logo',layout.university],['Robot mark',layout.robot]]) {
+        assert(item.natural.every(value=>value>0),label+' must decode');
+        assert(fits(item.box)&&fits(item.box,item.parent),label+' must fit its link and the viewport');
+        assert(Math.abs(item.box.width/item.box.height-item.natural[0]/item.natural[1])<.02,label+' must retain its intrinsic aspect ratio');
+      }
+      assert.equal(layout.links.length,5,'All five laboratory navigation links must remain available');
+      for(const link of layout.links)assert(link.visible&&link.text.trim()&&fits(link.box)&&fits(link.textBox),'Navigation must remain readable inside the viewport: '+JSON.stringify(link));
+      assert(layout.documentWidth<=layout.viewport[0]+1,name+' must not overflow horizontally');
+      assert.deepEqual(errors,[]);
+    } catch(error) {
+      report.error=String(error);failures.push(name+' '+width+'px: '+error.message);
+    } finally {
+      report.errors=errors;
+      try {
+        await page.screenshot({path:directory+'/'+name+'-'+width+'-viewport.png',animations:'disabled'});
+        await page.screenshot({path:directory+'/'+name+'-'+width+'-full.png',fullPage:true,animations:'disabled'});
+      } catch(error) {report.screenshotError=String(error);failures.push(name+' '+width+'px screenshot: '+error.message)}
+      reports.push(report);
+      await fs.writeFile(directory+'/measurements.json',JSON.stringify(reports,null,2));
+      await page.close();
+    }
+  }
+  assert.deepEqual(failures,[],'RGSU presentation failures; see mobot-brand screenshots and measurements');
+  console.log('RGSU presentation: seven pages at 320/1440px, intrinsic logos, five readable navigation links, loaded local Cyrillic fonts and review screenshots');
+}
+
 // Compare decoded image pixels rather than the PNG encoding. Detached canvases
 // keep this measurement out of the page layout and the viewer's resize events.
 async function screenshotDifference(page, before, after) {
@@ -625,6 +704,7 @@ async function exercise(browser, width, height, software) {
     await context.setOffline(true);
     const offline=await page.goto(base+'?model=1986&mode=photo&photo=1986-fig9&marks=1');
     assert(offline.fromServiceWorker());await page.locator('#poster').waitFor({state:'hidden'});
+    await rgsuFontFaces(page);
     assert.match(await page.evaluate(()=>fetch('./data/1986-pose-audit.txt').then(r=>r.text())),/729 дискретных/);
 
     assert.equal(await page.locator('#photoSelect').inputValue(),'1');
@@ -984,7 +1064,7 @@ async function staticRobots(browser) {
       const page=await context.newPage();
       await page.goto(base);
       const brand=page.locator('.brand img');
-      const mark='./mark.svg?v=20261125-robot';
+      const mark='./mark.svg?v=20261130-rgsu';
       assert.equal(await brand.getAttribute('src'),mark);
       assert.equal(await page.locator('link[rel="icon"]').getAttribute('href'),mark);
       assert(await brand.evaluate(img=>img.complete&&img.naturalWidth>0));
@@ -1332,6 +1412,7 @@ async function parameterStudy(browser){
 (async()=>{
   const browser=await chromium.launch({channel:process.env.MOBOT_CHROME_CHANNEL || undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   try {
+    await rgsuBrandPresentation(browser);
     await explodedInspection(browser);
     await integratedVersionsAndCycles(browser);
     await directComparison(browser);

@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f7f2">
+  <meta name="theme-color" content="#082567">
   <title>Лаборатория «Мобот» — Технопарк РГСУ</title>
   <meta name="description" content="Единый проект двух роботов для Чернобыльской АЭС: актуальные 3D-модели, управление механизмами, фотосверка, инженерные паспорта и редактируемые исходники.">
   <link rel="canonical" href="https://step3dlab.github.io/vr_anapa/mobot-lab/">
-  <link rel="icon" href="./mark.svg?v=20261125-robot" type="image/svg+xml">
+  <link rel="icon" href="./mark.svg?v=20261130-rgsu" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./rgsu-brand.css">
   <script type="module" src="./app.js"></script>
   <noscript><style>
     #workbench, #archive, .navarch, .launch, .footer-actions {display:none}
@@ -16,28 +17,30 @@
     .static-exhibit p {max-width:64ch;margin:0 0 16px}
     .static-exhibit a {text-decoration:underline;text-underline-offset:.16em}
     .static-models {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
-    .static-models figure {margin:0;overflow:hidden;border:1px solid #cbd3c5;border-radius:14px;background:#fff}
-    .static-models img {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#edf1e9}
+    .static-models figure {margin:0;overflow:hidden;border:1px solid #ced9e8;border-radius:6px;background:#fff}
+    .static-models img {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#e9f0fa}
     .static-models figcaption {padding:12px 15px;font-weight:700}
     @media(max-width:620px){.static-models{grid-template-columns:1fr}}
   </style></noscript>
 </head>
-<body>
+<body class="rgsu-themed mobot-home">
 <a href="#lab" class="skip">К модели</a>
-<header class="top"><div class="wrap bar">
-  <a class="brand" href="#lab" aria-label="Лаборатория Мобот"><img src="./mark.svg?v=20261125-robot" width="41" height="41" alt=""><span>МОБОТ<span class="brand-sub">Инженерный архив</span></span></a>
-  <nav aria-label="Разделы"><a href="#lab" class="navlab active">Лаборатория</a><a href="#archive" class="navarch">Фотоархив</a><a href="#research" class="navresearch">Материалы</a></nav>
-  <div class="credits" role="group" aria-label="Создатели машин и авторы реконструкции">
-    <a class="credit credit-sktb" href="https://sktbpr.ru/node/1">
+<header class="rgsu-header">
+  <div class="rgsu-masthead credits" role="group" aria-label="Создатели машин и авторы реконструкции">
+    <a class="rgsu-university credit credit-rgsu" href="https://rgsu.net/" aria-label="Российский государственный социальный университет">
+      <img src="./media/rgsu.png" width="282" height="420" alt="РГСУ">
+      <span><strong>Российский государственный<br>социальный университет</strong><small>Технопарк РГСУ · цифровая реконструкция</small></span>
+    </a>
+    <a class="rgsu-origin credit credit-sktb" href="https://sktbpr.ru/node/1">
       <img src="./media/sktbpr.png" width="137" height="60" alt="">
       <span><small>Историческая разработка</small><strong>СКТБ ПР при МВТУ</strong></span>
     </a>
-    <a class="credit credit-rgsu" href="https://rgsu.net/">
-      <img src="./media/rgsu.png" width="282" height="420" alt="">
-      <span><small>Цифровая реконструкция</small><strong>Технопарк РГСУ</strong></span>
-    </a>
   </div>
-</div></header>
+  <div class="rgsu-navigation"><div class="rgsu-navigation-inner bar">
+    <a class="rgsu-project brand" href="#lab" aria-label="Лаборатория Мобот"><img src="./mark.svg?v=20261130-rgsu" width="36" height="36" alt=""><span>МОБОТ<small>Инженерный архив</small></span></a>
+    <nav aria-label="Разделы лаборатории"><a href="#lab" class="navlab active">Лаборатория</a><a href="./operations.html">Работа на кровле</a><a href="#archive" class="navarch">Фотоархив</a><a href="./parameter-study.html">Сверка</a><a href="#research" class="navresearch">Материалы</a></nav>
+  </div></div>
+</header>
 <main class="wrap">
 <section id="lab" aria-labelledby="title" tabindex="-1">
   <div class="intro"><div><p class="overline"><span class="line"></span>ЧЕРНОБЫЛЬСКАЯ АЭС <b>/</b> 1986–1987</p>

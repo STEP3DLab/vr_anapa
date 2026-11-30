@@ -1,0 +1,296 @@
+/* RGSU-informed visual language. Evidence and font licenses: BRAND-IMPLEMENTATION.md. */
+@font-face {
+  font-family: "Evolventa";
+  src: url("./media/brand-fonts/Evolventa-Regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Evolventa";
+  src: url("./media/brand-fonts/Evolventa-Bold.woff") format("woff");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bebas Neue";
+  src: url("./media/brand-fonts/BebasNeue-Bold.woff") format("woff");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --rgsu-navy: #082567;
+  --rgsu-blue: #102fa1;
+  --rgsu-sky: #007fff;
+  --rgsu-pale: #d5e4f4;
+  --rgsu-red: #a91917;
+  --bg: #f4f7fc;
+  --paper: #fff;
+  --ink: #172844;
+  --sub: #52617c;
+  --line: #ced9e8;
+  --dark: var(--rgsu-navy);
+  --lime: var(--rgsu-pale);
+  --sans: "Evolventa", Arial, sans-serif;
+  --rgsu-heading: "Bebas Neue", "Evolventa", Arial, sans-serif;
+}
+.rgsu-themed {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.rgsu-themed *, .rgsu-themed *::before, .rgsu-themed *::after { box-sizing: border-box; }
+.rgsu-themed :is(button, select, input) { font-family: inherit; }
+.rgsu-themed :is(a, button, select, input, summary, canvas):focus-visible {
+  outline: 3px solid var(--rgsu-sky);
+  outline-offset: 3px;
+}
+.rgsu-themed a { text-underline-offset: .2em; }
+
+/* The university and the original machine developer retain separate credits. */
+header.rgsu-header {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 5px solid var(--rgsu-navy);
+  background: #fff;
+  color: var(--rgsu-navy);
+  font: 16px/1.4 var(--sans);
+  letter-spacing: 0;
+}
+.rgsu-header .rgsu-masthead,
+.rgsu-header .rgsu-navigation-inner {
+  width: min(1510px, 100%);
+  max-width: none;
+  margin: 0 auto;
+  padding-inline: clamp(19px, 4.6vw, 72px);
+}
+.rgsu-header .rgsu-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 30px;
+  padding-block: 18px;
+  background: #fff;
+}
+.rgsu-header .credit {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--rgsu-navy);
+  text-decoration: none;
+  overflow-wrap: normal;
+}
+.rgsu-header .credit > span { min-width: 0; }
+.rgsu-header .credit img { display: block; flex: none; object-fit: contain; }
+.rgsu-header .rgsu-university img { width: 42px; height: auto; aspect-ratio: 282 / 420; }
+.rgsu-header .credit strong, .rgsu-header .credit small { display: block; margin: 0; }
+.rgsu-header .rgsu-university strong { font-size: clamp(15px, 1.3vw, 18px); font-weight: 700; line-height: 1.3; }
+.rgsu-header .rgsu-university small { margin-top: 7px; color: var(--sub); font-size: 12px; line-height: 1.4; }
+.rgsu-header .rgsu-origin { gap: 12px; }
+.rgsu-header .rgsu-origin img { width: 82px; height: 36px; }
+.rgsu-header .rgsu-origin small { color: var(--sub); font-size: 12px; line-height: 1.4; }
+.rgsu-header .rgsu-origin strong { margin-top: 5px; font-size: 13px; font-weight: 700; line-height: 1.35; }
+.rgsu-header .credit:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+.rgsu-header .rgsu-navigation { background: var(--rgsu-navy); border-bottom: 3px solid var(--rgsu-sky); }
+.rgsu-header .rgsu-navigation-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 70px;
+  height: auto;
+}
+.rgsu-header .rgsu-project {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 0;
+  color: #fff;
+  text-decoration: none;
+  font: 700 31px/.95 var(--rgsu-heading);
+  letter-spacing: .045em;
+}
+.rgsu-header .rgsu-project img { display: block; width: 36px; height: 36px; flex: none; }
+.rgsu-header .rgsu-project > span { font: inherit; letter-spacing: inherit; }
+.rgsu-header .rgsu-project small { display: block; margin-top: 4px; color: var(--rgsu-pale); font: 400 11px/1.25 var(--sans); letter-spacing: .04em; }
+.rgsu-header .rgsu-navigation nav {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-self: stretch;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 0 3px;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+}
+.rgsu-header .rgsu-navigation nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  height: auto;
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  color: #fff;
+  font: 700 14px/1.3 var(--sans);
+  letter-spacing: 0;
+  text-decoration: none;
+  text-align: center;
+  overflow-wrap: normal;
+}
+.rgsu-header .rgsu-navigation nav a:hover { background: #ffffff10; }
+.rgsu-header .rgsu-navigation nav a:is(.active, [aria-current="page"]) { background: #ffffff12; color: #fff; }
+.rgsu-header .rgsu-navigation nav a:is(.active, [aria-current="page"])::after { content: ""; position: absolute; height: 3px; inset: auto 14px 9px; background: #fff; }
+.rgsu-header .rgsu-navigation :is(a, button):focus-visible { outline-color: #fff; outline-offset: -4px; }
+
+/* Presentation only: canvas framing and scientific comparison colours stay in their own styles. */
+.mobot-home .intro { position: relative; isolation: isolate; padding-block: 34px 28px; gap: 24px; }
+.mobot-home .intro h1 { margin: 10px 0 13px; color: var(--rgsu-navy); font: 700 clamp(46px, 5.1vw, 78px)/.98 var(--rgsu-heading); letter-spacing: .015em; }
+.mobot-home .overline { color: var(--rgsu-blue); font: 700 12px/1.5 var(--sans); letter-spacing: .09em; }
+.mobot-home .line { width: 28px; height: 3px; background: var(--rgsu-sky); }
+.mobot-home .lead { max-width: 760px; font-size: clamp(15px, 1.15vw, 18px); line-height: 1.6; color: var(--sub); }
+.mobot-home .intro-links { margin-top: 12px; }
+.mobot-home .text-btn { color: var(--rgsu-blue); font-size: 14px; font-weight: 700; }
+.mobot-home :is(.major, .secondary, .demo, .modal-action) { min-height: 44px; border-radius: 5px; font-size: 14px; font-weight: 700; }
+.mobot-home :is(.major, .demo, .modal-action) { background: var(--rgsu-blue); color: #fff; }
+.mobot-home .major .ico { color: #fff; }
+.mobot-home .secondary { border-color: #aebed7; color: var(--rgsu-navy); background: #fff; }
+.mobot-home :is(.model-switch, .archive-filter) { padding: 4px; border-radius: 6px; background: #e9f0fa; }
+.mobot-home .model-switch button { min-height: 38px; padding-inline: 14px; }
+.mobot-home .model-switch strong { font-size: 15px; font-weight: 700; }
+.mobot-home .model-switch span { font-size: 12px; }
+.mobot-home :is(.model-switch, .archive-filter) button[aria-pressed="true"] { background: var(--rgsu-blue); color: #fff; }
+.mobot-home .model-switch button[aria-pressed="true"] span { color: #fff; }
+.mobot-home :is(.viewblock, .panel, .photo-card, .explore-card) { border-radius: 7px; }
+.mobot-home .viewblock { border-color: #a6bad5; }
+.mobot-home .panel { box-shadow: 0 3px 12px #08256707; }
+.mobot-home .mode-tabs { background: #edf3fb; padding-inline: 5px; }
+.mobot-home .mode-tabs button { height: 48px; font-size: 14px; font-weight: 700; gap: 6px; }
+.mobot-home .mode-tabs button[aria-selected="true"] { color: var(--rgsu-blue); }
+.mobot-home .tab-body h3 { color: var(--rgsu-navy); font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+.mobot-home .joint-line { font-size: 14px; line-height: 1.4; }
+.mobot-home .range-value { min-width: 42px; font-size: 13px; padding: 3px 6px; background: #edf3fb; color: var(--rgsu-navy); }
+.mobot-home .joint input { height: 28px; }
+.mobot-home .panel summary { min-height: 42px; font-size: 14px; font-weight: 700; gap: 10px; }
+.mobot-home :is(select, .url-field, #toolRow label, .select-title, .version-row label) { font-size: 14px; }
+.mobot-home select { min-height: 40px; border-color: #aebed7; }
+.mobot-home .version-row { background: #edf3fb; border-color: var(--line); border-radius: 5px; }
+.mobot-home .part-choices button { min-height: 38px; font-size: 14px; }
+.mobot-home .part-choices button span { font-size: 12px; }
+.mobot-home :is(#partDetail p, .match-note, .pose-notice, .bench-note, .cycle-note, .cycle-description) { font-size: 14px; line-height: 1.55; }
+.mobot-home .photo-card small { font: 700 11px/1.5 var(--sans); letter-spacing: .06em; }
+.mobot-home .photo-card strong { font-size: 16px; line-height: 1.45; font-weight: 700; letter-spacing: -.01em; }
+.mobot-home .photo-card-copy { padding: 13px 14px 16px; }
+.mobot-home .archive { margin-block: 44px; }
+.mobot-home .archive h2, .mobot-home #researchTitle { color: var(--rgsu-navy); font: 700 clamp(36px, 3.8vw, 55px)/1.05 var(--rgsu-heading); letter-spacing: .015em; }
+.mobot-home .archive-filter button { min-height: 36px; font-size: 14px; }
+.mobot-home .explore-card { border-top: 3px solid var(--rgsu-sky); padding: 18px; }
+.mobot-home .explore-card strong { color: var(--rgsu-navy); font-size: 20px; letter-spacing: -.01em; }
+.mobot-home .explore-card > span { min-width: 0; overflow-wrap: anywhere; }
+.mobot-home .explore-card small { font: 700 11px/1.45 var(--sans); }
+.mobot-home .explore-card > span > span { font-size: 14px; line-height: 1.55; }
+.mobot-home > footer { border-top: 4px solid var(--rgsu-sky); background: var(--rgsu-navy); color: var(--rgsu-pale); font-size: 14px; }
+.mobot-home .footer-inner { padding-block: 28px; gap: 18px 40px; }
+.mobot-home .footer-inner strong { color: #fff; font-size: 15px; }
+.mobot-home .footer-actions a, .mobot-home .footer-actions button { color: #fff; font-size: 14px; }
+.mobot-home .offline-status { font-size: 14px; }
+.mobot-home dialog { border-radius: 8px; }
+
+@media (min-width: 1100px) {
+  .mobot-home .intro { padding-right: 16px; }
+  .mobot-home .intro::after { content: ""; position: absolute; z-index: -1; right: 0; top: 14px; width: 110px; height: 48px; opacity: .45; background: repeating-linear-gradient(146.45deg, transparent 0 12px, var(--rgsu-pale) 12px 15px, transparent 15px 27px); pointer-events: none; }
+}
+@media (max-width: 1100px) {
+  .rgsu-header .rgsu-navigation-inner { gap: 12px; }
+  .rgsu-header .rgsu-navigation nav a { padding-inline: 10px; }
+  .mobot-home .intro { flex-wrap: wrap; }
+}
+@media (max-width: 760px) {
+  .rgsu-header .rgsu-masthead, .rgsu-header .rgsu-navigation-inner { padding-inline: 16px; }
+  .rgsu-header .rgsu-masthead { padding-block: 16px; gap: 14px; }
+  .rgsu-header .rgsu-university img { width: 36px; }
+  .rgsu-header .rgsu-university strong { font-size: 15px; }
+  .rgsu-header .rgsu-university small { font-size: 11px; }
+  .rgsu-header .rgsu-origin { width: 100%; padding-top: 12px; border-top: 1px solid var(--line); gap: 12px; }
+  .rgsu-header .rgsu-origin img { width: 56px; height: 25px; }
+  .rgsu-header .rgsu-origin > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; }
+  .rgsu-header .rgsu-origin strong { margin: 0; font-size: 12px; }
+  .rgsu-header .rgsu-origin small { font-size: 11px; }
+  .rgsu-header .rgsu-navigation-inner { flex-wrap: wrap; gap: 0; padding-top: 3px; padding-bottom: 6px; }
+  .rgsu-header .rgsu-project { width: 100%; font-size: 28px; padding-block: 10px; }
+  .rgsu-header .rgsu-project img { width: 34px; height: 34px; }
+  .rgsu-header .rgsu-navigation nav { flex: 1 1 100%; justify-content: flex-start; margin: 0 -9px; gap: 0; }
+  .rgsu-header .rgsu-navigation nav a { min-height: 44px; padding: 10px 9px; font-size: 13px; }
+  .rgsu-header .rgsu-navigation nav a:is(.active, [aria-current="page"])::after { inset: auto 9px 4px; height: 2px; }
+  .mobot-home .intro { padding-block: 25px 22px; gap: 16px; }
+  .mobot-home .intro h1 { font-size: clamp(44px, 8vw, 62px); }
+  .mobot-home .overline { font-size: 10px; letter-spacing: .055em; gap: 7px; }
+  .mobot-home .line { width: 20px; }
+  .mobot-home .launch { flex-wrap: wrap; gap: 8px; }
+  .mobot-home .launch :is(.major, .secondary) { min-height: 42px; padding: 9px 12px; font-size: 14px; }
+  .mobot-home .model-switch button { padding-inline: 12px; }
+  .mobot-home .tab-body { padding: 18px 16px; }
+  .mobot-home .archive { margin-block: 32px; }
+  .mobot-home .archive-filter button { padding-inline: 9px; font-size: 13px; }
+  .mobot-home .explore-card { padding: 14px; }
+  .mobot-home .photo-card-copy { padding: 10px; }
+  .mobot-home .photo-card strong { font-size: 14px; }
+  .mobot-home .photo-card small { font-size: 10px; letter-spacing: .02em; }
+}
+@media (max-width: 400px) {
+  .rgsu-header .rgsu-masthead, .rgsu-header .rgsu-navigation-inner { padding-inline: 12px; }
+  .rgsu-header .rgsu-university { gap: 10px; }
+  .rgsu-header .rgsu-university img { width: 32px; }
+  .rgsu-header .rgsu-university strong { font-size: 13px; line-height: 1.35; }
+  .rgsu-header .rgsu-university small { font-size: 10px; line-height: 1.4; }
+  .rgsu-header .rgsu-origin { gap: 8px; }
+  .rgsu-header .rgsu-origin img { width: 48px; height: 23px; }
+  .rgsu-header .rgsu-origin > span { gap: 1px 7px; }
+  .rgsu-header .rgsu-origin strong, .rgsu-header .rgsu-origin small { font-size: 10px; }
+  .rgsu-header .rgsu-navigation nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; width: 100%; }
+  .rgsu-header .rgsu-navigation nav a { padding-inline: 4px; font-size: 12px; }
+  .mobot-home .intro h1 { font-size: 43px; }
+  .mobot-home .lead { font-size: 15px; }
+  .mobot-home .intro-links { gap: 8px 16px; }
+  .mobot-home .explore-card strong { font-size: 18px; }
+  .mobot-home .archive-head { flex-wrap: wrap; align-items: center; }
+  .mobot-home .part-choices button { font-size: 13px; }
+  .mobot-home .model-switch button { min-height: 38px; padding-inline: 10px; }
+}
+@media print {
+  .rgsu-header { display: none !important; }
+  .rgsu-themed { background: #fff; color: #172844; }
+}

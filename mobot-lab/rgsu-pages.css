@@ -1,0 +1,242 @@
+/* Shared presentation of the six secondary laboratory pages.
+   Archive images, projected landmarks and contact colours retain their meaning. */
+.rgsu-pages {
+  --paper: #fff;
+  --ink: #172844;
+  --muted: #52627b;
+  --accent: var(--rgsu-blue, #102fa1);
+  --line: #d5dfed;
+  --sub: #52627b;
+  --page-soft: #edf3fb;
+  --page-stage: #14294b;
+  margin: 0;
+  color: var(--ink);
+  background: #f4f7fc;
+  font: 16px/1.6 Evolventa, Arial, sans-serif;
+}
+.rgsu-pages main { min-width: 0; }
+.rgsu-pages main :is(h1, h2, h3, p, li) { overflow-wrap: break-word; }
+.rgsu-pages main h1 {
+  margin: 12px 0 18px;
+  color: var(--rgsu-navy, #082567);
+  font-family: "Bebas Neue", Evolventa, Arial, sans-serif;
+  font-size: clamp(42px, 5.2vw, 76px);
+  font-weight: 700;
+  line-height: .98;
+  letter-spacing: .015em;
+}
+.rgsu-pages main :is(h2, h3) {
+  color: var(--rgsu-navy, #082567);
+  font-family: Evolventa, Arial, sans-serif;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+.rgsu-pages main h2 { line-height: 1.3; }
+.rgsu-pages main a { color: var(--rgsu-blue, #102fa1); text-underline-offset: .2em; }
+.rgsu-pages main a:hover { text-decoration-thickness: 2px; }
+.rgsu-pages :is(button, input, select, output, summary) { font-family: inherit; }
+.rgsu-pages :is(button, select, summary) { font-size: 14px; }
+.rgsu-pages :is(button, a, input, select, summary):focus-visible {
+  outline: 3px solid var(--rgsu-sky, #007fff);
+  outline-offset: 3px;
+}
+.rgsu-pages :is(input[type="range"], input[type="checkbox"], progress) { accent-color: var(--rgsu-blue, #102fa1); }
+.rgsu-pages :is(.kicker, .eyebrow, .overline) {
+  color: var(--rgsu-blue, #102fa1);
+  font-family: Evolventa, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.55;
+  letter-spacing: .07em;
+}
+.rgsu-pages .line { background: var(--rgsu-sky, #007fff); }
+.rgsu-pages .rgsu-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  margin: 0 0 18px;
+  padding: 12px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.rgsu-pages .rgsu-breadcrumbs a { display: inline-flex; align-items: center; min-height: 36px; margin: 0; font-size: 14px; }
+.rgsu-pages .rgsu-breadcrumbs [aria-current] { color: var(--muted); }
+.rgsu-pages .rgsu-page-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 18px 36px;
+  margin: 0;
+  padding: 30px max(20px, calc((100% - 1366px)/2));
+  border-top: 4px solid var(--rgsu-sky, #007fff);
+  background: var(--rgsu-navy, #082567);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+.rgsu-pages .rgsu-page-footer > div { display: grid; gap: 4px; margin-right: auto; }
+.rgsu-pages .rgsu-page-footer strong { color: #fff; font-size: 16px; }
+.rgsu-pages .rgsu-page-footer span { color: var(--rgsu-pale, #d5e4f4); }
+.rgsu-pages .rgsu-page-footer a { display: inline-flex; align-items: center; min-height: 40px; color: #fff; text-underline-offset: .2em; }
+
+/* The historical operations preserve scene framing and projected labels. */
+.rgsu-operations .ops-intro { padding-top: 16px; }
+.rgsu-operations :is(.ops-steps button, .ops-story, .ops-playback) { border-color: var(--line); border-radius: 6px; background: #fff; }
+.rgsu-operations .ops-steps button { color: var(--ink); font-size: 14px; }
+.rgsu-operations .ops-steps button span { color: var(--muted); font-size: 13px; }
+.rgsu-operations .ops-steps button[aria-current="step"] { border-color: var(--rgsu-blue); background: var(--rgsu-blue); color: #fff; }
+.rgsu-operations .ops-steps button[aria-current="step"] span { color: #fff; }
+.rgsu-operations .ops-steps button:hover { border-color: var(--rgsu-sky); }
+.rgsu-operations .ops-stage { border-radius: 8px 8px 0 0; background: radial-gradient(ellipse at 48% 38%, #29456d, #101e36 95%); }
+.rgsu-operations .ops-stage-title strong { font-family: Evolventa, Arial, sans-serif; letter-spacing: -.015em; }
+.rgsu-operations .ops-stage .stage-tag { color: #fff; background: #082567d9; border-color: #7e9fca; font-size: 11px; }
+.rgsu-operations .ops-view-controls button { min-height: 40px; border-color: #9eb6d6; background: #092657df; color: #fff; font-size: 14px; }
+.rgsu-operations .ops-view-controls button[aria-pressed="true"] { border-color: #fff; background: #fff; color: var(--rgsu-navy); }
+.rgsu-operations .ops-labels button { border-color: #b9d1f0; background: #082567ed; color: #fff; font-size: 14px; }
+.rgsu-operations .ops-labels button::before { background: #fff; }
+.rgsu-operations .ops-scene-caption { border-color: var(--line); background: var(--page-soft); color: var(--muted); font-size: 13px; }
+.rgsu-operations .ops-playback { border-radius: 0 0 6px 6px; }
+.rgsu-operations .ops-playback input { min-height: 28px; margin-block: 10px 14px; }
+.rgsu-operations :is(.ops-play-buttons button, .ops-next button) { min-height: 44px; font-size: 14px; }
+.rgsu-operations :is(.ops-play-buttons, .ops-next) .major { background: var(--rgsu-blue); color: #fff; }
+.rgsu-operations :is(.ops-play-buttons, .ops-next) .secondary { background: #fff; color: var(--rgsu-navy); border-color: #a8b9d2; }
+.rgsu-operations .ops-observation { border-left-color: var(--rgsu-sky); }
+.rgsu-operations .ops-observation > span { color: var(--rgsu-blue); }
+.rgsu-operations .ops-story-copy > .ops-qualification { color: var(--muted); font-size: 14px !important; }
+.rgsu-operations :is(.ops-reference figcaption, .ops-sources p, .ops-status) { color: var(--muted); font-size: 14px; }
+.rgsu-operations .ops-reference img { background: #e5ebf3; border-radius: 5px; }
+.rgsu-operations :is(.ops-model-link, .ops-sources a, .ops-evidence > a) { color: var(--rgsu-blue); }
+.rgsu-operations #opsFallback { color: #e1ebf9; }
+
+/* Archive selection uses a branded focus; source photos and crops stay intact. */
+.rgsu-photo { --obs-selected: var(--rgsu-blue); --obs-soft: #e8f0fb; }
+.rgsu-photo .obs-intro { padding-top: 12px; }
+.rgsu-photo :is(.obs-photo-choice, .obs-photo-panel, .obs-detail-panel, .obs-detail-choice, .obs-note, .obs-error, .obs-noscript) { border-color: var(--line); border-radius: 6px; background: #fff; }
+.rgsu-photo .obs-photo-choice[aria-pressed="true"] { background: var(--rgsu-navy); border-color: var(--rgsu-navy); color: #fff; box-shadow: none; }
+.rgsu-photo .obs-photo-choice[aria-pressed="true"] small { color: #e3ecf9; }
+.rgsu-photo .obs-photo-choice :is(strong, small) { font-size: 14px; }
+.rgsu-photo .obs-detail-choice { font-size: 14px; }
+.rgsu-photo .obs-detail-choice .obs-choice-number { background: #e7edf6; color: var(--rgsu-navy); font-family: Evolventa, Arial, sans-serif; font-size: 14px; }
+.rgsu-photo .obs-detail-choice[aria-pressed="true"] { border-color: var(--rgsu-blue); background: #e8f0fb; box-shadow: inset 0 0 0 1px var(--rgsu-blue); }
+.rgsu-photo .obs-detail-choice[aria-pressed="true"] .obs-choice-number { background: var(--rgsu-blue); color: #fff; }
+.rgsu-photo .obs-hotspot { border-color: #e1efff; background: #08256708; box-shadow: 0 0 0 1px #0a1d3980; }
+.rgsu-photo .obs-hotspot span { background: var(--rgsu-navy); color: #fff; border-color: #e1efff; }
+.rgsu-photo .obs-hotspot:is(:hover, :focus-visible), .rgsu-photo .obs-hotspot[aria-pressed="true"] { border-color: #79c0ff; background: #007fff24; box-shadow: 0 0 0 2px #082567b3; }
+.rgsu-photo .obs-hotspot[aria-pressed="true"] span { background: #fff; border-color: #79c0ff; color: var(--rgsu-navy); }
+.rgsu-photo .obs-photo-canvas, .rgsu-photo .obs-zoom { background: #dce4ef; }
+.rgsu-photo .obs-crop-region { border-color: #d5eaff; box-shadow: 0 0 0 1px #08256780; }
+.rgsu-photo .obs-observed, .rgsu-photo .obs-visible h3 { color: var(--rgsu-blue); }
+.rgsu-photo .obs-observed > span, .rgsu-photo .obs-visible h3 span { color: var(--rgsu-blue); background: var(--rgsu-blue); }
+.rgsu-photo .obs-visible h3 span { background: transparent; }
+.rgsu-photo :is(.obs-reading p, .obs-unknown p, .obs-unknown h3, .obs-note p) { color: var(--muted); }
+.rgsu-photo .obs-unknown p { font-size: 14px; }
+.rgsu-photo :is(.obs-eyebrow, .obs-observed, .obs-keyboard-help, .obs-zoom-figure figcaption) { font-size: 12px; }
+.rgsu-photo :is(.obs-photo-links a, .obs-detail-nav button) { min-height: 44px; font-size: 14px; }
+.rgsu-photo .obs-detail-nav button { background: #fff; border-color: #a8b9d2; color: var(--rgsu-navy); }
+.rgsu-photo :is(.obs-compare, .obs-action) { min-height: 46px; border-radius: 5px; background: var(--rgsu-blue); color: #fff; font-size: 14px; }
+.rgsu-photo :is(.obs-compare, .obs-action):hover { background: var(--rgsu-navy); }
+.rgsu-photo .obs-note { border-left: 4px solid var(--rgsu-sky); background: #eaf2fc; }
+.rgsu-photo .obs-note-mark { border-color: #809ac1; color: var(--rgsu-navy); }
+.rgsu-photo .obs-image-error { color: #7e461c; background: #fff5e5; border-color: #dfbd8f; }
+
+/* Analytic data keeps its white / cyan / orange layer legend. */
+.rgsu-parameter main { max-width: 1380px; padding-top: 20px; }
+.rgsu-parameter .intro { max-width: 1020px; }
+.rgsu-parameter :is(.notice, .panel) { border-color: var(--line); border-radius: 6px; background: #fff; }
+.rgsu-parameter .notice { border-left: 4px solid var(--rgsu-blue); background: #eaf2fc; font-size: 14px; }
+.rgsu-parameter :is(label, select, .panelhead a, .small, #status, #conclusion) { font-size: 14px; }
+.rgsu-parameter select { min-height: 46px; border-color: #a8b9d2; background: #fff; color: var(--ink); }
+.rgsu-parameter .check { min-height: 46px; }
+.rgsu-parameter :is(.small, #status) { color: var(--muted); }
+.rgsu-parameter .panelhead { row-gap: 10px; margin-bottom: 10px; }
+.rgsu-parameter .panelhead h2 { margin-bottom: 0; }
+.rgsu-parameter #trialLink { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 13px; border-radius: 4px; background: var(--rgsu-blue); color: #fff; font-weight: 700; }
+.rgsu-parameter table { font-size: 14px; }
+.rgsu-parameter th { color: var(--muted); font-size: 13px; }
+.rgsu-parameter :is(th, td) { border-color: var(--line); }
+.rgsu-parameter .legend { gap: 10px 16px; font-size: 13px; }
+.rgsu-parameter .sources a { min-height: 42px; }
+
+/* Independent prototypes retain the complete movable model and precise controls. */
+.rgsu-prototypes main { max-width: 1380px; padding-top: 20px; }
+.rgsu-prototypes :is(.toolbar a, .toolbar button, .views button) { min-height: 44px; border-color: #a8b9d2; border-radius: 5px; background: #fff; color: var(--rgsu-navy); font-size: 14px; font-weight: 700; }
+.rgsu-prototypes .toolbar [aria-current], .rgsu-prototypes button[aria-pressed="true"] { border-color: var(--rgsu-blue); background: var(--rgsu-blue); color: #fff; }
+.rgsu-prototypes .surface { border-color: #a8b9d2; border-radius: 7px; background: radial-gradient(ellipse at 50% 40%, #f5f9ff, #c1d1e7); }
+.rgsu-prototypes :is(fieldset, .share-scene input) { border-color: #b5c6de; border-radius: 6px; background: #fff; }
+.rgsu-prototypes fieldset { padding: 16px; }
+.rgsu-prototypes legend { padding-inline: 7px; color: var(--rgsu-navy); font-weight: 700; }
+.rgsu-prototypes .sliders label { font-size: 14px; line-height: 1.45; }
+.rgsu-prototypes .sliders output { color: var(--rgsu-navy); font-size: 14px; font-weight: 700; }
+.rgsu-prototypes .sliders input { min-height: 32px; }
+.rgsu-prototypes .evidence { border-left-color: var(--rgsu-sky); border-radius: 0 6px 6px 0; background: #eaf2fc; padding: 18px 20px; }
+.rgsu-prototypes .evidence h2 { margin-bottom: 12px; }
+.rgsu-prototypes .share-scene label { font-size: 14px; }
+.rgsu-prototypes #copyScene { min-height: 44px; padding: 10px 16px; border: 1px solid var(--rgsu-blue); border-radius: 5px; background: var(--rgsu-blue); color: #fff; font: 700 14px/1.5 Evolventa, Arial, sans-serif; cursor: pointer; }
+.rgsu-prototypes .share-scene input { min-height: 46px; padding: 10px 12px; font-size: 14px; color: var(--ink); }
+.rgsu-prototypes .surface .context-preview, .rgsu-prototypes .fallback-grid img { border-color: #b5c6de; background: #e8eff8; }
+.rgsu-prototypes #viewStatus { color: var(--muted); font-size: 14px; }
+
+/* Evidence report: preserve source figures, landmark colours and values. */
+.rgsu-audit main { max-width: 1240px; padding-top: 20px; }
+.rgsu-audit main h2 { margin-top: 30px; border-bottom-color: var(--line); }
+.rgsu-audit main > nav { gap: 8px 16px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font-size: 14px; }
+.rgsu-audit main > nav a { min-height: 40px; }
+.rgsu-audit aside { border-left-color: var(--rgsu-sky); border-radius: 0 6px 6px 0; background: #eaf2fc; }
+.rgsu-audit .grid article { border-color: var(--line); border-radius: 6px; background: #fff; padding: 18px; }
+.rgsu-audit .grid h3 { font-size: 17px; }
+.rgsu-audit .audit-crop svg { border-color: #bdcde2; border-radius: 5px; background: #e1e8f2; }
+.rgsu-audit small { color: var(--muted); font-size: 14px; }
+.rgsu-audit .audit-align dl { gap: 0 12px; font-size: 14px; }
+.rgsu-audit .audit-align dt { min-width: 0; }
+
+/* Download states are still controlled by the existing checksum workflow. */
+.rgsu-downloads main { max-width: 900px; padding-top: 20px; }
+.rgsu-downloads :is(.card, .choices a) { border-color: var(--line); border-radius: 6px; background: #fff; }
+.rgsu-downloads :is(.description, .progress-copy, .guidance, .choices span, .footer) { color: var(--muted); }
+.rgsu-downloads :is(button, .save) { min-height: 46px; border-color: var(--rgsu-blue); border-radius: 5px; font-size: 16px; }
+.rgsu-downloads button { background: var(--rgsu-blue); color: #fff; }
+.rgsu-downloads button:hover:not(:disabled) { background: var(--rgsu-navy); }
+.rgsu-downloads .save { background: #e8f0fb; color: var(--rgsu-navy); }
+.rgsu-downloads .choices a:hover { border-color: var(--rgsu-blue); background: #f7faff; }
+.rgsu-downloads .status.error { color: var(--rgsu-red, #a91917); }
+
+@media (max-width: 760px) {
+  .rgsu-pages main h1 { font-size: clamp(40px, 9vw, 58px); }
+  .rgsu-pages .rgsu-page-footer { padding: 25px 18px; gap: 12px 24px; }
+  .rgsu-pages .rgsu-page-footer > div { width: 100%; }
+  .rgsu-pages .rgsu-breadcrumbs { margin-bottom: 12px; }
+  .rgsu-operations .ops-intro, .rgsu-photo .obs-intro { padding-top: 10px; }
+  .rgsu-operations .ops-view-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .rgsu-operations .ops-view-controls button { min-width: 0; min-height: 40px; padding-inline: 3px; margin: 0; }
+  .rgsu-operations .ops-view-controls button:last-child { margin: 0; }
+  .rgsu-photo .obs-detail-choice { font-size: 14px; }
+  .rgsu-photo .obs-photo-choice small { font-size: 12px; }
+  .rgsu-photo .obs-note p { font-size: 14px; }
+  .rgsu-prototypes :is(.toolbar, .views) { gap: 7px; }
+  .rgsu-prototypes .views button { flex: 1 1 auto; }
+}
+@media (max-width: 400px) {
+  .rgsu-pages main h1 { font-size: 40px; line-height: 1.02; }
+  .rgsu-pages .rgsu-page-footer { padding-inline: 14px; }
+  .rgsu-pages .rgsu-breadcrumbs { gap: 2px 12px; font-size: 14px; }
+  .rgsu-operations .ops-steps button { font-size: 14px; }
+  .rgsu-operations .ops-labels button { font-size: 14px; }
+  .rgsu-photo .obs-detail-panel { padding: 16px; }
+  .rgsu-photo .obs-detail-panel h2 { font-size: 25px; }
+  .rgsu-parameter :is(.panelhead a, #trialLink) { width: 100%; }
+  .rgsu-parameter #trialLink { justify-content: center; text-align: center; }
+  .rgsu-prototypes main, .rgsu-audit main, .rgsu-downloads main { padding-inline: 14px; }
+  .rgsu-prototypes fieldset { padding: 12px; }
+  .rgsu-prototypes .evidence { padding: 15px; }
+  .rgsu-audit .grid article { padding: 15px; }
+  .rgsu-downloads .actions > :is(button, a) { width: 100%; }
+}
+@media print {
+  .rgsu-pages .rgsu-header, .rgsu-pages .rgsu-page-footer, .rgsu-pages .rgsu-breadcrumbs { display: none !important; }
+  .rgsu-pages { background: #fff; color: #172844; }
+  .rgsu-pages main { max-width: none; padding: 0; }
+}
