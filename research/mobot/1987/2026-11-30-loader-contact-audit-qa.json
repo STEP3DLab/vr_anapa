@@ -1,0 +1,470 @@
+{
+  "schema": "mobot-loader-contact-audit/1",
+  "date": "2026-11-30",
+  "threeRevision": "180",
+  "units": "uncalibrated scene units",
+  "evidenceClass": "C",
+  "physicalScaleKnown": false,
+  "releaseAllowed": false,
+  "scope": "Only the carried gripper or arm-mounted breaker surface strictly inside one of four conditional loader drive cylinders. Fixed bucket tip and track phase. No containment test in the opposite direction, no full pair search, no continuous motion or real robot certification.",
+  "grid": {
+    "yaw": [
+      -180,
+      -90,
+      0,
+      90
+    ],
+    "arm": [
+      -18,
+      0,
+      25
+    ],
+    "bucket": [
+      -8,
+      12,
+      36
+    ],
+    "wrist": [
+      55,
+      90,
+      115
+    ],
+    "claw": [
+      0,
+      12,
+      24
+    ],
+    "tip": 0,
+    "track": 0
+  },
+  "qualities": {
+    "desktop": {
+      "gripper": {
+        "poses": 324,
+        "baseline": {
+          "broadPairs": 111,
+          "posesWithWitness": 10,
+          "first": {
+            "pose": {
+              "yaw": -90,
+              "arm": 25,
+              "bucket": 12,
+              "wrist": 115,
+              "claw": 0,
+              "tip": 0,
+              "track": 0
+            },
+            "witness": {
+              "cylinder": "left-housing",
+              "targetIndex": 21,
+              "geometry": "BoxGeometry",
+              "triangle": 6,
+              "world": [
+                -0.08584090118486609,
+                0.6656997929984674,
+                -0.8670389191447687
+              ],
+              "normalizedMargin": 0.0010200847948992342
+            }
+          }
+        },
+        "candidate": {
+          "broadPairs": 111,
+          "posesWithWitness": 10,
+          "first": {
+            "pose": {
+              "yaw": -90,
+              "arm": 25,
+              "bucket": 12,
+              "wrist": 115,
+              "claw": 0,
+              "tip": 0,
+              "track": 0
+            },
+            "witness": {
+              "cylinder": "left-rod",
+              "targetIndex": 21,
+              "geometry": "BoxGeometry",
+              "triangle": 2,
+              "world": [
+                -0.1300055962623783,
+                0.6608407906731282,
+                -0.8298830188272001
+              ],
+              "normalizedMargin": 0.4308686969671467
+            }
+          }
+        },
+        "candidateOnlyWitnessPoses": 0,
+        "baselineOnlyWitnessPoses": 0,
+        "byYaw": {
+          "0": {
+            "poses": 81,
+            "baseline": 0,
+            "candidate": 0
+          },
+          "90": {
+            "poses": 81,
+            "baseline": 5,
+            "candidate": 5
+          },
+          "-180": {
+            "poses": 81,
+            "baseline": 0,
+            "candidate": 0
+          },
+          "-90": {
+            "poses": 81,
+            "baseline": 5,
+            "candidate": 5
+          }
+        }
+      },
+      "breaker-arm": {
+        "poses": 108,
+        "baseline": {
+          "broadPairs": 4,
+          "posesWithWitness": 2,
+          "first": {
+            "pose": {
+              "yaw": -90,
+              "arm": 25,
+              "bucket": -8,
+              "wrist": 115,
+              "claw": 0,
+              "tip": 0,
+              "track": 0
+            },
+            "witness": {
+              "cylinder": "left-rod",
+              "targetIndex": 2,
+              "geometry": "CylinderGeometry",
+              "triangle": 0,
+              "world": [
+                -0.1460836078499305,
+                0.5057549577956731,
+                -0.847403836851528
+              ],
+              "normalizedMargin": 0.08999425856264753
+            }
+          }
+        },
+        "candidate": {
+          "broadPairs": 4,
+          "posesWithWitness": 2,
+          "first": {
+            "pose": {
+              "yaw": -90,
+              "arm": 25,
+              "bucket": -8,
+              "wrist": 115,
+              "claw": 0,
+              "tip": 0,
+              "track": 0
+            },
+            "witness": {
+              "cylinder": "left-rod",
+              "targetIndex": 2,
+              "geometry": "CylinderGeometry",
+              "triangle": 0,
+              "world": [
+                -0.1460836078499305,
+                0.5057549577956731,
+                -0.847403836851528
+              ],
+              "normalizedMargin": 0.08999425856264648
+            }
+          }
+        },
+        "candidateOnlyWitnessPoses": 0,
+        "baselineOnlyWitnessPoses": 0,
+        "byYaw": {
+          "0": {
+            "poses": 27,
+            "baseline": 0,
+            "candidate": 0
+          },
+          "90": {
+            "poses": 27,
+            "baseline": 1,
+            "candidate": 1
+          },
+          "-180": {
+            "poses": 27,
+            "baseline": 0,
+            "candidate": 0
+          },
+          "-90": {
+            "poses": 27,
+            "baseline": 1,
+            "candidate": 1
+          }
+        }
+      },
+      "critical": {
+        "pose": {
+          "yaw": -90,
+          "arm": 25,
+          "bucket": 36,
+          "wrist": 115,
+          "tip": 25,
+          "claw": 24,
+          "track": 0
+        },
+        "baseline": {
+          "broadPairs": 10,
+          "first": {
+            "cylinder": "left-housing",
+            "targetIndex": 18,
+            "geometry": "CylinderGeometry",
+            "triangle": 0,
+            "world": [
+              0.09797593439786623,
+              0.8486354159551374,
+              -0.8387464221778679
+            ],
+            "normalizedMargin": 0.17053558218491666
+          }
+        },
+        "candidate": {
+          "broadPairs": 10,
+          "first": {
+            "cylinder": "left-housing",
+            "targetIndex": 18,
+            "geometry": "CylinderGeometry",
+            "triangle": 0,
+            "world": [
+              0.09797593439786609,
+              0.8486354159551375,
+              -0.8387464221778679
+            ],
+            "normalizedMargin": 0.17053558218491385
+          }
+        }
+      }
+    },
+    "mobile": {
+      "gripper": {
+        "poses": 324,
+        "baseline": {
+          "broadPairs": 111,
+          "posesWithWitness": 10,
+          "first": {
+            "pose": {
+              "yaw": -90,
+              "arm": 25,
+              "bucket": 12,
+              "wrist": 115,
+              "claw": 0,
+              "tip": 0,
+              "track": 0
+            },
+            "witness": {
+              "cylinder": "left-housing",
+              "targetIndex": 21,
+              "geometry": "BoxGeometry",
+              "triangle": 6,
+              "world": [
+                -0.08584090118486609,
+                0.6656997929984674,
+                -0.8670389191447687
+              ],
+              "normalizedMargin": 0.0010200847948992342
+            }
+          }
+        },
+        "candidate": {
+          "broadPairs": 111,
+          "posesWithWitness": 10,
+          "first": {
+            "pose": {
+              "yaw": -90,
+              "arm": 25,
+              "bucket": 12,
+              "wrist": 115,
+              "claw": 0,
+              "tip": 0,
+              "track": 0
+            },
+            "witness": {
+              "cylinder": "left-rod",
+              "targetIndex": 21,
+              "geometry": "BoxGeometry",
+              "triangle": 2,
+              "world": [
+                -0.1300055962623783,
+                0.6608407906731282,
+                -0.8298830188272001
+              ],
+              "normalizedMargin": 0.4308686969671467
+            }
+          }
+        },
+        "candidateOnlyWitnessPoses": 0,
+        "baselineOnlyWitnessPoses": 0,
+        "byYaw": {
+          "0": {
+            "poses": 81,
+            "baseline": 0,
+            "candidate": 0
+          },
+          "90": {
+            "poses": 81,
+            "baseline": 5,
+            "candidate": 5
+          },
+          "-180": {
+            "poses": 81,
+            "baseline": 0,
+            "candidate": 0
+          },
+          "-90": {
+            "poses": 81,
+            "baseline": 5,
+            "candidate": 5
+          }
+        }
+      },
+      "breaker-arm": {
+        "poses": 108,
+        "baseline": {
+          "broadPairs": 4,
+          "posesWithWitness": 2,
+          "first": {
+            "pose": {
+              "yaw": -90,
+              "arm": 25,
+              "bucket": -8,
+              "wrist": 115,
+              "claw": 0,
+              "tip": 0,
+              "track": 0
+            },
+            "witness": {
+              "cylinder": "left-rod",
+              "targetIndex": 2,
+              "geometry": "CylinderGeometry",
+              "triangle": 0,
+              "world": [
+                -0.1460836078499305,
+                0.5057549577956731,
+                -0.847403836851528
+              ],
+              "normalizedMargin": 0.08999425856264753
+            }
+          }
+        },
+        "candidate": {
+          "broadPairs": 4,
+          "posesWithWitness": 2,
+          "first": {
+            "pose": {
+              "yaw": -90,
+              "arm": 25,
+              "bucket": -8,
+              "wrist": 115,
+              "claw": 0,
+              "tip": 0,
+              "track": 0
+            },
+            "witness": {
+              "cylinder": "left-rod",
+              "targetIndex": 2,
+              "geometry": "CylinderGeometry",
+              "triangle": 0,
+              "world": [
+                -0.1460836078499305,
+                0.5057549577956731,
+                -0.847403836851528
+              ],
+              "normalizedMargin": 0.08999425856264648
+            }
+          }
+        },
+        "candidateOnlyWitnessPoses": 0,
+        "baselineOnlyWitnessPoses": 0,
+        "byYaw": {
+          "0": {
+            "poses": 27,
+            "baseline": 0,
+            "candidate": 0
+          },
+          "90": {
+            "poses": 27,
+            "baseline": 1,
+            "candidate": 1
+          },
+          "-180": {
+            "poses": 27,
+            "baseline": 0,
+            "candidate": 0
+          },
+          "-90": {
+            "poses": 27,
+            "baseline": 1,
+            "candidate": 1
+          }
+        }
+      },
+      "critical": {
+        "pose": {
+          "yaw": -90,
+          "arm": 25,
+          "bucket": 36,
+          "wrist": 115,
+          "tip": 25,
+          "claw": 24,
+          "track": 0
+        },
+        "baseline": {
+          "broadPairs": 10,
+          "first": {
+            "cylinder": "left-housing",
+            "targetIndex": 18,
+            "geometry": "CylinderGeometry",
+            "triangle": 0,
+            "world": [
+              0.09797593439786623,
+              0.8486354159551374,
+              -0.8387464221778679
+            ],
+            "normalizedMargin": 0.17053558218491666
+          }
+        },
+        "candidate": {
+          "broadPairs": 10,
+          "first": {
+            "cylinder": "left-housing",
+            "targetIndex": 18,
+            "geometry": "CylinderGeometry",
+            "triangle": 0,
+            "world": [
+              0.09797593439786609,
+              0.8486354159551375,
+              -0.8387464221778679
+            ],
+            "normalizedMargin": 0.17053558218491385
+          }
+        }
+      }
+    }
+  },
+  "runtime": "V8 isolated, vendored Three.js core; no WebGL",
+  "blobs": {
+    "baseline": "ff0b38f601ca365653f37a74edf8da796e3e13fd",
+    "candidate": "243d0acfb11cc2fa57509064321dac004fe22e01",
+    "three": "70c40977daa0f6e1e312c6b58e9bfe49cb5a87a4",
+    "kinematics": "7912b5295bfa91c3a9e40720e45da306346ff29e"
+  },
+  "publication": {
+    "latestTarget": "mobot-engineering-v23.html",
+    "main": "f2a3e63738731c5933640c01348931ef7afa9fe0",
+    "pagesRun": 46377775118,
+    "pagesResult": "success",
+    "laboratoryRun": 46377776203,
+    "laboratoryResult": "success",
+    "directPublicFetch": "unavailable",
+    "releaseV23Run": 45794284267,
+    "releaseV23PagesChecks": "37/37 per recorded QA"
+  }
+}
