@@ -1309,6 +1309,15 @@ async function integratedVersionsAndCycles(browser) {
   const validator=require('gltf-validator');
   for(const width of [1440,390,320]) {
     const page=await browser.newPage({viewport:{width,height:900},acceptDownloads:true,reducedMotion:'reduce'});
+    // Retain the actual rendered pixels for the scene-restoration comparison.
+    // CSS compositing can resample a sticky canvas differently after reload,
+    // even at identical fractional bounds. The production renderer is unchanged.
+    await page.addInitScript(()=>{
+      const get=HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext=function(type,options,...rest){
+        return get.call(this,type,type==='webgl2'?{...options,preserveDrawingBuffer:true}:options,...rest);
+      };
+    });
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     const captures={},images={},expectedPose='90,-14,7,90,30,0,0';
     try {
@@ -1370,13 +1379,31 @@ async function integratedVersionsAndCycles(browser) {
         assert.equal(before.url,initial.url,'Scrolling must preserve the complete scene URL');
         assert.deepEqual(before.client,initial.client);assert.deepEqual(before.buffer,initial.buffer);
         images[label]=await page.screenshot({clip});
+        const frame=await canvas.evaluate(el=>{
+          const retained=el.getContext('webgl2')?.getContextAttributes()?.preserveDrawingBuffer===true;
+          const copy=document.createElement('canvas');copy.width=el.width;copy.height=el.height;
+          const context=copy.getContext('2d');context.drawImage(el,0,0);
+          const pixels=context.getImageData(0,0,copy.width,copy.height).data;
+          let opaque=0;
+          for(let i=3;i<pixels.length;i+=4)if(pixels[i]>240)opaque++;
+          // Flatten alpha over the same fixed colour, so RGB comparison also
+          // detects changes in translucency without CSS background sampling.
+          context.globalCompositeOperation='destination-over';context.fillStyle='#082567';
+          context.fillRect(0,0,copy.width,copy.height);
+          return {png:copy.toDataURL('image/png'),retained,opaque,width:copy.width,height:copy.height};
+        });
+        assert(frame.retained,'This test must retain the WebGL drawing buffer');
+        assert(frame.opaque>100,'The retained scene must contain opaque model pixels, not a cleared drawing buffer');
+        assert.deepEqual([frame.width,frame.height],before.buffer);
+        captures[label].renderedPixels={opaque:frame.opaque,width:frame.width,height:frame.height};
+        images[label+'-buffer']=Buffer.from(frame.png.split(',')[1],'base64');
         const after=await captureState();captures[label].after=after;
         assert.deepEqual(after.framing,before.framing,'Serialized framing changed during screenshot');
         assert.equal(after.url,before.url,'Scene URL changed during screenshot');
         assert.deepEqual(after.client,before.client);assert.deepEqual(after.buffer,before.buffer);
         assert(Object.keys(box).every(k=>Math.abs(after.rect[k]-box[k])<.01),'Canvas bounds moved during screenshot');
         assert(after.scroll.every((n,i)=>Math.abs(n-before.scroll[i])<.01),'Page scrolled during screenshot');
-        return images[label];
+        return images[label+'-buffer'];
       };
       const size=await canvasSize(),before=await capture('before'),current=new URL(page.url());
       const framing=()=>page.evaluate(()=>{const p=new URL(location.href).searchParams;return [p.get('center'),p.get('span'),p.get('pose')]});
@@ -1397,9 +1424,9 @@ async function integratedVersionsAndCycles(browser) {
       assert.equal(new URL(page.url()).search,current.search,'Reload must restore the same serialized scene before pixel comparison');
       assert.deepEqual(await framing(),original,'Reload must restore the same framing before pixel comparison');
       const difference=await screenshotDifference(page,before,restored);
-      // A subpixel CSS offset can change antialiasing along high-contrast
-      // edges. Require 98.5% of pixels to agree within two RGB levels, as
-      // well as the exact serialized framing checked above.
+      // Compare the real drawing buffers, before CSS compositor sampling.
+      // Retain the same tolerance: 98.5% of pixels agree within two RGB levels,
+      // alongside exact scene state, CSS bounds, scroll and rendering resolution.
       assert(difference.sameSize&&difference.significantPixelFraction<.015,JSON.stringify({width,difference}));
       const downloadPromise=page.waitForEvent('download');await page.locator('#exportModel').click();
       const download=await downloadPromise,bytes=await fs.readFile(await download.path());
