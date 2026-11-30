@@ -1,12 +1,15 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-11-30.21-jaw-reset';
+const cacheName=prefix+'2026-11-30.22-operations-and-evidence';
 const files=[
   'index.html','geometry-audit.html','prototypes.html','prototypes.js','style.css','app.js','catalog.js','evidence.js','inspection.js','registrations.js',
+  'operations.html','operations.css','operations.js','operations-scene.js',
+  'photo-observations.html','photo-observations.css','photo-observations.js',
   'scene-link.js','archive.js','presentation.js','viewer.js','xr.js','icons.js','mark.svg',
-  'dual.js','isolation.js','explosion.js','research.js','research-ui.js','pose-check.js','variants.js','cycles.js','export-model.js','engine/contact.js',
+  'dual.js','isolation.js','explosion.js','research.js','research-ui.js','pose-check.js','loader-contact.js','variants.js','cycles.js','export-model.js','engine/contact.js',
   'engine/exporters/GLTFExporter.js','engine/THREE-LICENSE.txt',
   'data/1986-passport.json','data/1986-pose-audit.txt','data/chassis-camera-check.json','data/1987-passport.json','data/release-data.json',
+  'data/operations.json','data/photo-observations.json',
   'downloads/README-RU.txt','downloads/manifest.json',
   'engine/three.core.min.js','engine/three.module.min.js','engine/controls/OrbitControls.js',
   'engine/orthographic-raster.js','engine/qr.js',
@@ -15,7 +18,8 @@ const files=[
   'media/inter.woff','media/sktbpr.png','media/rgsu.png','media/1986-overview.webp','media/1987-overview.webp',
   'media/1986-fig6.webp','media/1986-fig9.webp','media/1987-before-dispatch.webp','media/1987-front.webp',
   'media/1987-snow-side.webp','media/1987-breaker.webp','media/archive/1986-operator.webp',
-  'media/archive/1986-transport.webp','media/archive/1987-pair.webp','media/archive/1987-demonstration.webp'
+  'media/archive/1986-transport.webp','media/archive/1987-pair.webp','media/archive/1987-demonstration.webp',
+  'media/observations/1987-before-dispatch.jpg','media/observations/1987-snow-side.jpg'
 ];
 const assets=new Set(files.map(file=>new URL(file,self.registration.scope).href));
 const entry=new URL('index.html',self.registration.scope).href;

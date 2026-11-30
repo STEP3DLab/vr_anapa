@@ -1,4 +1,5 @@
 import {inspectSurfaces,inspectGroupPairs} from './engine/contact.js';
+import {inspectLoaderContacts} from './loader-contact.js';
 
 // Evaluate the assembled model in its normal scene coordinates. The viewer
 // must restore an isolated/exploded view before calling this helper.
@@ -11,12 +12,13 @@ export function assessPose(model, tool) {
     modelOnly: true,
     allPairsChecked: false,
     scope: {
-      contactPairs: tool === 'breaker-loader' ? [] : ['active-tool/bucket', 'active-tool/hood'],
+      contactPairs: tool === 'breaker-loader' ? [] : ['active-tool/bucket', 'active-tool/hood', 'active-tool/loader-cylinders'],
       nominalGround: true,
-      excluded: 'Приводы, ходовая, остальные пары деталей и другие положения не проверяются.'
+      excluded: 'Приводы стрелы, ходовая, остальные пары деталей и другие положения не проверяются. Для цилиндров погрузчика не проверяется обратное вложение объёмов.'
     },
     broad: null,
-    surfaces: null
+    surfaces: null,
+    loaderContacts: null
   };
   if (typeof mechanisms?.inspectPose !== 'function') {
     return {messages: ['Проверка контактов для этой модели недоступна.'], report};
@@ -64,6 +66,21 @@ export function assessPose(model, tool) {
       unresolved = true;
       messages.push('Возможен контакт рабочего органа и ' + part + '; зазор не установлен.');
     }
+  }
+  try {
+    const loader=inspectLoaderContacts(mechanisms,tool);
+    report.loaderContacts=loader;
+    if(loader.status==='confirmed') {
+      confirmed=true;
+      messages.push('Подтверждено пересечение рабочего органа с приводом погрузчика в модели.');
+    } else if(loader.status==='unresolved') {
+      unresolved=true;
+      messages.push('Возможен контакт рабочего органа и приводов погрузчика; зазор не установлен.');
+    }
+  } catch(error) {
+    unresolved=true;
+    report.loaderContacts={status:'unavailable',reason:error instanceof Error?error.message:String(error)};
+    messages.push('Проверка рабочего органа и приводов погрузчика недоступна.');
   }
   report.status = surfaces.ground || confirmed ? 'confirmed' : unresolved ? 'unresolved' : 'clear-in-checked-scope';
   if (!messages.length && broad.alerts.length) {

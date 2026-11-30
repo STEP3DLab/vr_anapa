@@ -662,15 +662,26 @@ async function directComparison(browser) {
     assert.equal(await page.locator('#j-yaw').inputValue(),'12');
     assert.equal(await page.locator('#j-bucket').inputValue(),'36');
     await page.waitForFunction(()=>!new URL(location.href).searchParams.has('compare'));
-    assert.equal(await page.locator('#poseScope').isVisible(),false);
-    const viewState=()=>page.evaluate(()=>{const p=new URL(location.href).searchParams;return [p.get('view'),p.get('z')]});
-    assert.deepEqual(await viewState(),['side','1.400']);
-    await page.locator('[data-year="1986"]').click();
     const scope=page.locator('#poseScope');
     assert(await scope.isVisible());
     await scope.locator('summary').click();
-    assert.match(await scope.locator('p').innerText(),/не всей траектории/);
-    const audit=await page.request.get(new URL(await scope.locator('a').getAttribute('href'),page.url()).href);
+    const scope1987=page.locator('#poseScope1987');
+    assert(await scope1987.isVisible());
+    assert.equal(await page.locator('#poseScope1986').isVisible(),false);
+    assert.match(await scope1987.innerText(),/четырёх цилиндрических частей приводов погрузчика/);
+    assert.match(await scope1987.innerText(),/Для молотка на погрузчике проверяется только положение относительно условной опоры/);
+    assert.match(await scope1987.locator('a').getAttribute('href'),/2026-11-30-loader-contact-audit\.md$/);
+    await scope.locator('summary').click();
+    const viewState=()=>page.evaluate(()=>{const p=new URL(location.href).searchParams;return [p.get('view'),p.get('z')]});
+    assert.deepEqual(await viewState(),['side','1.400']);
+    await page.locator('[data-year="1986"]').click();
+    assert(await scope.isVisible());
+    await scope.locator('summary').click();
+    const scope1986=page.locator('#poseScope1986');
+    assert(await scope1986.isVisible());
+    assert.equal(await scope1987.isVisible(),false);
+    assert.match(await scope1986.innerText(),/не всей траектории/);
+    const audit=await page.request.get(new URL(await scope1986.locator('a').getAttribute('href'),page.url()).href);
     assert(audit.ok());assert.match(await audit.text(),/729 дискретных/);
     await scope.locator('summary').click();
     await page.locator('[data-view="top"]').click();
@@ -697,6 +708,32 @@ async function directComparison(browser) {
     assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     assert.deepEqual(errors,[]);
     console.log('Direct comparison, QR, return to controls, retained tool/pose and per-model camera states passed');
+  } finally {await page.close()}
+}
+
+async function loaderContactNotice(browser) {
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  try {
+    // Archived 30.11 witness: yaw, arm, claw, wrist, bucket, tip, track.
+    // This pose used to leave the console silent despite tool/drive overlap.
+    await page.goto(base+'?model=1987&pose=-90,25,24,115,36,25,0');
+    await page.locator('#poster').waitFor({state:'hidden'});
+    const notice=page.locator('#poseNotice');
+    await notice.waitFor({state:'visible'});
+    assert.match(await notice.innerText(),/Подтверждено пересечение рабочего органа с приводом погрузчика в модели/);
+    assert.equal(await page.locator('#j-yaw').inputValue(),'-90');
+    assert.equal(await page.locator('#j-bucket').inputValue(),'36');
+    await page.locator('#poseScope summary').click();
+    assert(await page.locator('#poseScope1987').isVisible());
+    assert.equal(await page.locator('#poseScope1986').isVisible(),false);
+    await page.locator('#reset').click();
+    await notice.waitFor({state:'hidden'});
+    assert.equal(await page.locator('#j-yaw').inputValue(),'0');
+    assert.equal(await page.locator('#j-bucket').inputValue(),'12');
+    assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    assert.deepEqual(errors,[]);
+    console.log('390px: known 1987 tool/loader-drive contact is announced and clears after reset');
   } finally {await page.close()}
 }
 
@@ -886,6 +923,7 @@ async function explodedInspection(browser) {
     await explodedInspection(browser);
     await integratedVersionsAndCycles(browser);
     await directComparison(browser);
+    await loaderContactNotice(browser);
     await exercise(browser,1440,960,false);
     await exercise(browser,390,844,false);
     await exercise(browser,360,800,true);

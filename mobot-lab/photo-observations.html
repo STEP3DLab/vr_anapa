@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Детали на архивных снимках — Лаборатория «Мобот»</title>
+  <meta name="description" content="Рассмотрите детали Мобот-Ч-ХВ-2 на двух архивных снимках: увеличенные фрагменты, видимые признаки и вопросы к реконструкции.">
+  <link rel="canonical" href="https://step3dlab.github.io/vr_anapa/mobot-lab/photo-observations.html">
+  <link rel="icon" href="./mark.svg?v=20261125-robot" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./photo-observations.css">
+  <script type="module" src="./photo-observations.js"></script>
+</head>
+<body class="photo-observations">
+<a class="skip" href="#photoInspector">К снимкам и деталям</a>
+<header class="obs-top">
+  <div class="wrap obs-header">
+    <a class="brand" href="./" aria-label="Лаборатория Мобот"><img src="./mark.svg?v=20261125-robot" width="41" height="41" alt=""><span>МОБОТ<span class="brand-sub">Инженерный архив</span></span></a>
+    <a class="obs-back" href="./#archive"><span aria-hidden="true">←</span> В лабораторию</a>
+  </div>
+</header>
+<main class="wrap obs-main">
+  <section class="obs-intro" aria-labelledby="observationsTitle">
+    <p class="overline"><span class="line"></span>АРХИВНЫЙ ОСМОТР <b>/</b> Ч-ХВ-2 · 1987</p>
+    <h1 id="observationsTitle">Детали на архивных снимках</h1>
+    <p class="obs-lead">Рассмотрите наружные узлы машины крупным планом. Выберите область на фотографии — рядом появятся её фрагмент и пояснение.</p>
+  </section>
+
+  <section id="photoInspector" class="obs-inspector" aria-label="Осмотр архивных фотографий" tabindex="-1">
+    <div id="observationsLoading" class="obs-loading" role="status">Открываем архивные снимки…</div>
+    <div id="observationsError" class="obs-error" role="alert" hidden>
+      <h2>Снимки пока не открылись</h2>
+      <p>Обновите страницу или откройте полные кадры по ссылкам ниже.</p>
+      <button id="retryObservations" class="obs-action" type="button">Попробовать снова</button>
+    </div>
+
+    <div id="observationsContent" hidden>
+      <div id="photoChoices" class="obs-photo-choices" role="group" aria-label="Выберите архивный снимок"></div>
+      <div class="obs-workspace">
+        <section class="obs-photo-panel" aria-labelledby="selectedPhotoTitle">
+          <div class="obs-photo-heading">
+            <div><p id="selectedPhotoCredit" class="obs-eyebrow"></p><h2 id="selectedPhotoTitle"></h2></div>
+            <span id="selectedPhotoCount" class="obs-photo-count" aria-hidden="true"></span>
+          </div>
+          <figure class="obs-photo-figure">
+            <div id="observationCanvas" class="obs-photo-canvas">
+              <img id="observationPhoto" alt="" decoding="async">
+              <div id="photoHotspots" class="obs-hotspots" role="group" aria-label="Детали на снимке"></div>
+            </div>
+            <figcaption id="selectedPhotoDescription"></figcaption>
+          </figure>
+          <div class="obs-photo-links">
+            <a id="selectedPhotoOriginal" href="./media/observations/1987-before-dispatch.jpg" target="_blank" rel="noopener">Полный кадр <span aria-hidden="true">↗</span></a>
+            <a id="selectedPhotoSource" href="http://sktbpr.ru/sites/default/files/foto_album/2.jpg" target="_blank" rel="noopener">Первоисточник <span aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+
+        <section class="obs-choice-panel" aria-labelledby="detailChoicesTitle">
+          <div class="obs-list-heading"><h2 id="detailChoicesTitle">Четыре области для осмотра</h2><span>Выберите деталь</span></div>
+          <div id="detailChoices" class="obs-detail-choices" role="group" aria-label="Выберите деталь" aria-describedby="observationsKeyboardHelp"></div>
+          <p id="observationsKeyboardHelp" class="obs-keyboard-help">В списках можно переходить стрелками. Enter или пробел выбирают деталь.</p>
+        </section>
+
+        <section id="observationDetail" class="obs-detail-panel" aria-labelledby="observationTitle" tabindex="-1">
+          <div class="obs-detail-top"><span class="obs-observed"><span aria-hidden="true"></span>Наблюдение на фото</span><span id="observationNumber" class="obs-number"></span></div>
+          <h2 id="observationTitle"></h2>
+          <figure class="obs-zoom-figure">
+            <div id="observationZoom" class="obs-zoom">
+              <img id="observationCrop" alt="" decoding="async">
+              <span id="cropRegion" class="obs-crop-region" aria-hidden="true"></span>
+            </div>
+            <figcaption>Увеличенный фрагмент оригинала</figcaption>
+          </figure>
+          <p id="cropLoadError" class="obs-image-error" role="status" hidden>Полный размер снимка недоступен. Откройте «Полный кадр» или повторите загрузку.</p>
+          <div class="obs-reading obs-visible"><h3><span aria-hidden="true">●</span> Видно</h3><p id="observationVisible"></p></div>
+          <div class="obs-reading obs-unknown"><h3>Не установлено</h3><p id="observationUnknown"></p></div>
+          <div class="obs-detail-nav" role="group" aria-label="Переход между деталями">
+            <button id="previousObservation" type="button" aria-label="Предыдущая деталь"><span aria-hidden="true">←</span> Назад</button>
+            <button id="nextObservation" type="button" aria-label="Следующая деталь">Следующая <span aria-hidden="true">→</span></button>
+          </div>
+          <a id="observationCompare" class="obs-compare" href="./?model=1987&amp;mode=photo&amp;photo=1987-before-dispatch&amp;marks=1">Сверить этот кадр с 3D <span aria-hidden="true">↗</span></a>
+        </section>
+      </div>
+      <p id="selectionAnnouncement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+    </div>
+  </section>
+
+  <aside class="obs-note" aria-labelledby="readingNoteTitle">
+    <span class="obs-note-mark" aria-hidden="true">i</span>
+    <div><h2 id="readingNoteTitle">Фотография задаёт вопросы к модели</h2><p>Выделенные области помогают рассмотреть внешнюю форму. По ним нельзя установить заводские размеры, скрытые крепления или назначение каждого корпуса. На двух кадрах различаются ракурс и положение механизмов.</p></div>
+  </aside>
+  <noscript><div class="obs-noscript"><h2>Архивные снимки</h2><p>Для выбора деталей включите JavaScript. Полные фотографии и 3D-сверка доступны по ссылкам:</p><ul><li><a href="./media/observations/1987-before-dispatch.jpg">Кадр № 2 · перед отправкой</a></li><li><a href="./media/observations/1987-snow-side.jpg">Кадр № 4 · испытания на снегу</a></li><li><a href="./?model=1987&amp;mode=photo&amp;photo=1987-before-dispatch&amp;marks=1">Открыть 3D-сверку</a></li></ul></div><style>#observationsLoading{display:none}</style></noscript>
+  <div class="obs-static-links" id="staticPhotoLinks" hidden><a href="./media/observations/1987-before-dispatch.jpg">Кадр № 2 · перед отправкой</a><a href="./media/observations/1987-snow-side.jpg">Кадр № 4 · испытания на снегу</a></div>
+</main>
+<footer class="obs-footer"><div class="wrap obs-footer-inner"><div><strong>Технопарк РГСУ</strong><span>Лаборатория «Мобот» · цифровая реконструкция</span></div><a href="https://sktbpr.ru/foto-alb/65" target="_blank" rel="noopener">Фотоархив СКТБ ПР <span aria-hidden="true">↗</span></a><a href="./">К обеим моделям <span aria-hidden="true">→</span></a></div></footer>
+</body>
+</html>
