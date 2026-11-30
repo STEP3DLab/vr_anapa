@@ -16,6 +16,7 @@ import {assessPose,assess1986Pose} from './pose-check.js';
 import {variants,getVariant,modelDefinition} from './variants.js';
 import {cyclesFor,sampleCycle,phaseProgress} from './cycles.js';
 import {exportSnapshot,encodeSnapshot} from './export-model.js';
+import {openContactInspection,loaderContactExample} from './contact-inspection.js';
 
 insertIcons();
 const $=id=>document.getElementById(id);
@@ -29,7 +30,7 @@ let year=Number(params.get('model'))===1987?1987:1986;
 let model,def,pose,tool='gripper',joint=0,viewer=null,mode='drive',version='baseline';
 let partId,photoIndex=0,marks=false,demoId=0,ready=false,auditTimer=0;
 let isolation=null,isolated=false,explosion=null;
-let dual=false;
+let dual=false,contactOpen=false;
 let cycle,cycleTime=0,cycleManual=true,cyclePhase=-1;
 const cycleEnvelopes=new Map();
 const archive=createArchive({openModal,closeModal,compare:compareFromGallery});
@@ -39,7 +40,7 @@ const unit=k=>k==='track'?'%':'°';
 const canUse=k=>year!==1987||k!=='claw'||tool==='gripper';
 
 function link(base=canonical,showDual=dual) {
-  return sceneURL(base,{year,def,version,mode,photo:photo(),part:partId,pose,tool,camera:viewer?.capture(),marks,isolated,explosion:explosion?.amount||0,dual:showDual});
+  return sceneURL(base,{year,def,version,mode,photo:photo(),part:partId,pose,tool,camera:viewer?.capture(),marks,isolated,explosion:explosion?.amount||0,dual:showDual,contact:contactOpen});
 }
 let urlTimer=0, initialising=true;
 function storeView() {
@@ -76,11 +77,34 @@ function sync() {
 function inspectPose() {
   clearTimeout(auditTimer);
   if(!model||mode!=='drive'||demoId||viewer?.xr?.active) return;
-  const notes=year===1987?assessPose(model,tool).messages:assess1986Pose(model).messages;
+  const assessment=year===1987?assessPose(model,tool):assess1986Pose(model);
+  const notes=assessment.messages;
   $('poseNotice').textContent=notes.join('. ');
   $('poseNotice').hidden=!notes.length;
+  $('inspectContact').hidden=year!==1987||assessment.report.loaderContacts?.status!=='confirmed';
+  return assessment;
+}
+function inspectContact() {
+  if(!viewer||!model||year!==1987||mode!=='drive'||viewer.xr?.active)return;
+  stopDemo();
+  const assessment=inspectPose();
+  const opened=openContactInspection({model,tool,definition:def,report:assessment?.report.loaderContacts,pose:{...pose},openModal,onModalCleanup,
+    getLink:()=>{const url=new URL(link(canonical,false));url.searchParams.set('contact','loader');return url.href},
+    closed(){contactOpen=false;storeView()}
+  });
+  contactOpen=opened;storeView();
+  if(!opened)tell('В текущей позе точка пересечения с приводом погрузчика не подтверждена.');
+}
+function openContactExample() {
+  if(!viewer||year!==1987||mode!=='drive')return;
+  stopDemo();setTool('gripper');markManualPose();pose={...loaderContactExample};apply();
+  viewer.frame('iso');storeView();inspectPose();
+  tell('Открыта контрольная поза из исследования приводов. Можно осмотреть найденное пересечение.');
+  $('inspectContact').focus({preventScroll:true});
 }
 function apply() {
+  // Never offer a stale witness while the current-pose audit is pending.
+  $('inspectContact').hidden=true;
   const wasExploded=explosion?.active;
   if(wasExploded)explosion.restore();
   if(model){def.pose(model,pose);viewer.draw()}
@@ -243,7 +267,7 @@ function setYear(next,{revision}={}) {
   $('poster').hidden=!!viewer?.xr?.active;
   $('modelTitle').textContent=def.title;labelView(false);
   all('[data-year]').forEach(b=>press(b,Number(b.dataset.year)===year));
-  $('toolRow').hidden=year!==1987;$('poseScope').hidden=false;$('poseScope1986').hidden=year!==1986;$('poseScope1987').hidden=year!==1987;$('poseScope').open=false;$('extra').open=false;$('poseNotice').hidden=true;tell('');
+  $('toolRow').hidden=year!==1987;$('poseScope').hidden=false;$('poseScope1986').hidden=year!==1986;$('poseScope1987').hidden=year!==1987;$('poseScope').open=false;$('extra').open=false;$('poseNotice').hidden=true;$('inspectContact').hidden=true;$('contactExample').disabled=!viewer;tell('');
   const key=year+':'+version;
   if(viewer){if(!cache.has(key))cache.set(key,def.create(T));model=cache.get(key)}
   else model=null;
@@ -464,6 +488,7 @@ $('surface').addEventListener('wheel',storeView,{passive:true});
 $('surface').addEventListener('pointerup',storeView);
 $('surface').addEventListener('keydown',storeView);
 $('fit').onclick=()=>viewer?.frame('iso');$('demo').onclick=demo;$('reset').onclick=reset;
+$('inspectContact').onclick=inspectContact;$('contactExample').onclick=openContactExample;
 $('tool').onchange=e=>chooseTool(e.target.value);
 $('versionSelect').onchange=e=>selectVersion(e.target.value);
 $('cycleProgress').oninput=e=>seekCycle(Number(e.target.value)/1000);
@@ -550,4 +575,6 @@ if('IntersectionObserver' in window) {
 if(initial.dual){
   $('compareModels').focus({preventScroll:true});
   compareModels();
+} else if(initial.contact){
+  inspectPose();$('inspectContact').focus({preventScroll:true});inspectContact();
 }

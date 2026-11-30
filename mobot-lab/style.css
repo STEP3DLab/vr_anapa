@@ -178,6 +178,53 @@ dialog{width:min(760px,calc(100% - 24px));max-height:90dvh;padding:20px 23px;bor
 .graphics-status{margin:0;padding:6px 10px;border-top:1px solid var(--line);color:var(--sub);font-size:12px;line-height:1.4}
 .graphics-status:empty{padding:0;border:0}
 
+/* A separate diagnostic snapshot keeps the accepted exhibit and its camera intact. */
+.contact-open{width:100%;min-height:40px;margin:0 0 12px;font-size:14px}
+.contact-example{min-height:40px;margin-top:3px;font-size:14px}
+dialog.contact-dialog{width:min(1080px,calc(100% - 24px))}
+.contact-dialog .contact-lead{max-width:78ch;font-size:16px;line-height:1.55}
+.contact-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;margin-top:20px;align-items:start}
+.contact-visual,.contact-explanation{min-width:0}
+.contact-scene{position:relative;border:1px solid #506556;border-radius:9px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#36483b,#17261e 90%)}
+.contact-surface{height:clamp(270px,43dvh,420px);position:relative}
+.contact-surface canvas{display:block;width:100%;height:100%;touch-action:none}
+.contact-scene-label{position:absolute;top:12px;left:12px;max-width:calc(100% - 24px);font-size:13px;line-height:1.4;padding:5px 8px;border-radius:4px;background:#14231fe0;color:#eef4e8;pointer-events:none}
+.contact-point{position:absolute;width:22px;height:22px;transform:translate(-50%,-50%);border:2px solid #ffe57b;border-radius:50%;box-shadow:0 0 0 2px #15251f;pointer-events:none}
+.contact-point::before,.contact-point::after{content:"";position:absolute;background:#ffe57b;box-shadow:0 0 0 1px #15251f}
+.contact-point::before{height:2px;width:8px;left:5px;top:8px}
+.contact-point::after{height:8px;width:2px;left:8px;top:5px}
+.contact-point>span{position:absolute;left:50%;top:27px;transform:translateX(-50%);white-space:nowrap;border-radius:4px;background:#15251fed;color:#fff2b1;padding:4px 7px;font-size:12px;line-height:1.4}
+.contact-controls{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.contact-controls button{flex:1 1 auto;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:#f4f6ef;font-size:14px}
+.contact-controls button[aria-pressed=true]{background:#304d37;border-color:#304d37;color:#fff}
+.contact-dialog .contact-help,.contact-dialog .contact-status{font-size:13px;line-height:1.5;color:var(--sub);margin:10px 0}
+.contact-status:empty{display:none}
+.contact-legend{display:grid;gap:15px;list-style:none;padding:0;margin:0 0 18px}
+.contact-legend li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;font-size:14px;line-height:1.5}
+.contact-legend strong{display:block;font-size:16px;margin-bottom:2px}
+.contact-legend small{display:block;font-size:13px;color:var(--sub);margin-top:3px}
+.contact-swatch{width:15px;height:15px;margin-top:4px;border-radius:3px;border:1px solid #0004}
+.contact-swatch.tool{background:#f8a45a}.contact-swatch.loader{background:#68b9ef}
+.contact-dialog .contact-explanation p{font-size:16px;line-height:1.55}
+.contact-caution{padding:11px 13px;background:#fff4db;border-left:3px solid #bc8e37;border-radius:0 5px 5px 0}
+.contact-sources{display:grid;gap:10px;font-size:14px;line-height:1.45}
+.contact-sources a{overflow-wrap:anywhere;text-underline-offset:3px}
+.contact-details{padding-top:14px;margin-top:18px;border-top:1px solid var(--line)}
+.contact-details summary{font-size:15px;font-weight:650;min-height:30px;cursor:pointer}
+.contact-angles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 18px;margin:14px 0}
+.contact-angles>div{display:flex;justify-content:space-between;gap:8px;font-size:14px;border-bottom:1px solid var(--line);padding:6px 0}
+.contact-angles dt{color:var(--sub)}.contact-angles dd{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.contact-dialog .url-field{font-size:14px}
+@media(max-width:760px){
+  .contact-layout{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:16px}
+  .contact-surface{height:clamp(245px,65vw,340px)}
+  .contact-angles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+  .contact-controls{gap:5px}.contact-controls button{font-size:13px;padding-inline:6px}
+  .contact-angles{grid-template-columns:minmax(0,1fr)}
+}
+
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 
 /* Shared research tools use the existing laboratory palette and spacing. */

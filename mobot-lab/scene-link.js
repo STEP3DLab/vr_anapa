@@ -37,7 +37,7 @@ export function readScene(params, def, photos, parts) {
   const version=requestedVersion==='trial'||(requestedVersion==='cover'&&year===1986)||(requestedVersion==='jaw'&&year===1987)?requestedVersion:'baseline';
   const rawExplosion=params.get('explode');
   const explosion=mode==='parts'&&rawExplosion&&/^-?\d+(\.\d+)?$/.test(rawExplosion)?Math.max(0,Math.min(100,Math.round(Number(rawExplosion)))):0;
-  return {explosion,version,dual:params.get('compare')==='1'||params.get('dual')==='1',mode,photo,part,pose,tool:tools.includes(params.get('tool')) ? params.get('tool') : 'gripper',camera,marks:params.get('marks')==='1',isolated:mode==='parts'&&params.get('isolate')==='1'};
+  return {explosion,version,dual:params.get('compare')==='1'||params.get('dual')==='1',contact:year===1987&&mode==='drive'&&params.get('contact')==='loader',mode,photo,part,pose,tool:tools.includes(params.get('tool')) ? params.get('tool') : 'gripper',camera,marks:params.get('marks')==='1',isolated:mode==='parts'&&params.get('isolate')==='1'};
 }
 
 // A direct comparison opens the two accepted models in their initial poses.
@@ -53,11 +53,12 @@ export function orientComparisonCamera(state, fromSide, toSide) {
   return {direction:rotate(state.direction),up:rotate(state.up),zoom:state.zoom};
 }
 
-export function sceneURL(base, {year,def,version='baseline',mode,photo,part,pose,tool,camera,marks,isolated,explosion=0,dual}) {
+export function sceneURL(base, {year,def,version='baseline',mode,photo,part,pose,tool,camera,marks,isolated,explosion=0,dual,contact=false}) {
   const url = new URL(base); url.search = ''; url.hash = '';
   const p = url.searchParams; p.set('model',year);
   if(version==='trial'||(version==='jaw'&&year===1987)||(version==='cover'&&year===1986))p.set('version',version);
   if (dual === true) p.set('compare','1');
+  if (contact===true&&year===1987&&mode==='drive'&&!dual) p.set('contact','loader');
   if (mode !== 'drive') p.set('mode',mode);
   if (mode === 'photo') { p.set('photo',photoKey(photo)); if (marks) p.set('marks','1'); }
   if (mode === 'parts') p.set('part',part);

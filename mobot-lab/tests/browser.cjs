@@ -712,29 +712,114 @@ async function directComparison(browser) {
 }
 
 async function loaderContactNotice(browser) {
-  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
-  const errors=[];page.on('pageerror',error=>errors.push(error.message));
-  try {
-    // Archived 30.11 witness: yaw, arm, claw, wrist, bucket, tip, track.
-    // This pose used to leave the console silent despite tool/drive overlap.
-    await page.goto(base+'?model=1987&pose=-90,25,24,115,36,25,0');
-    await page.locator('#poster').waitFor({state:'hidden'});
-    const notice=page.locator('#poseNotice');
-    await notice.waitFor({state:'visible'});
-    assert.match(await notice.innerText(),/Подтверждено пересечение рабочего органа с приводом погрузчика в модели/);
-    assert.equal(await page.locator('#j-yaw').inputValue(),'-90');
-    assert.equal(await page.locator('#j-bucket').inputValue(),'36');
-    await page.locator('#poseScope summary').click();
-    assert(await page.locator('#poseScope1987').isVisible());
-    assert.equal(await page.locator('#poseScope1986').isVisible(),false);
-    await page.locator('#reset').click();
-    await notice.waitFor({state:'hidden'});
-    assert.equal(await page.locator('#j-yaw').inputValue(),'0');
-    assert.equal(await page.locator('#j-bucket').inputValue(),'12');
-    assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-    assert.deepEqual(errors,[]);
-    console.log('390px: known 1987 tool/loader-drive contact is announced and clears after reset');
-  } finally {await page.close()}
+  for(const {width,software} of [{width:390,software:false},{width:320,software:true}]) {
+    const page=await browser.newPage({viewport:{width,height:844},hasTouch:true,reducedMotion:'reduce'});
+    const errors=[];page.on('pageerror',error=>errors.push(error.message));
+    try {
+      if(software)await page.addInitScript(()=>{
+        const original=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl2'?null:original.call(this,type,...args)};
+      });
+      // Independent archived 30.11 fixture, in URL joint order.
+      const critical='-90,25,24,115,36,25,0';
+      await page.goto(base+'?model=1987&version=jaw&pose='+critical+'&view=side&z=1.25');
+      await page.locator('#poster').waitFor({state:'hidden'});
+      const notice=page.locator('#poseNotice'),inspect=page.locator('#inspectContact'),dialog=page.locator('#dialog');
+      await inspect.waitFor({state:'visible'});
+      assert.match(await notice.innerText(),/Подтверждено пересечение рабочего органа с приводом погрузчика в модели/);
+      // Make one ordinary camera action so the 180ms scene writer records
+      // the exact framing before comparing the modal's return state.
+      await page.locator('#in').click();
+      await page.waitForFunction(pose=>{
+        const p=new URL(location.href).searchParams;
+        return p.get('pose')===pose&&p.get('view')==='side'&&Number(p.get('z'))===1.525&&p.has('center')&&p.has('span');
+      },critical);
+      const underlying=()=>{
+        const p=new URL(page.url()).searchParams;p.delete('contact');return [...p].sort(([a],[b])=>a.localeCompare(b));
+      };
+      const joints=()=>page.locator('#joints input,#moreJoints input').evaluateAll(inputs=>inputs.map(el=>[el.id,el.value]));
+      const initialURL=underlying(),initialJoints=await joints();
+      await inspect.click();await page.locator('#dialog.contact-dialog').waitFor({state:'visible'});
+      await page.locator('#contactPoint').waitFor({state:'visible'});
+      await page.waitForFunction(()=>new URL(location.href).searchParams.get('contact')==='loader');
+      const canvas=page.locator('#contactSurface canvas');
+      assert.equal(await canvas.getAttribute('aria-describedby'),'contactHelp');
+      assert.equal(await page.locator('#contactSurface').evaluate(el=>el.classList.contains('software')),software);
+      assert.match(await dialog.locator('.contact-legend').innerText(),/Ось широкой губки схвата/);
+      assert.equal(await page.locator('#contactPair').getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('#contactContext').getAttribute('aria-pressed'),'false');
+      assert(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'The inspection dialog must fit the narrow viewport');
+      const shared=new URL(await page.locator('#contactURL').inputValue());
+      assert.equal(shared.searchParams.get('contact'),'loader');
+      assert.equal(shared.searchParams.get('version'),'jaw');
+      assert.equal(shared.searchParams.get('pose'),critical);
+      assert.equal(shared.pathname,'/vr_anapa/mobot-lab/');
+      const cpuFrame=async()=>{
+        await canvas.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        return canvas.evaluate(el=>{
+          const pixels=el.getContext('2d').getImageData(0,0,el.width,el.height).data;
+          let painted=0,hash=2166136261;
+          for(let i=0;i<pixels.length;i+=4){
+            if(pixels[i+3])painted++;
+            for(let c=0;c<4;c++)hash=Math.imul(hash^pixels[i+c],16777619);
+          }
+          return {painted,hash:hash>>>0};
+        });
+      };
+      const pairPixels=software?await cpuFrame():null;
+      if(software)assert(pairPixels.painted>100,'The CPU contact view must contain rendered geometry');
+      await page.locator('#contactContext').click();
+      assert.equal(await page.locator('#contactContext').getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('#contactPair').getAttribute('aria-pressed'),'false');
+      await page.locator('#contactPoint').waitFor({state:'visible'});
+      if(software){
+        const contextPixels=await cpuFrame();assert(contextPixels.painted>100);assert.notEqual(contextPixels.hash,pairPixels.hash,'Whole-machine context must change the rendered snapshot');
+      }
+      await page.locator('#contactPair').click();
+      await canvas.focus();await page.keyboard.press('ArrowLeft');await page.keyboard.press('=');
+      if(software)assert.notEqual((await cpuFrame()).hash,pairPixels.hash,'Keyboard rotation and zoom must update the CPU view');
+      await page.locator('#contactFit').click();
+      assert.equal(await page.locator('#contactStatus').innerText(),'');
+      await dialog.press('Escape');await dialog.waitFor({state:'hidden'});
+      assert(await inspect.evaluate(el=>el===document.activeElement),'Closing inspection returns keyboard focus to its trigger');
+      await page.waitForFunction(()=>!new URL(location.href).searchParams.has('contact'));
+      assert.deepEqual(underlying(),initialURL,'Inspection must preserve the underlying camera, tool, version and pose');
+      assert.deepEqual(await joints(),initialJoints);
+      assert.equal(await page.locator('#surface').evaluate(el=>el.classList.contains('software')),software);
+
+      // The shared link recomputes the witness in a new model instance.
+      const local=new URL(base);local.search=shared.search;local.hash=shared.hash;
+      await page.goto(local.href);await page.locator('#dialog.contact-dialog').waitFor({state:'visible'});
+      await page.locator('#contactPoint').waitFor({state:'visible'});
+      assert.match(await dialog.locator('.contact-legend').innerText(),/Ось широкой губки схвата/);
+      await dialog.press('Escape');await dialog.waitFor({state:'hidden'});
+      await page.locator('#reset').click();await notice.waitFor({state:'hidden'});
+      assert.equal(await inspect.isVisible(),false);
+      assert.equal(await page.locator('#j-yaw').inputValue(),'0');
+      assert.equal(await page.locator('#j-bucket').inputValue(),'12');
+      await page.locator('#poseScope summary').click();
+      assert(await page.locator('#poseScope1987').isVisible());
+      assert.equal(await page.locator('#poseScope1986').isVisible(),false);
+      await page.locator('#contactExample').click();await inspect.waitFor({state:'visible'});
+      await page.waitForFunction(pose=>new URL(location.href).searchParams.get('pose')===pose,critical);
+      assert.equal(await page.locator('#versionSelect').inputValue(),'jaw','The example keeps the selected experimental revision');
+      assert.deepEqual(await joints(),initialJoints);
+
+      await page.goto(base+'?model=1987&pose=-90,25,0,115,-8,0,0');
+      await page.locator('#poster').waitFor({state:'hidden'});
+      await page.waitForFunction(()=>document.getElementById('poseNotice').textContent.includes('Возможен контакт рабочего органа и приводов погрузчика; зазор не установлен'));
+      assert.equal(await inspect.isVisible(),false,'Bounds overlap without a strict witness must not offer a point inspection');
+      await page.goto(base+'?model=1987&contact=loader');
+      await page.locator('#poster').waitFor({state:'hidden'});
+      await page.waitForFunction(()=>!new URL(location.href).searchParams.has('contact'));
+      assert.equal(await dialog.isVisible(),false,'A clear pose cannot open a stale inspection from a link flag');
+      assert.equal(await inspect.isVisible(),false);
+      assert.equal(await notice.isVisible(),false);
+      assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      assert.deepEqual(errors,[]);
+      console.log(width+'px '+(software?'CPU':'WebGL2')+': contact snapshot, context, focus, retained camera/pose, shared-link recheck, example and unresolved/clear guards passed');
+    } finally {await page.close()}
+  }
 }
 
 async function staticRobots(browser) {
