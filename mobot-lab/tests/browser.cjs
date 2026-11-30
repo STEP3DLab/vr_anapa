@@ -770,8 +770,9 @@ async function integratedVersionsAndCycles(browser) {
   const fs=require('node:fs/promises');
   const validator=require('gltf-validator');
   for(const width of [1440,390,320]) {
-    const page=await browser.newPage({viewport:{width,height:900},acceptDownloads:true});
+    const page=await browser.newPage({viewport:{width,height:900},acceptDownloads:true,reducedMotion:'reduce'});
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
+    const captures={},images={},expectedPose='90,-14,7,90,30,0,0';
     try {
       await page.goto(base+'?model=1987&version=jaw');
       await page.locator('#poster').waitFor({state:'hidden'});
@@ -780,7 +781,10 @@ async function integratedVersionsAndCycles(browser) {
       await page.locator('#cycleControls summary').click();
       await page.locator('#cycleSelect').selectOption('loader');
       await page.locator('#cyclePhases button').filter({hasText:'Наклонить'}).click();
-      await page.waitForFunction(()=>new URL(location.href).searchParams.has('span'));
+      await page.waitForFunction(pose=>{
+        const p=new URL(location.href).searchParams;
+        return p.get('pose')===pose&&p.get('version')==='jaw'&&p.has('center')&&Number(p.get('span'))>0;
+      },expectedPose);
       assert.equal(await page.locator('#j-yaw').inputValue(),'90');
       assert.equal(await page.locator('#j-bucket').inputValue(),'30');
       assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
@@ -789,12 +793,39 @@ async function integratedVersionsAndCycles(browser) {
       // same integer interior crop and verify the actual canvas size separately.
       const canvas=page.locator('#surface canvas');
       const canvasSize=()=>canvas.evaluate(el=>[el.clientWidth,el.clientHeight]);
-      const capture=async()=>{
-        await canvas.scrollIntoViewIfNeeded();
-        const box=await canvas.boundingBox();
-        return page.screenshot({clip:{x:Math.ceil(box.x)+2,y:Math.ceil(box.y)+2,width:Math.floor(box.width)-4,height:Math.floor(box.height)-4}});
+      const captureState=()=>canvas.evaluate(el=>{
+        const r=el.getBoundingClientRect(),p=new URL(location.href).searchParams;
+        return {url:location.href,framing:[p.get('center'),p.get('span'),p.get('pose')],
+          rect:{x:r.x,y:r.y,width:r.width,height:r.height},scroll:[scrollX,scrollY],
+          client:[el.clientWidth,el.clientHeight],buffer:[el.width,el.height],
+          cycleOpen:document.querySelector('#cycleControls').open};
+      });
+      const capture=async label=>{
+        await page.evaluate(()=>document.fonts.ready.then(()=>{}));
+        await canvas.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+        await canvas.evaluate(async el=>{
+          let previous,stable=0;
+          for(let frame=0;frame<120;frame++){
+            await new Promise(requestAnimationFrame);
+            const r=el.getBoundingClientRect(),current=[r.x,r.y,r.width,r.height,scrollX,scrollY];
+            stable=previous&&current.every((n,i)=>Math.abs(n-previous[i])<.01)?stable+1:0;
+            if(stable>=2)return;
+            previous=current;
+          }
+          throw Error('Canvas bounds did not settle for the scene screenshot');
+        });
+        const before=await captureState(),box=before.rect;
+        const clip={x:Math.ceil(box.x)+2,y:Math.ceil(box.y)+2,width:Math.floor(box.width)-4,height:Math.floor(box.height)-4};
+        captures[label]={before,clip};
+        images[label]=await page.screenshot({clip});
+        const after=await captureState();captures[label].after=after;
+        assert.deepEqual(after.framing,before.framing,'Serialized framing changed during screenshot');
+        assert.equal(after.url,before.url,'Scene URL changed during screenshot');
+        assert(Object.keys(box).every(k=>Math.abs(after.rect[k]-box[k])<.01),'Canvas bounds moved during screenshot');
+        assert(after.scroll.every((n,i)=>Math.abs(n-before.scroll[i])<.01),'Page scrolled during screenshot');
+        return images[label];
       };
-      const size=await canvasSize(),before=await capture(),current=new URL(page.url());
+      const size=await canvasSize(),before=await capture('before'),current=new URL(page.url());
       const framing=()=>page.evaluate(()=>{const p=new URL(location.href).searchParams;return [p.get('center'),p.get('span'),p.get('pose')]});
       const original=await framing();
       await page.locator('#versionSelect').selectOption('baseline');
@@ -804,14 +835,15 @@ async function integratedVersionsAndCycles(browser) {
       await page.waitForFunction(()=>new URL(location.href).searchParams.get('version')==='jaw');
       await page.reload();await page.locator('#poster').waitFor({state:'hidden'});
       assert.deepEqual(await canvasSize(),size);
-      const restored=await capture();
+      const restored=await capture('restored');
+      assert.equal(await page.locator('#versionSelect').inputValue(),'jaw');
+      assert.equal(new URL(page.url()).search,current.search,'Reload must restore the same serialized scene before pixel comparison');
+      assert.deepEqual(await framing(),original,'Reload must restore the same framing before pixel comparison');
       const difference=await screenshotDifference(page,before,restored);
       // A subpixel CSS offset can change antialiasing along high-contrast
       // edges. Require 98.5% of pixels to agree within two RGB levels, as
-      // well as the exact serialized framing below.
+      // well as the exact serialized framing checked above.
       assert(difference.sameSize&&difference.significantPixelFraction<.015,JSON.stringify({width,difference}));
-      assert.equal(await page.locator('#versionSelect').inputValue(),'jaw');
-      assert.equal(new URL(page.url()).search,current.search);
       const downloadPromise=page.waitForEvent('download');await page.locator('#exportModel').click();
       const download=await downloadPromise,bytes=await fs.readFile(await download.path());
       assert.match(download.suggestedFilename(),/Mobot-1987-v25-lab\.glb$/);
@@ -838,6 +870,15 @@ async function integratedVersionsAndCycles(browser) {
       assert.equal(await page.locator('#partChoices [data-part="tool"]').getAttribute('aria-pressed'),'true');
       assert.deepEqual(errors,[]);
       console.log('Integrated revisions, sampled cycle framing, exact scene restore, pause and validated GLB:',width,'px,',bytes.length,'bytes,',report.issues.numWarnings,'validator warnings');
+    } catch(error) {
+      const directory='test-results/mobot-lab/scene-restore-'+width;
+      try {
+        await fs.mkdir(directory,{recursive:true});
+        for(const [label,bytes] of Object.entries(images))await fs.writeFile(directory+'/'+label+'.png',bytes);
+        await fs.writeFile(directory+'/metadata.json',JSON.stringify({width,expectedPose,url:page.url(),captures,errors,error:String(error),stack:error.stack},null,2));
+        console.error('Scene screenshot diagnostics:',directory);
+      } catch(saveError) {console.error('Could not save screenshot diagnostics:',saveError.message);}
+      throw error;
     } finally {await page.close()}
   }
 }
