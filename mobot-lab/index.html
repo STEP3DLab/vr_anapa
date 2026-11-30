@@ -24,7 +24,7 @@
   </style></noscript>
 </head>
 <body class="rgsu-themed mobot-home">
-<a href="#lab" class="skip">К модели</a>
+<a href="#lab" class="skip" data-model-entry>К модели</a>
 <header class="rgsu-header">
   <div class="rgsu-masthead credits" role="group" aria-label="Создатели машин и авторы реконструкции">
     <a class="rgsu-university credit credit-rgsu" href="https://rgsu.net/" aria-label="Российский государственный социальный университет">
@@ -38,14 +38,14 @@
   </div>
   <div class="rgsu-navigation"><div class="rgsu-navigation-inner bar">
     <a class="rgsu-project brand" href="#lab" aria-label="Лаборатория Мобот"><img src="./mark.svg?v=20261130-rgsu" width="36" height="36" alt=""><span>МОБОТ<small>Инженерный архив</small></span></a>
-    <nav aria-label="Разделы лаборатории"><a href="#lab" class="navlab active">Лаборатория</a><a href="./operations.html">Работа на кровле</a><a href="#archive" class="navarch">Фотоархив</a><a href="./parameter-study.html">Сверка</a><a href="#research" class="navresearch">Материалы</a></nav>
+    <nav aria-label="Разделы лаборатории"><a href="#lab" class="navlab active" data-model-entry data-section="lab">Лаборатория</a><a href="./operations.html">Работа на кровле</a><a href="#archive" class="navarch">Фотоархив</a><a href="./parameter-study.html">Сверка</a><a href="#research" class="navresearch">Материалы</a></nav>
   </div></div>
 </header>
 <main class="wrap">
 <section id="lab" aria-labelledby="title" tabindex="-1">
   <div class="intro"><div><p class="overline"><span class="line"></span>ЧЕРНОБЫЛЬСКАЯ АЭС <b>/</b> 1986–1987</p>
-    <h1 id="title">Лаборатория «Мобот»</h1><p class="lead">Две цифровые реконструкции роботов для расчистки кровли ЧАЭС. Выберите машину, изучите её узлы или сравните модель с архивным снимком.</p><div class="intro-links"><button id="compareModels" class="text-btn compare-models" hidden>Два робота рядом</button><a class="text-btn" href="./operations.html">Работа на кровле <span aria-hidden="true">↗</span></a></div></div>
-    <div class="launch"><button id="share" class="secondary"><i data-i="link"></i><span>Ссылка на вид</span></button><button class="vr major" id="vr"><i data-i="vr"></i><span id="vrLabel">Как открыть в VR</span></button></div>
+    <h1 id="title">Лаборатория «Мобот»</h1><p class="lead">Две цифровые реконструкции роботов для расчистки кровли ЧАЭС. Выберите машину, изучите её узлы или сравните модель с архивным снимком.</p><div class="intro-links"><a class="major model-entry" href="#lab" data-model-entry hidden><i data-i="box"></i>К 3D-модели</a><button id="compareModels" class="text-btn compare-models" hidden>Два робота рядом</button><a class="text-btn" href="./operations.html">Работа на кровле <span aria-hidden="true">↗</span></a></div></div>
+    <div class="launch"><button id="share" class="secondary"><i data-i="link"></i><span>Ссылка на вид</span></button><button class="vr secondary" id="vr"><i data-i="vr"></i><span id="vrLabel">Как открыть в VR</span></button></div>
   </div>
   <noscript>
     <section class="static-exhibit" aria-labelledby="staticExhibitTitle">
@@ -68,7 +68,7 @@
       <label for="versionSelect">Версия реконструкции</label><select id="versionSelect" aria-describedby="versionNote"></select>
       <p id="versionNote"></p>
     </div>
-    <div class="bench">
+    <div class="bench" id="modelView" tabindex="-1">
       <section class="viewblock" aria-label="Область просмотра">
         <div id="stage" class="stage">
           <div class="screen" id="surface"></div><img id="poster" alt="Обзорная реконструкция Мобот-Ч-ХВ" src="./media/1986-overview.webp">
@@ -80,10 +80,11 @@
           </div><div class="zoom"><button id="out" aria-label="Отдалить" title="Отдалить"><i data-i="minus"></i></button><button id="fit" aria-label="Вписать модель" title="Вписать модель"><i data-i="focus"></i></button><button id="in" aria-label="Приблизить" title="Приблизить"><i data-i="plus"></i></button></div></div>
         </div>
         <div class="stage-foot"><span><i data-i="orbit"></i><span id="hint">Перетащите для вращения · Колесо для масштаба</span></span><span class="scene-id" id="sceneId">Ч-ХВ / 1986 · v7</span></div>
+        <nav class="viewer-navigation" aria-label="Переходы внутри лаборатории" hidden><a href="#modelView" data-lab-jump>К модели</a><a href="#labControls" data-lab-jump>К управлению</a></nav>
         <p id="graphicsStatus" class="graphics-status" role="status"></p>
         <p id="keyboardHelp" class="keyboard-help" hidden>Клавиатура: стрелки — поворот, + и − — масштаб, Home — общий вид.</p>
       </section>
-      <aside class="panel" aria-label="Пульт лаборатории">
+      <aside class="panel" id="labControls" aria-label="Пульт лаборатории" tabindex="-1">
         <div class="mode-tabs" role="tablist" aria-label="Режим исследования">
           <button id="tab-drive" role="tab" data-mode="drive" aria-selected="true" aria-controls="panel-drive"><i data-i="sliders"></i>Пульт</button>
           <button id="tab-parts" role="tab" data-mode="parts" aria-selected="false" aria-controls="panel-parts" tabindex="-1"><i data-i="focus"></i>Узлы</button>
@@ -139,10 +140,10 @@
   </div>
   <p class="archive-guide">На снимках с пометкой «Есть 3D-сверка» можно сопоставить архивный кадр с моделью в подобранном по нему ракурсе.</p>
   <div id="archiveCards" class="archive-grid"></div>
-  <div class="archive-actions"><button id="expandArchive" class="secondary archive-more" hidden></button><a id="archiveReturn" class="archive-return" href="#lab"><span aria-hidden="true">↑</span> К моделям</a></div>
+  <div class="archive-actions"><button id="expandArchive" class="secondary archive-more" hidden></button><a id="archiveReturn" class="archive-return" href="#lab" data-model-entry>К моделям</a></div>
 </section>
 <section id="research" class="research-section" aria-labelledby="researchTitle" tabindex="-1">
-  <div class="archive-head"><div><p class="overline"><span class="line"></span>ЕДИНЫЙ ПРОЕКТ</p><h2 id="researchTitle">Паспорта и исходники</h2></div><a class="text-btn" href="#lab">К моделям</a></div>
+  <div class="archive-head"><div><p class="overline"><span class="line"></span>ЕДИНЫЙ ПРОЕКТ</p><h2 id="researchTitle">Паспорта и исходники</h2></div><a class="text-btn" href="#lab" data-model-entry>К моделям</a></div>
   <p class="research-intro">Материалы обеих реконструкций собраны здесь: принятые версии, основания для деталей и вопросы, которые ещё предстоит уточнить.</p>
   <p class="source-links"><a href="./prototypes.html">Сравнить опытные 3D-версии обеих машин</a></p>
   <div id="researchContent"></div>

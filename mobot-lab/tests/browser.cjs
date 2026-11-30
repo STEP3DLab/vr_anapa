@@ -113,6 +113,162 @@ async function rgsuBrandPresentation(browser) {
   console.log('RGSU presentation: seven pages at 320/1440px, intrinsic logos, five readable navigation links, loaded local Cyrillic fonts and review screenshots');
 }
 
+// Verify navigation through its visible result and the scene visitors can share.
+// A preserved query string alone would not catch an accidental camera reset.
+async function labNavigation(browser) {
+  const fs=require('node:fs/promises'),directory='test-results/mobot-brand',reports=[],failures=[];
+  await fs.mkdir(directory,{recursive:true});
+  const cases=[{width:320,height:740,mode:'parts'},{width:390,height:844,mode:'photo'},
+    {width:1440,height:960},{width:320,height:600}];
+  for(const {width,height,mode} of cases) {
+    const page=await browser.newPage({viewport:{width,height},hasTouch:width<760,reducedMotion:'reduce'}),errors=[];
+    const report={width,height,steps:[]},prefix=directory+'/navigation-'+width+'x'+height;
+    page.setDefaultTimeout(10000);page.on('pageerror',error=>errors.push(error.message));
+    const canvas=page.locator('#surface canvas');
+    const settle=()=>page.evaluate(async()=>{
+      await document.fonts.ready;
+      let previous,stable=0;
+      for(let frame=0;frame<90;frame++) {
+        await new Promise(requestAnimationFrame);
+        const r=document.querySelector('#labControls').getBoundingClientRect();
+        const current=[scrollX,scrollY,r.x,r.y,r.width,r.height];
+        stable=previous&&current.every((n,i)=>Math.abs(n-previous[i])<.1)?stable+1:0;
+        if(stable>=3)return;
+        previous=current;
+      }
+      throw Error('Laboratory navigation did not settle');
+    });
+    const readScene=async()=>{
+      await page.locator('#share').click();
+      const scene=new URL(await page.locator('#shareURL').inputValue()).search;
+      await page.locator('#dialog').press('Escape');
+      return {scene,controls:await page.evaluate(()=>({
+        version:document.querySelector('#versionSelect').value,
+        mode:document.querySelector('#workbench').dataset.mode,
+        pose:[...document.querySelectorAll('#joints input,#moreJoints input')].map(input=>[input.id,input.value])
+      }))};
+    };
+    const inspectTarget=async(kind,label)=>{
+      await page.waitForFunction(kind=>document.activeElement===document.querySelector(kind==='model'?'#surface canvas':'.mode-tabs [aria-selected="true"]'),kind);
+      await settle();
+      const target=kind==='model'?canvas:page.locator('.mode-tabs [aria-selected="true"]');
+      const result=await target.evaluate(el=>{
+        const box=node=>{const r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom}};
+        const rect=box(el),hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+        return {rect,viewer:box(document.querySelector('.viewblock')),viewport:[innerWidth,innerHeight],
+          focused:document.activeElement===el,hit:hit===el||el.contains(hit),
+          documentWidth:document.documentElement.scrollWidth,hash:location.hash,scroll:scrollY};
+      });
+      report.steps.push({label,kind,...result});
+      assert(result.focused&&result.hit,label+' must focus a target reachable at its visible centre: '+JSON.stringify(result));
+      assert(result.rect.x>=-1&&result.rect.x+result.rect.width<=width+1&&result.rect.y>=-1&&result.rect.bottom<=height+1,
+        label+' must show the whole target inside the viewport: '+JSON.stringify(result));
+      assert(result.documentWidth<=width+1,'Navigation must not create horizontal overflow');
+      return result;
+    };
+    const enterModel=async()=>{
+      const entry=page.getByRole('link',{name:'К 3D-модели',exact:true});
+      await entry.focus();await entry.press('Enter');
+      await page.waitForURL(url=>url.hash==='#modelView');
+      await inspectTarget('model','Keyboard entry');
+    };
+    try {
+      await page.goto(base+'?model=1987&version=bucket&pose=180,-1,4,90,3.75,22.25,0&view=side&center=0,0.8,0&span=3.5');
+      await page.locator('#poster').waitFor({state:'hidden'});
+      await page.locator('.model-entry').waitFor({state:'visible'});
+      const before=await readScene(),query=new URL(page.url()).search;
+      report.before=before;
+      assert.equal(before.controls.version,'bucket');
+      assert.equal(before.controls.mode,'drive');
+      assert.equal(await page.locator('#j-bucket').inputValue(),'3.75');
+      assert.equal(await page.locator('#j-tip').inputValue(),'22.25');
+      await enterModel();
+      assert.equal(new URL(page.url()).search,query,'The entry link must preserve every scene parameter');
+      await page.screenshot({path:prefix+'-model.png',animations:'disabled'});
+
+      if(width<760) {
+        const toControls=page.locator('.viewer-navigation a[href="#labControls"]');
+        const toModel=page.locator('.viewer-navigation a[href="#modelView"]');
+        await toControls.click();await page.waitForURL(url=>url.hash==='#labControls');
+        await inspectTarget('controls','Controls jump');
+        assert.equal(new URL(page.url()).search,query);
+        await page.screenshot({path:prefix+'-controls.png',animations:'disabled'});
+        await toModel.click();await page.waitForURL(url=>url.hash==='#modelView');
+        await inspectTarget('model','Return from controls');
+        await page.goBack();await page.waitForURL(url=>url.hash==='#labControls');
+        await inspectTarget('controls','Browser Back');
+        await page.reload();await page.locator('#poster').waitFor({state:'hidden'});
+        await inspectTarget('controls','Reloaded controls fragment');
+        assert.equal(new URL(page.url()).search,query,'Reload must keep the original v26 scene parameters');
+      } else {
+        assert(!(await page.locator('.viewer-navigation').isVisible()),'Desktop already displays model and controls together');
+        await page.locator('.skip').focus();await page.locator('.skip').press('Enter');
+        await inspectTarget('model','Keyboard skip link');
+        await page.reload();await page.locator('#poster').waitFor({state:'hidden'});
+        await inspectTarget('model','Reloaded model fragment');
+      }
+      report.after=await readScene();
+      assert.deepEqual(report.after,before,'Navigation, history and reload must preserve the actual shared camera, exact pose, version and mode');
+
+      if(width===320&&height===600) {
+        // A fragment entry records the old query. Editing the scene afterwards
+        // must not let Back/Forward restore that stale query over the live pose.
+        await enterModel();
+        await page.locator('.viewer-navigation a[href="#labControls"]').click();
+        await page.waitForURL(url=>url.hash==='#labControls');
+        if(!(await page.locator('#extra').evaluate(el=>el.open)))await page.locator('#extra summary').click();
+        await page.locator('#j-bucket').press('ArrowRight');
+        await page.waitForFunction(()=>new URL(location.href).searchParams.get('pose')==='180,-1,4,90,4,22.25,0');
+        const editedQuery=new URL(page.url()).search,edited=await readScene();
+        assert.equal(await page.locator('#j-bucket').inputValue(),'4');
+        assert.notEqual(edited.scene,before.scene,'The history case must actually change the shared scene');
+        report.sceneEdit={query:editedQuery,edited};
+        await page.goBack();await page.waitForURL(url=>url.hash==='#modelView');
+        await inspectTarget('model','Back after changing the pose');
+        assert.equal(new URL(page.url()).search,editedQuery,'Back must retain the edited scene query instead of the older fragment entry');
+        report.sceneEdit.back=await readScene();
+        assert.deepEqual(report.sceneEdit.back,edited,'Back must keep the edited pose and actual camera');
+        await page.goForward();await page.waitForURL(url=>url.hash==='#labControls');
+        await inspectTarget('controls','Forward after changing the pose');
+        assert.equal(new URL(page.url()).search,editedQuery,'Forward must agree with the current scene');
+        report.sceneEdit.forward=await readScene();
+        assert.deepEqual(report.sceneEdit.forward,edited);
+        await page.reload();await page.locator('#poster').waitFor({state:'hidden'});
+        await inspectTarget('controls','Reload after navigating the edited pose');
+        assert.equal(new URL(page.url()).search,editedQuery);
+        report.sceneEdit.reloaded=await readScene();
+        assert.deepEqual(report.sceneEdit.reloaded,edited,'Reload after history navigation must restore the edited scene rather than an older pose');
+      }
+
+      if(mode) {
+        await page.locator('#tab-'+mode).click();
+        await page.waitForFunction(mode=>new URL(location.href).searchParams.get('mode')===mode,mode);
+        const selected=await readScene(),selectedQuery=new URL(page.url()).search;
+        assert.equal(selected.controls.mode,mode);
+        assert.equal(selected.controls.version,mode==='photo'?'baseline':'bucket');
+        await enterModel();
+        await page.locator('.viewer-navigation a[href="#labControls"]').click();
+        await page.waitForURL(url=>url.hash==='#labControls');
+        await inspectTarget('controls','Selected '+mode+' tab');
+        assert.equal(new URL(page.url()).search,selectedQuery);
+        await page.screenshot({path:prefix+'-'+mode+'.png',animations:'disabled'});
+        report.selected={before:selected,after:await readScene()};
+        assert.deepEqual(report.selected.after,selected,'Returning to the model must retain '+mode+' and its camera rather than activate the drive tab');
+      }
+      assert.deepEqual(errors,[]);
+    } catch(error) {
+      report.error=String(error);failures.push(width+'x'+height+': '+error.message);
+      await page.screenshot({path:prefix+'-failure.png',animations:'disabled'}).catch(()=>{});
+    } finally {
+      report.url=page.url();report.errors=errors;reports.push(report);
+      await fs.writeFile(directory+'/navigation-measurements.json',JSON.stringify(reports,null,2));
+      await page.close();
+    }
+  }
+  assert.deepEqual(failures,[],'Laboratory navigation failures; see mobot-brand navigation images and measurements');
+  console.log('Laboratory navigation: keyboard model entry, visible mobile controls, history and fragment reload at 320/390/1440px, short screen, exact v26 pose/camera and parts/photo mode preservation');
+}
+
 // Compare decoded image pixels rather than the PNG encoding. Detached canvases
 // keep this measurement out of the page layout and the viewer's resize events.
 async function screenshotDifference(page, before, after) {
@@ -538,8 +694,12 @@ async function exercise(browser, width, height, software) {
       assert(await page.locator('#archiveTitle').evaluate(el=>el.getBoundingClientRect().top<innerHeight));
       await page.locator('#expandArchive').click();
       assert.equal(await page.locator('#archiveCards .photo-card').count(),10);
-      await Promise.all([page.waitForURL(url=>url.hash==='#lab'),labJump.click()]);
-      assert(await page.locator('#lab').evaluate(el=>el===document.activeElement));
+      await Promise.all([page.waitForURL(url=>url.hash==='#modelView'),labJump.click()]);
+      await page.waitForFunction(()=>document.activeElement===document.querySelector('#surface canvas'));
+      assert(await canvas.evaluate(el=>{
+        const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+        return r.top>=0&&r.bottom<=innerHeight&&(hit===el||el.contains(hit));
+      }),'Returning from the archive must show and focus the actual model');
       await page.locator('#expandArchive').click(); // restore collapsed archive for the remaining checks
       console.log('Archive entry and return from all ten photos move viewport and focus');
     }
@@ -1463,6 +1623,7 @@ async function parameterStudy(browser){
   const browser=await chromium.launch({channel:process.env.MOBOT_CHROME_CHANNEL || undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   try {
     await rgsuBrandPresentation(browser);
+    await labNavigation(browser);
     await explodedInspection(browser);
     await integratedVersionsAndCycles(browser);
     await directComparison(browser);

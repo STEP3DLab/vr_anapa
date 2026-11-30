@@ -18,6 +18,7 @@ import {cyclesFor,sampleCycle,phaseProgress} from './cycles.js';
 import {exportSnapshot,encodeSnapshot} from './export-model.js';
 import {openContactInspection,loaderContactExample} from './contact-inspection.js';
 import {openPhotoOverlay as showPhotoOverlay} from './photo-overlay.js';
+import {setupLabNavigation} from './lab-navigation.js';
 
 insertIcons();
 const $=id=>document.getElementById(id);
@@ -43,13 +44,14 @@ const canUse=k=>year!==1987||k!=='claw'||tool==='gripper';
 function link(base=canonical,showDual=dual) {
   return sceneURL(base,{year,def,version,mode,photo:photo(),part:partId,pose,tool,camera:viewer?.capture(),marks,isolated,explosion:explosion?.amount||0,dual:showDual,contact:contactOpen,photoOverlay});
 }
-let urlTimer=0, initialising=true;
+let urlTimer=0, initialising=true, lastSceneSearch=location.search;
 function storeView() {
   if(initialising) return;
   clearTimeout(urlTimer);
   urlTimer=setTimeout(()=>{
     const url=new URL(link(location.href));url.hash=location.hash;
     history.replaceState(null,'',url);
+    lastSceneSearch=url.search;
   },180);
 }
 function setTool(value) {
@@ -579,11 +581,18 @@ $('vr').onclick=async()=>{
 if('IntersectionObserver' in window) {
   const navigation=new IntersectionObserver(entries=>{
     for(const entry of entries)if(entry.isIntersecting){
-      for(const anchor of document.querySelectorAll('.bar nav a'))anchor.classList.toggle('active',anchor.hash==='#'+entry.target.id);
+      for(const anchor of document.querySelectorAll('.bar nav a'))anchor.classList.toggle('active',(anchor.dataset.section||anchor.hash.slice(1))===entry.target.id);
     }
   },{rootMargin:'-10% 0px -65% 0px',threshold:0});
   for(const id of ['lab','archive','research'])navigation.observe($(id));
 }
+setupLabNavigation({reconcileSceneAddress(){
+  // In-page history changes the destination, not the live reconstruction.
+  // Keep its latest saved parameters when Back reaches an older fragment entry.
+  if(location.search===lastSceneSearch)return;
+  const url=new URL(location.href);url.search=lastSceneSearch;
+  history.replaceState(null,'',url);
+}});
 if(initial.dual){
   $('compareModels').focus({preventScroll:true});
   compareModels();
