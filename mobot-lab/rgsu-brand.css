@@ -231,6 +231,23 @@ header.rgsu-header {
 .mobot-home .offline-status { font-size: 14px; }
 .mobot-home dialog { border-radius: 8px; }
 
+/* Jump targets are outside the sticky scene; navigation preserves scene state. */
+.mobot-home .intro-links { margin-top: 17px; gap: 10px 18px; }
+.mobot-home .model-entry { min-height: 44px; padding: 11px 16px; font-size: 14px; text-decoration: none; }
+.mobot-home #modelView, .mobot-home #labControls { scroll-margin-block-start: 8px; }
+.mobot-home #modelView { overflow-anchor: none; }
+.mobot-home .viewer-navigation { display: none; }
+@media (max-width: 760px) {
+  .mobot-home .viewer-navigation { display: grid; grid-template-columns: 1fr 1fr; flex: none; border-top: 1px solid var(--line); background: #fff; }
+  .mobot-home .viewer-navigation a { display: flex; justify-content: center; align-items: center; min-height: 44px; padding: 8px 6px; color: var(--rgsu-blue); font-size: 14px; font-weight: 700; text-decoration: none; }
+  .mobot-home .viewer-navigation a + a { border-left: 1px solid var(--line); }
+  .mobot-home .viewer-navigation a:hover { background: #edf3fb; }
+  .mobot-home .viewer-navigation a:focus-visible { outline-offset: -4px; }
+}
+@media (max-width: 760px) and (min-height: 650px) {
+  .mobot-home #labControls { scroll-margin-block-start: calc(var(--viewer-height, 400px) + 8px); }
+}
+
 @media (min-width: 1100px) {
   .mobot-home .intro { padding-right: 16px; }
   .mobot-home .intro::after { content: ""; position: absolute; z-index: -1; right: 0; top: 14px; width: 110px; height: 48px; opacity: .45; background: repeating-linear-gradient(146.45deg, transparent 0 12px, var(--rgsu-pale) 12px 15px, transparent 15px 27px); pointer-events: none; }
