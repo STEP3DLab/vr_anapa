@@ -1,8 +1,8 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-11-30.27-precise-prototypes';
+const cacheName=prefix+'2026-11-30.28-rgsu-brand';
 const files=[
-  'index.html','parameter-study.html','parameter-study.css','parameter-study-ui.mjs','research/parameter-study.mjs','research/parameter-study-results.json','research/parameter-study-robustness-results.json','research/parameter-study.md','research/parameter-study-robustness.md','research/bucket-profile-study-results.json','research/bucket-profile-study.md','research/bucket-v26-candidate.md','research/hanger-compatibility.mjs','research/hanger-compatibility.md','research/hanger-compatibility-results.json','geometry-audit.html','prototypes.html','prototypes.js','style.css','app.js','catalog.js','evidence.js','inspection.js','registrations.js',
+  'index.html','parameter-study.html','parameter-study.css','parameter-study-ui.mjs','research/parameter-study.mjs','research/parameter-study-results.json','research/parameter-study-robustness-results.json','research/parameter-study.md','research/parameter-study-robustness.md','research/bucket-profile-study-results.json','research/bucket-profile-study.md','research/bucket-v26-candidate.md','research/hanger-compatibility.mjs','research/hanger-compatibility.md','research/hanger-compatibility-results.json','geometry-audit.html','prototypes.html','prototypes.js','style.css','rgsu-brand.css','rgsu-pages.css','app.js','catalog.js','evidence.js','inspection.js','registrations.js',
   'operations.html','operations.css','operations.js','operations-scene.js',
   'photo-observations.html','photo-observations.css','photo-observations.js',
   'photo-overlay.js','photo-overlay-renderer.js','photo-projection.js','photo-projection-notes.js',
@@ -16,7 +16,7 @@ const files=[
   'engine/orthographic-raster.js','engine/qr.js',
   'models/mobot-ch-hv-1986-research-v6-model.js','models/mobot-ch-hv-1986-research-v7-model.js',
   'models/mobot-ch-hv-1986-v9-cover-lab-model.js','models/mobot-engineering-v23-model.js','models/mobot-ch-hv-1986-v8-lab-model.js','models/mobot-engineering-v24b-actuator-lab-model.js','models/mobot-engineering-v25-jaw-edge-lab-model.js','models/mobot-engineering-v26-bucket-lab-model.js','models/mobot-kinematics-v15.js',
-  'media/inter.woff','media/sktbpr.png','media/rgsu.png','media/1986-overview.webp','media/1987-overview.webp',
+  'media/brand-fonts/Evolventa-Regular.woff','media/brand-fonts/Evolventa-Bold.woff','media/brand-fonts/BebasNeue-Bold.woff','media/inter.woff','media/sktbpr.png','media/rgsu.png','media/1986-overview.webp','media/1987-overview.webp',
   'media/1986-fig6.webp','media/1986-fig9.webp','media/1987-before-dispatch.webp','media/1987-front.webp',
   'media/1987-snow-side.webp','media/1987-breaker.webp','media/archive/1986-operator.webp',
   'media/archive/1986-transport.webp','media/archive/1987-pair.webp','media/archive/1987-demonstration.webp',

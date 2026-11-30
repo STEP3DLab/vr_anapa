@@ -1,0 +1,45 @@
+FONT COPYRIGHT, LICENSE AND SOURCE NOTICES
+
+EVOLVENTA REGULAR AND BOLD
+Files: Evolventa-Regular.woff, Evolventa-Bold.woff
+Copyright (c) 2016 by Alex I. Kuznetsov.
+Contains work released as URW Gothic L version 001.005:
+Copyright URW Software, Copyright 1996 by URW.
+
+These font files are distributed under the LaTeX Project Public License
+version 1.3c or (at your option) any later version. The author also offers
+the alternative GNU General Public License version 2. Both original
+license texts accompany these files as Evolventa-LPPL-1.3c.txt and
+Evolventa-GPL-2.0.txt. Original embedded copyright and licensing metadata
+have been preserved. These two WOFF files are unchanged upstream files.
+
+Author/project: https://evolventa.github.io/
+Complete upstream work and sources:
+https://github.com/evolventa/evolventa/tree/affe57dccd6773db7a33256f56bfe4903439fcb7
+Original files:
+https://github.com/evolventa/evolventa/blob/affe57dccd6773db7a33256f56bfe4903439fcb7/woff/Evolventa-Regular.woff
+https://github.com/evolventa/evolventa/blob/affe57dccd6773db7a33256f56bfe4903439fcb7/woff/Evolventa-Bold.woff
+Author licensing statement:
+https://github.com/evolventa/evolventa/blob/affe57dccd6773db7a33256f56bfe4903439fcb7/doc/manual/manual.tex
+
+BEBAS NEUE BOLD (FONTFABRIC 2014 FAMILY)
+Files: BebasNeue-Bold.otf, BebasNeue-Bold.woff
+Copyright (c) 2010 by Ryoichi Tsunekawa / Dharma Type.
+Additional weights and glyphs by Fontfabric.
+Licensed under the SIL Open Font License, version 1.1.
+The original license accompanies these fonts as BebasNeue-OFL-1.1.txt.
+The accompanying upstream PDF explicitly directs Bebas Neue users to the
+SIL Open Font License; its commercial-font terms apply to paid fonts.
+The font's embedded license also explicitly permits CSS @font-face use.
+
+Author/project: https://github.com/dharmatype/Bebas-Neue
+Original file:
+https://github.com/dharmatype/Bebas-Neue/blob/46e72cec95ee599f72c0de4a12cfe64828949236/fonts/BebasNeue(2014)ByFontFabric/BebasNeue-Bold.otf
+OFL text:
+https://github.com/dharmatype/Bebas-Neue/blob/46e72cec95ee599f72c0de4a12cfe64828949236/OFL.txt
+
+BebasNeue-Bold.otf is unchanged from upstream. BebasNeue-Bold.woff is a
+WOFF compression of that file made with fontTools 4.61.1, without
+subsetting or modifying outlines, names, glyph order, character mappings,
+or other design data. Original copyright and license metadata are kept.
+The original authors do not provide support for this local conversion.

@@ -2,15 +2,27 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f6f7f2"><title>Сцены работ · Лаборатория «Мобот»</title>
+  <meta name="theme-color" content="#082567"><title>Сцены работ · Лаборатория «Мобот»</title>
   <meta name="description" content="Две пошаговые истории: Ч-ХВ 1986 года — заезд, фиксация и вертолёт; Ч-ХВ-2 1987 года — кран, снег, разведка и контейнирование.">
-  <link rel="icon" href="./mark.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./operations.css">
+  <link rel="icon" href="./mark.svg?v=20261130-rgsu" type="image/svg+xml"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./operations.css">
   <script type="module" src="./operations.js"></script>
+<link rel="stylesheet" href="./rgsu-brand.css">
+<link rel="stylesheet" href="./rgsu-pages.css">
 </head>
-<body class="operations-page">
+<body class="operations-page rgsu-themed rgsu-pages rgsu-operations">
 <a class="skip" href="#operations">К сцене</a>
-<header class="ops-header wrap"><a class="brand" href="./"><img src="./mark.svg" width="41" height="41" alt=""><span>МОБОТ<span class="brand-sub">Инженерный архив</span></span></a><nav aria-label="Разделы проекта"><a href="./">Лаборатория</a><a href="./#archive">Фотоархив</a><a href="./photo-observations.html">Детали на фото</a></nav></header>
+<header class="rgsu-header">
+  <div class="rgsu-masthead credits" role="group" aria-label="Создатели машин и авторы реконструкции">
+    <a class="rgsu-university credit credit-rgsu" href="https://rgsu.net/" aria-label="Российский государственный социальный университет"><img src="./media/rgsu.png" width="282" height="420" alt="РГСУ"><span><strong>Российский государственный<br>социальный университет</strong><small>Технопарк РГСУ · цифровая реконструкция</small></span></a>
+    <a class="rgsu-origin credit credit-sktb" href="https://sktbpr.ru/node/1"><img src="./media/sktbpr.png" width="137" height="60" alt=""><span><small>Историческая разработка</small><strong>СКТБ ПР при МВТУ</strong></span></a>
+  </div>
+  <div class="rgsu-navigation"><div class="rgsu-navigation-inner">
+    <a class="rgsu-project brand" href="./" aria-label="Лаборатория Мобот"><img src="./mark.svg?v=20261130-rgsu" width="36" height="36" alt=""><span>МОБОТ<small>Инженерный архив</small></span></a>
+    <nav aria-label="Разделы лаборатории"><a href="./">Лаборатория</a><a href="./operations.html" aria-current="page">Работа на кровле</a><a href="./#archive">Фотоархив</a><a href="./parameter-study.html">Сверка</a><a href="./#research">Материалы</a></nav>
+  </div></div>
+</header>
 <main class="wrap">
+  <nav class="rgsu-breadcrumbs" aria-label="Путь по проекту"><a href="./">Лаборатория</a><a href="./#archive">Фотоархив</a><a href="./photo-observations.html">Детали на фото</a></nav>
   <section class="ops-intro"><p class="overline"><span class="line"></span>ДВА ИСПОЛНЕНИЯ · ДВЕ ИСТОРИИ</p><h1>Работа на кровле</h1><p>От доставки машины до расчистки участка. Выберите год и пройдите шесть сцен, восстановленных по публикациям и пояснениям Александра Батанова.</p></section>
   <section id="operations" tabindex="-1" aria-label="Пошаговые исторические сцены">
     <div class="ops-topline"><div class="model-switch" role="group" aria-label="Машина и год"><button type="button" data-ops-year="1986" aria-pressed="true"><strong>Ч-ХВ</strong><span>1986</span></button><button type="button" data-ops-year="1987" aria-pressed="false"><strong>Ч-ХВ-2</strong><span>1987</span></button></div><p id="routeTitle">Ч-ХВ · 1986 · зона Н</p><button id="opsShare" type="button" class="text-btn">Ссылка на сцену</button></div>
@@ -28,5 +40,5 @@
   </section>
   <section class="ops-evidence"><h2>Как читать эти сцены</h2><div><p>Модели машин — принятые исследовательские v7 и v23. Внешнее оборудование, фигуры, размеры участка и движение добавлены как схема исторической операции.</p><p>Форма зацепа 1986 года и крепление датчика ещё требуют уточнения. Для 1987 года показана функция стыковочного устройства; конструкция замка не восстановлена. Сцены не являются расчётом или инструкцией по подъёму.</p></div><a href="./photo-observations.html">Рассмотреть спорные узлы на исходных фотографиях</a></section>
   <noscript><section class="ops-evidence"><h2>Исторические основания</h2><p>В 1986 году Ч-ХВ доставляли на зону Н вертолётом в транспортном модуле. При фиксации машина заезжала задним ходом и удерживалась между опорами и зацепом ковша. В 1987 году Ч-ХВ-2 поднимали краном «Демаг» с полуавтоматическим стыковочным устройством.</p><p><a href="https://sktbpr.ru/node/23">Описание разработчика</a> · <a href="./#archive">Архивные фотографии</a>. Для интерактивного просмотра включите JavaScript.</p></section></noscript>
-</main><footer><div class="wrap ops-footer"><span>Технопарк РГСУ · цифровая реконструкция</span><a href="./">Вернуться в лабораторию</a></div></footer>
+</main><footer class="rgsu-page-footer"><div><strong>Технопарк РГСУ</strong><span>Лаборатория «Мобот» · цифровая реконструкция</span></div><a href="./">К обеим моделям</a><a href="https://sktbpr.ru/node/23" target="_blank" rel="noopener">Фотоархив СКТБ ПР</a></footer>
 </body></html>

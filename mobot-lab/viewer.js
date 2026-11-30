@@ -26,7 +26,7 @@ export function createViewer(surface, callbacks, options = {}) {
     for(const [color,power,x,y,z] of [[0xfff4dd,3.8,2,6,4],[0xe0f5ff,3,-4,4,-3],[0xe8ffc3,1.2,0,2,-5]]){
       const light=new T.DirectionalLight(color,power);light.position.set(x,y,z);scene.add(light);
     }
-    const grid=new T.GridHelper(18,72,0x829677,0x687d69);
+    const grid=new T.GridHelper(18,72,0x6d8fbb,0x4e6d98);
     grid.material.transparent=true;grid.material.opacity=.23;grid.material.depthWrite=false;deck.add(grid);
     const vertices=[];
     for(let i=0;i<160;i++){
@@ -35,7 +35,7 @@ export function createViewer(surface, callbacks, options = {}) {
       if(i%4===0){const end=i%20===0?1.86:1.825;vertices.push(r*Math.cos(a),.003,r*Math.sin(a),end*Math.cos(a),.003,end*Math.sin(a))}
     }
     const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
-    deck.add(new T.LineSegments(geometry,new T.LineBasicMaterial({color:0x9cae8b,transparent:true,opacity:.34,depthWrite:false})));
+    deck.add(new T.LineSegments(geometry,new T.LineBasicMaterial({color:0x9bb8dd,transparent:true,opacity:.34,depthWrite:false})));
     const map=document.createElement('canvas');map.width=map.height=128;const c=map.getContext('2d');
     const fade=c.createRadialGradient(64,64,3,64,64,63);fade.addColorStop(0,'rgba(0,0,0,.68)');fade.addColorStop(.55,'rgba(0,0,0,.46)');fade.addColorStop(1,'rgba(0,0,0,0)');
     c.fillStyle=fade;c.fillRect(0,0,128,128);

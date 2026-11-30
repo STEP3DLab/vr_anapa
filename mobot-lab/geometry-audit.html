@@ -1,9 +1,11 @@
 <!doctype html>
 <html lang="ru">
+<head>
+<meta name="theme-color" content="#082567">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Сверка геометрии · Лаборатория «Мобот»</title>
-<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="icon" href="./mark.svg?v=20261130-rgsu" type="image/svg+xml">
 <style>
 :root{color-scheme:light;--paper:#f7f8f2;--ink:#1d2c22;--muted:#46574a;--accent:#36583a;--line:#aebfaf}*{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.58 system-ui,sans-serif}main{max-width:66rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
@@ -21,8 +23,22 @@ small{color:var(--muted)}li+li{margin-top:.5em}
 .audit-align dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.audit-align dt,.audit-align dd{padding:.2rem 0}
 .audit-key .photo-point::before{border-radius:50%;background:#ffcf66}.audit-key .model-point::before{background:#73efff}
 </style>
+<link rel="stylesheet" href="./rgsu-brand.css">
+<link rel="stylesheet" href="./rgsu-pages.css">
+</head>
+<body class="rgsu-themed rgsu-pages rgsu-audit">
+<header class="rgsu-header">
+  <div class="rgsu-masthead credits" role="group" aria-label="Создатели машин и авторы реконструкции">
+    <a class="rgsu-university credit credit-rgsu" href="https://rgsu.net/" aria-label="Российский государственный социальный университет"><img src="./media/rgsu.png" width="282" height="420" alt="РГСУ"><span><strong>Российский государственный<br>социальный университет</strong><small>Технопарк РГСУ · цифровая реконструкция</small></span></a>
+    <a class="rgsu-origin credit credit-sktb" href="https://sktbpr.ru/node/1"><img src="./media/sktbpr.png" width="137" height="60" alt=""><span><small>Историческая разработка</small><strong>СКТБ ПР при МВТУ</strong></span></a>
+  </div>
+  <div class="rgsu-navigation"><div class="rgsu-navigation-inner">
+    <a class="rgsu-project brand" href="./" aria-label="Лаборатория Мобот"><img src="./mark.svg?v=20261130-rgsu" width="36" height="36" alt=""><span>МОБОТ<small>Инженерный архив</small></span></a>
+    <nav aria-label="Разделы лаборатории"><a href="./">Лаборатория</a><a href="./operations.html">Работа на кровле</a><a href="./#archive">Фотоархив</a><a href="./parameter-study.html">Сверка</a><a href="./#research">Материалы</a></nav>
+  </div></div>
+</header>
 <main>
-<p><a href="./?compare=1">← Открыть две модели</a> · <a href="./prototypes.html">Новые 3D-прототипы</a></p>
+<p class="rgsu-breadcrumbs"><a href="./?compare=1">Открыть две модели</a> · <a href="./prototypes.html">Новые 3D-прототипы</a></p>
 <h1>Сверка геометрии по узлам</h1>
 <p>28 ноября 2026 · Ч-ХВ 1986 года (v7) и Ч-ХВ-2 1987 года (v23)</p>
 <nav aria-label="Разделы отчёта"><a href="#measurements">Расхождения</a><a href="#registration-sensitivity">Проверка совмещения</a><a href="#chassis-camera">Камера по шасси</a><a href="#turret-holdout">Контроль опоры</a><a href="#snow-pair-check">Зимний ракурс 1987</a><a href="#y1986">1986: 7 узлов</a><a href="#y1987">1987: 12 узлов</a><a href="#published-schematic">Схема и габариты</a><a href="#published-photo">Фото Ч-ХВ-2</a><a href="#need">Чего не хватает</a></nav>
@@ -193,4 +209,6 @@ small{color:var(--muted)}li+li{margin-top:.5em}
 <ol><li>Для подвеса 1986: кадр с видимыми центрами пальца и траверсы, плюс расстояние между узнаваемыми осями.</li><li>Для ковша 1987: фронтальный и боковой кадры одного экземпляра с известной позой либо чертёж боковины. Карточка «Мобот-Ч-2» даёт 2,2 × 1,1 × 1,4 м без позы и точек обмера; переносить этот масштаб на обе машины нельзя.</li><li>Для скрытых узлов, балансиров и сцепки: чертёж, крупный разобранный узел или обмер экземпляра с установлением его комплектации.</li></ol>
 <p><a href="./downloads/?file=mobot-photo-archive-20261114.zip">Архив снимков и реестр кадров</a> · <a href="./data/1986-passport.json">Паспорт v7</a> · <a href="./data/1987-passport.json">Паспорт v23</a></p></section>
 </main>
+<footer class="rgsu-page-footer"><div><strong>Технопарк РГСУ</strong><span>Лаборатория «Мобот» · цифровая реконструкция</span></div><a href="./">К обеим моделям</a><a href="https://sktbpr.ru/node/23" target="_blank" rel="noopener">Фотоархив СКТБ ПР</a></footer>
+</body>
 </html>
