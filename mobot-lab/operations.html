@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7f2"><title>Сцены работ · Лаборатория «Мобот»</title>
+  <meta name="description" content="Две пошаговые истории: Ч-ХВ 1986 года — заезд, фиксация и вертолёт; Ч-ХВ-2 1987 года — кран, снег, разведка и контейнирование.">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./operations.css">
+  <script type="module" src="./operations.js"></script>
+</head>
+<body class="operations-page">
+<a class="skip" href="#operations">К сцене</a>
+<header class="ops-header wrap"><a class="brand" href="./"><img src="./mark.svg" width="41" height="41" alt=""><span>МОБОТ<span class="brand-sub">Инженерный архив</span></span></a><nav aria-label="Разделы проекта"><a href="./">Лаборатория</a><a href="./#archive">Фотоархив</a><a href="./photo-observations.html">Детали на фото</a></nav></header>
+<main class="wrap">
+  <section class="ops-intro"><p class="overline"><span class="line"></span>ДВА ИСПОЛНЕНИЯ · ДВЕ ИСТОРИИ</p><h1>Работа на кровле</h1><p>От доставки машины до расчистки участка. Выберите год и пройдите шесть сцен, восстановленных по публикациям и пояснениям Александра Батанова.</p></section>
+  <section id="operations" tabindex="-1" aria-label="Пошаговые исторические сцены">
+    <div class="ops-topline"><div class="model-switch" role="group" aria-label="Машина и год"><button type="button" data-ops-year="1986" aria-pressed="true"><strong>Ч-ХВ</strong><span>1986</span></button><button type="button" data-ops-year="1987" aria-pressed="false"><strong>Ч-ХВ-2</strong><span>1987</span></button></div><p id="routeTitle">Ч-ХВ · 1986 · зона Н</p><button id="opsShare" type="button" class="text-btn">Ссылка на сцену</button></div>
+    <ol id="opsSteps" class="ops-steps" aria-label="Этапы исторической последовательности"></ol>
+    <div class="ops-layout">
+      <div class="ops-visual">
+        <div class="ops-stage" id="opsStage"><div class="ops-stage-title"><span class="stage-tag">ИЛЛЮСТРАТИВНАЯ СЦЕНА</span><strong id="opsSceneTitle">Ч-ХВ · 1986</strong></div><div id="opsSurface" class="ops-surface"></div><div id="opsLabels" class="ops-labels" aria-label="Пояснения к сцене"></div><p id="opsFallback" hidden>3D-просмотр недоступен. Описание этапов и архивные фотографии доступны ниже.</p><div class="ops-view-controls" role="group" aria-label="Ракурс сцены"><button type="button" data-ops-view="iso" aria-pressed="true">Общий</button><button type="button" data-ops-view="side" aria-pressed="false">Сбоку</button><button type="button" data-ops-view="top" aria-pressed="false">Сверху</button><button type="button" id="opsFit" aria-label="Вписать сцену">Вписать</button></div></div>
+        <div class="ops-scene-caption"><span id="hint">Перетащите для вращения · Колесо для масштаба</span><span>Окружение и расстояния условны</span></div>
+        <p id="keyboardHelp" class="visually-hidden">Стрелки — поворот камеры; плюс и минус — масштаб; Home — общий вид.</p>
+        <div class="ops-playback"><div class="ops-range-label"><label for="opsProgress">Ход этапа</label><output id="opsPercent" for="opsProgress">0%</output></div><input type="range" id="opsProgress" min="0" max="1000" step="1" value="0"><div class="ops-play-buttons"><button type="button" id="opsPlay" class="major" aria-pressed="false">Смотреть последовательность</button><button type="button" id="opsReset" class="secondary">В начало этапа</button><span id="opsCount">Этап 1 из 6</span></div></div>
+      </div>
+      <article class="ops-story" aria-labelledby="opsTitle"><div class="ops-story-copy"><p class="overline" id="opsNumber">ЭТАП 1 / 6</p><h2 id="opsTitle">Загрузка сцены</h2><p id="opsDescription">Загружаются материалы.</p><div class="ops-observation"><span>Обратите внимание</span><p id="opsObservation"></p></div><p id="opsQualification" class="ops-qualification"></p><div class="ops-next"><button type="button" id="opsPrevious" class="secondary" disabled>Предыдущий</button><button type="button" id="opsNext" class="major">Следующий этап</button></div></div><figure class="ops-reference"><a id="opsPhotoLink" href="./#archive"><img id="opsPhoto" src="./media/archive/1986-transport.webp" alt="Транспортно-посадочный модуль на архивной фотографии"></a><figcaption id="opsPhotoCaption">Архивный ориентир · транспортно-посадочный модуль, рис. 8, 2019.</figcaption></figure><details class="ops-sources"><summary>На чём основан этот этап</summary><div id="opsSources"></div></details><a id="opsModelLink" class="ops-model-link" href="./?model=1986">Открыть машину в лаборатории</a></article>
+    </div>
+    <p id="opsStatus" class="ops-status" role="status" aria-live="polite"></p>
+  </section>
+  <section class="ops-evidence"><h2>Как читать эти сцены</h2><div><p>Модели машин — принятые исследовательские v7 и v23. Внешнее оборудование, фигуры, размеры участка и движение добавлены как схема исторической операции.</p><p>Форма зацепа 1986 года и крепление датчика ещё требуют уточнения. Для 1987 года показана функция стыковочного устройства; конструкция замка не восстановлена. Сцены не являются расчётом или инструкцией по подъёму.</p></div><a href="./photo-observations.html">Рассмотреть спорные узлы на исходных фотографиях</a></section>
+  <noscript><section class="ops-evidence"><h2>Исторические основания</h2><p>В 1986 году Ч-ХВ доставляли на зону Н вертолётом в транспортном модуле. При фиксации машина заезжала задним ходом и удерживалась между опорами и зацепом ковша. В 1987 году Ч-ХВ-2 поднимали краном «Демаг» с полуавтоматическим стыковочным устройством.</p><p><a href="https://sktbpr.ru/node/23">Описание разработчика</a> · <a href="./#archive">Архивные фотографии</a>. Для интерактивного просмотра включите JavaScript.</p></section></noscript>
+</main><footer><div class="wrap ops-footer"><span>Технопарк РГСУ · цифровая реконструкция</span><a href="./">Вернуться в лабораторию</a></div></footer>
+</body></html>
