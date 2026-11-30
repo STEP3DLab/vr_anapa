@@ -13,9 +13,11 @@ const activeControls=['versionControls','views','motion','hint','keyboardHelp','
 const initial=readScene(params,def,[],[]);
 let tool=year===1987?initial.tool:'gripper';
 const defaultPose=()=>year===1987?demonstrations[tool].start:def.initial;
-let pose=initial.pose?Object.fromEntries(Object.entries(initial.pose).map(([k,v])=>[k,Math.round(v)])):{...defaultPose()};
+let pose={...(initial.pose??defaultPose())};
 let active,viewer,variant=params.get('version')==='baseline'?'baseline':initial.version==='baseline'?'trial':initial.version,copyAttempt=0,contextPreview;
 const ranges=new Map();
+const jointStep=key=>year===1987&&variant==='bucket'&&['bucket','tip'].includes(key) ? .25 : 1;
+const syncRanges=()=>{for(const [key,[input,value]] of ranges){input.step=jointStep(key);input.value=pose[key];value.value=input.value}};
 const make=key=>{
  if(!models.has(key))models.set(key,getVariant(year,key).create(T));
  return models.get(key);
@@ -29,7 +31,7 @@ const followJaw=()=>{const view=viewer.capture();if(view.detail&&detailNode())fr
 const apply=()=>{if(year===1987)active.mechanisms.setWorkTool(tool);def.pose(active,pose);viewer?.draw()};
 function paint(key){
  const view=viewer&&active?viewer.capture():null;
- variant=key;active=make(key);apply();viewer.select(active,def);
+ variant=key;active=make(key);syncRanges();apply();viewer.select(active,def);
  if(view)frame(view.view||null,view,view.detail);
  const revision=getVariant(year,key),code=revision.code;
  surface.dataset.variant=code;
@@ -73,12 +75,12 @@ try{
  if(initial.camera||params.get('focus')===detailKind)frame(initial.camera?.view||(year===1986?'side':'iso'),initial.camera??(year===1986?{zoom:1.65}:{}),params.get('focus')===detailKind&&!!detailNode());
  for(const [key,label,min,max] of def.joints){
   const row=document.createElement('label'),text=document.createElement('span'),value=document.createElement('output'),input=document.createElement('input');
-  text.textContent=label;input.type='range';input.min=min;input.max=max;input.step=1;input.value=pose[key];input.setAttribute('aria-label',label);
+  text.textContent=label;input.type='range';input.min=min;input.max=max;input.step=jointStep(key);input.value=pose[key];input.setAttribute('aria-label',label);
   value.value=input.value;input.oninput=()=>{pose[key]=Number(input.value);value.value=input.value;apply();followJaw()};
   row.append(text,value,input);$('sliders').append(row);ranges.set(key,[input,value]);
  }
  function reset(next){
-  pose={...next};for(const [key,[input,value]] of ranges){input.value=pose[key];value.value=pose[key]}apply()
+  pose={...next};syncRanges();apply()
  }
  $('toolLabel').hidden=year!==1987;
  $('tool').value=tool;
