@@ -40,5 +40,15 @@ test('Historical snow-pair holdout is accessible and kept separate from confirme
  assert.match(part,/https:\/\/tass\.ru\/interviews\/27220349/);
  assert.match(part,/Геометрия модели 1987 года не изменена/);
  assert.doesNotMatch(part,/<(?:img|image)\b/);
- assert.match(read('offline-worker.js'),/2026-11-30\.(?:[2-9]\d|\d{3,})-[a-z0-9-]+/);
+ const cacheVersion=read('offline-worker.js').match(/const cacheName=prefix\+'(\d{4}-\d{2}-\d{2})\.(\d+)-[a-z0-9-]+';/);
+ assert(cacheVersion,'offline cache has a dated revision');
+ assert(cacheVersion[1]>='2026-11-30','offline cache date includes the snow-pair review');
+ assert(Number(cacheVersion[2])>=20,'offline cache revision includes the snow-pair review');
+});
+
+test('1986 camera count is not carried into the 1987 reconstruction',()=>{
+ const support=(year)=>JSON.parse(read('data/'+year+'-passport.json')).nodes.find(item=>item.id==='cameras');
+ assert.match(support(1986).A,/две телекамеры/);
+ assert.match(support(1987).C,/Точное число и тип камер Ч-ХВ-2/);
+ assert.match(read('inspection.js'),/для Ч-ХВ-2 точное число и тип камер не установлены/);
 });
