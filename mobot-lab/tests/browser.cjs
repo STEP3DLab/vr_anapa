@@ -1010,6 +1010,42 @@ async function directComparison(browser) {
   } finally {await page.close()}
 }
 
+async function toolAuditScope(browser) {
+  for(const width of [320,390,1440]){
+    const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce'});
+    const errors=[];page.on('pageerror',error=>errors.push(error.message));
+    try {
+      const critical='-90,25,24,115,36,25,0';
+      await page.goto(base+'?model=1987&version=jaw&pose='+critical);
+      const notice=page.locator('#poseNotice'),scope=page.locator('#loaderOnlyScope'),tool=page.locator('#tool');
+      await page.locator('#inspectContact').waitFor();
+      assert(await notice.isVisible()&&!(await scope.isVisible()));
+      assert(!await tool.getAttribute('aria-describedby'));
+      // Keep the event and read in the same browser task, before the deferred audit.
+      const pending=await tool.evaluate(select=>{
+        select.value='breaker-loader';select.dispatchEvent(new Event('change',{bubbles:true}));
+        return {notice:document.querySelector('#poseNotice').hidden,
+          witness:document.querySelector('#inspectContact').hidden,
+          describedBy:select.getAttribute('aria-describedby')};
+      });
+      assert.deepEqual(pending,{notice:true,witness:true,describedBy:'loaderOnlyScope'});
+      assert(await scope.isVisible());
+      assert.match(await scope.innerText(),/Контакты с другими деталями не проверяются/);
+      await tool.selectOption('breaker-arm');
+      assert(!await scope.isVisible());assert(!await tool.getAttribute('aria-describedby'));
+      await tool.selectOption('breaker-loader');
+      await page.waitForFunction(()=>new URL(location.href).searchParams.get('tool')==='breaker-loader');
+      await page.reload();await scope.waitFor();
+      assert.equal(await tool.getAttribute('aria-describedby'),'loaderOnlyScope');
+      await page.locator('[data-year="1986"]').click();
+      assert(!await scope.isVisible());
+      assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      assert.deepEqual(errors,[]);
+    } finally {await page.close()}
+  }
+  console.log('Pose warnings reflect the current pose, and the loader-only scope is explicit');
+}
+
 async function loaderContactNotice(browser) {
   for(const {width,software} of [{width:390,software:false},{width:320,software:true}]) {
     const page=await browser.newPage({viewport:{width,height:844},hasTouch:true,reducedMotion:'reduce'});
@@ -1712,6 +1748,7 @@ async function parameterStudy(browser){
     await integratedVersionsAndCycles(browser);
     await directComparison(browser);
     await loaderContactNotice(browser);
+    await toolAuditScope(browser);
     await archivalPhotoOverlay(browser);
     await parameterStudy(browser);
     await bucketCandidate(browser);

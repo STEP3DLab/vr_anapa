@@ -58,7 +58,12 @@ function setTool(value) {
   if(year!==1987) return;
   const changed=tool!==value;
   tool=value;
-  $('tool').value=tool;model?.mechanisms.setWorkTool(tool);
+  const select=$('tool'),loaderScope=$('loaderOnlyScope');
+  select.value=tool;model?.mechanisms.setWorkTool(tool);
+  const limited=tool==='breaker-loader'&&!!model;
+  loaderScope.hidden=!limited;
+  if(limited)select.setAttribute('aria-describedby',loaderScope.id);
+  else select.removeAttribute('aria-describedby');
   const claw=$('j-claw');if(claw)claw.disabled=!viewer||!canUse('claw');
   if(!canUse(def.joints[joint][0])) joint=0;
   if(changed)makeCycles();
@@ -83,7 +88,7 @@ function inspectPose() {
   if(!model||mode!=='drive'||demoId||viewer?.xr?.active) return;
   const assessment=year===1987?assessPose(model,tool):assess1986Pose(model);
   const notes=assessment.messages;
-  $('poseNotice').textContent=notes.join('. ');
+  $('poseNotice').textContent=notes.join(' ');
   $('poseNotice').hidden=!notes.length;
   $('inspectContact').hidden=year!==1987||assessment.report.loaderContacts?.status!=='confirmed';
   return assessment;
@@ -107,7 +112,9 @@ function openContactExample() {
   $('inspectContact').focus({preventScroll:true});
 }
 function apply() {
-  // Never offer a stale witness while the current-pose audit is pending.
+  // Both the warning and the inspectable witness belong to the old pose
+  // until the assessment of the new pose has finished.
+  $('poseNotice').hidden=true;
   $('inspectContact').hidden=true;
   const wasExploded=explosion?.active;
   if(wasExploded)explosion.restore();
