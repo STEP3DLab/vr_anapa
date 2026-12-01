@@ -17,6 +17,11 @@
     :focus-visible{outline:3px solid #8fae65;outline-offset:4px}progress{display:block;width:100%;height:14px;margin:20px 0 10px;accent-color:#638449}.progress-copy{font-size:14px;color:#52604e;margin:0}
     .status{margin:16px 0 0;font-size:15px}.status.error{color:#8b3124}.guidance{font-size:14px;color:#52604e;margin-top:12px}.choices{display:grid;gap:12px;margin:18px 0}.choices a{display:block;padding:15px 18px;border:1px solid #cbd4c2;border-radius:9px;background:white;text-decoration:none}.choices a:hover{border-color:#638449}
     .choices strong,.choices span{display:block}.choices span{color:#52604e;font-size:14px}.footer{font-size:14px;margin-top:26px;color:#52604e}[hidden]{display:none!important}
+    .manual summary{cursor:pointer;min-height:44px;font-weight:650;align-content:center}
+    .manual section{margin:16px 0 24px}.manual .manual-parts{display:flex;flex-wrap:wrap;gap:4px 14px}
+    .manual .manual-parts a{display:inline-flex;align-items:center;min-height:44px}
+    .manual pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 16px;padding:12px;background:#f3f5f9;border-radius:7px;font-size:13px}
+    .manual code{overflow-wrap:anywhere}
   </style>
   <script type="module" src="./download.js?v=20261201-resume"></script>
 <link rel="stylesheet" href="../rgsu-brand.css">
@@ -52,9 +57,43 @@
     <p id="downloadStatus" class="status" role="status" aria-live="polite"></p>
     <p id="saveHint" class="guidance" hidden>Если скачивание не началось автоматически, нажмите «Сохранить ZIP».</p>
   </section>
-  <p id="pageStatus" class="status" role="status">Загружается список материалов…</p>
+  <p id="pageStatus" class="status" role="status">Если автоматическое скачивание не открылось, используйте загрузку по частям ниже.</p>
   <nav id="choices" class="choices" aria-label="Доступные комплекты" hidden></nav>
-  <noscript><p>Для скачивания ZIP включите JavaScript. Состав и ограничения материалов доступны по ссылке ниже.</p></noscript>
+  <details class="manual card">
+    <summary>Скачать по частям, если кнопка не работает</summary>
+    <p>Способ для компьютера, работает без JavaScript. Скачайте все части одного комплекта в новую пустую папку, не меняя имён. По отдельности части не открываются как ZIP.</p>
+    <section aria-label="Фотоархив и атлас">
+      <h2>Фотоархив и атлас</h2>
+      <div class="manual-parts" role="group" aria-label="Части: Фотоархив и атлас"><a href="./mobot-photo-archive-20261114.zip.part01" download="mobot-photo-archive-20261114.zip.part01">Часть 01</a> <a href="./mobot-photo-archive-20261114.zip.part02" download="mobot-photo-archive-20261114.zip.part02">Часть 02</a> <a href="./mobot-photo-archive-20261114.zip.part03" download="mobot-photo-archive-20261114.zip.part03">Часть 03</a> <a href="./mobot-photo-archive-20261114.zip.part04" download="mobot-photo-archive-20261114.zip.part04">Часть 04</a> <a href="./mobot-photo-archive-20261114.zip.part05" download="mobot-photo-archive-20261114.zip.part05">Часть 05</a></div>
+      <details><summary>Как собрать и проверить ZIP</summary>
+        <p>В этой папке выполните две команды. Открывайте ZIP только если контрольная сумма совпала.</p>
+        <p><strong>Windows, командная строка (cmd)</strong></p>
+        <pre><code>copy /b mobot-photo-archive-20261114.zip.part01+mobot-photo-archive-20261114.zip.part02+mobot-photo-archive-20261114.zip.part03+mobot-photo-archive-20261114.zip.part04+mobot-photo-archive-20261114.zip.part05 mobot-photo-archive-20261114.zip
+certutil -hashfile mobot-photo-archive-20261114.zip SHA256</code></pre>
+        <p><strong>macOS или Linux, терминал</strong></p>
+        <pre><code>cat mobot-photo-archive-20261114.zip.part01 mobot-photo-archive-20261114.zip.part02 mobot-photo-archive-20261114.zip.part03 mobot-photo-archive-20261114.zip.part04 mobot-photo-archive-20261114.zip.part05 &gt; mobot-photo-archive-20261114.zip
+shasum -a 256 mobot-photo-archive-20261114.zip</code></pre>
+        <p>Если в Linux нет <code>shasum</code>, используйте <code>sha256sum mobot-photo-archive-20261114.zip</code>.</p>
+        <p>Ожидаемая SHA-256: <code>b517ec7ecc3dd7add7bedf9ac1fbfd5293316cb33fc013d9a088075cc0ab89ec</code></p>
+      </details>
+    </section>
+    <section aria-label="Исходники Blender и фотосверка (ранний этап)">
+      <h2>Исходники Blender и фотосверка (ранний этап)</h2>
+      <div class="manual-parts" role="group" aria-label="Части: Исходники Blender и фотосверка (ранний этап)"><a href="./mobot-research-sources.zip.part01" download="mobot-research-sources.zip.part01">Часть 01</a> <a href="./mobot-research-sources.zip.part02" download="mobot-research-sources.zip.part02">Часть 02</a></div>
+      <details><summary>Как собрать и проверить ZIP</summary>
+        <p>В этой папке выполните две команды. Открывайте ZIP только если контрольная сумма совпала.</p>
+        <p><strong>Windows, командная строка (cmd)</strong></p>
+        <pre><code>copy /b mobot-research-sources.zip.part01+mobot-research-sources.zip.part02 mobot-research-sources.zip
+certutil -hashfile mobot-research-sources.zip SHA256</code></pre>
+        <p><strong>macOS или Linux, терминал</strong></p>
+        <pre><code>cat mobot-research-sources.zip.part01 mobot-research-sources.zip.part02 &gt; mobot-research-sources.zip
+shasum -a 256 mobot-research-sources.zip</code></pre>
+        <p>Если в Linux нет <code>shasum</code>, используйте <code>sha256sum mobot-research-sources.zip</code>.</p>
+        <p>Ожидаемая SHA-256: <code>1825dae361cbeeec8bed3c72eb58b402a2e17da36644218061d0127822b39c66</code></p>
+      </details>
+    </section>
+    <p class="guidance">Справка для Windows: <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/copy">copy</a> и <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/certutil#-hashfile">certutil -hashfile</a>.</p>
+  </details>
   <p class="footer"><a href="./README-RU.txt">Состав и ограничения материалов</a> · <a href="./manifest.json">Размеры и контрольные суммы</a></p>
 </main>
 <footer class="rgsu-page-footer"><div><strong>Технопарк РГСУ</strong><span>Лаборатория «Мобот» · цифровая реконструкция</span></div><a href="../">К обеим моделям</a><a href="https://sktbpr.ru/node/23" target="_blank" rel="noopener">Фотоархив СКТБ ПР</a></footer>
