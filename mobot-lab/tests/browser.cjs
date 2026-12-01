@@ -1739,6 +1739,56 @@ async function parameterStudy(browser){
   }
   console.log('Parameter study: four-frame controls, source-coordinate overlays and shareable state on mobile and desktop');
 }
+async function keyboardExport(browser){
+  const fs=require("node:fs/promises");
+  for(const width of [390,1440]){
+    const page=await browser.newPage({viewport:{width,height:900},acceptDownloads:true,serviceWorkers:'block'});
+    const downloads=[],errors=[];
+    page.on('download',item=>downloads.push(item));page.on('pageerror',error=>errors.push(error.message));
+    try{
+      await page.route('**/export-model.js',async route=>{
+        const response=await route.fetch();
+        const original=await response.text();
+        const module=original.replace('export async function encodeSnapshot(scene) {','export async function encodeSnapshot(scene) {\n await new Promise((resolve,reject)=>{window.qaExports.push(ok=>ok?resolve():reject(new Error("QA export failure")));});');
+        assert.notEqual(module,original);
+        await route.fulfill({response,body:module});
+      });
+      await page.addInitScript(()=>{window.qaExports=[]});
+      await page.goto(base+'?model=1987&version=jaw');
+      const exportButton=page.locator('#exportModel');
+      const focus=()=>page.evaluate(()=>document.activeElement.id);
+      await exportButton.waitFor();await exportButton.focus();await page.keyboard.press('Enter');
+      await page.waitForFunction(()=>window.qaExports.length===1);
+      assert.equal(await focus(),'exportModel');
+      assert.equal(await exportButton.getAttribute('aria-disabled'),'true');
+      await page.keyboard.press('Enter');
+      assert.equal(await page.evaluate(()=>window.qaExports.length),1);
+      const done=page.waitForEvent('download');
+      await page.evaluate(()=>window.qaExports[0](true));
+      const item=await done;
+      assert.match(item.suggestedFilename(),/^Mobot-1987-v25-lab\.glb$/);
+      const bytes=await fs.readFile(await item.path());
+      assert.equal(bytes.subarray(0,4).toString(),'glTF');
+      assert.equal(await focus(),'exportModel');
+      assert.equal(await exportButton.getAttribute('aria-disabled'),null);
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(()=>window.qaExports.length===2);
+      await page.keyboard.press('Tab');assert.equal(await focus(),'passport');
+      await page.evaluate(()=>window.qaExports[1](false));
+      await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('не удалось подготовить'));
+      assert.equal(await focus(),'passport');assert.equal(downloads.length,1);
+      assert.equal(await exportButton.getAttribute('aria-disabled'),null);
+      await page.keyboard.press('Shift+Tab');assert.equal(await focus(),'exportModel');
+      const retry=page.waitForEvent('download');await page.keyboard.press('Enter');
+      await page.waitForFunction(()=>window.qaExports.length===3);
+      await page.evaluate(()=>window.qaExports[2](true));await retry;
+      assert.equal(downloads.length,2);
+      assert.deepEqual(errors,[]);
+    }finally{await page.close()}
+  }
+  console.log('Keyboard GLB export retains focus, suppresses repeat, and recovers after failure without stealing focus');
+}
+
 (async()=>{
   const browser=await chromium.launch({channel:process.env.MOBOT_CHROME_CHANNEL || undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   try {
@@ -1749,6 +1799,7 @@ async function parameterStudy(browser){
     await directComparison(browser);
     await loaderContactNotice(browser);
     await toolAuditScope(browser);
+    await keyboardExport(browser);
     await archivalPhotoOverlay(browser);
     await parameterStudy(browser);
     await bucketCandidate(browser);

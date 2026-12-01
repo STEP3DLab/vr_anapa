@@ -518,21 +518,23 @@ $('cycleFit').onclick=()=>{fitCycle();storeView()};
 $('explodeButton').onclick=()=>setExplosion(explosion?.active?0:65);
 $('explosionRange').oninput=e=>setExplosion(Number(e.target.value),{announce:false});
 let exporting=false;
-$('exportModel').hidden=!viewer;
-$('exportModel').onclick=async()=>{
+const exportButton=$('exportModel');
+exportButton.hidden=!viewer;
+exportButton.onclick=async()=>{
   if(!model||exporting||viewer.xr?.active)return;
-  stopDemo();exporting=true;$('exportModel').disabled=true;
+  // Native disabled drops keyboard focus during the asynchronous export.
+  // The guard above blocks repeats while aria-disabled keeps focus intact.
+  stopDemo();exporting=true;exportButton.setAttribute('aria-disabled','true');
   const metadata={year,code:def.code,version,tool,pose:{...pose},isolated,part:isolated?partId:null,explosion:explosion?.amount||0,sceneURL:link()};
-  const snapshot=exportSnapshot(model.root,metadata);
   tell('Готовится GLB: '+def.title+' · '+def.code+(isolated?' · выбранный узел':'')+'…');
   try {
-    const data=await encodeSnapshot(snapshot);
+    const data=await encodeSnapshot(exportSnapshot(model.root,metadata));
     const blob=new Blob([data],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');
     anchor.href=url;anchor.download='Mobot-'+metadata.year+'-'+metadata.code+(metadata.explosion?'-exploded':'')+(metadata.isolated?'-'+metadata.part:'')+'.glb';
     document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
     tell('Скачан GLB · '+metadata.year+' · '+metadata.code+(metadata.explosion?'. Сохранён разнесённый вид; расстояния схемы условны.':'. Сохранены видимые узлы и текущая поза. Масштаб условный.'));
   } catch(error) {console.error('Экспорт GLB',error);tell('GLB не удалось подготовить. Повторите скачивание.');}
-  finally {exporting=false;$('exportModel').disabled=false;}
+  finally {exporting=false;exportButton.removeAttribute('aria-disabled');}
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&demoId){stopDemo();storeView()}});
 function openPassport(requestedYear=year) {
