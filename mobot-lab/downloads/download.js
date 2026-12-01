@@ -10,6 +10,10 @@ const validHash = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(va
 let preparedURL = null;
 let controller = null;
 let busy = false;
+// Verified chunks belong to this one selected archive and this page visit only.
+const verified = new Map();
+let visit = 0;
+const verifiedBytes = () => [...verified.values()].reduce((sum, bytes) => sum + bytes.length, 0);
 
 class DownloadError extends Error {}
 
@@ -95,15 +99,17 @@ async function download(file) {
   busy = true;
   controller = new AbortController();
   const activeController = controller;
+  const activeVisit = visit;
   const button = $('download');
   button.disabled = true; button.textContent = 'Загружается…';
   $('progressArea').hidden = false; $('saveHint').hidden = true;
-  $('progress').max = file.bytes; $('progress').value = 0;
-  $('progressCopy').textContent = 'Получено 0 из ' + size(file.bytes);
-  setStatus('Загружается ZIP. Проверка целостности выполнится автоматически.');
-  let receivedBytes = 0, lastPaint = 0, nextPart = 0;
-  const buffers = new Array(file.parts.length);
+  let receivedBytes = verifiedBytes(), lastPaint = 0, nextPart = 0;
+  $('progress').max = file.bytes; $('progress').value = receivedBytes;
+  $('progressCopy').textContent = 'Получено ' + (receivedBytes ? size(receivedBytes) : '0') + ' из ' + size(file.bytes);
+  setStatus(receivedBytes ? 'Загружаются недостающие части ZIP.' :
+    'Загружается ZIP. Проверка целостности выполнится автоматически.');
   const received = count => {
+    if (activeController.signal.aborted) return;
     receivedBytes += count;
     const now = performance.now();
     if (now - lastPaint < 120 && receivedBytes < file.bytes) return;
@@ -115,7 +121,9 @@ async function download(file) {
     while (!activeController.signal.aborted) {
       const index = nextPart++;
       if (index >= file.parts.length) return;
-      buffers[index] = await readPart(file.parts[index], activeController.signal, received);
+      if (verified.has(index)) continue;
+      const bytes = await readPart(file.parts[index], activeController.signal, received);
+      if (!activeController.signal.aborted) verified.set(index, bytes);
     }
   };
   const workers = [worker(), worker()];
@@ -131,14 +139,17 @@ async function download(file) {
     setStatus('Проверяется целостность полного ZIP…');
     const whole = new Uint8Array(file.bytes);
     let offset = 0;
-    for (let index = 0; index < buffers.length; index++) {
-      const bytes = buffers[index];
-      whole.set(bytes, offset); offset += bytes.byteLength; buffers[index] = null;
+    for (let index = 0; index < file.parts.length; index++) {
+      const bytes = verified.get(index);
+      if (!bytes) break;
+      whole.set(bytes, offset); offset += bytes.byteLength;
     }
     if (offset !== file.bytes || await digest(whole) !== file.sha256) {
+      verified.clear();
       throw new DownloadError('Проверка целостности ZIP не пройдена. Повторите загрузку.');
     }
     if (activeController.signal.aborted) return;
+    verified.clear();
     preparedURL = URL.createObjectURL(new Blob([whole], {type: 'application/zip'}));
     const save = $('save');
     save.href = preparedURL; save.download = file.name; save.hidden = false;
@@ -149,11 +160,14 @@ async function download(file) {
     $('saveHint').hidden = false;
     save.click();
   } catch (error) {
-    setStatus(error instanceof DownloadError ? error.message :
-      'Загрузка прервалась. Проверьте соединение и нажмите «Повторить загрузку».', true);
-    button.textContent = 'Повторить загрузку';
+    if (activeVisit !== visit) return;
+    const kept = verifiedBytes();
+    $('progress').value = kept;
+    $('progressCopy').textContent = kept ? 'Уже проверено ' + size(kept) + ' из ' + size(file.bytes) : 'Проверенных частей пока нет.';
+    const message = error instanceof DownloadError ? error.message : 'Загрузка прервалась. Проверьте соединение.';
+    setStatus(message + (kept ? ' Проверенные части повторно не скачиваются, пока страница открыта.' : ''), true);
+    button.textContent = kept ? 'Продолжить загрузку' : 'Повторить загрузку';
   } finally {
-    buffers.fill(null);
     busy = false; button.disabled = false;
     if (controller === activeController) controller = null;
   }
@@ -201,9 +215,14 @@ async function initialise() {
 }
 
 window.addEventListener('pagehide', () => {
+  visit++;
   controller?.abort();
+  verified.clear();
+  $('progressArea').hidden = true;
+  $('progress').value = 0;
+  setStatus('');
   if (preparedURL) { URL.revokeObjectURL(preparedURL); preparedURL = null; }
   $('save').hidden = true; $('save').removeAttribute('href'); $('saveHint').hidden = true;
-  if (!busy) $('download').textContent = 'Скачать ZIP';
+  $('download').textContent = 'Скачать ZIP';
 });
 initialise();
