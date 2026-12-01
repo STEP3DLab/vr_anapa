@@ -96,7 +96,8 @@ async function rgsuBrandPresentation(browser) {
         } else {
           // Visit lazy archive thumbnails as a reader would before capturing
           // the entire document; fullPage alone does not trigger their load.
-          for(const image of await page.locator('img[loading="lazy"]').all()) {
+          // Hidden fallback thumbnails are covered by the separate startup tests.
+          for(const image of await page.locator('img[loading="lazy"]:visible').all()) {
             await image.scrollIntoViewIfNeeded();
             await image.evaluate(img=>img.decode());
           }
@@ -1290,18 +1291,47 @@ async function staticRobots(browser) {
       assert(badge.width>=32&&badge.height===badge.width&&badge.x>=0&&badge.x+badge.width<=width,'Robot mark must fit the header');
       assert.equal(await page.locator('.credit-sktb img').getAttribute('src'),'./media/sktbpr.png');
       assert.equal(await page.locator('.credit-rgsu img').getAttribute('src'),'./media/rgsu.png');
-      const exhibit=page.getByRole('region',{name:'Обе модели без JavaScript'});
+      const exhibit=page.getByRole('region',{name:'Обзор обеих моделей'});
       assert(await exhibit.isVisible(),'Both models need an in-page no-script alternative');
       assert.equal(await exhibit.locator('figure').count(),2);
       assert.match(await exhibit.locator('figcaption').first().innerText(),/1986 · Мобот-Ч-ХВ$/);
       assert.match(await exhibit.locator('figcaption').last().innerText(),/1987 · Мобот-Ч-ХВ-2$/);
-      for(const image of await exhibit.locator('img').all()) assert(await image.evaluate(el=>el.complete&&el.naturalWidth>0));
+      for(const image of await exhibit.locator('img').all()) {
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate(el=>el.decode());
+        assert(await image.evaluate(el=>el.naturalWidth>0));
+      }
+      assert.match(await page.locator('#research').innerText(),/без JavaScript выберите загрузку по частям/);
       assert.equal(await exhibit.getByRole('link',{name:'История машин у разработчика'}).getAttribute('href'),'https://sktbpr.ru/node/23');
       for(const control of ['#workbench','#share','#offline','#archive']) assert(!(await page.locator(control).isVisible()),control+' appears usable without JavaScript');
       assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      await exhibit.getByRole('link',{name:'Скачать архивы по частям'}).click();
+      assert.equal(new URL(page.url()).hash,'#manualDownload');
+      const manual=page.locator('#manualDownload');
+      const summary=manual.locator('summary').first();
+      if(!await manual.evaluate(el=>el.open))await summary.click();
+      assert.equal(await manual.locator('a[download]:visible').count(),7);
     } finally {await context.close()}
   }
   console.log('Both reconstructions and the original archive link are readable without JavaScript at 320 and 1440 px');
+}
+
+async function moduleStartupFallback(browser) {
+  for(const width of [320,1440]) {
+    const page=await browser.newPage({viewport:{width,height:760}});
+    try {
+      await page.route('**/lab-navigation.js',route=>route.abort('failed'));
+      await page.goto(base+'?model=1987#modelView');
+      const exhibit=page.getByRole('region',{name:'Обзор обеих моделей'});
+      await exhibit.waitFor();
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'staticExhibitTitle');
+      assert(await exhibit.getByRole('link',{name:'Скачать архивы по частям'}).isVisible());
+      assert.equal(await exhibit.locator('figure').count(),2);
+      assert(!(await page.locator('#workbench').isVisible()));
+      assert(!(await page.locator('#compareModels').isVisible()));
+    } finally {await page.close()}
+  }
+  console.log('A failed module dependency restores a keyboard-visible two-model alternative');
 }
 
 async function integratedVersionsAndCycles(browser) {
@@ -1691,6 +1721,7 @@ async function parameterStudy(browser){
     await compactControls(browser);
     await fullscreenFallback(browser);
     await staticRobots(browser);
+    await moduleStartupFallback(browser);
     await vrAvailability(browser);
     await sharingClipboard(browser);
     await consolidatedSceneTransitions(browser);
