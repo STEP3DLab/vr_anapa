@@ -1,0 +1,465 @@
+{
+  "date": "2026-12-02",
+  "mode": "CPU evaluation with Three.js core; ESM export/import bindings adapted in harness; texture canvas and AbortController stubbed; no WebGL or browser",
+  "core": "70c40977daa0f6e1e312c6b58e9bfe49cb5a87a4",
+  "model": "ff0b38f601ca365653f37a74edf8da796e3e13fd",
+  "lab": "6b5e00eb528286c97d72d81b9b4d620bd21d19c9",
+  "kinematics": "7912b5295bfa91c3a9e40720e45da306346ff29e",
+  "poses": "c33c7e643511e1127ec9ceb8961f5dce648fa429",
+  "fixture": [
+    [
+      "gap",
+      true
+    ],
+    [
+      "touch not clear",
+      true
+    ],
+    [
+      "containment not clear",
+      true
+    ],
+    [
+      "epsilon",
+      true
+    ],
+    [
+      "separated in one axis",
+      true
+    ],
+    [
+      "empty unknown",
+      true
+    ],
+    [
+      "incomplete unknown",
+      true
+    ],
+    [
+      "invalid vertex unknown",
+      true
+    ],
+    [
+      "all pairs",
+      true
+    ],
+    [
+      "all mesh pairs",
+      true
+    ],
+    [
+      "empty head does not skip loader-hood",
+      true
+    ]
+  ],
+  "rows": [
+    {
+      "quality": "desktop",
+      "name": "Перед отправкой · №2",
+      "tool": "gripper",
+      "meshCounts": {
+        "head": 43,
+        "working": 10,
+        "hood": 1
+      },
+      "legacyAlerts": 0,
+      "coverage": [
+        {
+          "pair": "head/working",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "head/hood",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "working/hood",
+          "state": "clear",
+          "pairs": 10,
+          "candidates": 0,
+          "gap": 0.9083196263243359
+        }
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "Стрела над кожухом · №4",
+      "tool": "gripper",
+      "meshCounts": {
+        "head": 43,
+        "working": 10,
+        "hood": 1
+      },
+      "legacyAlerts": 0,
+      "coverage": [
+        {
+          "pair": "head/working",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "head/hood",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "working/hood",
+          "state": "clear",
+          "pairs": 10,
+          "candidates": 0,
+          "gap": 0.9382065529923489
+        }
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "Фронтальный вид схвата · №3",
+      "tool": "gripper",
+      "meshCounts": {
+        "head": 43,
+        "working": 10,
+        "hood": 1
+      },
+      "legacyAlerts": 0,
+      "coverage": [
+        {
+          "pair": "head/working",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "head/hood",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "working/hood",
+          "state": "clear",
+          "pairs": 10,
+          "candidates": 0,
+          "gap": 0.9382065529923489
+        }
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "Молоток на стреле · №9",
+      "tool": "breaker-arm",
+      "meshCounts": {
+        "head": 9,
+        "working": 10,
+        "hood": 1
+      },
+      "legacyAlerts": 0,
+      "coverage": [
+        {
+          "pair": "head/working",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "head/hood",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "working/hood",
+          "state": "clear",
+          "pairs": 10,
+          "candidates": 0,
+          "gap": 0.9382065529923489
+        }
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "Молоток на погрузчике · гипотеза",
+      "tool": "breaker-loader",
+      "meshCounts": {
+        "head": 3,
+        "working": 9,
+        "hood": 1
+      },
+      "legacyAlerts": 0,
+      "coverage": [
+        {
+          "pair": "head/working",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "head/hood",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "working/hood",
+          "state": "clear",
+          "pairs": 9,
+          "candidates": 0,
+          "gap": 0.7558432115169409
+        }
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "Подъём ковша",
+      "tool": "gripper",
+      "meshCounts": {
+        "head": 43,
+        "working": 10,
+        "hood": 1
+      },
+      "legacyAlerts": 0,
+      "coverage": [
+        {
+          "pair": "head/working",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "head/hood",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "working/hood",
+          "state": "clear",
+          "pairs": 10,
+          "candidates": 0,
+          "gap": 0.6875428342028178
+        }
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "Перед отправкой · №2",
+      "tool": "gripper",
+      "meshCounts": {
+        "head": 43,
+        "working": 10,
+        "hood": 1
+      },
+      "legacyAlerts": 0,
+      "coverage": [
+        {
+          "pair": "head/working",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "head/hood",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "working/hood",
+          "state": "clear",
+          "pairs": 10,
+          "candidates": 0,
+          "gap": 0.9083196263243359
+        }
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "Стрела над кожухом · №4",
+      "tool": "gripper",
+      "meshCounts": {
+        "head": 43,
+        "working": 10,
+        "hood": 1
+      },
+      "legacyAlerts": 0,
+      "coverage": [
+        {
+          "pair": "head/working",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "head/hood",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "working/hood",
+          "state": "clear",
+          "pairs": 10,
+          "candidates": 0,
+          "gap": 0.9382065529923489
+        }
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "Фронтальный вид схвата · №3",
+      "tool": "gripper",
+      "meshCounts": {
+        "head": 43,
+        "working": 10,
+        "hood": 1
+      },
+      "legacyAlerts": 0,
+      "coverage": [
+        {
+          "pair": "head/working",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "head/hood",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "working/hood",
+          "state": "clear",
+          "pairs": 10,
+          "candidates": 0,
+          "gap": 0.9382065529923489
+        }
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "Молоток на стреле · №9",
+      "tool": "breaker-arm",
+      "meshCounts": {
+        "head": 9,
+        "working": 10,
+        "hood": 1
+      },
+      "legacyAlerts": 0,
+      "coverage": [
+        {
+          "pair": "head/working",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "head/hood",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "working/hood",
+          "state": "clear",
+          "pairs": 10,
+          "candidates": 0,
+          "gap": 0.9382065529923489
+        }
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "Молоток на погрузчике · гипотеза",
+      "tool": "breaker-loader",
+      "meshCounts": {
+        "head": 3,
+        "working": 9,
+        "hood": 1
+      },
+      "legacyAlerts": 0,
+      "coverage": [
+        {
+          "pair": "head/working",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "head/hood",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "working/hood",
+          "state": "clear",
+          "pairs": 9,
+          "candidates": 0,
+          "gap": 0.7558432115169409
+        }
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "Подъём ковша",
+      "tool": "gripper",
+      "meshCounts": {
+        "head": 43,
+        "working": 10,
+        "hood": 1
+      },
+      "legacyAlerts": 0,
+      "coverage": [
+        {
+          "pair": "head/working",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "head/hood",
+          "state": "unknown",
+          "pairs": 0,
+          "candidates": 0,
+          "gap": null
+        },
+        {
+          "pair": "working/hood",
+          "state": "clear",
+          "pairs": 10,
+          "candidates": 0,
+          "gap": 0.6875428342028178
+        }
+      ]
+    }
+  ]
+}
