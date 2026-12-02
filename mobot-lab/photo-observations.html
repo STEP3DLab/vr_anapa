@@ -10,7 +10,14 @@
   <link rel="icon" href="./mark.svg?v=20261130-rgsu" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./photo-observations.css">
-  <script type="module" src="./photo-observations.js"></script>
+  <script type="module">
+    import('./photo-observations.js').catch(() => {
+      document.getElementById('observationsLoading').hidden = true;
+      document.getElementById('observationsError').hidden = false;
+      document.getElementById('staticPhotoLinks').hidden = false;
+      document.getElementById('retryObservations').addEventListener('click', () => location.reload());
+    });
+  </script>
 <link rel="stylesheet" href="./rgsu-brand.css">
 <link rel="stylesheet" href="./rgsu-pages.css">
 </head>
