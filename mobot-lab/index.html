@@ -13,15 +13,15 @@
   <script type="module">
     import('./app.js').catch(() => {
       const movingFrom = document.activeElement;
-      const insideUnavailable = movingFrom?.closest('#workbench, #archive, .navarch, .launch, .footer-actions, #compareModels, .model-entry');
-      const enteringUnavailable = movingFrom === document.body && ['#modelView', '#labControls', '#archive'].includes(location.hash);
+      const insideUnavailable = movingFrom?.closest('#workbench, .launch, .footer-actions, #compareModels, .model-entry');
+      const enteringUnavailable = movingFrom === document.body && ['#modelView', '#labControls'].includes(location.hash);
       document.documentElement.classList.add('mobot-start-failed');
       if (insideUnavailable || enteringUnavailable) document.getElementById('staticExhibitTitle').focus();
     });
   </script>
   <style>
     .static-exhibit, .startup-note {display:none}
-    .mobot-start-failed :is(#workbench, #archive, .navarch, .launch, .footer-actions, #compareModels, .model-entry) {display:none!important}
+    .mobot-start-failed :is(#workbench, .launch, .footer-actions, #compareModels, .model-entry) {display:none!important}
     .mobot-start-failed .static-exhibit,
     .mobot-start-failed .startup-note {display:block}
     .static-exhibit {margin:12px 0 44px}
@@ -34,7 +34,7 @@
     @media(max-width:620px){.static-models{grid-template-columns:1fr}}
   </style>
   <noscript><style>
-    #workbench, #archive, .navarch, .launch, .footer-actions {display:none!important}
+    #workbench, .launch, .footer-actions {display:none!important}
     .static-exhibit {display:block}
   </style></noscript>
 </head>
@@ -151,9 +151,10 @@
 </section>
 <section id="archive" class="archive" aria-labelledby="archiveTitle" tabindex="-1">
   <div class="archive-head"><div><p class="overline"><span class="line"></span>ИСТОЧНИКИ РЕКОНСТРУКЦИИ</p><h2 id="archiveTitle">Фотоархив</h2></div>
-    <div class="archive-filter" role="group" aria-label="Фильтр архива"><button data-filter="all" aria-pressed="true">Все</button><button data-filter="1986" aria-pressed="false">1986</button><button data-filter="1987" aria-pressed="false">1987</button></div>
+    <div class="archive-filter" id="archiveFilter" role="group" hidden aria-label="Фильтр архива"><button data-filter="all" aria-pressed="true">Все</button><button data-filter="1986" aria-pressed="false">1986</button><button data-filter="1987" aria-pressed="false">1987</button></div>
   </div>
-  <p class="archive-guide">На снимках с пометкой «Есть 3D-сверка» можно сопоставить архивный кадр с моделью в подобранном по нему ракурсе.</p>
+  <p class="archive-guide" id="archiveGuide" hidden>На снимках с пометкой «Есть 3D-сверка» можно сопоставить архивный кадр с моделью в подобранном по нему ракурсе.</p>
+  <p class="archive-guide" id="archiveFallback">Если галерея не загрузилась, откройте архивные кадры напрямую: <a href="./media/1986-fig6.webp">Мобот Ч-ХВ, 1986</a> · <a href="./media/1987-snow-side.webp">Мобот Ч-ХВ-2, 1987</a>. <a href="./photo-observations.html">Подробный разбор снимков 1987 года</a>.</p>
   <div id="archiveCards" class="archive-grid"></div>
   <div class="archive-actions"><button id="expandArchive" class="secondary archive-more" hidden></button><a id="archiveReturn" class="archive-return" href="#lab" data-model-entry>К моделям</a></div>
 </section>

@@ -112,5 +112,13 @@ export function createArchive({openModal, closeModal, compare, overlay}) {
     if($('openPhotoOverlay'))$('openPhotoOverlay').onclick=()=>overlay();
   }
   renderCards();
+  if ($('archiveCards').childElementCount) {
+    for (const id of ['archiveFilter','archiveGuide']) {
+      const control=$(id);
+      if (control) control.hidden=false;
+    }
+    const fallback=$('archiveFallback');
+    if (fallback) fallback.hidden=true;
+  }
   return {renderComparison,openPhoto};
 }
