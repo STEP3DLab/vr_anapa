@@ -5,10 +5,10 @@
 html{scroll-behavior:smooth;scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 button,a,select,input{font:inherit}button{border:0;color:inherit;cursor:pointer;background:none}
-button:disabled,input:disabled,select:disabled{cursor:default;opacity:.48}
+button:disabled,button[aria-disabled="true"],input:disabled,select:disabled{cursor:default;opacity:.48}
 a{color:inherit;text-underline-offset:3px}
 button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #007fff;outline-offset:3px}
-button:hover:not(:disabled){filter:brightness(.95)}
+button:hover:not(:disabled):not([aria-disabled="true"]){filter:brightness(.95)}
 [hidden]{display:none!important}
 .wrap{width:min(1510px,100%);padding-inline:clamp(19px,4.6vw,72px);margin-inline:auto}
 .ico{display:inline-block;width:18px;height:18px;flex-shrink:0;vertical-align:middle}

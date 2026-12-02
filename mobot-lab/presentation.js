@@ -67,8 +67,11 @@ function fullscreen() {
 function setupOffline() {
   const button=$('offline'), out=$('offlineStatus');
   if(!('serviceWorker' in navigator) || !window.isSecureContext){button.hidden=true;return}
+  let saving=false;
   async function prepare() {
-    button.disabled=true; out.textContent='Сохраняются обе модели, пульт, паспорта и фотоархив…';
+    if(saving)return;
+    // Preserve keyboard focus so a failed save can be retried in place.
+    saving=true;button.setAttribute('aria-disabled','true');out.textContent='Сохраняются обе модели, пульт, паспорта и фотоархив…';
     let previousWorker;
     try {
       previousWorker=(await navigator.serviceWorker.getRegistration('./').catch(()=>null))?.active;
@@ -101,7 +104,7 @@ function setupOffline() {
       out.textContent=previousWorker?.scriptURL===new URL('./offline-worker.js',location.href).href && previousWorker.state==='activated'
         ? 'Обновление не завершено. Предыдущая автономная версия остаётся активной. Повторите попытку при устойчивом соединении.'
         : 'Сохранение не завершено. Проверьте соединение и повторите попытку.';
-    } finally {button.disabled=false}
+    } finally {saving=false;button.removeAttribute('aria-disabled')}
   }
   button.onclick=prepare;
   navigator.serviceWorker.getRegistration('./').then(reg=>{
