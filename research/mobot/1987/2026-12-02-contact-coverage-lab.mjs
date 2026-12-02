@@ -50,12 +50,19 @@ export function collectWorldBoxes(T,group){
   group.traverseVisible(o=>{
     if(!o.isMesh)return;
     const attr=o.geometry?.attributes?.position;
-    if(o.isInstancedMesh||o.isSkinnedMesh||!attr||!attr.count){incomplete=true;return;}
-    const box=new T.Box3();
-    for(let i=0;i<attr.count;i++)box.expandByPoint(new T.Vector3().fromBufferAttribute(attr,i).applyMatrix4(o.matrixWorld));
+    if(o.isSkinnedMesh||!attr||!attr.count){incomplete=true;return;}
     const path=[];let p=o;
     while(p!==group&&p.parent){path.unshift(p.parent.children.indexOf(p));p=p.parent;}
-    boxes.push({name:[group.name,...path,o.name||o.geometry.type].join('/'),min:box.min.toArray(),max:box.max.toArray()});
+    const name=[group.name,...path,o.name||o.geometry.type].join('/');
+    const addBox=(matrix,suffix='')=>{
+      const box=new T.Box3(),v=new T.Vector3();
+      for(let i=0;i<attr.count;i++)box.expandByPoint(v.fromBufferAttribute(attr,i).applyMatrix4(matrix));
+      boxes.push({name:name+suffix,min:box.min.toArray(),max:box.max.toArray()});
+    };
+    if(o.isInstancedMesh){
+      const local=new T.Matrix4(),world=new T.Matrix4();
+      for(let j=0;j<o.count;j++){o.getMatrixAt(j,local);world.multiplyMatrices(o.matrixWorld,local);addBox(world,'#'+j);}
+    }else addBox(o.matrixWorld);
   });
   return {boxes,incomplete};
 }
