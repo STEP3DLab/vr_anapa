@@ -1,0 +1,3832 @@
+{
+  "date": "2026-12-03",
+  "scope": "C: CPU triangles, selected three group pairs, 36 discrete poses. No containment proof or full collision coverage.",
+  "inputs": {
+    "mobot-assets/three.core.min.js": "70c40977daa0f6e1e312c6b58e9bfe49cb5a87a4",
+    "mobot-engineering-v23-model.js": "ff0b38f601ca365653f37a74edf8da796e3e13fd",
+    "mobot-kinematics-v15.js": "7912b5295bfa91c3a9e40720e45da306346ff29e",
+    "mobot-lab/engine/contact.js": "a16cdf74c6e36ffa9045f126c96c1c18d15f6085",
+    "research/mobot/1987/night-20261118/poses.js": "c33c7e643511e1127ec9ceb8961f5dce648fa429"
+  },
+  "execution": "Fetched exact source from GitHub, executed equivalent functions with import/export bindings substituted, canvas and AbortController stubs; native ESM/browser not run.",
+  "tests": [
+    [
+      "disjoint",
+      true
+    ],
+    [
+      "intersect",
+      true
+    ],
+    [
+      "touch",
+      true
+    ],
+    [
+      "contained remains unresolved",
+      true
+    ]
+  ],
+  "rows": [
+    {
+      "quality": "desktop",
+      "name": "Перед отправкой · №2",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 7,
+        "bucket": 12,
+        "tip": 3,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 450
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "Перед отправкой · №2",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 7,
+        "bucket": 12,
+        "tip": 3,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "Перед отправкой · №2",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 7,
+        "bucket": 12,
+        "tip": 3,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "Стрела над кожухом · №4",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 180,
+        "arm": -1,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 450
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "Стрела над кожухом · №4",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 180,
+        "arm": -1,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "Стрела над кожухом · №4",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 180,
+        "arm": -1,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "Фронтальный вид схвата · №3",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 90,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 14,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 450
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "Фронтальный вид схвата · №3",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 90,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 14,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "Фронтальный вид схвата · №3",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 90,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 14,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "Молоток на стреле · №9",
+      "kind": "preset",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": -65,
+        "arm": 22,
+        "wrist": 60,
+        "claw": 4,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 110
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "Молоток на стреле · №9",
+      "kind": "preset",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": -65,
+        "arm": 22,
+        "wrist": 60,
+        "claw": 4,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 11
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "Молоток на стреле · №9",
+      "kind": "preset",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": -65,
+        "arm": 22,
+        "wrist": 60,
+        "claw": 4,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "Молоток на погрузчике · гипотеза",
+      "kind": "preset",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "Молоток на погрузчике · гипотеза",
+      "kind": "preset",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 5
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "Молоток на погрузчике · гипотеза",
+      "kind": "preset",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 9
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "Подъём ковша",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 90,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 32,
+        "tip": -10,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 450
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "Подъём ковша",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 90,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 32,
+        "tip": -10,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "Подъём ковша",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 90,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 32,
+        "tip": -10,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "low",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 450
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "low",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "low",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 435,
+        "axis-clear": 1,
+        "surface-witness": 12,
+        "unresolved": 2
+      },
+      "state": "surface-witness"
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 450
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 443,
+        "surface-witness": 4,
+        "axis-clear": 3
+      },
+      "state": "surface-witness"
+    },
+    {
+      "quality": "desktop",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "low",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 110
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "low",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 11
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "low",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 102,
+        "surface-witness": 5,
+        "axis-clear": 2,
+        "unresolved": 1
+      },
+      "state": "surface-witness"
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 11
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 110
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 11
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 109,
+        "surface-witness": 1
+      },
+      "state": "surface-witness"
+    },
+    {
+      "quality": "desktop",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 11
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "low",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "low",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 5
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "low",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 9
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 5
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 9
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 5
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 9
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 5
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "desktop",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 9
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Перед отправкой · №2",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 7,
+        "bucket": 12,
+        "tip": 3,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 450
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Перед отправкой · №2",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 7,
+        "bucket": 12,
+        "tip": 3,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Перед отправкой · №2",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 7,
+        "bucket": 12,
+        "tip": 3,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Стрела над кожухом · №4",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 180,
+        "arm": -1,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 450
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Стрела над кожухом · №4",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 180,
+        "arm": -1,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Стрела над кожухом · №4",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 180,
+        "arm": -1,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Фронтальный вид схвата · №3",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 90,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 14,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 450
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Фронтальный вид схвата · №3",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 90,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 14,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Фронтальный вид схвата · №3",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 90,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 14,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Молоток на стреле · №9",
+      "kind": "preset",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": -65,
+        "arm": 22,
+        "wrist": 60,
+        "claw": 4,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 110
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Молоток на стреле · №9",
+      "kind": "preset",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": -65,
+        "arm": 22,
+        "wrist": 60,
+        "claw": 4,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 11
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Молоток на стреле · №9",
+      "kind": "preset",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": -65,
+        "arm": 22,
+        "wrist": 60,
+        "claw": 4,
+        "bucket": 0,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Молоток на погрузчике · гипотеза",
+      "kind": "preset",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Молоток на погрузчике · гипотеза",
+      "kind": "preset",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 5
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Молоток на погрузчике · гипотеза",
+      "kind": "preset",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 9
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Подъём ковша",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 90,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 32,
+        "tip": -10,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 450
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Подъём ковша",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 90,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 32,
+        "tip": -10,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "Подъём ковша",
+      "kind": "preset",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 90,
+        "arm": 0,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 32,
+        "tip": -10,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "low",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 450
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "low",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "low",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 435,
+        "axis-clear": 1,
+        "surface-witness": 12,
+        "unresolved": 2
+      },
+      "state": "surface-witness"
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 450
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 443,
+        "surface-witness": 4,
+        "axis-clear": 3
+      },
+      "state": "surface-witness"
+    },
+    {
+      "quality": "mobile",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "gripper",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "low",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 110
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "low",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 11
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "low",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 102,
+        "surface-witness": 5,
+        "axis-clear": 2,
+        "unresolved": 1
+      },
+      "state": "surface-witness"
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 11
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 110
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 11
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 109,
+        "surface-witness": 1
+      },
+      "state": "surface-witness"
+    },
+    {
+      "quality": "mobile",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 11
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "breaker-arm",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 10
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "low",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "low",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 5
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "low",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 55,
+        "claw": 24,
+        "bucket": -8,
+        "tip": -25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 9
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 5
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": 25,
+        "wrist": 115,
+        "claw": 0,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 9
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 5
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "rear",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 180,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 20,
+        "tip": 0,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 9
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/working",
+      "counts": {
+        "box-clear": 45
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "head/hood",
+      "counts": {
+        "box-clear": 5
+      },
+      "state": "clear-in-checked-scope"
+    },
+    {
+      "quality": "mobile",
+      "name": "front-low",
+      "kind": "stress",
+      "tool": "breaker-loader",
+      "pose": {
+        "yaw": 0,
+        "arm": -18,
+        "wrist": 90,
+        "claw": 4,
+        "bucket": 36,
+        "tip": 25,
+        "track": 0
+      },
+      "pair": "working/hood",
+      "counts": {
+        "box-clear": 9
+      },
+      "state": "clear-in-checked-scope"
+    }
+  ],
+  "details": [
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/8/CylinderGeometry",
+      "b": "Съёмный ковш/0/BoxGeometry",
+      "state": "axis-clear",
+      "proof": {
+        "axis": [
+          -0.05296764666531446,
+          0.998596228916742,
+          0
+        ],
+        "gap": 0.004497856341976192,
+        "intervals": [
+          [
+            1.2861073209259684,
+            1.3377406004607062
+          ],
+          [
+            1.2546094638836376,
+            1.2816094645839922
+          ]
+        ]
+      }
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/10/CylinderGeometry",
+      "b": "Съёмный ковш/0/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/10/CylinderGeometry",
+          "Съёмный ковш/0/BoxGeometry"
+        ],
+        "faces": [
+          12,
+          0
+        ],
+        "point": [
+          -1.3578400408152662,
+          1.2086557230658794,
+          0.054902753149389506
+        ]
+      },
+      "errors": [
+        4.85722573273506e-17,
+        4.531581184534698e-16
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/10/CylinderGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/10/CylinderGeometry",
+          "Съёмный ковш/1/BoxGeometry"
+        ],
+        "faces": [
+          0,
+          4
+        ],
+        "point": [
+          -1.2490136294006864,
+          1.2044535362609512,
+          0.03643622403871324
+        ]
+      },
+      "errors": [
+        2.7755575615628914e-17,
+        7.632783294297951e-17
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/10/CylinderGeometry",
+      "b": "Съёмный ковш/4/Сплошная рабочая кромка",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/10/CylinderGeometry",
+          "Съёмный ковш/4/Сплошная рабочая кромка"
+        ],
+        "faces": [
+          13,
+          0
+        ],
+        "point": [
+          -1.3572482697800914,
+          1.1972041429664562,
+          0.05130461699116695
+        ]
+      },
+      "errors": [
+        2.7755575615628914e-17,
+        1.1102230246251565e-16
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/11/CylinderGeometry",
+      "b": "Съёмный ковш/0/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/11/CylinderGeometry",
+          "Съёмный ковш/0/BoxGeometry"
+        ],
+        "faces": [
+          5,
+          0
+        ],
+        "point": [
+          -1.357975761546832,
+          1.2112144588085412,
+          -0.10732736661633377
+        ]
+      },
+      "errors": [
+        1.3877787807814457e-17,
+        2.618455766672135e-16
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/11/CylinderGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/11/CylinderGeometry",
+          "Съёмный ковш/1/BoxGeometry"
+        ],
+        "faces": [
+          0,
+          4
+        ],
+        "point": [
+          -1.3344193198956442,
+          1.2096833698390335,
+          -0.11195488347074598
+        ]
+      },
+      "errors": [
+        1.3877787807814457e-17,
+        2.7755575615628914e-17
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/11/CylinderGeometry",
+      "b": "Съёмный ковш/4/Сплошная рабочая кромка",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/11/CylinderGeometry",
+          "Съёмный ковш/4/Сплошная рабочая кромка"
+        ],
+        "faces": [
+          7,
+          0
+        ],
+        "point": [
+          -1.3573066629039192,
+          1.1991945935111958,
+          -0.11219215845537578
+        ]
+      },
+      "errors": [
+        1.1102230246251565e-16,
+        1.1102230246251565e-16
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/12/CylinderGeometry",
+      "b": "Съёмный ковш/0/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/12/CylinderGeometry",
+          "Съёмный ковш/0/BoxGeometry"
+        ],
+        "faces": [
+          0,
+          4
+        ],
+        "point": [
+          -1.4338418641809707,
+          1.207357088315863,
+          0.031580863864596596
+        ]
+      },
+      "errors": [
+        0,
+        2.0816681711721685e-17
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/12/CylinderGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "unresolved"
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/12/CylinderGeometry",
+      "b": "Съёмный ковш/4/Сплошная рабочая кромка",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/12/CylinderGeometry",
+          "Съёмный ковш/4/Сплошная рабочая кромка"
+        ],
+        "faces": [
+          0,
+          5
+        ],
+        "point": [
+          -1.4327972976751375,
+          1.2051170082151712,
+          0.031580863864596596
+        ]
+      },
+      "errors": [
+        0,
+        2.0816681711721685e-17
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/13/CylinderGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/13/CylinderGeometry",
+          "Съёмный ковш/1/BoxGeometry"
+        ],
+        "faces": [
+          0,
+          4
+        ],
+        "point": [
+          -1.1651362358758781,
+          1.1993172882363072,
+          -0.01280503353337936
+        ]
+      },
+      "errors": [
+        0,
+        2.490340407952437e-16
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/14/CylinderGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/14/CylinderGeometry",
+          "Съёмный ковш/1/BoxGeometry"
+        ],
+        "faces": [
+          0,
+          4
+        ],
+        "point": [
+          -1.2652615641741063,
+          1.2054484816136561,
+          0.12802968696081599
+        ]
+      },
+      "errors": [
+        2.7755575615628914e-17,
+        1.3877787807814457e-16
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/27/TubeGeometry",
+      "b": "Съёмный ковш/0/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/27/TubeGeometry",
+          "Съёмный ковш/0/BoxGeometry"
+        ],
+        "faces": [
+          323,
+          3
+        ],
+        "point": [
+          -1.4864343262077617,
+          1.184501412862497,
+          0.10497422385588259
+        ]
+      },
+      "errors": [
+        2.2247786310271853e-16,
+        1.135637276704006e-14
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/27/TubeGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "unresolved"
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/27/TubeGeometry",
+      "b": "Съёмный ковш/4/Сплошная рабочая кромка",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/27/TubeGeometry",
+          "Съёмный ковш/4/Сплошная рабочая кромка"
+        ],
+        "faces": [
+          301,
+          4
+        ],
+        "point": [
+          -1.5117548309021696,
+          1.202800659774839,
+          0.10275644475831998
+        ]
+      },
+      "errors": [
+        4.163336342344337e-17,
+        2.6945789820192466e-16
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "front-low",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/17/1/CylinderGeometry",
+      "b": "Съёмный ковш/3/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/17/1/CylinderGeometry",
+          "Съёмный ковш/3/BoxGeometry"
+        ],
+        "faces": [
+          0,
+          5
+        ],
+        "point": [
+          -0.7697348485766804,
+          1.4534735479322247,
+          -0.16770595019678436
+        ]
+      },
+      "errors": [
+        5.551115123125783e-17,
+        2.220446049250313e-16
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "front-low",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/17/3/ExtrudeGeometry",
+      "b": "Съёмный ковш/3/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/17/3/ExtrudeGeometry",
+          "Съёмный ковш/3/BoxGeometry"
+        ],
+        "faces": [
+          1,
+          0
+        ],
+        "point": [
+          -0.737185223481544,
+          1.4975612326840102,
+          -0.07075417383733751
+        ]
+      },
+      "errors": [
+        0,
+        0
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "front-low",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/17/4/BoxGeometry",
+      "b": "Съёмный ковш/3/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/17/4/BoxGeometry",
+          "Съёмный ковш/3/BoxGeometry"
+        ],
+        "faces": [
+          2,
+          4
+        ],
+        "point": [
+          -0.8089217797320999,
+          1.363473549422341,
+          -0.0021801616808909963
+        ]
+      },
+      "errors": [
+        2.7755575615628914e-17,
+        1.1443916996305594e-16
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "front-low",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/20/1/CylinderGeometry",
+      "b": "Съёмный ковш/3/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/20/1/CylinderGeometry",
+          "Съёмный ковш/3/BoxGeometry"
+        ],
+        "faces": [
+          0,
+          1
+        ],
+        "point": [
+          -0.7265843426033473,
+          1.4929454993946916,
+          -0.0664830775609383
+        ]
+      },
+      "errors": [
+        1.3877787807814457e-17,
+        2.4924506902834764e-14
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "front-low",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/22/3/ExtrudeGeometry",
+      "b": "Съёмный ковш/3/BoxGeometry",
+      "state": "axis-clear",
+      "proof": {
+        "axis": [
+          -0.916859471683477,
+          0.39921010656582223,
+          0
+        ],
+        "gap": 0.015925058657930258,
+        "intervals": [
+          [
+            1.3019050752209338,
+            1.5057345634801138
+          ],
+          [
+            1.258980015862649,
+            1.2859800165630035
+          ]
+        ]
+      }
+    },
+    {
+      "quality": "desktop",
+      "name": "front-low",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/22/4/BoxGeometry",
+      "b": "Съёмный ковш/3/BoxGeometry",
+      "state": "axis-clear",
+      "proof": {
+        "axis": [
+          -0.916859471683477,
+          0.39921010656582223,
+          0
+        ],
+        "gap": 0.020473618393562765,
+        "intervals": [
+          [
+            1.3064536349565663,
+            1.6280863905638525
+          ],
+          [
+            1.258980015862649,
+            1.2859800165630035
+          ]
+        ]
+      }
+    },
+    {
+      "quality": "desktop",
+      "name": "front-low",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/25/1/CylinderGeometry",
+      "b": "Съёмный ковш/3/BoxGeometry",
+      "state": "axis-clear",
+      "proof": {
+        "axis": [
+          -0.8787233512684796,
+          0.4728862977761124,
+          0.06499093252980968
+        ],
+        "gap": 0.09464522729185298,
+        "intervals": [
+          [
+            1.512171586600074,
+            1.5450130655530039
+          ],
+          [
+            1.2684989835116933,
+            1.417526359308221
+          ]
+        ]
+      }
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/0/CylinderGeometry",
+      "b": "Съёмный ковш/0/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/4/0/CylinderGeometry",
+          "Съёмный ковш/0/BoxGeometry"
+        ],
+        "faces": [
+          7,
+          0
+        ],
+        "point": [
+          -1.3577049706305828,
+          1.2061092520490257,
+          0.032212957618515774
+        ]
+      },
+      "errors": [
+        0,
+        2.7344877050525285e-16
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/0/CylinderGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/4/0/CylinderGeometry",
+          "Съёмный ковш/1/BoxGeometry"
+        ],
+        "faces": [
+          0,
+          4
+        ],
+        "point": [
+          -1.3142253875912808,
+          1.2084467905827,
+          0.051594892112067275
+        ]
+      },
+      "errors": [
+        6.938893903907228e-18,
+        2.7755575615628914e-17
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/0/CylinderGeometry",
+      "b": "Съёмный ковш/4/Сплошная рабочая кромка",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/4/0/CylinderGeometry",
+          "Съёмный ковш/4/Сплошная рабочая кромка"
+        ],
+        "faces": [
+          7,
+          0
+        ],
+        "point": [
+          -1.3574965169025905,
+          1.2056661602009715,
+          0.03221163019821186
+        ]
+      },
+      "errors": [
+        0,
+        3.469446951953614e-17
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/3/BoxGeometry",
+      "b": "Съёмный ковш/0/BoxGeometry",
+      "state": "axis-clear",
+      "proof": {
+        "axis": [
+          -0.05296764666531446,
+          0.998596228916742,
+          0
+        ],
+        "gap": 0.0003113849262172952,
+        "intervals": [
+          [
+            1.2819208495102095,
+            1.4529019397782446
+          ],
+          [
+            1.2546094638836376,
+            1.2816094645839922
+          ]
+        ]
+      }
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/3/BoxGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "axis-clear",
+      "proof": {
+        "axis": [
+          -0.422618261740698,
+          0.9063077870366507,
+          0
+        ],
+        "gap": 0.005125450997496284,
+        "intervals": [
+          [
+            1.6788154282989458,
+            1.8188154288949923
+          ],
+          [
+            1.4641919594880792,
+            1.6736899773014495
+          ]
+        ]
+      }
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/5/TubeGeometry",
+      "b": "Съёмный ковш/0/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/4/5/TubeGeometry",
+          "Съёмный ковш/0/BoxGeometry"
+        ],
+        "faces": [
+          98,
+          5
+        ],
+        "point": [
+          -1.41658099100688,
+          1.2082726413741915,
+          0.00800000037997961
+        ]
+      },
+      "errors": [
+        0,
+        0
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/5/TubeGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "unresolved"
+    },
+    {
+      "quality": "desktop",
+      "name": "high",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/5/TubeGeometry",
+      "b": "Съёмный ковш/4/Сплошная рабочая кромка",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/4/5/TubeGeometry",
+          "Съёмный ковш/4/Сплошная рабочая кромка"
+        ],
+        "faces": [
+          98,
+          5
+        ],
+        "point": [
+          -1.416096476591915,
+          1.2056069541302388,
+          0.00800000037997961
+        ]
+      },
+      "errors": [
+        0,
+        2.482534153247273e-16
+      ]
+    },
+    {
+      "quality": "desktop",
+      "name": "front-low",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/2/CylinderGeometry",
+      "b": "Съёмный ковш/2/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/4/2/CylinderGeometry",
+          "Съёмный ковш/2/BoxGeometry"
+        ],
+        "faces": [
+          30,
+          4
+        ],
+        "point": [
+          -0.9237393734958164,
+          1.2170259312328897,
+          -0.0030163686813492515
+        ]
+      },
+      "errors": [
+        1.8214596497756474e-17,
+        5.204170427930421e-18
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/8/CylinderGeometry",
+      "b": "Съёмный ковш/0/BoxGeometry",
+      "state": "axis-clear",
+      "proof": {
+        "axis": [
+          -0.05296764666531446,
+          0.998596228916742,
+          0
+        ],
+        "gap": 0.004497856341976192,
+        "intervals": [
+          [
+            1.2861073209259684,
+            1.3377406004607062
+          ],
+          [
+            1.2546094638836376,
+            1.2816094645839922
+          ]
+        ]
+      }
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/10/CylinderGeometry",
+      "b": "Съёмный ковш/0/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/10/CylinderGeometry",
+          "Съёмный ковш/0/BoxGeometry"
+        ],
+        "faces": [
+          12,
+          0
+        ],
+        "point": [
+          -1.3578400408152662,
+          1.2086557230658794,
+          0.054902753149389506
+        ]
+      },
+      "errors": [
+        4.85722573273506e-17,
+        4.531581184534698e-16
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/10/CylinderGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/10/CylinderGeometry",
+          "Съёмный ковш/1/BoxGeometry"
+        ],
+        "faces": [
+          0,
+          4
+        ],
+        "point": [
+          -1.2490136294006864,
+          1.2044535362609512,
+          0.03643622403871324
+        ]
+      },
+      "errors": [
+        2.7755575615628914e-17,
+        7.632783294297951e-17
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/10/CylinderGeometry",
+      "b": "Съёмный ковш/4/Сплошная рабочая кромка",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/10/CylinderGeometry",
+          "Съёмный ковш/4/Сплошная рабочая кромка"
+        ],
+        "faces": [
+          13,
+          0
+        ],
+        "point": [
+          -1.3572482697800914,
+          1.1972041429664562,
+          0.05130461699116695
+        ]
+      },
+      "errors": [
+        2.7755575615628914e-17,
+        1.1102230246251565e-16
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/11/CylinderGeometry",
+      "b": "Съёмный ковш/0/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/11/CylinderGeometry",
+          "Съёмный ковш/0/BoxGeometry"
+        ],
+        "faces": [
+          5,
+          0
+        ],
+        "point": [
+          -1.357975761546832,
+          1.2112144588085412,
+          -0.10732736661633377
+        ]
+      },
+      "errors": [
+        1.3877787807814457e-17,
+        2.618455766672135e-16
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/11/CylinderGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/11/CylinderGeometry",
+          "Съёмный ковш/1/BoxGeometry"
+        ],
+        "faces": [
+          0,
+          4
+        ],
+        "point": [
+          -1.3344193198956442,
+          1.2096833698390335,
+          -0.11195488347074598
+        ]
+      },
+      "errors": [
+        1.3877787807814457e-17,
+        2.7755575615628914e-17
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/11/CylinderGeometry",
+      "b": "Съёмный ковш/4/Сплошная рабочая кромка",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/11/CylinderGeometry",
+          "Съёмный ковш/4/Сплошная рабочая кромка"
+        ],
+        "faces": [
+          7,
+          0
+        ],
+        "point": [
+          -1.3573066629039192,
+          1.1991945935111958,
+          -0.11219215845537578
+        ]
+      },
+      "errors": [
+        1.1102230246251565e-16,
+        1.1102230246251565e-16
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/12/CylinderGeometry",
+      "b": "Съёмный ковш/0/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/12/CylinderGeometry",
+          "Съёмный ковш/0/BoxGeometry"
+        ],
+        "faces": [
+          0,
+          4
+        ],
+        "point": [
+          -1.4338418641809707,
+          1.207357088315863,
+          0.031580863864596596
+        ]
+      },
+      "errors": [
+        0,
+        2.0816681711721685e-17
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/12/CylinderGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "unresolved"
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/12/CylinderGeometry",
+      "b": "Съёмный ковш/4/Сплошная рабочая кромка",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/12/CylinderGeometry",
+          "Съёмный ковш/4/Сплошная рабочая кромка"
+        ],
+        "faces": [
+          0,
+          5
+        ],
+        "point": [
+          -1.4327972976751375,
+          1.2051170082151712,
+          0.031580863864596596
+        ]
+      },
+      "errors": [
+        0,
+        2.0816681711721685e-17
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/13/CylinderGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/13/CylinderGeometry",
+          "Съёмный ковш/1/BoxGeometry"
+        ],
+        "faces": [
+          0,
+          4
+        ],
+        "point": [
+          -1.1651362358758781,
+          1.1993172882363072,
+          -0.01280503353337936
+        ]
+      },
+      "errors": [
+        0,
+        2.490340407952437e-16
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/14/CylinderGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/14/CylinderGeometry",
+          "Съёмный ковш/1/BoxGeometry"
+        ],
+        "faces": [
+          0,
+          4
+        ],
+        "point": [
+          -1.2652615641741063,
+          1.2054484816136561,
+          0.12802968696081599
+        ]
+      },
+      "errors": [
+        2.7755575615628914e-17,
+        1.3877787807814457e-16
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/27/TubeGeometry",
+      "b": "Съёмный ковш/0/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/27/TubeGeometry",
+          "Съёмный ковш/0/BoxGeometry"
+        ],
+        "faces": [
+          323,
+          3
+        ],
+        "point": [
+          -1.4864343262077617,
+          1.184501412862497,
+          0.10497422385588259
+        ]
+      },
+      "errors": [
+        2.2247786310271853e-16,
+        1.135637276704006e-14
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/27/TubeGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "unresolved"
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/27/TubeGeometry",
+      "b": "Съёмный ковш/4/Сплошная рабочая кромка",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/27/TubeGeometry",
+          "Съёмный ковш/4/Сплошная рабочая кромка"
+        ],
+        "faces": [
+          301,
+          4
+        ],
+        "point": [
+          -1.5117548309021696,
+          1.202800659774839,
+          0.10275644475831998
+        ]
+      },
+      "errors": [
+        4.163336342344337e-17,
+        2.6945789820192466e-16
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "front-low",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/17/1/CylinderGeometry",
+      "b": "Съёмный ковш/3/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/17/1/CylinderGeometry",
+          "Съёмный ковш/3/BoxGeometry"
+        ],
+        "faces": [
+          0,
+          5
+        ],
+        "point": [
+          -0.7697348485766804,
+          1.4534735479322247,
+          -0.16770595019678436
+        ]
+      },
+      "errors": [
+        5.551115123125783e-17,
+        2.220446049250313e-16
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "front-low",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/17/3/ExtrudeGeometry",
+      "b": "Съёмный ковш/3/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/17/3/ExtrudeGeometry",
+          "Съёмный ковш/3/BoxGeometry"
+        ],
+        "faces": [
+          1,
+          0
+        ],
+        "point": [
+          -0.737185223481544,
+          1.4975612326840102,
+          -0.07075417383733751
+        ]
+      },
+      "errors": [
+        0,
+        0
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "front-low",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/17/4/BoxGeometry",
+      "b": "Съёмный ковш/3/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/17/4/BoxGeometry",
+          "Съёмный ковш/3/BoxGeometry"
+        ],
+        "faces": [
+          2,
+          4
+        ],
+        "point": [
+          -0.8089217797320999,
+          1.363473549422341,
+          -0.0021801616808909963
+        ]
+      },
+      "errors": [
+        2.7755575615628914e-17,
+        1.1443916996305594e-16
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "front-low",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/20/1/CylinderGeometry",
+      "b": "Съёмный ковш/3/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/3/20/1/CylinderGeometry",
+          "Съёмный ковш/3/BoxGeometry"
+        ],
+        "faces": [
+          0,
+          1
+        ],
+        "point": [
+          -0.7265843426033473,
+          1.4929454993946916,
+          -0.0664830775609383
+        ]
+      },
+      "errors": [
+        1.3877787807814457e-17,
+        2.4924506902834764e-14
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "front-low",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/22/3/ExtrudeGeometry",
+      "b": "Съёмный ковш/3/BoxGeometry",
+      "state": "axis-clear",
+      "proof": {
+        "axis": [
+          -0.916859471683477,
+          0.39921010656582223,
+          0
+        ],
+        "gap": 0.015925058657930258,
+        "intervals": [
+          [
+            1.3019050752209338,
+            1.5057345634801138
+          ],
+          [
+            1.258980015862649,
+            1.2859800165630035
+          ]
+        ]
+      }
+    },
+    {
+      "quality": "mobile",
+      "name": "front-low",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/22/4/BoxGeometry",
+      "b": "Съёмный ковш/3/BoxGeometry",
+      "state": "axis-clear",
+      "proof": {
+        "axis": [
+          -0.916859471683477,
+          0.39921010656582223,
+          0
+        ],
+        "gap": 0.020473618393562765,
+        "intervals": [
+          [
+            1.3064536349565663,
+            1.6280863905638525
+          ],
+          [
+            1.258980015862649,
+            1.2859800165630035
+          ]
+        ]
+      }
+    },
+    {
+      "quality": "mobile",
+      "name": "front-low",
+      "tool": "gripper",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/3/25/1/CylinderGeometry",
+      "b": "Съёмный ковш/3/BoxGeometry",
+      "state": "axis-clear",
+      "proof": {
+        "axis": [
+          -0.8787233512684796,
+          0.4728862977761124,
+          0.06499093252980968
+        ],
+        "gap": 0.09464522729185298,
+        "intervals": [
+          [
+            1.512171586600074,
+            1.5450130655530039
+          ],
+          [
+            1.2684989835116933,
+            1.417526359308221
+          ]
+        ]
+      }
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/0/CylinderGeometry",
+      "b": "Съёмный ковш/0/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/4/0/CylinderGeometry",
+          "Съёмный ковш/0/BoxGeometry"
+        ],
+        "faces": [
+          7,
+          0
+        ],
+        "point": [
+          -1.3577049706305828,
+          1.2061092520490257,
+          0.032212957618515774
+        ]
+      },
+      "errors": [
+        0,
+        2.7344877050525285e-16
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/0/CylinderGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/4/0/CylinderGeometry",
+          "Съёмный ковш/1/BoxGeometry"
+        ],
+        "faces": [
+          0,
+          4
+        ],
+        "point": [
+          -1.3142253875912808,
+          1.2084467905827,
+          0.051594892112067275
+        ]
+      },
+      "errors": [
+        6.938893903907228e-18,
+        2.7755575615628914e-17
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/0/CylinderGeometry",
+      "b": "Съёмный ковш/4/Сплошная рабочая кромка",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/4/0/CylinderGeometry",
+          "Съёмный ковш/4/Сплошная рабочая кромка"
+        ],
+        "faces": [
+          7,
+          0
+        ],
+        "point": [
+          -1.3574965169025905,
+          1.2056661602009715,
+          0.03221163019821186
+        ]
+      },
+      "errors": [
+        0,
+        3.469446951953614e-17
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/3/BoxGeometry",
+      "b": "Съёмный ковш/0/BoxGeometry",
+      "state": "axis-clear",
+      "proof": {
+        "axis": [
+          -0.05296764666531446,
+          0.998596228916742,
+          0
+        ],
+        "gap": 0.0003113849262172952,
+        "intervals": [
+          [
+            1.2819208495102095,
+            1.4529019397782446
+          ],
+          [
+            1.2546094638836376,
+            1.2816094645839922
+          ]
+        ]
+      }
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/3/BoxGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "axis-clear",
+      "proof": {
+        "axis": [
+          -0.422618261740698,
+          0.9063077870366507,
+          0
+        ],
+        "gap": 0.005125450997496284,
+        "intervals": [
+          [
+            1.6788154282989458,
+            1.8188154288949923
+          ],
+          [
+            1.4641919594880792,
+            1.6736899773014495
+          ]
+        ]
+      }
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/5/TubeGeometry",
+      "b": "Съёмный ковш/0/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/4/5/TubeGeometry",
+          "Съёмный ковш/0/BoxGeometry"
+        ],
+        "faces": [
+          98,
+          5
+        ],
+        "point": [
+          -1.41658099100688,
+          1.2082726413741915,
+          0.00800000037997961
+        ]
+      },
+      "errors": [
+        0,
+        0
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/5/TubeGeometry",
+      "b": "Съёмный ковш/1/BoxGeometry",
+      "state": "unresolved"
+    },
+    {
+      "quality": "mobile",
+      "name": "high",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/5/TubeGeometry",
+      "b": "Съёмный ковш/4/Сплошная рабочая кромка",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/4/5/TubeGeometry",
+          "Съёмный ковш/4/Сплошная рабочая кромка"
+        ],
+        "faces": [
+          98,
+          5
+        ],
+        "point": [
+          -1.416096476591915,
+          1.2056069541302388,
+          0.00800000037997961
+        ]
+      },
+      "errors": [
+        0,
+        2.482534153247273e-16
+      ]
+    },
+    {
+      "quality": "mobile",
+      "name": "front-low",
+      "tool": "breaker-arm",
+      "pair": "head/working",
+      "a": "Сменная рабочая головка/4/2/CylinderGeometry",
+      "b": "Съёмный ковш/2/BoxGeometry",
+      "state": "surface-witness",
+      "hit": {
+        "parts": [
+          "Сменная рабочая головка/4/2/CylinderGeometry",
+          "Съёмный ковш/2/BoxGeometry"
+        ],
+        "faces": [
+          30,
+          4
+        ],
+        "point": [
+          -0.9237393734958164,
+          1.2170259312328897,
+          -0.0030163686813492515
+        ]
+      },
+      "errors": [
+        1.8214596497756474e-17,
+        5.204170427930421e-18
+      ]
+    }
+  ],
+  "totals": {
+    "box-clear": 9918,
+    "axis-clear": 12,
+    "surface-witness": 44,
+    "unresolved": 6
+  },
+  "groupTotals": {
+    "clear-in-checked-scope": 100,
+    "surface-witness": 8
+  }
+}
