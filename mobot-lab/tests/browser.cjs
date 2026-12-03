@@ -636,6 +636,32 @@ async function fullscreenFallback(browser) {
   console.log('Full-window fallback blocks the background, preserves model controls, and restores focus on exit');
 }
 
+async function offlineStartup(browser) {
+  const page=await browser.newPage({viewport:{width:320,height:800},hasTouch:true});
+  let release, seen;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const requested=new Promise(resolve=>{seen=resolve;});
+  await page.route('**/mobot-lab/app.js',async route=>{seen();await gate;await route.continue();});
+  try {
+    await page.goto(base,{waitUntil:'commit'});
+    await requested;
+    const button=page.locator('#offline');
+    await button.waitFor();
+    assert(await button.isDisabled(),'Do not offer offline saving until the action is ready');
+    assert.match(await button.textContent(),/Подготовка офлайн-режима/);
+    release();
+    await button.click();
+    await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('сохранены'));
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    await page.context().setOffline(true);
+    const response=await page.goto(base+'parameter-study.html?frame=SKTB4&variant=robust');
+    assert(response.fromServiceWorker());
+    await page.waitForFunction(()=>document.querySelector('#metrics').rows.length===4);
+    assert.equal(await page.locator('#frame').inputValue(),'SKTB4');
+  } finally {release(); await page.close();}
+  console.log('At 320px offline save waits for startup, then caches the selected research view');
+}
+
 async function offlineUpdate(browser) {
   for(const scenario of ['same','updated','update-failed','save-failed']){
     const context=await browser.newContext();
@@ -1813,6 +1839,7 @@ async function keyboardExport(browser){
     await vrAvailability(browser);
     await sharingClipboard(browser);
     await consolidatedSceneTransitions(browser);
+    await offlineStartup(browser);
     await offlineUpdate(browser);
   } finally {await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

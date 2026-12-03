@@ -107,6 +107,8 @@ function setupOffline() {
     } finally {saving=false;button.removeAttribute('aria-disabled')}
   }
   button.onclick=prepare;
+  button.innerHTML=icon('download')+'Сохранить без сети';
+  button.disabled=false;
   navigator.serviceWorker.getRegistration('./').then(reg=>{
     if(reg?.active?.scriptURL===new URL('./offline-worker.js',location.href).href) button.innerHTML=icon('download')+'Обновить копию';
   }).catch(()=>{});
