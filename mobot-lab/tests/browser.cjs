@@ -765,6 +765,18 @@ async function exercise(browser, width, height, software) {
         assert.equal(await dialog.locator('.dual-surface canvas').count(),2);
         assert.match(await dialog.locator('.dual-card').first().innerText(),/1986 · v7/);
         assert.match(await dialog.locator('.dual-card').last().innerText(),/1987 · v23/);
+        const firstCanvas=dialog.locator('#dual-1986 canvas'), secondCanvas=dialog.locator('#dual-1987 canvas');
+        assert.equal(await dialog.getByRole('img',{name:'3D-модель: Мобот-Ч-ХВ, 1986 год',exact:true}).count(),1);
+        assert.equal(await dialog.getByRole('img',{name:'3D-модель: Мобот-Ч-ХВ-2, 1987 год',exact:true}).count(),1);
+        assert.equal(await firstCanvas.getAttribute('aria-label'),'3D-модель: Мобот-Ч-ХВ, 1986 год');
+        assert.equal(await secondCanvas.getAttribute('aria-label'),'3D-модель: Мобот-Ч-ХВ-2, 1987 год');
+        for(const canvas of [firstCanvas,secondCanvas]){
+          assert.equal(await canvas.getAttribute('aria-describedby'),'dualKeyboard');
+          assert.equal(await canvas.getAttribute('tabindex'),'0');
+        }
+        assert.match(await dialog.locator('#dualKeyboard').innerText(),/Tab.*стрелки.*Home/);
+        assert.equal(await dialog.getByRole('button',{name:'Управлять этой машиной: Мобот-Ч-ХВ, 1986 год',exact:true}).count(),1);
+        assert.equal(await dialog.getByRole('button',{name:'Управлять этой машиной: Мобот-Ч-ХВ-2, 1987 год',exact:true}).count(),1);
         assert(await page.locator('#dualSync').isChecked());
         assert(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
         if(year===1987){

@@ -13,6 +13,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed}) {
   openModal('ДВЕ МАШИНЫ', '<h2>Два робота рядом</h2><p>Поверните любую модель. При связанных ракурсах вторая повторит направление осмотра.</p>'+
     '<div class="dual-toolbar"><label><input id="dualSync" type="checkbox" checked> Связать ракурсы</label><div role="group" aria-label="Общий ракурс">'+
     [['iso','Общий'],['side','Сбоку'],['front','Спереди'],['top','Сверху']].map(([key,label])=>'<button class="text-btn" data-dual-view="'+key+'">'+label+'</button>').join('')+'</div></div>'+
+    '<p id="dualKeyboard" class="evidence-note">С клавиатуры: Tab выбирает модель, стрелки поворачивают её, + и − меняют масштаб, Home возвращает общий вид.</p>'+
     '<div class="dual-grid">'+years.map(year=>'<article class="dual-card"><div class="dual-heading"><div><span class="mini">'+year+' · '+machines[year].code+'</span><h3>'+h(machines[year].title)+'</h3></div></div>'+
       '<div id="dual-'+year+'" class="dual-surface" aria-label="Модель '+year+' года"></div><button class="secondary" data-dual-open="'+year+'">Управлять этой машиной</button></article>').join('')+'</div>'+
     '<div class="dual-actions"><button class="secondary" id="dualMotion" aria-pressed="false">Движение обоих роботов</button><p id="dualStatus" role="status"></p></div>'+
@@ -49,6 +50,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed}) {
   }
   for(const year of years) {
     const surface=document.getElementById('dual-'+year), def=machines[year];
+    const accessibleName=def.title+', '+year+' год';
     let view;
     try {
       const model=def.create(T);def.pose(model,{...def.initial});models.set(year,model);
@@ -57,6 +59,10 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed}) {
         contextLost(){status.textContent='Один из 3D-видов временно недоступен. Закройте и снова откройте сравнение.';},
         drawn(){}, ended(){}, picked(){}, viewChanged(){}, cameraChanged:state=>follow(year,state)
       },{xr:false});
+      const canvas=surface.querySelector('canvas');
+      canvas.setAttribute('role','img');
+      canvas.setAttribute('aria-label','3D-модель: '+accessibleName);
+      canvas.setAttribute('aria-describedby','dualKeyboard');
       viewers.set(year,view);syncing=true;view.select(model,def);syncing=false;
     } catch(error) {
       view?.dispose({models:true});viewers.delete(year);models.delete(year);
@@ -68,7 +74,11 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed}) {
     syncing=true;for(const view of viewers.values())view.frame(button.dataset.dualView);syncing=false;
   };
   document.getElementById('dualSync').onchange=e=>{if(e.target.checked&&viewers.has(1986))follow(1986,viewers.get(1986).capture());};
-  for(const button of dialog.querySelectorAll('[data-dual-open]'))button.onclick=()=>select(+button.dataset.dualOpen);
+  for(const button of dialog.querySelectorAll('[data-dual-open]')){
+    const year=+button.dataset.dualOpen;
+    button.setAttribute('aria-label','Управлять этой машиной: '+machines[year].title+', '+year+' год');
+    button.onclick=()=>select(year);
+  }
   motion.disabled=viewers.size!==2;
   motion.onclick=()=>{
     if(animation){stop();return;}
