@@ -1352,7 +1352,7 @@ async function archivalPhotoOverlay(browser) {
 
 async function staticRobots(browser) {
   for(const width of [320,1440]) {
-    const context=await browser.newContext({javaScriptEnabled:false,viewport:{width,height:760}});
+    const context=await browser.newContext({javaScriptEnabled:false,reducedMotion:"reduce",viewport:{width,height:760}});
     try {
       const page=await context.newPage();
       await page.goto(base);
@@ -1377,17 +1377,35 @@ async function staticRobots(browser) {
       }
       assert.match(await page.locator('#research').innerText(),/без JavaScript выберите загрузку по частям/);
       assert.equal(await exhibit.getByRole('link',{name:'История машин у разработчика'}).getAttribute('href'),'https://sktbpr.ru/node/23');
-      for(const control of ['#workbench','#share','#offline','#archive']) assert(!(await page.locator(control).isVisible()),control+' appears usable without JavaScript');
+      for(const control of ['#workbench','#share','#offline','#archiveFilter','#archiveGuide','#expandArchive']) {
+        assert(!(await page.locator(control).isVisible()),control+' appears usable without JavaScript');
+      }
+      await page.getByRole('navigation',{name:'Разделы лаборатории'}).getByRole('link',{name:'Фотоархив',exact:true}).click();
+      assert.equal(new URL(page.url()).hash,'#archive');
+      const archive=page.getByRole('region',{name:'Фотоархив'});
+      assert(await archive.isVisible(),'The archive must stay visible without JavaScript');
+      assert.equal(await archive.locator('#archiveCards > *').count(),0);
+      const fallback=archive.locator('#archiveFallback');
+      for(const [name,path] of [['Мобот Ч-ХВ, 1986','./media/1986-fig6.webp'],['Мобот Ч-ХВ-2, 1987','./media/1987-snow-side.webp']]) {
+        const photo=fallback.getByRole('link',{name,exact:true});
+        assert(await photo.isVisible());
+        assert.equal(await photo.getAttribute('href'),path);
+        const response=await context.request.get(new URL(path,base).href);
+        try {
+          assert(response.ok(),name+' original must load directly');
+          assert.match(response.headers()['content-type'],/^image\/webp/);
+        } finally {await response.dispose()}
+      }
       assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       await exhibit.getByRole('link',{name:'Скачать архивы по частям'}).click();
-      assert.equal(new URL(page.url()).hash,'#manualDownload');
+      assert.equal(new URL(page.url()).hash,'#manualPartsIntro');
       const manual=page.locator('#manualDownload');
       const summary=manual.locator('summary').first();
       if(!await manual.evaluate(el=>el.open))await summary.click();
       assert.equal(await manual.locator('a[download]:visible').count(),7);
     } finally {await context.close()}
   }
-  console.log('Both reconstructions and the original archive link are readable without JavaScript at 320 and 1440 px');
+  console.log('Both reconstructions, original archive photos and multipart downloads are reachable without JavaScript at 320 and 1440 px');
 }
 
 async function moduleStartupFallback(browser) {
