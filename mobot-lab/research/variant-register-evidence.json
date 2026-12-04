@@ -144,6 +144,25 @@
         "assemblySource": "same bucket geometry and transforms as v23"
       },
       {
+        "id": "v27",
+        "paths": {
+          "gripper": {
+            "first": 12,
+            "pairs": 392,
+            "unresolved": 61
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 53,
+            "unresolved": 13
+          }
+        },
+        "lipBelow": 253,
+        "lipMinimum": -0.36153,
+        "assemblyBelow": 351,
+        "assemblySource": "same bucket geometry and transforms as v23"
+      },
+      {
         "id": "v26",
         "paths": {
           "gripper": {

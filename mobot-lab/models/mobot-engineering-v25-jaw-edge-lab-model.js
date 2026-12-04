@@ -1,7 +1,8 @@
 import { PROFILE_V15, auditBucketPose as sharedAudit, sweepBucketEnvelope as sharedSweep } from './mobot-kinematics-v15.js';
 // v24b-actuator-lab: experimental track mesh derived from v22. All geometry uses uncalibrated scene units; no new historical measurements.
 // Photo 2: measured image coordinates in mobot-qa/demo-2026-11-18/sktb-2-landmarks-manual.json.
-export function makeMobot(THREE, quality='auto', {jawEdgeTrial=false}={}) {
+export function makeMobot(THREE, quality='auto', {jawEdgeTrial=false,fixedActuatorLengths=true}={}) {
+  const version=!fixedActuatorLengths?'v27-jaw-only-lab':jawEdgeTrial?'v25-jaw-edge-lab':'v24b-actuator-lab';
   const root=new THREE.Group(); root.name='Мобот-Ч-ХВ-2 / исследовательская реконструкция';
   const parts={}, meshes=[], materialRegistry={};
   const isMobile=quality==='mobile'||(quality==='auto'&&window.innerWidth<760);
@@ -642,12 +643,20 @@ export function makeMobot(THREE, quality='auto', {jawEdgeTrial=false}={}) {
   function updateLinkages(){
     const armMountA=rotatingFrame.worldToLocal(armFixed.getWorldPosition(new THREE.Vector3()));
     const armMountB=rotatingFrame.worldToLocal(armMoving.getWorldPosition(new THREE.Vector3()));
-    setTelescopingPair(actuatorArmHousing,actuatorArmScrew,armMountA,armMountB,.488,.4167885870515141,.048,.027);
+    if(fixedActuatorLengths)setTelescopingPair(actuatorArmHousing,actuatorArmScrew,armMountA,armMountB,.488,.4167885870515141,.048,.027);
+    else{
+      setSegment(actuatorArmHousing,armMountA,interpolate(armMountA,armMountB,.68),.048);
+      setSegment(actuatorArmScrew,interpolate(armMountA,armMountB,.46),armMountB,.027);
+    }
 
     for(let i=0;i<2;i++){
       const a=actuatorVisual.worldToLocal(framePins[i].getWorldPosition(new THREE.Vector3()));
       const b=actuatorVisual.worldToLocal(liftPins[i].getWorldPosition(new THREE.Vector3()));
-      setTelescopingPair(loaderHousings[i].o,loaderScrews[i].o,a,b,.573,.49905212413866784,.035,.020);
+      if(fixedActuatorLengths)setTelescopingPair(loaderHousings[i].o,loaderScrews[i].o,a,b,.573,.49905212413866784,.035,.020);
+      else{
+        setSegment(loaderHousings[i].o,a,interpolate(a,b,.66),.035);
+        setSegment(loaderScrews[i].o,interpolate(a,b,.45),b,.020);
+      }
     }
   }
   updateLinkages();
@@ -715,7 +724,7 @@ export function makeMobot(THREE, quality='auto', {jawEdgeTrial=false}={}) {
     };
   }
   const sourceProfile=()=>({
-    version:'v24b-actuator-lab',
+    version:fixedActuatorLengths?'v24b-actuator-lab':version,
     units:'uncalibrated scene units',
     physicalScaleKnown:false,
     trackContour:sourceTrackProfile.map(p=>[...p]),
@@ -795,12 +804,12 @@ export function makeMobot(THREE, quality='auto', {jawEdgeTrial=false}={}) {
   root.userData.nominalTrackLengthNote='Estimated longest crawler X-span in uncalibrated MODEL coordinates, not the real length.';
   root.userData.fastenerInstances=fastenerInstanceCount;
   root.userData.fastenerLOD='v10 instancing: retain fastener geometry in desktop and mobile profiles';
-  root.userData.version=jawEdgeTrial?'v25-jaw-edge-lab':'v24b-actuator-lab';
+  root.userData.version=version;
   if(jawEdgeTrial)root.userData.jawEdgeExperiment={
     source:'ЦГА Москвы, ОХАД 1-60933; СКТБ ПР, фото 2',
     corroboratedFeature:'recessed, repeated inner edge detail', exactProfileKnown:false, physicalScaleKnown:false
   };
-  root.userData.actuatorExperiment={evidenceClass:'C',released:false,baseline:'v23',fixedHousingAndRodLengths:true,envelopeConstrainedToV23:true,physicalScaleKnown:false};
+  if(fixedActuatorLengths)root.userData.actuatorExperiment={evidenceClass:'C',released:false,baseline:'v23',fixedHousingAndRodLengths:true,envelopeConstrainedToV23:true,physicalScaleKnown:false};
   root.userData.trackExperiment={evidenceClass:'C',released:true,baseline:'v22',periodicTangent:true,innerPadChamferScene:.004,outerCleatInsetScene:.0011,physicalScaleKnown:false,physicalContactVerified:false};
   root.userData.workToolEvidence={
     interchangeableGripper:true,breakerAtArm:true,breakerOnLoader:true,
@@ -814,6 +823,7 @@ export function makeMobot(THREE, quality='auto', {jawEdgeTrial=false}={}) {
     exactCrossSectionVerified:false
   };
   root.userData.geometryBasis='v24b-actuator-lab (v22 historical baseline; experimental C track profiles): photo-registered enclosure; full-frame wheel landmarks, tangent track and articulated exterior; SKTB photos 2,3,4,9; return track below deck, rounded cover, open upright, revised boom silhouette, wide plate gripper, cylindrical camera housings and slender breaker. Topology B; dimensions/axes C.';
+  if(!fixedActuatorLengths){root.name='Мобот-Ч-ХВ-2 / опытная сборка v27-lab';root.userData.geometryBasis='Base v23 drive and bucket; only the experimental v25 inner jaw contour and recessed adjoining sheet. Historical scale not established.';}
   root.userData.driveType='electromechanical; internal reducer dimensions are speculative';
   root.userData.loaderDegreesOfFreedom=2;
   root.userData.trackLoopMethod='convex tangent envelope from full-resolution photo 2; nominal';
@@ -823,7 +833,7 @@ export function makeMobot(THREE, quality='auto', {jawEdgeTrial=false}={}) {
   root.userData.trackDriveAnimation='track pad loop and visible wheel hub motion for stand inspection; drive-speed and sprocket transmission not measured';
 
   root.userData.modelRailPivot='chassis local x=0.28 y=0.65; estimated from 1987 photo';
-  root.userData.loaderDriveRendering='C-grade fixed-length telescoping proxy; joint anchors unchanged; inner solid overlap represents insertion, not verified internal geometry';
+  root.userData.loaderDriveRendering=!fixedActuatorLengths?'As in v23: schematic variable-length rendering; positions and travel not historically measured.':'C-grade fixed-length telescoping proxy; joint anchors unchanged; inner solid overlap represents insertion, not verified internal geometry';
   root.userData.kinematicAccuracy='demonstrative, not a validated mechanism';
   root.userData.fingerAnimation='demonstrative two-jaw actuation, not exact linkage';
 

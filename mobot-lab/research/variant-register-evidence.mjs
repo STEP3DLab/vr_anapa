@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import * as T from '../engine/three.module.min.js';
 import {input,report} from './hanger-compatibility.mjs';
 import {referenceVariants,measureVariant} from './raised-sequence.mjs';
+import {makeMobotV27Lab} from '../models/mobot-engineering-v27-jaw-only-lab-model.js';
 import {modelDefinition} from '../variants.js';
 import {rearRightCover} from '../models/mobot-ch-hv-1986-v9-cover-lab-model.js';
 const p=n=>+n.toFixed(2);
@@ -27,7 +28,7 @@ function bucketSamples(make){
  });
 }
 const bucketBaseline=JSON.stringify(bucketSamples(referenceVariants[0][1]));
-for(const [id,make] of referenceVariants){
+for(const [id,make] of [...referenceVariants.slice(0,3),['v27',makeMobotV27Lab],referenceVariants[3]]){
  const {rows}=measureVariant(make,{steps:40,tools:['gripper','breaker-arm']});
  const metrics=quality=>Object.fromEntries(['gripper','breaker-arm'].map(tool=>{
   const rr=rows.filter(x=>x.quality===quality&&x.tool===tool&&x.pair==='head/working');

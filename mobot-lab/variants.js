@@ -5,6 +5,7 @@ import {makeMobot1986V10Lab} from './models/mobot-ch-hv-1986-v10-cover-only-lab-
 import {makeMobot as make1987} from './models/mobot-engineering-v25-jaw-edge-lab-model.js';
 
 import {makeMobotV26Lab} from './models/mobot-engineering-v26-bucket-lab-model.js';
+import {makeMobotV27Lab} from './models/mobot-engineering-v27-jaw-only-lab-model.js';
 
 // One registry for the accepted exhibits and the dated research candidates.
 // An experimental shape is always a separate choice, never a silent promotion.
@@ -19,7 +20,8 @@ export const variants = {
     {id:'baseline',code:'v23',label:'v23 · базовая',description:'Принятая исследовательская модель. Устройство приводов и профиль траков восстановлены приближённо.',create:machines[1987].create},
     {id:'trial',code:'v24b-lab',label:'v24b-lab · приводы',description:'Опытная версия: корпуса и штоки приводов сохраняют длину. Это не устраняет пересечения инструмента с приводами погрузчика; пульт предупреждает о найденном контакте.',create:T=>make1987(T,'mobile')},
     {id:'jaw',code:'v25-lab',label:'v25-lab · приводы и схват',description:'Опытная версия: приводы v24b и приблизительные выемки схвата по фото. Известные пересечения с приводами сохраняются; историческая геометрия не подтверждена.',create:T=>make1987(T,'mobile',{jawEdgeTrial:true})},
-    {id:'bucket',code:'v26-lab',label:'v26-lab · профиль ковша',description:'Опытная сборка от v23: плоский профиль 0,625, перенос оси наклона и согласованные рычаги. Ширина сохранена; привод наклона неизвестен. Размеры и пределы не подтверждены; вне учебных циклов возможны дополнительные пересечения условной опоры. Известный контакт схвата с приводом не устранён.',create:T=>makeMobotV26Lab(T)}
+    {id:'bucket',code:'v26-lab',label:'v26-lab · профиль ковша',description:'Опытная сборка от v23: плоский профиль 0,625, перенос оси наклона и согласованные рычаги. Ширина сохранена; привод наклона неизвестен. Размеры и пределы не подтверждены; вне учебных циклов возможны дополнительные пересечения условной опоры. Известный контакт схвата с приводом не устранён.',create:T=>makeMobotV26Lab(T)},
+    {id:'jaw-only',code:'v27-lab',label:'v27-lab · только выемки губок',description:'v23 с выемками и примыкающей полосой губок из v25. Приводы и ковш без изменений, размеры выемок условны.',create:T=>makeMobotV27Lab(T)}
   ]
 };
 

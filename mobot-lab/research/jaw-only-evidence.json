@@ -1,0 +1,175 @@
+{
+  "scope": "Digital surface intersections only, not hardware acceptance.",
+  "steps": 41,
+  "pathIndexBase": 0,
+  "versions": {
+    "v23": {
+      "paths": {
+        "main": {
+          "gripper": {
+            "first": 11,
+            "pairs": 398,
+            "unresolved": 60
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 53,
+            "unresolved": 13
+          }
+        },
+        "wrist110": {
+          "gripper": {
+            "first": 13,
+            "pairs": 369,
+            "unresolved": 52
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 55,
+            "unresolved": 12
+          }
+        },
+        "tip20": {
+          "gripper": {
+            "first": 11,
+            "pairs": 421,
+            "unresolved": 59
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 63,
+            "unresolved": 14
+          }
+        },
+        "yaw5": {
+          "gripper": {
+            "first": 11,
+            "pairs": 397,
+            "unresolved": 63
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 54,
+            "unresolved": 9
+          }
+        }
+      },
+      "criticalLoader": {
+        "status": "confirmed",
+        "cylinder": "left-housing"
+      }
+    },
+    "v25": {
+      "paths": {
+        "main": {
+          "gripper": {
+            "first": 12,
+            "pairs": 392,
+            "unresolved": 61
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 53,
+            "unresolved": 13
+          }
+        },
+        "wrist110": {
+          "gripper": {
+            "first": 14,
+            "pairs": 355,
+            "unresolved": 51
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 55,
+            "unresolved": 12
+          }
+        },
+        "tip20": {
+          "gripper": {
+            "first": 12,
+            "pairs": 413,
+            "unresolved": 59
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 63,
+            "unresolved": 14
+          }
+        },
+        "yaw5": {
+          "gripper": {
+            "first": 12,
+            "pairs": 392,
+            "unresolved": 64
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 54,
+            "unresolved": 9
+          }
+        }
+      },
+      "criticalLoader": {
+        "status": "confirmed",
+        "cylinder": "left-housing"
+      }
+    },
+    "v27": {
+      "paths": {
+        "main": {
+          "gripper": {
+            "first": 12,
+            "pairs": 392,
+            "unresolved": 61
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 53,
+            "unresolved": 13
+          }
+        },
+        "wrist110": {
+          "gripper": {
+            "first": 14,
+            "pairs": 355,
+            "unresolved": 51
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 55,
+            "unresolved": 12
+          }
+        },
+        "tip20": {
+          "gripper": {
+            "first": 12,
+            "pairs": 413,
+            "unresolved": 59
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 63,
+            "unresolved": 14
+          }
+        },
+        "yaw5": {
+          "gripper": {
+            "first": 12,
+            "pairs": 392,
+            "unresolved": 64
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 54,
+            "unresolved": 9
+          }
+        }
+      },
+      "criticalLoader": {
+        "status": "confirmed",
+        "cylinder": "left-housing"
+      }
+    }
+  }
+}

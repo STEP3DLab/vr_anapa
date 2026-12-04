@@ -37,7 +37,7 @@ function paint(key){
  surface.dataset.variant=code;
  $('modelTitle').textContent=def.title+' · '+code;
  $('variantDetail').textContent=revision.description;
- $('trial').setAttribute('aria-pressed',String(key==='trial'));$('baseline').setAttribute('aria-pressed',String(key==='baseline'));$('jaw').setAttribute('aria-pressed',String(key==='jaw'));$('cover').setAttribute('aria-pressed',String(key==='cover'));$('coverOnly').setAttribute('aria-pressed',String(key==='cover-only'));$('bucket').setAttribute('aria-pressed',String(key==='bucket'));
+ $('trial').setAttribute('aria-pressed',String(key==='trial'));$('baseline').setAttribute('aria-pressed',String(key==='baseline'));$('jaw').setAttribute('aria-pressed',String(key==='jaw'));$('jawOnly').setAttribute('aria-pressed',String(key==='jaw-only'));$('cover').setAttribute('aria-pressed',String(key==='cover'));$('coverOnly').setAttribute('aria-pressed',String(key==='cover-only'));$('bucket').setAttribute('aria-pressed',String(key==='bucket'));
  if(!contextPreview)status.textContent='Открыта '+code+'. Поза и ракурс сохраняются при смене версии.';
 }
 const selectYear=document.querySelector('[data-year="'+year+'"]');selectYear.setAttribute('aria-current','page');
@@ -94,7 +94,8 @@ try{
  $('reset').onclick=()=>{reset(defaultPose());followJaw()};
  if(year===1987)$('trial').textContent='Опытная · приводы';
  $('trial').onclick=()=>paint('trial');$('baseline').onclick=()=>paint('baseline');
- $('jaw').hidden=year!==1987;$('jaw').onclick=()=>paint('jaw');$('bucket').hidden=year!==1987;$('bucket').onclick=()=>paint('bucket');
+ $('jaw').hidden=year!==1987;$('jaw').onclick=()=>paint('jaw');
+ $('jawOnly').hidden=year!==1987;$('jawOnly').onclick=()=>paint('jaw-only');$('bucket').hidden=year!==1987;$('bucket').onclick=()=>paint('bucket');
  $('cover').hidden=year!==1986;$('cover').onclick=()=>paint('cover');
  $('coverOnly').hidden=year!==1986;$('coverOnly').onclick=()=>paint('cover-only');
  $('coverView').hidden=year!==1986;$('coverView').onclick=()=>frame('side',{zoom:1.65},true);
