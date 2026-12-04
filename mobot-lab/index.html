@@ -24,6 +24,10 @@
     .mobot-start-failed :is(#workbench, .launch, .footer-actions, #compareModels, .model-entry) {display:none!important}
     .mobot-start-failed .static-exhibit,
     .mobot-start-failed .startup-note {display:block}
+    .release-shortcuts {margin:0 0 16px;padding:12px 14px;border:1px solid #ced9e8;border-left:3px solid #2166aa;border-radius:6px;background:#f5f9ff;color:#183453}
+    .release-shortcuts p {margin:0;font-size:.875rem;line-height:1.55}
+    .release-shortcuts ul {display:flex;flex-wrap:wrap;gap:4px 18px;margin:4px 0 0;padding:0;list-style:none}
+    .release-shortcuts a {display:inline-block;padding:4px 0;color:#164f8c;font-weight:650;text-decoration:underline;text-underline-offset:.16em}
     .static-exhibit {margin:12px 0 44px}
     .static-exhibit p {max-width:64ch;margin:0 0 16px}
     .static-exhibit a {text-decoration:underline;text-underline-offset:.16em}
@@ -62,6 +66,14 @@
     <h1 id="title">Лаборатория «Мобот»</h1><p class="lead">Две цифровые реконструкции роботов для расчистки кровли ЧАЭС. Выберите машину, изучите её узлы или сравните модель с архивным снимком.</p><div class="intro-links"><a class="major model-entry" href="#lab" data-model-entry hidden><i data-i="box"></i>К 3D-модели</a><button id="compareModels" class="text-btn compare-models" hidden>Два робота рядом</button><a class="text-btn" href="./operations.html">Работа на кровле <span aria-hidden="true">↗</span></a><a class="text-btn" href="./release.html">Показ и проверка версий <span aria-hidden="true">↗</span></a></div></div>
     <div class="launch"><button id="share" class="secondary"><i data-i="link"></i><span>Ссылка на вид</span></button><button class="vr secondary" id="vr"><i data-i="vr"></i><span id="vrLabel">Как открыть в VR</span></button></div>
   </div>
+  <section class="release-shortcuts" aria-labelledby="latestStudyTitle">
+    <p id="latestStudyTitle"><strong>Что изменилось в опытных моделях</strong></p>
+    <ul>
+      <li><a href="./prototypes.html?model=1986&amp;version=hood-silhouette&amp;focus=hood">1986 · v14: силуэт кожуха</a></li>
+      <li><a href="./prototypes.html?model=1987&amp;version=jaw-only&amp;focus=jaw">1987 · v27: кромки схвата</a></li>
+      <li><a href="./variants-audit.html#confidence">Сравнение и оценки</a></li>
+    </ul>
+  </section>
   <section class="static-exhibit" aria-labelledby="staticExhibitTitle">
       <h2 id="staticExhibitTitle" tabindex="-1">Обзор обеих моделей</h2>
       <p class="startup-note">Интерактивная сцена не загрузилась. Можно обновить страницу или посмотреть снимки ниже.</p>
@@ -70,7 +82,6 @@
         <figure><img src="./media/1986-overview.webp" loading="lazy" alt="Общий вид цифровой модели Мобот-Ч-ХВ"><figcaption>1986 · Мобот-Ч-ХВ</figcaption></figure>
         <figure><img src="./media/1987-overview.webp" loading="lazy" alt="Общий вид цифровой модели Мобот-Ч-ХВ-2"><figcaption>1987 · Мобот-Ч-ХВ-2</figcaption></figure>
       </div>
-      <p><strong>Новые опытные версии:</strong> <a href="./prototypes.html?model=1986&amp;version=cover&amp;focus=cover">1986 · v9-lab, крышка колеса</a> и <a href="./prototypes.html?model=1987&amp;version=jaw&amp;focus=jaw">1987 · v25-lab, схват и приводы</a>, <a href="./prototypes.html?model=1987&amp;version=bucket">v26-lab, профиль ковша</a>. На этих страницах описано, что изменилось и какие детали приблизительны, даже если 3D не загрузится.</p>
       <p>Кадры выше показывают ранние версии, для робота 1987 года это v22. Если основной просмотрщик недоступен, также можно попробовать отдельные ранние 3D-страницы: <a href="../mobot-ch-hv-1986-research-v7.html">1986 · v7</a> и <a href="../mobot-engineering-v23.html">1987 · v23</a>.</p>
       <p><a href="./photo-observations.html">Архивные снимки и разметка</a> · <a href="./downloads/#manualPartsIntro">Скачать архивы по частям</a> · <a href="https://sktbpr.ru/node/23">История машин у разработчика</a></p>
   </section>
