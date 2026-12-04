@@ -242,3 +242,25 @@
   .rgsu-pages { background: #fff; color: #172844; }
   .rgsu-pages main { max-width: none; padding: 0; }
 }
+
+/* Visible on keyboard focus, without changing the pointer layout. */
+.rgsu-pages .page-skip {
+  position: fixed;
+  inset: .75rem auto auto .75rem;
+  z-index: 1000;
+  padding: .65rem 1rem;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  color: #082567;
+  background: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+  transform: translateY(calc(-100% - 1rem));
+}
+.rgsu-pages .page-skip:focus {
+  transform: none;
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+.rgsu-pages #pageContent { scroll-margin-top: .75rem; }
+.rgsu-pages #pageContent:focus-visible { outline: 2px solid #082567; outline-offset: -2px; }
