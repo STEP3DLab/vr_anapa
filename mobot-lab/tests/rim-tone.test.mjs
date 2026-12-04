@@ -39,3 +39,10 @@ test('Published contrast evidence preserves the held-out check and does not sile
  assert.deepEqual(e.views.fig9.means,[.3803,.3018]);
  assert.equal(e.views.fig6.shiftCasesBetter,7);assert.equal(e.views.fig9.shiftCasesBetter,9);
 });
+
+test('Offline worker is valid JavaScript and it precaches the complete v11 evidence set',()=>{
+ const source=readFileSync(new URL('../offline-worker.js',import.meta.url),'utf8');
+ assert.doesNotThrow(()=>new Function(source));
+ for(const file of ['rim-tone-evidence.json','rim-tone-compare.webp','rim-tone-render.mjs','rim-tone-study.py'])
+  assert(source.includes("'research/"+file+"'"),file);
+});
