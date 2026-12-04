@@ -21,3 +21,6 @@
 #releaseMain .release-test{margin:18px 0;padding:12px 16px;background:#edf3fb;border-radius:8px}
 #releaseMain .release-test summary{cursor:pointer;font-weight:700;padding:6px 0}
 #releaseMain .release-test[open] summary{margin-bottom:8px}
+#releaseMain .release-floor-figure{max-width:720px;margin:16px 0}
+#releaseMain .release-floor-figure img{display:block;width:100%;height:auto;border-radius:8px}
+#releaseMain .release-floor-figure figcaption{font-size:14px;margin-top:6px;color:var(--muted)}

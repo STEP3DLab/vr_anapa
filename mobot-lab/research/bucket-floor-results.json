@@ -1,0 +1,1325 @@
+{
+  "scope": "Four sampled motions, unchanged shaft and archives anchors. The two internal folds are raised independently in the full shell. Group pairing and zero-start indexing match the December 4 bucket study. This is not fabrication geometry.",
+  "groundGrid": 2295,
+  "denseSamples": 41,
+  "coarseSamples": 21,
+  "selected": {
+    "a": 0.12,
+    "b": 0.08
+  },
+  "profiles": [
+    {
+      "id": "v26-control",
+      "a": 0,
+      "b": 0,
+      "ground": {
+        "below": 382,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "coarse": {
+        "gripper": {
+          "first": "7",
+          "pairs": 279,
+          "shaft": 72,
+          "sheet": 197,
+          "unresolved": 36
+        },
+        "breaker-arm": {
+          "first": "5",
+          "pairs": 63,
+          "shaft": 16,
+          "sheet": 43,
+          "unresolved": 10
+        }
+      },
+      "paths": {
+        "main": {
+          "gripper": {
+            "first": "13",
+            "pairs": 550,
+            "shaft": 140,
+            "sheet": 394,
+            "unresolved": 84
+          },
+          "breaker-arm": {
+            "first": "10",
+            "pairs": 120,
+            "shaft": 32,
+            "sheet": 82,
+            "unresolved": 20
+          }
+        },
+        "wrist110": {
+          "gripper": {
+            "first": "12",
+            "pairs": 524,
+            "shaft": 119,
+            "sheet": 383,
+            "unresolved": 76
+          },
+          "breaker-arm": {
+            "first": "11",
+            "pairs": 109,
+            "shaft": 23,
+            "sheet": 78,
+            "unresolved": 16
+          }
+        },
+        "tip20": {
+          "gripper": {
+            "first": "13",
+            "pairs": 557,
+            "shaft": 140,
+            "sheet": 396,
+            "unresolved": 91
+          },
+          "breaker-arm": {
+            "first": "10",
+            "pairs": 127,
+            "shaft": 32,
+            "sheet": 86,
+            "unresolved": 16
+          }
+        },
+        "yaw5": {
+          "gripper": {
+            "first": "13",
+            "pairs": 557,
+            "shaft": 138,
+            "sheet": 402,
+            "unresolved": 86
+          },
+          "breaker-arm": {
+            "first": "10",
+            "pairs": 121,
+            "shaft": 32,
+            "sheet": 83,
+            "unresolved": 25
+          }
+        }
+      }
+    },
+    {
+      "id": "floor-test",
+      "a": 0.12,
+      "b": 0.08,
+      "ground": {
+        "below": 326,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "coarse": {
+        "gripper": {
+          "first": "7",
+          "pairs": 270,
+          "shaft": 72,
+          "sheet": 188,
+          "unresolved": 40
+        },
+        "breaker-arm": {
+          "first": "5",
+          "pairs": 62,
+          "shaft": 16,
+          "sheet": 42,
+          "unresolved": 9
+        }
+      },
+      "paths": {
+        "main": {
+          "gripper": {
+            "first": "13",
+            "pairs": 520,
+            "shaft": 140,
+            "sheet": 364,
+            "unresolved": 81
+          },
+          "breaker-arm": {
+            "first": "10",
+            "pairs": 120,
+            "shaft": 32,
+            "sheet": 82,
+            "unresolved": 18
+          }
+        },
+        "wrist110": {
+          "gripper": {
+            "first": "12",
+            "pairs": 489,
+            "shaft": 119,
+            "sheet": 348,
+            "unresolved": 66
+          },
+          "breaker-arm": {
+            "first": "11",
+            "pairs": 107,
+            "shaft": 23,
+            "sheet": 76,
+            "unresolved": 14
+          }
+        },
+        "tip20": {
+          "gripper": {
+            "first": "13",
+            "pairs": 526,
+            "shaft": 140,
+            "sheet": 365,
+            "unresolved": 92
+          },
+          "breaker-arm": {
+            "first": "10",
+            "pairs": 127,
+            "shaft": 32,
+            "sheet": 86,
+            "unresolved": 17
+          }
+        },
+        "yaw5": {
+          "gripper": {
+            "first": "13",
+            "pairs": 519,
+            "shaft": 138,
+            "sheet": 364,
+            "unresolved": 78
+          },
+          "breaker-arm": {
+            "first": "10",
+            "pairs": 121,
+            "shaft": 32,
+            "sheet": 83,
+            "unresolved": 15
+          }
+        }
+      }
+    }
+  ],
+  "grid": [
+    {
+      "a": -0.12,
+      "b": -0.12,
+      "ground": {
+        "below": 491,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 299,
+        "shaft": 72,
+        "sheet": 217,
+        "unresolved": 43
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 66,
+        "shaft": 16,
+        "sheet": 46,
+        "unresolved": 11
+      }
+    },
+    {
+      "a": -0.12,
+      "b": -0.08,
+      "ground": {
+        "below": 477,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 300,
+        "shaft": 72,
+        "sheet": 218,
+        "unresolved": 44
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 66,
+        "shaft": 16,
+        "sheet": 46,
+        "unresolved": 10
+      }
+    },
+    {
+      "a": -0.12,
+      "b": -0.04,
+      "ground": {
+        "below": 458,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 302,
+        "shaft": 72,
+        "sheet": 220,
+        "unresolved": 45
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 68,
+        "shaft": 16,
+        "sheet": 48,
+        "unresolved": 12
+      }
+    },
+    {
+      "a": -0.12,
+      "b": 0,
+      "ground": {
+        "below": 455,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 299,
+        "shaft": 72,
+        "sheet": 217,
+        "unresolved": 47
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 70,
+        "shaft": 16,
+        "sheet": 50,
+        "unresolved": 11
+      }
+    },
+    {
+      "a": -0.12,
+      "b": 0.04,
+      "ground": {
+        "below": 449,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 303,
+        "shaft": 72,
+        "sheet": 221,
+        "unresolved": 48
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 70,
+        "shaft": 16,
+        "sheet": 50,
+        "unresolved": 11
+      }
+    },
+    {
+      "a": -0.12,
+      "b": 0.08,
+      "ground": {
+        "below": 441,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 304,
+        "shaft": 72,
+        "sheet": 222,
+        "unresolved": 52
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 71,
+        "shaft": 16,
+        "sheet": 51,
+        "unresolved": 10
+      }
+    },
+    {
+      "a": -0.12,
+      "b": 0.12,
+      "ground": {
+        "below": 423,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 309,
+        "shaft": 72,
+        "sheet": 227,
+        "unresolved": 49
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 71,
+        "shaft": 16,
+        "sheet": 51,
+        "unresolved": 11
+      }
+    },
+    {
+      "a": -0.08,
+      "b": -0.12,
+      "ground": {
+        "below": 466,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 305,
+        "shaft": 72,
+        "sheet": 223,
+        "unresolved": 36
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 63,
+        "shaft": 16,
+        "sheet": 43,
+        "unresolved": 11
+      }
+    },
+    {
+      "a": -0.08,
+      "b": -0.08,
+      "ground": {
+        "below": 450,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 304,
+        "shaft": 72,
+        "sheet": 222,
+        "unresolved": 32
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 62,
+        "shaft": 16,
+        "sheet": 42,
+        "unresolved": 10
+      }
+    },
+    {
+      "a": -0.08,
+      "b": -0.04,
+      "ground": {
+        "below": 436,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 304,
+        "shaft": 72,
+        "sheet": 222,
+        "unresolved": 33
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 64,
+        "shaft": 16,
+        "sheet": 44,
+        "unresolved": 12
+      }
+    },
+    {
+      "a": -0.08,
+      "b": 0,
+      "ground": {
+        "below": 422,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 303,
+        "shaft": 72,
+        "sheet": 221,
+        "unresolved": 34
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 66,
+        "shaft": 16,
+        "sheet": 46,
+        "unresolved": 11
+      }
+    },
+    {
+      "a": -0.08,
+      "b": 0.04,
+      "ground": {
+        "below": 418,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 306,
+        "shaft": 72,
+        "sheet": 224,
+        "unresolved": 36
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 66,
+        "shaft": 16,
+        "sheet": 46,
+        "unresolved": 12
+      }
+    },
+    {
+      "a": -0.08,
+      "b": 0.08,
+      "ground": {
+        "below": 413,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 308,
+        "shaft": 72,
+        "sheet": 226,
+        "unresolved": 38
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 67,
+        "shaft": 16,
+        "sheet": 47,
+        "unresolved": 11
+      }
+    },
+    {
+      "a": -0.08,
+      "b": 0.12,
+      "ground": {
+        "below": 405,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 313,
+        "shaft": 72,
+        "sheet": 231,
+        "unresolved": 36
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 67,
+        "shaft": 16,
+        "sheet": 47,
+        "unresolved": 12
+      }
+    },
+    {
+      "a": -0.04,
+      "b": -0.12,
+      "ground": {
+        "below": 464,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 301,
+        "shaft": 72,
+        "sheet": 219,
+        "unresolved": 52
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 65,
+        "shaft": 16,
+        "sheet": 45,
+        "unresolved": 13
+      }
+    },
+    {
+      "a": -0.04,
+      "b": -0.08,
+      "ground": {
+        "below": 431,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 289,
+        "shaft": 72,
+        "sheet": 207,
+        "unresolved": 46
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 62,
+        "shaft": 16,
+        "sheet": 42,
+        "unresolved": 8
+      }
+    },
+    {
+      "a": -0.04,
+      "b": -0.04,
+      "ground": {
+        "below": 414,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 290,
+        "shaft": 72,
+        "sheet": 208,
+        "unresolved": 46
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 65,
+        "shaft": 16,
+        "sheet": 45,
+        "unresolved": 10
+      }
+    },
+    {
+      "a": -0.04,
+      "b": 0,
+      "ground": {
+        "below": 401,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 287,
+        "shaft": 72,
+        "sheet": 205,
+        "unresolved": 47
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 67,
+        "shaft": 16,
+        "sheet": 47,
+        "unresolved": 10
+      }
+    },
+    {
+      "a": -0.04,
+      "b": 0.04,
+      "ground": {
+        "below": 390,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 293,
+        "shaft": 72,
+        "sheet": 211,
+        "unresolved": 49
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 67,
+        "shaft": 16,
+        "sheet": 47,
+        "unresolved": 11
+      }
+    },
+    {
+      "a": -0.04,
+      "b": 0.08,
+      "ground": {
+        "below": 387,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 291,
+        "shaft": 72,
+        "sheet": 209,
+        "unresolved": 54
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 69,
+        "shaft": 16,
+        "sheet": 49,
+        "unresolved": 10
+      }
+    },
+    {
+      "a": -0.04,
+      "b": 0.12,
+      "ground": {
+        "below": 382,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 297,
+        "shaft": 72,
+        "sheet": 215,
+        "unresolved": 52
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 67,
+        "shaft": 16,
+        "sheet": 47,
+        "unresolved": 11
+      }
+    },
+    {
+      "a": 0,
+      "b": -0.12,
+      "ground": {
+        "below": 466,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 304,
+        "shaft": 72,
+        "sheet": 222,
+        "unresolved": 46
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 65,
+        "shaft": 16,
+        "sheet": 45,
+        "unresolved": 15
+      }
+    },
+    {
+      "a": 0,
+      "b": -0.08,
+      "ground": {
+        "below": 430,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 288,
+        "shaft": 72,
+        "sheet": 206,
+        "unresolved": 50
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 62,
+        "shaft": 16,
+        "sheet": 42,
+        "unresolved": 14
+      }
+    },
+    {
+      "a": 0,
+      "b": -0.04,
+      "ground": {
+        "below": 398,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 285,
+        "shaft": 72,
+        "sheet": 203,
+        "unresolved": 39
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 63,
+        "shaft": 16,
+        "sheet": 43,
+        "unresolved": 11
+      }
+    },
+    {
+      "a": 0,
+      "b": 0,
+      "ground": {
+        "below": 382,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 279,
+        "shaft": 72,
+        "sheet": 197,
+        "unresolved": 36
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 63,
+        "shaft": 16,
+        "sheet": 43,
+        "unresolved": 10
+      }
+    },
+    {
+      "a": 0,
+      "b": 0.04,
+      "ground": {
+        "below": 371,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 283,
+        "shaft": 72,
+        "sheet": 201,
+        "unresolved": 37
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 63,
+        "shaft": 16,
+        "sheet": 43,
+        "unresolved": 12
+      }
+    },
+    {
+      "a": 0,
+      "b": 0.08,
+      "ground": {
+        "below": 363,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 283,
+        "shaft": 72,
+        "sheet": 201,
+        "unresolved": 41
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 64,
+        "shaft": 16,
+        "sheet": 44,
+        "unresolved": 12
+      }
+    },
+    {
+      "a": 0,
+      "b": 0.12,
+      "ground": {
+        "below": 359,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 287,
+        "shaft": 72,
+        "sheet": 205,
+        "unresolved": 39
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 63,
+        "shaft": 16,
+        "sheet": 43,
+        "unresolved": 13
+      }
+    },
+    {
+      "a": 0.04,
+      "b": -0.12,
+      "ground": {
+        "below": 468,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 315,
+        "shaft": 72,
+        "sheet": 233,
+        "unresolved": 46
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 66,
+        "shaft": 16,
+        "sheet": 46,
+        "unresolved": 14
+      }
+    },
+    {
+      "a": 0.04,
+      "b": -0.08,
+      "ground": {
+        "below": 431,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 298,
+        "shaft": 72,
+        "sheet": 216,
+        "unresolved": 54
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 61,
+        "shaft": 16,
+        "sheet": 41,
+        "unresolved": 14
+      }
+    },
+    {
+      "a": 0.04,
+      "b": -0.04,
+      "ground": {
+        "below": 398,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 290,
+        "shaft": 72,
+        "sheet": 208,
+        "unresolved": 52
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 64,
+        "shaft": 16,
+        "sheet": 44,
+        "unresolved": 15
+      }
+    },
+    {
+      "a": 0.04,
+      "b": 0,
+      "ground": {
+        "below": 369,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 275,
+        "shaft": 72,
+        "sheet": 193,
+        "unresolved": 49
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 63,
+        "shaft": 16,
+        "sheet": 43,
+        "unresolved": 10
+      }
+    },
+    {
+      "a": 0.04,
+      "b": 0.04,
+      "ground": {
+        "below": 354,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 274,
+        "shaft": 72,
+        "sheet": 192,
+        "unresolved": 52
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 63,
+        "shaft": 16,
+        "sheet": 43,
+        "unresolved": 11
+      }
+    },
+    {
+      "a": 0.04,
+      "b": 0.08,
+      "ground": {
+        "below": 344,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 274,
+        "shaft": 72,
+        "sheet": 192,
+        "unresolved": 53
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 65,
+        "shaft": 16,
+        "sheet": 45,
+        "unresolved": 11
+      }
+    },
+    {
+      "a": 0.04,
+      "b": 0.12,
+      "ground": {
+        "below": 340,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 279,
+        "shaft": 72,
+        "sheet": 197,
+        "unresolved": 52
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 64,
+        "shaft": 16,
+        "sheet": 44,
+        "unresolved": 12
+      }
+    },
+    {
+      "a": 0.08,
+      "b": -0.12,
+      "ground": {
+        "below": 468,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 311,
+        "shaft": 72,
+        "sheet": 229,
+        "unresolved": 40
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 68,
+        "shaft": 16,
+        "sheet": 48,
+        "unresolved": 12
+      }
+    },
+    {
+      "a": 0.08,
+      "b": -0.08,
+      "ground": {
+        "below": 431,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 293,
+        "shaft": 72,
+        "sheet": 211,
+        "unresolved": 47
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 67,
+        "shaft": 16,
+        "sheet": 47,
+        "unresolved": 12
+      }
+    },
+    {
+      "a": 0.08,
+      "b": -0.04,
+      "ground": {
+        "below": 398,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 289,
+        "shaft": 72,
+        "sheet": 207,
+        "unresolved": 47
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 68,
+        "shaft": 16,
+        "sheet": 48,
+        "unresolved": 14
+      }
+    },
+    {
+      "a": 0.08,
+      "b": 0,
+      "ground": {
+        "below": 369,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 274,
+        "shaft": 72,
+        "sheet": 192,
+        "unresolved": 52
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 67,
+        "shaft": 16,
+        "sheet": 47,
+        "unresolved": 13
+      }
+    },
+    {
+      "a": 0.08,
+      "b": 0.04,
+      "ground": {
+        "below": 345,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 265,
+        "shaft": 72,
+        "sheet": 183,
+        "unresolved": 43
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 64,
+        "shaft": 16,
+        "sheet": 44,
+        "unresolved": 11
+      }
+    },
+    {
+      "a": 0.08,
+      "b": 0.08,
+      "ground": {
+        "below": 331,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 265,
+        "shaft": 72,
+        "sheet": 183,
+        "unresolved": 39
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 67,
+        "shaft": 16,
+        "sheet": 47,
+        "unresolved": 10
+      }
+    },
+    {
+      "a": 0.08,
+      "b": 0.12,
+      "ground": {
+        "below": 326,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 268,
+        "shaft": 72,
+        "sheet": 186,
+        "unresolved": 37
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 66,
+        "shaft": 16,
+        "sheet": 46,
+        "unresolved": 12
+      }
+    },
+    {
+      "a": 0.12,
+      "b": -0.12,
+      "ground": {
+        "below": 468,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 324,
+        "shaft": 72,
+        "sheet": 242,
+        "unresolved": 37
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 67,
+        "shaft": 16,
+        "sheet": 47,
+        "unresolved": 12
+      }
+    },
+    {
+      "a": 0.12,
+      "b": -0.08,
+      "ground": {
+        "below": 431,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 303,
+        "shaft": 72,
+        "sheet": 221,
+        "unresolved": 38
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 65,
+        "shaft": 16,
+        "sheet": 45,
+        "unresolved": 12
+      }
+    },
+    {
+      "a": 0.12,
+      "b": -0.04,
+      "ground": {
+        "below": 398,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 301,
+        "shaft": 72,
+        "sheet": 219,
+        "unresolved": 39
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 66,
+        "shaft": 16,
+        "sheet": 46,
+        "unresolved": 14
+      }
+    },
+    {
+      "a": 0.12,
+      "b": 0,
+      "ground": {
+        "below": 369,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 287,
+        "shaft": 72,
+        "sheet": 205,
+        "unresolved": 44
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 66,
+        "shaft": 16,
+        "sheet": 46,
+        "unresolved": 13
+      }
+    },
+    {
+      "a": 0.12,
+      "b": 0.04,
+      "ground": {
+        "below": 345,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 279,
+        "shaft": 72,
+        "sheet": 197,
+        "unresolved": 43
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 62,
+        "shaft": 16,
+        "sheet": 42,
+        "unresolved": 14
+      }
+    },
+    {
+      "a": 0.12,
+      "b": 0.08,
+      "ground": {
+        "below": 326,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 270,
+        "shaft": 72,
+        "sheet": 188,
+        "unresolved": 40
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 62,
+        "shaft": 16,
+        "sheet": 42,
+        "unresolved": 9
+      }
+    },
+    {
+      "a": 0.12,
+      "b": 0.12,
+      "ground": {
+        "below": 313,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "gripper": {
+        "first": "7",
+        "pairs": 270,
+        "shaft": 72,
+        "sheet": 188,
+        "unresolved": 37
+      },
+      "breaker-arm": {
+        "first": "5",
+        "pairs": 62,
+        "shaft": 16,
+        "sheet": 42,
+        "unresolved": 11
+      }
+    }
+  ]
+}
