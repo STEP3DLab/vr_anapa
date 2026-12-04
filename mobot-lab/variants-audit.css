@@ -48,3 +48,9 @@
 #variantsMain .va-cover svg{width:min(100%,215px);flex:none;display:block}
 #variantsMain .va-cover figcaption{flex:1 1 250px;font-size:.9rem;line-height:1.5}
 #variantsMain .va-cover-point{fill:#ba510c;stroke:#fff;stroke-width:1.1}
+
+#variantsMain .va-hood-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#variantsMain .va-hood-plot{margin:0;min-width:0}
+#variantsMain .va-hood-plot svg{width:100%;height:auto;display:block;border-radius:9px;background:#eef3f8}
+#variantsMain .va-hood-plot figcaption{font-size:.88rem;line-height:1.5;margin-top:7px}
+@media(max-width:700px){#variantsMain .va-hood-pair{grid-template-columns:1fr}}

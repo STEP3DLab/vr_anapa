@@ -5,6 +5,7 @@ import {makeMobot1986V10Lab} from './models/mobot-ch-hv-1986-v10-cover-only-lab-
 import {makeMobot1986V11Lab} from './models/mobot-ch-hv-1986-v11-rim-tone-lab-model.js';
 import {makeMobot1986V12Lab} from './models/mobot-ch-hv-1986-v12-cover-ring-lab-model.js';
 import {makeMobot1986V13Lab} from './models/mobot-ch-hv-1986-v13-camera-cheek-lab-model.js';
+import {makeMobot1986V14Lab} from './models/mobot-ch-hv-1986-v14-hood-silhouette-lab-model.js';
 import {makeMobot as make1987} from './models/mobot-engineering-v25-jaw-edge-lab-model.js';
 
 import {makeMobotV26Lab} from './models/mobot-engineering-v26-bucket-lab-model.js';
@@ -20,7 +21,8 @@ export const variants = {
     {id:'cover-only',code:'v10-lab',label:'v10-lab · только правая крышка',description:'v7 и шесть выступов на правой задней крышке. Подвес и остальная геометрия из v7; размеры выступов не подтверждены.',create:makeMobot1986V10Lab},
     {id:'rim-tone',code:'v11-lab',label:'v11-lab · тон катков',description:'Сборка v10 с уточнённым контрастом закраины и диска нижних катков. Геометрия не менялась; исторический цвет не установлен.',create:makeMobot1986V11Lab},
     {id:'cover-ring',code:'v12-lab',label:'v12-lab · положение выступов крышки',description:'Сборка v11: смещены только шесть существующих выступов правой крышки. Подбор по одному фото, форма и размеры выступов неизвестны.',create:makeMobot1986V12Lab},
-    {id:'camera-cheek',code:'v13-lab',label:'v13-lab · наружная щека камеры',description:'v12 и уточнённый видимый контур одной щеки опоры. По одному фото, без пересмотра оси, толщины и противоположной стороны.',create:makeMobot1986V13Lab}
+    {id:'camera-cheek',code:'v13-lab',label:'v13-lab · наружная щека камеры',description:'v12 и уточнённый видимый контур одной щеки опоры. По одному фото, без пересмотра оси, толщины и противоположной стороны.',create:makeMobot1986V13Lab},
+    {id:'hood-silhouette',code:'v14-lab',label:'v14-lab · силуэт кожуха',description:'v13 и укороченная передняя дуга заднего кожуха. Шасси, высота и поперечная ширина не менялись. Два фото, без физического обмера.',create:makeMobot1986V14Lab}
   ],
   1987: [
     {id:'baseline',code:'v23',label:'v23 · базовая',description:'Принятая исследовательская модель. Устройство приводов и профиль траков восстановлены приближённо.',create:machines[1987].create},

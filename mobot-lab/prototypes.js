@@ -23,9 +23,9 @@ const make=key=>{
  return models.get(key);
 };
 const jawNode=()=>year===1987&&tool==='gripper'?active.mechanisms.fingerHead:null;
-let detailKind=year===1986?(params.get('focus')==='rim'?'rim':params.get('focus')==='camera'?'camera':'cover'):params.get('focus')==='bucket'?'bucket':'jaw';
+let detailKind=year===1986?(params.get('focus')==='rim'?'rim':params.get('focus')==='camera'?'camera':params.get('focus')==='hood'?'hood':'cover'):params.get('focus')==='bucket'?'bucket':'jaw';
 const bucketNode=()=>year===1987&&tool!=='breaker-loader'?active.mechanisms.scoopShell:null;
-const detailNode=()=>year===1986?(detailKind==='rim'?active.sections['Борт 1']:detailKind==='camera'?active.sections['Верхний цилиндрический корпус камеры']:rearRightCover(active)):detailKind==='bucket'?bucketNode():jawNode();
+const detailNode=()=>year===1986?(detailKind==='rim'?active.sections['Борт 1']:detailKind==='camera'?active.sections['Верхний цилиндрический корпус камеры']:detailKind==='hood'?active.root.getObjectByName('Арочный кожух'):rearRightCover(active)):detailKind==='bucket'?bucketNode():jawNode();
 const frame=(view,options={},detail=false)=>viewer.frame(view,{...options,node:detail?detailNode():null});
 const followJaw=()=>{const view=viewer.capture();if(view.detail&&detailNode())frame(view.view||null,{...view,center:undefined,span:undefined},true)};
 const apply=()=>{if(year===1987)active.mechanisms.setWorkTool(tool);def.pose(active,pose);viewer?.draw()};
@@ -38,6 +38,7 @@ function paint(key){
  $('modelTitle').textContent=def.title+' · '+code;
  $('variantDetail').textContent=revision.description;
  $('trial').setAttribute('aria-pressed',String(key==='trial'));$('baseline').setAttribute('aria-pressed',String(key==='baseline'));$('jaw').setAttribute('aria-pressed',String(key==='jaw'));$('jawOnly').setAttribute('aria-pressed',String(key==='jaw-only'));$('cover').setAttribute('aria-pressed',String(key==='cover'));$('coverOnly').setAttribute('aria-pressed',String(key==='cover-only'));$('bucket').setAttribute('aria-pressed',String(key==='bucket'));
+ $('hoodSilhouette').setAttribute('aria-pressed',String(key==='hood-silhouette'));
  $('cameraCheek').setAttribute('aria-pressed',String(key==='camera-cheek'));
  $('coverRing').setAttribute('aria-pressed',String(key==='cover-ring'));
  $('rimTone').setAttribute('aria-pressed',String(key==='rim-tone'));
@@ -75,7 +76,7 @@ try{
   }
  },{xr:false});
  paint(variant);
- if(initial.camera||params.get('focus')===detailKind)frame(initial.camera?.view||(year===1986?'side':'iso'),initial.camera??(year===1986?{zoom:detailKind==='rim'?1.08:1.65}:{}),params.get('focus')===detailKind&&!!detailNode());
+ if(initial.camera||params.get('focus')===detailKind)frame(initial.camera?.view||(year===1986?'side':'iso'),initial.camera??(year===1986?{zoom:['rim','hood'].includes(detailKind)?1.08:1.65}:{}),params.get('focus')===detailKind&&!!detailNode());
  for(const [key,label,min,max] of def.joints){
   const row=document.createElement('label'),text=document.createElement('span'),value=document.createElement('output'),input=document.createElement('input');
   text.textContent=label;input.type='range';input.min=min;input.max=max;input.step=jointStep(key);input.value=pose[key];input.setAttribute('aria-label',label);
@@ -101,6 +102,7 @@ try{
  $('jawOnly').hidden=year!==1987;$('jawOnly').onclick=()=>paint('jaw-only');$('bucket').hidden=year!==1987;$('bucket').onclick=()=>paint('bucket');
  $('cover').hidden=year!==1986;$('cover').onclick=()=>paint('cover');
  $('coverOnly').hidden=year!==1986;$('coverOnly').onclick=()=>paint('cover-only');
+ $('hoodSilhouette').hidden=year!==1986;$('hoodSilhouette').onclick=()=>paint('hood-silhouette');
  $('cameraCheek').hidden=year!==1986;$('cameraCheek').onclick=()=>paint('camera-cheek');
  $('coverRing').hidden=year!==1986;$('coverRing').onclick=()=>paint('cover-ring');
  $('rimTone').hidden=year!==1986;$('rimTone').onclick=()=>paint('rim-tone');
