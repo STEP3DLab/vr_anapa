@@ -1,8 +1,8 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-04.43-release';
+const cacheName=prefix+'2026-12-04.44-cycle-links';
 const files=[
-  'index.html','release.html','release.css','research/raised-sequence-summary.json','research/raised-sequence.mjs','parameter-study.html','parameter-study.css','parameter-study-ui.mjs','research/parameter-study.mjs','research/parameter-study-results.json','research/parameter-study-robustness-results.json','research/parameter-study.md','research/parameter-study-robustness.md','research/bucket-profile-study-results.json','research/bucket-profile-study.md','research/bucket-v26-candidate.md','research/hanger-compatibility.mjs','research/hanger-compatibility.md','research/hanger-compatibility-results.json','geometry-audit.html','prototypes.html','prototypes.js','style.css','rgsu-brand.css','rgsu-pages.css','app.js','catalog.js','evidence.js','inspection.js','registrations.js',
+  'index.html','release.html','release.css','research/raised-sequence-summary.json','research/raised-sequence.mjs','research/exhibit-cycles-results.json','research/exhibit-cycles.mjs','parameter-study.html','parameter-study.css','parameter-study-ui.mjs','research/parameter-study.mjs','research/parameter-study-results.json','research/parameter-study-robustness-results.json','research/parameter-study.md','research/parameter-study-robustness.md','research/bucket-profile-study-results.json','research/bucket-profile-study.md','research/bucket-v26-candidate.md','research/hanger-compatibility.mjs','research/hanger-compatibility.md','research/hanger-compatibility-results.json','geometry-audit.html','prototypes.html','prototypes.js','style.css','rgsu-brand.css','rgsu-pages.css','app.js','catalog.js','evidence.js','inspection.js','registrations.js',
   'operations.html','operations.css','operations.js','operations-scene.js',
   'photo-observations.html','photo-observations.css','photo-observations.js',
   'photo-overlay.js','photo-overlay-renderer.js','photo-projection.js','photo-projection-notes.js',

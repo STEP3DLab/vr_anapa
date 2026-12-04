@@ -42,7 +42,7 @@ const unit=k=>k==='track'?'%':'°';
 const canUse=k=>year!==1987||k!=='claw'||tool==='gripper';
 
 function link(base=canonical,showDual=dual) {
-  return sceneURL(base,{year,def,version,mode,photo:photo(),part:partId,pose,tool,camera:viewer?.capture(),marks,isolated,explosion:explosion?.amount||0,dual:showDual,contact:contactOpen,photoOverlay});
+  return sceneURL(base,{year,def,version,mode,photo:photo(),part:partId,pose,tool,camera:viewer?.capture(),marks,isolated,explosion:explosion?.amount||0,dual:showDual,contact:contactOpen,photoOverlay,cycle:cycle?.id});
 }
 let urlTimer=0, initialising=true, lastSceneSearch=location.search;
 function storeView() {
@@ -171,10 +171,11 @@ function seekCycle(progress) {
   stopDemo();cycleManual=false;
   pose=updateCycle(progress).pose;apply();fitCycle();storeView();stopDemo();
 }
-function makeCycles() {
+function makeCycles(preferred=null) {
   const items=cyclesFor(year,tool),selector=$('cycleSelect');
   selector.replaceChildren(...items.map(item=>new Option(item.title,item.id)));
-  cycle=items[0];
+  cycle=items.find(item=>item.id===preferred)||items[0];
+  selector.value=cycle.id;
   function choices() {
     $('cyclePhases').replaceChildren(...cycle.stages.map((stage,index)=>{
       const button=document.createElement('button');button.type='button';button.textContent=stage.title;
@@ -267,7 +268,7 @@ function setYear(next,{revision}={}) {
   explosion?.restore();
   isolation?.restore();isolated=false;
   if(wasExploded)refitInspection();
-  if(def)saved.set(year,{pose:{...pose},tool,partId,photoIndex,marks,version,
+  if(def)saved.set(year,{pose:{...pose},tool,partId,photoIndex,marks,version,cycle:cycle?.id,
     camera:mode==='photo'||viewer?.xr?.active?saved.get(year)?.camera:viewer?.capture()});
   year=next;joint=0;ready=false;
   const prev=saved.get(year);
@@ -283,7 +284,7 @@ function setYear(next,{revision}={}) {
   if(viewer){if(!cache.has(key))cache.set(key,def.create(T));model=cache.get(key)}
   else model=null;
   isolation=model?createIsolation(model.root):null;
-  makeJoints();makeCycles();showVersion();if(year===1987)setTool(tool);
+  makeJoints();makeCycles(prev?.cycle);showVersion();if(year===1987)setTool(tool);
   if(model){def.pose(model,pose);viewer.select(model,def)}
   explosion=model?createExplosion(model,inspections[year],def):null;syncExplosionUI();
   return prev?.camera;
@@ -478,7 +479,14 @@ const initial=readScene(params,def,evidence[year].photos,inspections[year]);
 partId=initial.part;photoIndex=initial.photo;marks=initial.marks;
 if(!registrations[photoKey(photo())]&&initial.mode==='photo')photoIndex=0;
 setMode(initial.mode);
-if(initial.pose){setTool(initial.tool);pose={...initial.pose};apply()}
+const requestedCycle=!initial.dual&&!initial.contact&&viewer&&initial.cycle&&
+  cyclesFor(year,year===1987?initial.tool:'gripper').some(item=>item.id===initial.cycle);
+if(initial.pose||requestedCycle)setTool(initial.tool);
+if(requestedCycle){
+  makeCycles(initial.cycle);
+  if(!initial.pose){$('cycleControls').open=true;seekCycle(0);}
+}
+if(initial.pose){pose={...initial.pose};apply()}
 if(initial.explosion)setExplosion(initial.explosion,{fit:!initial.camera,announce:false});
 if(initial.isolated)toggleIsolation(true);
 if(initial.camera && viewer){

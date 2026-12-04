@@ -1,0 +1,419 @@
+{
+  "scope": "Дискретная проверка демонстрационных циклов. Сравниваются габариты видимых сеток трёх указанных групп, четыре условных цилиндра погрузчика и плоскость опоры. На границе двух этапов положение учитывается дважды. Проверка не подтверждает движение между отсчётами, реальную геометрию, упоры, силы или другие детали.",
+  "groupPairs": [
+    "head/working",
+    "head/hood",
+    "working/hood"
+  ],
+  "samplesPerPhase": 21,
+  "variants": {
+    "v23": {
+      "desktop": [
+        {
+          "cycle": "gripper",
+          "tool": "gripper",
+          "phases": 6,
+          "samples": 126,
+          "groupChecks": 378,
+          "boundsOverlap": 0,
+          "cylinderTests": 126,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "loader",
+          "tool": "gripper",
+          "phases": 6,
+          "samples": 126,
+          "groupChecks": 378,
+          "boundsOverlap": 0,
+          "cylinderTests": 126,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "breaker-arm",
+          "tool": "breaker-arm",
+          "phases": 4,
+          "samples": 84,
+          "groupChecks": 252,
+          "boundsOverlap": 0,
+          "cylinderTests": 84,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "breaker-loader",
+          "tool": "breaker-loader",
+          "phases": 4,
+          "samples": 84,
+          "groupChecks": 252,
+          "boundsOverlap": 0,
+          "cylinderTests": 0,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        }
+      ],
+      "mobile": [
+        {
+          "cycle": "gripper",
+          "tool": "gripper",
+          "phases": 6,
+          "samples": 126,
+          "groupChecks": 378,
+          "boundsOverlap": 0,
+          "cylinderTests": 126,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "loader",
+          "tool": "gripper",
+          "phases": 6,
+          "samples": 126,
+          "groupChecks": 378,
+          "boundsOverlap": 0,
+          "cylinderTests": 126,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "breaker-arm",
+          "tool": "breaker-arm",
+          "phases": 4,
+          "samples": 84,
+          "groupChecks": 252,
+          "boundsOverlap": 0,
+          "cylinderTests": 84,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "breaker-loader",
+          "tool": "breaker-loader",
+          "phases": 4,
+          "samples": 84,
+          "groupChecks": 252,
+          "boundsOverlap": 0,
+          "cylinderTests": 0,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        }
+      ]
+    },
+    "v24b-lab": {
+      "desktop": [
+        {
+          "cycle": "gripper",
+          "tool": "gripper",
+          "phases": 6,
+          "samples": 126,
+          "groupChecks": 378,
+          "boundsOverlap": 0,
+          "cylinderTests": 126,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "loader",
+          "tool": "gripper",
+          "phases": 6,
+          "samples": 126,
+          "groupChecks": 378,
+          "boundsOverlap": 0,
+          "cylinderTests": 126,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "breaker-arm",
+          "tool": "breaker-arm",
+          "phases": 4,
+          "samples": 84,
+          "groupChecks": 252,
+          "boundsOverlap": 0,
+          "cylinderTests": 84,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "breaker-loader",
+          "tool": "breaker-loader",
+          "phases": 4,
+          "samples": 84,
+          "groupChecks": 252,
+          "boundsOverlap": 0,
+          "cylinderTests": 0,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        }
+      ],
+      "mobile": [
+        {
+          "cycle": "gripper",
+          "tool": "gripper",
+          "phases": 6,
+          "samples": 126,
+          "groupChecks": 378,
+          "boundsOverlap": 0,
+          "cylinderTests": 126,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "loader",
+          "tool": "gripper",
+          "phases": 6,
+          "samples": 126,
+          "groupChecks": 378,
+          "boundsOverlap": 0,
+          "cylinderTests": 126,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "breaker-arm",
+          "tool": "breaker-arm",
+          "phases": 4,
+          "samples": 84,
+          "groupChecks": 252,
+          "boundsOverlap": 0,
+          "cylinderTests": 84,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "breaker-loader",
+          "tool": "breaker-loader",
+          "phases": 4,
+          "samples": 84,
+          "groupChecks": 252,
+          "boundsOverlap": 0,
+          "cylinderTests": 0,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        }
+      ]
+    },
+    "v25-lab": {
+      "desktop": [
+        {
+          "cycle": "gripper",
+          "tool": "gripper",
+          "phases": 6,
+          "samples": 126,
+          "groupChecks": 378,
+          "boundsOverlap": 0,
+          "cylinderTests": 126,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "loader",
+          "tool": "gripper",
+          "phases": 6,
+          "samples": 126,
+          "groupChecks": 378,
+          "boundsOverlap": 0,
+          "cylinderTests": 126,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "breaker-arm",
+          "tool": "breaker-arm",
+          "phases": 4,
+          "samples": 84,
+          "groupChecks": 252,
+          "boundsOverlap": 0,
+          "cylinderTests": 84,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "breaker-loader",
+          "tool": "breaker-loader",
+          "phases": 4,
+          "samples": 84,
+          "groupChecks": 252,
+          "boundsOverlap": 0,
+          "cylinderTests": 0,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        }
+      ],
+      "mobile": [
+        {
+          "cycle": "gripper",
+          "tool": "gripper",
+          "phases": 6,
+          "samples": 126,
+          "groupChecks": 378,
+          "boundsOverlap": 0,
+          "cylinderTests": 126,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "loader",
+          "tool": "gripper",
+          "phases": 6,
+          "samples": 126,
+          "groupChecks": 378,
+          "boundsOverlap": 0,
+          "cylinderTests": 126,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "breaker-arm",
+          "tool": "breaker-arm",
+          "phases": 4,
+          "samples": 84,
+          "groupChecks": 252,
+          "boundsOverlap": 0,
+          "cylinderTests": 84,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "breaker-loader",
+          "tool": "breaker-loader",
+          "phases": 4,
+          "samples": 84,
+          "groupChecks": 252,
+          "boundsOverlap": 0,
+          "cylinderTests": 0,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        }
+      ]
+    },
+    "v26-lab": {
+      "desktop": [
+        {
+          "cycle": "gripper",
+          "tool": "gripper",
+          "phases": 6,
+          "samples": 126,
+          "groupChecks": 378,
+          "boundsOverlap": 0,
+          "cylinderTests": 126,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "loader",
+          "tool": "gripper",
+          "phases": 6,
+          "samples": 126,
+          "groupChecks": 378,
+          "boundsOverlap": 0,
+          "cylinderTests": 126,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "breaker-arm",
+          "tool": "breaker-arm",
+          "phases": 4,
+          "samples": 84,
+          "groupChecks": 252,
+          "boundsOverlap": 0,
+          "cylinderTests": 84,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "breaker-loader",
+          "tool": "breaker-loader",
+          "phases": 4,
+          "samples": 84,
+          "groupChecks": 252,
+          "boundsOverlap": 0,
+          "cylinderTests": 0,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        }
+      ],
+      "mobile": [
+        {
+          "cycle": "gripper",
+          "tool": "gripper",
+          "phases": 6,
+          "samples": 126,
+          "groupChecks": 378,
+          "boundsOverlap": 0,
+          "cylinderTests": 126,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "loader",
+          "tool": "gripper",
+          "phases": 6,
+          "samples": 126,
+          "groupChecks": 378,
+          "boundsOverlap": 0,
+          "cylinderTests": 126,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "breaker-arm",
+          "tool": "breaker-arm",
+          "phases": 4,
+          "samples": 84,
+          "groupChecks": 252,
+          "boundsOverlap": 0,
+          "cylinderTests": 84,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        },
+        {
+          "cycle": "breaker-loader",
+          "tool": "breaker-loader",
+          "phases": 4,
+          "samples": 84,
+          "groupChecks": 252,
+          "boundsOverlap": 0,
+          "cylinderTests": 0,
+          "cylinderConfirmed": 0,
+          "cylinderUnresolved": 0,
+          "belowDatum": 0
+        }
+      ]
+    }
+  }
+}
