@@ -1,0 +1,27 @@
+#partsMain{width:min(1120px,calc(100% - 2*clamp(14px,4vw,52px)));margin:0 auto;padding:clamp(22px,4vw,52px) 0}
+#partsMain section{margin:36px 0;scroll-margin-top:14px}
+#partsMain h1{font-size:clamp(30px,6vw,56px);line-height:1.04;margin:12px 0 18px}
+#partsMain h2{font-size:clamp(23px,4vw,34px);line-height:1.14;margin:0 0 16px}
+#partsMain h3{font-size:clamp(18px,3vw,24px);margin:22px 0 8px}
+#partsMain p{line-height:1.55;margin:6px 0}
+#partsMain .parts-hero,#partsMain .parts-next{background:#edf3ff;padding:clamp(16px,4vw,40px);border:1px solid var(--line);border-radius:16px}
+#partsMain .parts-kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#224680}
+#partsMain nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#partsMain nav a{padding:8px 12px;border:1px solid #c1cfe7;border-radius:7px;background:#fff}
+#partsMain a:focus-visible{outline:2px solid #11377f;outline-offset:3px}
+#partsMain .parts-decisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+#partsMain .parts-decisions div,#partsMain .part{background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px;min-width:0}
+#partsMain .parts-decisions dt{font-weight:700}
+#partsMain .parts-decisions dd{margin:4px 0 0;line-height:1.5}
+#partsMain .parts-list{display:grid;gap:5px}
+#partsMain .part{display:grid;grid-template-columns:minmax(0,.95fr) 88px minmax(0,1.4fr);gap:10px;align-items:start}
+#partsMain .part h4{margin:2px 0 3px;line-height:1.27;overflow-wrap:anywhere}
+#partsMain .part p{margin:0;overflow-wrap:anywhere}
+#partsMain .score{font-size:20px;font-weight:700;text-align:center;padding:5px 4px;border-radius:6px;background:#f0f3f9;color:#26354b;white-space:nowrap;font-variant-numeric:tabular-nums}
+#partsMain .score small{font-size:11px;margin-left:2px}
+#partsMain .strong .score{background:#d4efea;color:#084c43}
+#partsMain .mid .score{background:#deeaff;color:#163b70}
+#partsMain .weak .score{background:#fff0d5;color:#653c07}
+#partsMain .components,#partsMain .refs{font-size:12px;color:#405471}
+#partsMain .part .refs{margin-top:5px}
+@media(max-width:690px){#partsMain .parts-decisions{grid-template-columns:1fr}#partsMain .part{grid-template-columns:minmax(0,1fr) 72px;gap:6px}#partsMain .part-note{grid-column:1/-1}#partsMain .part{padding:10px}}
