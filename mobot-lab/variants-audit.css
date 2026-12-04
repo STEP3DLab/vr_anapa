@@ -1,0 +1,36 @@
+#variantsMain{width:min(1120px,calc(100% - 2*clamp(12px,4vw,48px)));margin:auto;padding:clamp(20px,4vw,56px) 0}
+#variantsMain section{margin:34px 0;scroll-margin-top:12px}
+#variantsMain h1{font-size:clamp(32px,6vw,57px);line-height:1.04;margin:10px 0 15px}
+#variantsMain h2{font-size:clamp(24px,4vw,34px);line-height:1.13;margin:0 0 14px}
+#variantsMain h3{margin:14px 0 7px;font-size:clamp(17px,2.4vw,21px)}
+#variantsMain p{line-height:1.55;margin:7px 0}
+#variantsMain .va-hero{background:#edf3ff;padding:clamp(16px,4vw,36px);border:1px solid var(--line);border-radius:16px}
+#variantsMain .va-kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#224680}
+#variantsMain nav{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+#variantsMain nav a{padding:7px 11px;border:1px solid #c1cfe7;border-radius:7px;background:#fff}
+#variantsMain .va-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#variantsMain .va-picks article,#variantsMain .va-group{min-width:0;background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px}
+#variantsMain .va-picks article h3{margin-top:0}
+#variantsMain .va-group{margin:7px 0;padding:0;overflow:hidden}
+#variantsMain summary{cursor:pointer;font-weight:700;line-height:1.25}
+#variantsMain .va-group>summary{padding:13px 10px}
+#variantsMain summary small{font-weight:400;color:#405471;margin-left:4px}
+#variantsMain a:focus-visible,#variantsMain summary:focus-visible{outline:2px solid #153f8a;outline-offset:-2px}
+#variantsMain table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+#variantsMain th,#variantsMain td{border-block-end:1px solid #dde5f1;padding:8px 5px}
+#variantsMain table caption{text-align:start;font-weight:700;margin:4px 0 9px}
+#variantsMain thead{background:#e5efff}
+#variantsMain tbody th{text-align:start;overflow-wrap:anywhere}
+#variantsMain .va-motion{background:#fff;font-size:clamp(12px,2.8vw,16px)}
+#variantsMain .va-motion td{text-align:center;white-space:nowrap}
+#variantsMain .va-matrix{table-layout:fixed;font-size:clamp(12px,2.5vw,16px)}
+#variantsMain .va-matrix th:first-child{width:45%;text-align:start}
+#variantsMain .va-matrix td[data-score]{text-align:center;white-space:nowrap}
+#variantsMain .va-gain{background:#d7efe5;color:#034739;font-weight:700}
+#variantsMain .va-changed{background:#fff1d9;color:#623b08}
+#variantsMain .va-matrix sup{font-size:.64em;margin-left:1px}
+#variantsMain .va-info td{padding:5px 9px;background:#f3f6fb}
+#variantsMain .va-info summary{font-weight:500;color:#1a3b70}
+#variantsMain .va-info ul{margin:7px 0;padding-left:22px}
+#variantsMain .va-info li{margin:5px 0}
+@media(max-width:700px){#variantsMain .va-picks{grid-template-columns:1fr}#variantsMain .va-matrix th,#variantsMain .va-matrix td{padding:6px 2px}#variantsMain .va-matrix th:first-child{width:39%;padding-left:5px}#variantsMain .va-info td{padding-inline:6px}}

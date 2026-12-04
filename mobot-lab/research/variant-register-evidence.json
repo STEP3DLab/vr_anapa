@@ -1,0 +1,182 @@
+{
+  "hanger": {
+    "scope": "Same two fixed registered views; no independent metric scale. RMS residual is percent of each crop width.",
+    "readings": {
+      "original": [
+        {
+          "variant": "v7",
+          "frames": [
+            {
+              "id": "fig6",
+              "errorPx": 76.4
+            },
+            {
+              "id": "fig9",
+              "errorPx": 145.35
+            }
+          ],
+          "rmsPercentOfCropWidth": 12.46
+        },
+        {
+          "variant": "v8/v9",
+          "frames": [
+            {
+              "id": "fig6",
+              "errorPx": 67.5
+            },
+            {
+              "id": "fig9",
+              "errorPx": 137.19
+            }
+          ],
+          "rmsPercentOfCropWidth": 11.7
+        }
+      ],
+      "patch": [
+        {
+          "variant": "v7",
+          "frames": [
+            {
+              "id": "fig6",
+              "errorPx": 56.26
+            },
+            {
+              "id": "fig9",
+              "errorPx": 103.73
+            }
+          ],
+          "rmsPercentOfCropWidth": 8.92
+        },
+        {
+          "variant": "v8/v9",
+          "frames": [
+            {
+              "id": "fig6",
+              "errorPx": 45.57
+            },
+            {
+              "id": "fig9",
+              "errorPx": 95.32
+            }
+          ],
+          "rmsPercentOfCropWidth": 8.11
+        }
+      ]
+    }
+  },
+  "cover": {
+    "baseline": {
+      "meshCount": 325,
+      "rightCoverRaisedCount": 0
+    },
+    "trial": {
+      "meshCount": 325,
+      "rightCoverRaisedCount": 0
+    },
+    "cover": {
+      "meshCount": 331,
+      "rightCoverRaisedCount": 6
+    }
+  },
+  "motion": {
+    "pathSamples": 41,
+    "firstStepBase": 0,
+    "variants": [
+      {
+        "id": "v23",
+        "paths": {
+          "gripper": {
+            "first": 11,
+            "pairs": 398,
+            "unresolved": 60
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 53,
+            "unresolved": 13
+          }
+        },
+        "lipBelow": 253,
+        "lipMinimum": -0.36153,
+        "assemblyBelow": 351,
+        "assemblySource": "common grid run"
+      },
+      {
+        "id": "v24b",
+        "paths": {
+          "gripper": {
+            "first": 11,
+            "pairs": 398,
+            "unresolved": 60
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 53,
+            "unresolved": 13
+          }
+        },
+        "lipBelow": 253,
+        "lipMinimum": -0.36153,
+        "assemblyBelow": 351,
+        "assemblySource": "same bucket geometry and transforms as v23"
+      },
+      {
+        "id": "v25",
+        "paths": {
+          "gripper": {
+            "first": 12,
+            "pairs": 392,
+            "unresolved": 61
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 53,
+            "unresolved": 13
+          }
+        },
+        "lipBelow": 253,
+        "lipMinimum": -0.36153,
+        "assemblyBelow": 351,
+        "assemblySource": "same bucket geometry and transforms as v23"
+      },
+      {
+        "id": "v26",
+        "paths": {
+          "gripper": {
+            "first": 13,
+            "pairs": 550,
+            "unresolved": 84
+          },
+          "breaker-arm": {
+            "first": 10,
+            "pairs": 120,
+            "unresolved": 20
+          }
+        },
+        "lipBelow": 293,
+        "lipMinimum": -0.307544,
+        "assemblyBelow": 382,
+        "assemblySource": "common grid run"
+      },
+      {
+        "id": "floor-only",
+        "paths": {
+          "gripper": {
+            "first": 13,
+            "pairs": 520,
+            "unresolved": 81
+          },
+          "breaker-arm": {
+            "first": 10,
+            "pairs": 120,
+            "unresolved": 18
+          }
+        },
+        "lipBelow": 293,
+        "lipMinimum": -0.307544,
+        "assemblyBelow": 326,
+        "assemblySource": "common grid run"
+      }
+    ]
+  }
+}
