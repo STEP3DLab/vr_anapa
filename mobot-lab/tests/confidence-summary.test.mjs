@@ -12,7 +12,7 @@ test('Published averages reconcile with each scored matrix row, excluding ungrad
   scores.set(version,all);
  }
  const summary=[...page.matchAll(/data-summary-version="([^"]+)">.*?<\/th><td>([^<]+)<\/td><td>([^<]+)<\/td><td>(\d+) из (\d+)<\/td>/g)];
- assert.equal(summary.length,12);
+ assert.equal(summary.length,13);
  let base;
  for(const [,version,avg,diff,available,total] of summary){
   const a=scores.get(version), numeric=a.filter(x=>x!==null);
