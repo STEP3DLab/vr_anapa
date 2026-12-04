@@ -1,6 +1,6 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-03.40-dual-keyboard';
+const cacheName=prefix+'2026-12-04.41-passport-checksums';
 const files=[
   'index.html','parameter-study.html','parameter-study.css','parameter-study-ui.mjs','research/parameter-study.mjs','research/parameter-study-results.json','research/parameter-study-robustness-results.json','research/parameter-study.md','research/parameter-study-robustness.md','research/bucket-profile-study-results.json','research/bucket-profile-study.md','research/bucket-v26-candidate.md','research/hanger-compatibility.mjs','research/hanger-compatibility.md','research/hanger-compatibility-results.json','geometry-audit.html','prototypes.html','prototypes.js','style.css','rgsu-brand.css','rgsu-pages.css','app.js','catalog.js','evidence.js','inspection.js','registrations.js',
   'operations.html','operations.css','operations.js','operations-scene.js',

@@ -10,6 +10,7 @@
       "original": "mobot-ch-hv-1986-research-v7-passport.json",
       "copy": "./data/1986-passport.json",
       "sha256": "7b45a7b0f26ab7b156e7ffd85bf5a20deacc4c11ace2db23105d895f036098d4",
+      "copySha256": "7b45a7b0f26ab7b156e7ffd85bf5a20deacc4c11ace2db23105d895f036098d4",
       "physicalScaleKnown": false,
       "relativeReferencesResolveFrom": "repository root"
     },
@@ -19,6 +20,7 @@
       "original": "mobot-engineering-v23-passport.json",
       "copy": "./data/1987-passport.json",
       "sha256": "f067b305604b04edd1066664d2a82f57b508d3aa00c6075213295748216beb8d",
+      "copySha256": "ee96d5eab6ef4be352273755d28a6f729dfb344882583361fbb633fa0ecc9c99",
       "physicalScaleKnown": false,
       "relativeReferencesResolveFrom": "repository root"
     }
@@ -30,7 +32,7 @@
     "directory": "research/mobot/consolidation-20261127/1987-batanov/",
     "geometryImported": false
   },
-  "passportNote": "Byte copies of the accepted passports. Dated limitations contain the chronological research history; current acceptance is described in releaseStatus/candidateChanges and research.js.",
+  "passportNote": "sha256 verifies the original passport at the repository root; copySha256 verifies the passport published in this laboratory. Both preserve the accepted geometry. The 1987 laboratory copy clarifies that the two-camera account applies to the 1986 robot; the 1987 camera count and types are unconfirmed.",
   "laboratory": {
     "date": "2026-11-29",
     "baseSource": "84cdf8555192bf65fef3a4a17cb8fa16c668fe22",
