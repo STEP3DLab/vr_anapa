@@ -87,9 +87,24 @@
       <p><a href="./?model=1987&amp;version=bucket&amp;tool=breaker-arm&amp;pose=0,6,3,96,15,6,0&amp;view=side#modelView">Открыть проверяемую позу v26</a> · <a href="./?model=1987&amp;tool=breaker-arm&amp;pose=0,6,3,96,15,6,0&amp;view=side#modelView">Та же поза на v23</a></p>
       <p><a href="https://github.com/STEP3DLab/vr_anapa/blob/main/mobot-lab/research/bucket-factorial.md">Протокол и выводы</a> · <a href="./research/bucket-factorial-results.json">Результаты (JSON)</a></p>
     </details>
-    <details id="bucketFloor" class="release-test">
+    <details id="bucketFloor" class="release-test" open>
       <summary>Опытное дно без переноса оси</summary>
       <p>Приподняли два внутренних сгиба. У полной цифровой сборки ковша отрицательный просвет сократился с 382 до 326 положений из 2 295. Пересечение с условным валом не исчезло, поэтому базовую модель не заменили.</p>
+      <figure class="release-compare" id="bucketMetrics">
+        <figcaption id="bucketMetricsCaption">Три варианта в одинаковых условиях</figcaption>
+        <table aria-labelledby="bucketMetricsCaption" aria-describedby="bucketMetricsMethod">
+          <thead><tr><th scope="col">Показатель</th><th scope="col">v23</th><th scope="col">v26</th><th scope="col">Опытное дно</th></tr></thead>
+          <tbody>
+            <tr data-metric="lip"><th scope="row">Кромка ниже опоры</th><td>253</td><td>293</td><td>293</td></tr>
+            <tr data-metric="assembly"><th scope="row">Ковш ниже опоры (любая часть)</th><td>351</td><td>382</td><td>326</td></tr>
+            <tr data-metric="worst"><th scope="row">Наименьший просвет ковша</th><td>−0,362</td><td>−0,308</td><td>−0,308</td></tr>
+            <tr data-metric="first"><th scope="row">Первое касание молотка</th><td>13</td><td>10</td><td>10</td></tr>
+          </tbody>
+        </table>
+      </figure>
+      <p id="bucketMetricsMethod">Для просвета проверены одни и те же 2 295 положений. Просвет указан в условных единицах сцены, а касание молотка на стреле — номер шага по одной траектории (от 0 до 40). Чем больше номер, тем позже отмечено касание.</p>
+      <p>У опытного дна весь ковш реже уходит ниже опоры, чем у v23, но кромка уходит ниже чаще, а молоток касается ковша раньше. Для показа оставили v23.</p>
+      <p><a href="./research/bucket-common-results.json">Результаты единой проверки (JSON)</a></p>
       <figure class="release-floor-figure"><img src="./research/bucket-floor-comparison.jpg" width="960" height="600" loading="lazy" alt="Два ковша на одном ракурсе: исходный сверху слева, опытное дно снизу справа."><figcaption>Исходный v26 сверху слева, опытное дно снизу справа.</figcaption></figure>
       <p><a href="./research/bucket-floor-comparison.glb" download>Скачать два ковша для сравнения (GLB)</a> · <a href="https://github.com/STEP3DLab/vr_anapa/blob/main/mobot-lab/research/bucket-floor-study.md">Протокол проверки</a></p>
       <p>В файле только два альтернативных ковша. Это цифровой опыт, не файл для изготовления.</p>

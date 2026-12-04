@@ -24,3 +24,11 @@
 #releaseMain .release-floor-figure{max-width:720px;margin:16px 0}
 #releaseMain .release-floor-figure img{display:block;width:100%;height:auto;border-radius:8px}
 #releaseMain .release-floor-figure figcaption{font-size:14px;margin-top:6px;color:var(--muted)}
+
+#releaseMain .release-compare{margin:16px 0;max-width:720px}
+#releaseMain .release-compare figcaption{font-size:16px;font-weight:700;margin-bottom:8px}
+#releaseMain .release-compare table{width:100%;table-layout:fixed;border-collapse:collapse;border:1px solid var(--line);background:#fff;font-variant-numeric:tabular-nums}
+#releaseMain .release-compare th,#releaseMain .release-compare td{padding:7px 5px;border-bottom:1px solid var(--line);font-size:clamp(12px,2.6vw,16px);line-height:1.3;overflow-wrap:anywhere}
+#releaseMain .release-compare th:first-child{width:42%;text-align:start}
+#releaseMain .release-compare td{white-space:nowrap;text-align:center}
+#releaseMain .release-compare thead th{background:#e2ecff}

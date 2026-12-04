@@ -1,7 +1,7 @@
 // Exploratory deformation of the two inner floor folds; fixed blade, shaft and photo points.
 import {readFileSync,writeFileSync} from 'node:fs';
 import * as T from '../engine/three.module.min.js';
-import {measureVariant} from './raised-sequence.mjs';
+import {measureVariant,referenceVariants} from './raised-sequence.mjs';
 const src=new URL('../models/mobot-engineering-v26-bucket-lab-model.js',import.meta.url);
 const source=readFileSync(src,'utf8').replace(/from '\.\/([^']+)'/g,(_,p)=>"from '"+new URL(p,src).href+"'");
 const pairs=`const sectionXY=[[-.60,-.21],[-.48,-.18],[-.10,-.13],[.015,-.04],[.075,.23]].map(scaled);`;
@@ -109,4 +109,24 @@ if(process.argv.includes('--glb')){
   const binary=await new GLTFExporter().parseAsync(scene,{binary:true,onlyVisible:true});
   writeFileSync(new URL('bucket-floor-comparison.glb',import.meta.url),Buffer.from(binary));
 }
-console.log(JSON.stringify(report,null,2));
+if(process.argv.includes('--common')){
+  function lip(make){
+    const m=make(T,'mobile').mechanisms;
+    let below=0,worst=Infinity;
+    for(let b=-8;b<=36;b++)for(let t=-25;t<=25;t++){
+      const y=m.auditBucketPose(-b*Math.PI/180,t*Math.PI/180).minClearanceScene;
+      if(y < -1e-6)below++;
+      worst=Math.min(worst,y);
+    }
+    return {below,worst:+worst.toFixed(6)};
+  }
+  const versions=[];
+  for(const [id,make] of [['v23',referenceVariants[0][1]],['v26',referenceVariants[3][1]],['floor-only',await trial(.12,.08)]]){
+    const paths={};
+    for(const [name,end] of Object.entries(modes)){
+      paths[name]=Object.fromEntries(Object.entries(stats(make,{steps:40,end})).map(([tool,{first,pairs,unresolved}])=>[tool,{first:first===null?null:Number(first),pairs,unresolved}]));
+    }
+    versions.push({id,lip:lip(make),assembly:ground(make),paths});
+  }
+  console.log(JSON.stringify({groundGrid:2295,belowThreshold:-1e-6,sceneUnits:'uncalibrated',pathSamples:41,pathIndexBase:0,versions},null,2));
+}else console.log(JSON.stringify(report,null,2));

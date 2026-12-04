@@ -1,0 +1,195 @@
+{
+  "groundGrid": 2295,
+  "belowThreshold": -0.000001,
+  "sceneUnits": "uncalibrated",
+  "pathSamples": 41,
+  "pathIndexBase": 0,
+  "versions": [
+    {
+      "id": "v23",
+      "lip": {
+        "below": 253,
+        "worst": -0.36153
+      },
+      "assembly": {
+        "below": 351,
+        "worst": -0.36153,
+        "datum": 0.14
+      },
+      "paths": {
+        "main": {
+          "gripper": {
+            "first": 11,
+            "pairs": 398,
+            "unresolved": 60
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 53,
+            "unresolved": 13
+          }
+        },
+        "wrist110": {
+          "gripper": {
+            "first": 13,
+            "pairs": 369,
+            "unresolved": 52
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 55,
+            "unresolved": 12
+          }
+        },
+        "tip20": {
+          "gripper": {
+            "first": 11,
+            "pairs": 421,
+            "unresolved": 59
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 63,
+            "unresolved": 14
+          }
+        },
+        "yaw5": {
+          "gripper": {
+            "first": 11,
+            "pairs": 397,
+            "unresolved": 63
+          },
+          "breaker-arm": {
+            "first": 13,
+            "pairs": 54,
+            "unresolved": 9
+          }
+        }
+      }
+    },
+    {
+      "id": "v26",
+      "lip": {
+        "below": 293,
+        "worst": -0.307544
+      },
+      "assembly": {
+        "below": 382,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "paths": {
+        "main": {
+          "gripper": {
+            "first": 13,
+            "pairs": 550,
+            "unresolved": 84
+          },
+          "breaker-arm": {
+            "first": 10,
+            "pairs": 120,
+            "unresolved": 20
+          }
+        },
+        "wrist110": {
+          "gripper": {
+            "first": 12,
+            "pairs": 524,
+            "unresolved": 76
+          },
+          "breaker-arm": {
+            "first": 11,
+            "pairs": 109,
+            "unresolved": 16
+          }
+        },
+        "tip20": {
+          "gripper": {
+            "first": 13,
+            "pairs": 557,
+            "unresolved": 91
+          },
+          "breaker-arm": {
+            "first": 10,
+            "pairs": 127,
+            "unresolved": 16
+          }
+        },
+        "yaw5": {
+          "gripper": {
+            "first": 13,
+            "pairs": 557,
+            "unresolved": 86
+          },
+          "breaker-arm": {
+            "first": 10,
+            "pairs": 121,
+            "unresolved": 25
+          }
+        }
+      }
+    },
+    {
+      "id": "floor-only",
+      "lip": {
+        "below": 293,
+        "worst": -0.307544
+      },
+      "assembly": {
+        "below": 326,
+        "worst": -0.307544,
+        "datum": 0.14
+      },
+      "paths": {
+        "main": {
+          "gripper": {
+            "first": 13,
+            "pairs": 520,
+            "unresolved": 81
+          },
+          "breaker-arm": {
+            "first": 10,
+            "pairs": 120,
+            "unresolved": 18
+          }
+        },
+        "wrist110": {
+          "gripper": {
+            "first": 12,
+            "pairs": 489,
+            "unresolved": 66
+          },
+          "breaker-arm": {
+            "first": 11,
+            "pairs": 107,
+            "unresolved": 14
+          }
+        },
+        "tip20": {
+          "gripper": {
+            "first": 13,
+            "pairs": 526,
+            "unresolved": 92
+          },
+          "breaker-arm": {
+            "first": 10,
+            "pairs": 127,
+            "unresolved": 17
+          }
+        },
+        "yaw5": {
+          "gripper": {
+            "first": 13,
+            "pairs": 519,
+            "unresolved": 78
+          },
+          "breaker-arm": {
+            "first": 10,
+            "pairs": 121,
+            "unresolved": 15
+          }
+        }
+      }
+    }
+  ]
+}
