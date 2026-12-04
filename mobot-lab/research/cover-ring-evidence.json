@@ -1,0 +1,187 @@
+{
+  "source": "https://storage.arsenal-otechestva.ru/article/2375-chernobylskaya-krysha",
+  "image": "https://storage.arsenal-otechestva.ru/images/articles/2026/04/chern/image005.jpg",
+  "sourceSize": [
+    800,
+    581
+  ],
+  "scope": "One photo; affine correction of cover ellipse. Tests marks, not independent photos, absolute measurements or hidden construction.",
+  "edgeMarks": [
+    [
+      132.0,
+      365.9
+    ],
+    [
+      138.8,
+      369.1
+    ],
+    [
+      142.0,
+      371.9
+    ],
+    [
+      146.0,
+      377.5
+    ],
+    [
+      148.4,
+      384.3
+    ],
+    [
+      149.45,
+      391.7
+    ],
+    [
+      148.45,
+      398.7
+    ],
+    [
+      144.7,
+      405.6
+    ],
+    [
+      139.3,
+      410.6
+    ],
+    [
+      134.2,
+      412.5
+    ],
+    [
+      122.6,
+      411.2
+    ],
+    [
+      117.6,
+      406.6
+    ],
+    [
+      113.8,
+      401.9
+    ],
+    [
+      110.2,
+      395.8
+    ],
+    [
+      109.5,
+      389.0
+    ],
+    [
+      111.9,
+      382.7
+    ],
+    [
+      116.8,
+      374.4
+    ],
+    [
+      122.5,
+      368.7
+    ]
+  ],
+  "reliefMarks": [
+    [
+      127.8,
+      367.6
+    ],
+    [
+      144.7,
+      378.3
+    ],
+    [
+      145.0,
+      401.5
+    ],
+    [
+      128.7,
+      413.5
+    ],
+    [
+      112.1,
+      402.1
+    ],
+    [
+      111.5,
+      379.1
+    ]
+  ],
+  "ellipse": [
+    129.99759,
+    389.93755,
+    19.55408,
+    23.12124,
+    -0.02569
+  ],
+  "normalizedPoints": [
+    [
+      -0.083,
+      -0.96823
+    ],
+    [
+      0.76693,
+      -0.48682
+    ],
+    [
+      0.75178,
+      0.51658
+    ],
+    [
+      -0.0973,
+      1.0173
+    ],
+    [
+      -0.93097,
+      0.50597
+    ],
+    [
+      -0.93142,
+      -0.48913
+    ]
+  ],
+  "normalizedRadius": [
+    0.97178,
+    0.90839,
+    0.91216,
+    1.02195,
+    1.05958,
+    1.05204
+  ],
+  "baselineAndTrial": [
+    0.925,
+    0.99
+  ],
+  "rmsBeforeAfter": [
+    0.08782,
+    0.06159
+  ],
+  "sensitivity": [
+    {
+      "boundsPx": 1,
+      "improved": 315,
+      "samples": 320,
+      "gainMinMax": [
+        -0.0072,
+        0.04882
+      ]
+    },
+    {
+      "boundsPx": 1.5,
+      "improved": 298,
+      "samples": 320,
+      "gainMinMax": [
+        -0.01573,
+        0.0601
+      ]
+    },
+    {
+      "boundsPx": 2,
+      "improved": 278,
+      "samples": 320,
+      "gainMinMax": [
+        -0.03052,
+        0.05762
+      ]
+    }
+  ]
+}

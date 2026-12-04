@@ -38,6 +38,7 @@ function paint(key){
  $('modelTitle').textContent=def.title+' · '+code;
  $('variantDetail').textContent=revision.description;
  $('trial').setAttribute('aria-pressed',String(key==='trial'));$('baseline').setAttribute('aria-pressed',String(key==='baseline'));$('jaw').setAttribute('aria-pressed',String(key==='jaw'));$('jawOnly').setAttribute('aria-pressed',String(key==='jaw-only'));$('cover').setAttribute('aria-pressed',String(key==='cover'));$('coverOnly').setAttribute('aria-pressed',String(key==='cover-only'));$('bucket').setAttribute('aria-pressed',String(key==='bucket'));
+ $('coverRing').setAttribute('aria-pressed',String(key==='cover-ring'));
  $('rimTone').setAttribute('aria-pressed',String(key==='rim-tone'));
  if(!contextPreview)status.textContent='Открыта '+code+'. Поза и ракурс сохраняются при смене версии.';
 }
@@ -99,6 +100,7 @@ try{
  $('jawOnly').hidden=year!==1987;$('jawOnly').onclick=()=>paint('jaw-only');$('bucket').hidden=year!==1987;$('bucket').onclick=()=>paint('bucket');
  $('cover').hidden=year!==1986;$('cover').onclick=()=>paint('cover');
  $('coverOnly').hidden=year!==1986;$('coverOnly').onclick=()=>paint('cover-only');
+ $('coverRing').hidden=year!==1986;$('coverRing').onclick=()=>paint('cover-ring');
  $('rimTone').hidden=year!==1986;$('rimTone').onclick=()=>paint('rim-tone');
  $('coverView').hidden=year!==1986;$('coverView').onclick=()=>{detailKind='cover';frame('side',{zoom:1.65},true)};
  for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>viewer.frame(button.dataset.view);

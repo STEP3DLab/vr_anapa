@@ -43,3 +43,8 @@
 #variantsMain .va-rim{margin:12px 0}
 #variantsMain .va-rim img{max-width:100%;height:auto;display:block;border-radius:9px}
 #variantsMain .va-rim figcaption{font-size:.88rem;line-height:1.45;margin-top:7px}
+
+#variantsMain .va-cover{display:flex;align-items:center;flex-wrap:wrap;gap:1rem;margin:12px 0}
+#variantsMain .va-cover svg{width:min(100%,215px);flex:none;display:block}
+#variantsMain .va-cover figcaption{flex:1 1 250px;font-size:.9rem;line-height:1.5}
+#variantsMain .va-cover-point{fill:#ba510c;stroke:#fff;stroke-width:1.1}
