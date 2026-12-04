@@ -210,6 +210,15 @@ function evalPose(v,c,b,t,dx,dy,k){
 
 export function bound(v){const c=camera(v.view),aa=c.xx**2+c.xy**2,bb=c.yx**2+c.yy**2,ab=c.xx*c.yx+c.xy*c.yy,sigmas=[Math.sqrt((aa+bb-Math.hypot(aa-bb,2*ab))/2),Math.sqrt((aa+bb+Math.hypot(aa-bb,2*ab))/2)],length=Math.hypot(.675,.44),observed=dist(v.root,v.tip),interval=sigmas.map(s=>s*length);return {id:v.id,sigmas,length,observed,interval,ratio:[observed/interval[1],observed/interval[0]],lowConfidence:v.id==="SKTB4"}}
 
+export function fitProfile(k,dx,dy,step=1) {
+ const frames=input.map(v=>{const c=camera(v.view); let best;
+ for(const b of span(-8,36,step))for(const t of span(-25,25,step)){
+  const x=evalPose(v,c,b,t,dx,dy,k);if(!best||x.score<best.score)best=x;
+ }
+ return {id:best.id,b:best.b,t:best.t,score:best.score};
+ });
+ return {k,dx,dy,frames,score:Math.hypot(...frames.map(x=>x.score))/Math.SQRT2};
+}
 export function run(input){const cams=input.map(v=>camera(v.view));let evaluations=0;
 const evalJoint=(k,dx,dy,step)=>{let frames=input.map((v,i)=>{let best;for(const b of span(-8,36,step))for(const t of span(-25,25,step)){const row=evalPose(v,cams[i],b,t,dx,dy,k);evaluations++;if(!best||row.score<best.score)best=row}return best});return {k,dx,dy,frames,score:Math.hypot(...frames.map(f=>f.score))/Math.SQRT2}};
 let best=evalJoint(1,0,0,2);for(const k of span(.55,1,.075))for(const dx of span(-.25,.25,.1))for(const dy of span(-.25,.25,.1)){const r=evalJoint(k,dx,dy,2);if(r.score<best.score)best=r}

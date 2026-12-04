@@ -80,6 +80,13 @@
       <p>В одном и том же расчётном движении проверили 21 положение, включая крайние на каждый инструмент. С молотком на стреле первое отмеченное пересечение у v26 было на шаге 5 из 20, у v23, v24b и v25 — на шаге 7. Со схватом получилось наоборот: шаг 7 у v26 против шага 6 у остальных. Шаги отсчитываются от нуля и не задают реальных пределов движения.</p>
       <p><a href="./research/raised-sequence-summary.json">Сводка по шагам (JSON)</a> · <a href="./research/raised-sequence.mjs">Код расчёта</a></p>
     </details>
+    <details class="release-test">
+      <summary>Разбор: профиль ковша или перенос оси?</summary>
+      <p>Одно уменьшение профиля увеличило число пересекающихся пар с молотком с 28 до 35; один перенос оси — до 54. При переносе в проверенных позах пересекаются условный вал наклона и детали рабочего органа. У v26 заметны пересечения и с секциями дна и задней стенки.</p>
+      <p>Проверили 280 сочетаний. Девять прошли отбор по фото и началу контакта, но у каждого кромка чаще уходила ниже условной опоры, чем у v26. Поэтому новую геометрию не поставили даже как замену опыта.</p>
+      <p><a href="./?model=1987&amp;version=bucket&amp;tool=breaker-arm&amp;pose=0,6,3,96,15,6,0&amp;view=side#modelView">Открыть проверяемую позу v26</a> · <a href="./?model=1987&amp;tool=breaker-arm&amp;pose=0,6,3,96,15,6,0&amp;view=side#modelView">Та же поза на v23</a></p>
+      <p><a href="https://github.com/STEP3DLab/vr_anapa/blob/main/mobot-lab/research/bucket-factorial.md">Протокол и выводы</a> · <a href="./research/bucket-factorial-results.json">Результаты (JSON)</a></p>
+    </details>
     <ul class="release-links">
       <li><a href="./prototypes.html?model=1987&amp;version=bucket">Посмотреть ковш v26-lab</a></li>
       <li><a href="./prototypes.html?model=1987&amp;version=jaw&amp;focus=jaw">Посмотреть схват v25-lab</a></li>

@@ -1,5 +1,6 @@
 // Run from the repository root with Node 22+: node mobot-lab/research/raised-sequence.mjs
 // Uses the mesh collection and contact checks from the 4 December comparative audit.
+import {pathToFileURL} from 'node:url';
 import * as T from '../../mobot-assets/three.core.min.js';
 import {makeMobot} from '../../mobot-engineering-v23-model.js';
 import {makeMobot as makeTrial} from '../models/mobot-engineering-v25-jaw-edge-lab-model.js';
@@ -63,13 +64,14 @@ function narrow(T,contact,a,b){
   const proof=certificate(T,a,b);
   return proof?{state:'axis-clear',proof}:{state:'unresolved'};
 }
-function run(T,make,contact,initial){
+function run(T,make,contact,initial,{steps=20,start={},end={},tools=['gripper','breaker-arm','breaker-loader']}={}){
   const cases=[];
-  const target={arm:25,wrist:115,claw:0,bucket:36,tip:25};
-  for(const tool of ['gripper','breaker-arm','breaker-loader'])
-    for(let step=0;step<=20;step++){
-      const values=Object.fromEntries(Object.entries(target).map(([k,v])=>[k,initial[k]+(v-initial[k])*step/20]));
-      cases.push({name:String(step),tool,values,kind:'linear-sample'});
+  const origin={...initial,...start};
+  const target={arm:25,wrist:115,claw:0,bucket:36,tip:25,...end};
+  for(const tool of tools)
+    for(let step=0;step<=steps;step++){
+      const values=Object.fromEntries(Object.entries(target).map(([k,v])=>[k,origin[k]+(v-origin[k])*step/steps]));
+      cases.push({name:String(step),tool,values:{...origin,...values},kind:'linear-sample'});
     }
   const rows=[],details=[],totals={};
   for(const quality of ['desktop','mobile']){
@@ -102,7 +104,12 @@ function selfTest(T,contact){
   ];
   if(tests.some(t=>!t[1]))throw Error(JSON.stringify(tests));return tests;
 }
-const variants=[['v23',makeMobot],['v24b',(t,q)=>makeTrial(t,q)],['v25',(t,q)=>makeTrial(t,q,{jawEdgeTrial:true})],['v26',makeMobotV26Lab]];
-const tests=selfTest(T,contact);
-const results=Object.fromEntries(variants.map(([id,make])=>[id,run(T,make,contact,initial)]));
-console.log(JSON.stringify({tests,results},null,2));
+export const referenceVariants=[['v23',makeMobot],['v24b',(t,q)=>makeTrial(t,q)],['v25',(t,q)=>makeTrial(t,q,{jawEdgeTrial:true})],['v26',makeMobotV26Lab]];
+export function measureVariant(make,options={}){
+  return run(T,make,contact,initial,options);
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+  const tests=selfTest(T,contact);
+  const results=Object.fromEntries(referenceVariants.map(([id,make])=>[id,measureVariant(make)]));
+  console.log(JSON.stringify({tests,results},null,2));
+}
