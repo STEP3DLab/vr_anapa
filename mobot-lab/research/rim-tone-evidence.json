@@ -1,0 +1,292 @@
+{
+  "scope": "Display contrast of exposed wheel rims only. Same uncalibrated geometry and cameras; no paint, finish, dimension, or ground-truth claim.",
+  "training": "fig6; smallest worst MAE over 9 archive sampling shifts, on a 4-shade grid with a fixed rim tone.",
+  "holdout": "fig9; not used for choosing the tone.",
+  "colorsSRGB": {
+    "rim": "#b9b5aa",
+    "disk": "#424242"
+  },
+  "testedDiskShades": [
+    "#505050",
+    "#424242",
+    "#343434",
+    "#262626"
+  ],
+  "testScope": "three exposed arcs per photograph; 3x3 pixel footprints, normalized contrast (rim-inner)/(rim+inner); shifts (±2,0) pixels on both axes.",
+  "score": {
+    "sumBefore": 67,
+    "sumAfter": 70,
+    "contour": 32,
+    "proportions": 21,
+    "visibleDetailsBefore": 14,
+    "visibleDetailsAfter": 17
+  },
+  "views": {
+    "fig6": {
+      "means": [
+        0.1621,
+        0.125
+      ],
+      "shiftMaesBeforeAfter": [
+        [
+          0.1925,
+          0.1049
+        ],
+        [
+          0.1514,
+          0.0754
+        ],
+        [
+          0.0625,
+          0.1178
+        ],
+        [
+          0.2069,
+          0.1595
+        ],
+        [
+          0.1621,
+          0.125
+        ],
+        [
+          0.0669,
+          0.0963
+        ],
+        [
+          0.1678,
+          0.1218
+        ],
+        [
+          0.1816,
+          0.1014
+        ],
+        [
+          0.1093,
+          0.0799
+        ]
+      ],
+      "shiftGainRange": [
+        -0.0553,
+        0.0876
+      ],
+      "shiftCasesBetter": 7,
+      "shiftCasesTotal": 9,
+      "archiveLandmarks": [
+        [
+          1,
+          [
+            417,
+            932
+          ],
+          [
+            [
+              408,
+              901
+            ],
+            [
+              415,
+              900
+            ],
+            [
+              422,
+              901
+            ]
+          ]
+        ],
+        [
+          2,
+          [
+            477,
+            941
+          ],
+          [
+            [
+              469,
+              907
+            ],
+            [
+              475,
+              907
+            ],
+            [
+              481,
+              909
+            ]
+          ]
+        ],
+        [
+          3,
+          [
+            552,
+            954
+          ],
+          [
+            [
+              543,
+              923
+            ],
+            [
+              550,
+              922
+            ],
+            [
+              557,
+              923
+            ]
+          ]
+        ]
+      ],
+      "source": "https://elib.biblioatom.ru/data/ovchinnikov_roboty-v-chernobyle_2019/jpg/0074.jpg",
+      "contrastReadings": {
+        "archive": [
+          0.3206,
+          0.5491,
+          0.5454
+        ],
+        "v10": [
+          0.309,
+          0.3084,
+          0.3115
+        ],
+        "v11": [
+          0.3963,
+          0.3957,
+          0.3996
+        ]
+      }
+    },
+    "fig9": {
+      "means": [
+        0.3803,
+        0.3018
+      ],
+      "shiftMaesBeforeAfter": [
+        [
+          0.1823,
+          0.1432
+        ],
+        [
+          0.3288,
+          0.2503
+        ],
+        [
+          0.169,
+          0.0905
+        ],
+        [
+          0.2632,
+          0.1847
+        ],
+        [
+          0.3803,
+          0.3018
+        ],
+        [
+          0.2023,
+          0.1238
+        ],
+        [
+          0.2992,
+          0.2207
+        ],
+        [
+          0.3815,
+          0.303
+        ],
+        [
+          0.2086,
+          0.1602
+        ]
+      ],
+      "shiftGainRange": [
+        0.0391,
+        0.0785
+      ],
+      "shiftCasesBetter": 9,
+      "shiftCasesTotal": 9,
+      "archiveLandmarks": [
+        [
+          0,
+          [
+            777,
+            950
+          ],
+          [
+            [
+              773,
+              933
+            ],
+            [
+              778,
+              932
+            ],
+            [
+              782,
+              933
+            ]
+          ]
+        ],
+        [
+          1,
+          [
+            744,
+            961
+          ],
+          [
+            [
+              740,
+              940
+            ],
+            [
+              745,
+              938
+            ],
+            [
+              750,
+              938
+            ]
+          ]
+        ],
+        [
+          2,
+          [
+            698,
+            961
+          ],
+          [
+            [
+              695,
+              932
+            ],
+            [
+              701,
+              930
+            ],
+            [
+              706,
+              930
+            ]
+          ]
+        ]
+      ],
+      "source": "https://elib.biblioatom.ru/data/ovchinnikov_roboty-v-chernobyle_2019/jpg/0075.jpg",
+      "contrastReadings": {
+        "archive": [
+          0.7353,
+          0.5914,
+          0.7587
+        ],
+        "v10": [
+          0.3172,
+          0.317,
+          0.3102
+        ],
+        "v11": [
+          0.3965,
+          0.3975,
+          0.386
+        ]
+      }
+    }
+  }
+}

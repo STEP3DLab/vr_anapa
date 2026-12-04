@@ -23,9 +23,9 @@ const make=key=>{
  return models.get(key);
 };
 const jawNode=()=>year===1987&&tool==='gripper'?active.mechanisms.fingerHead:null;
-let detailKind=year===1986?'cover':params.get('focus')==='bucket'?'bucket':'jaw';
+let detailKind=year===1986?(params.get('focus')==='rim'?'rim':'cover'):params.get('focus')==='bucket'?'bucket':'jaw';
 const bucketNode=()=>year===1987&&tool!=='breaker-loader'?active.mechanisms.scoopShell:null;
-const detailNode=()=>year===1986?rearRightCover(active):detailKind==='bucket'?bucketNode():jawNode();
+const detailNode=()=>year===1986?(detailKind==='rim'?active.sections['Борт 1']:rearRightCover(active)):detailKind==='bucket'?bucketNode():jawNode();
 const frame=(view,options={},detail=false)=>viewer.frame(view,{...options,node:detail?detailNode():null});
 const followJaw=()=>{const view=viewer.capture();if(view.detail&&detailNode())frame(view.view||null,{...view,center:undefined,span:undefined},true)};
 const apply=()=>{if(year===1987)active.mechanisms.setWorkTool(tool);def.pose(active,pose);viewer?.draw()};
@@ -38,6 +38,7 @@ function paint(key){
  $('modelTitle').textContent=def.title+' · '+code;
  $('variantDetail').textContent=revision.description;
  $('trial').setAttribute('aria-pressed',String(key==='trial'));$('baseline').setAttribute('aria-pressed',String(key==='baseline'));$('jaw').setAttribute('aria-pressed',String(key==='jaw'));$('jawOnly').setAttribute('aria-pressed',String(key==='jaw-only'));$('cover').setAttribute('aria-pressed',String(key==='cover'));$('coverOnly').setAttribute('aria-pressed',String(key==='cover-only'));$('bucket').setAttribute('aria-pressed',String(key==='bucket'));
+ $('rimTone').setAttribute('aria-pressed',String(key==='rim-tone'));
  if(!contextPreview)status.textContent='Открыта '+code+'. Поза и ракурс сохраняются при смене версии.';
 }
 const selectYear=document.querySelector('[data-year="'+year+'"]');selectYear.setAttribute('aria-current','page');
@@ -72,7 +73,7 @@ try{
   }
  },{xr:false});
  paint(variant);
- if(initial.camera||params.get('focus')===detailKind)frame(initial.camera?.view||(year===1986?'side':'iso'),initial.camera??(year===1986?{zoom:1.65}:{}),params.get('focus')===detailKind&&!!detailNode());
+ if(initial.camera||params.get('focus')===detailKind)frame(initial.camera?.view||(year===1986?'side':'iso'),initial.camera??(year===1986?{zoom:detailKind==='rim'?1.08:1.65}:{}),params.get('focus')===detailKind&&!!detailNode());
  for(const [key,label,min,max] of def.joints){
   const row=document.createElement('label'),text=document.createElement('span'),value=document.createElement('output'),input=document.createElement('input');
   text.textContent=label;input.type='range';input.min=min;input.max=max;input.step=jointStep(key);input.value=pose[key];input.setAttribute('aria-label',label);
@@ -98,7 +99,8 @@ try{
  $('jawOnly').hidden=year!==1987;$('jawOnly').onclick=()=>paint('jaw-only');$('bucket').hidden=year!==1987;$('bucket').onclick=()=>paint('bucket');
  $('cover').hidden=year!==1986;$('cover').onclick=()=>paint('cover');
  $('coverOnly').hidden=year!==1986;$('coverOnly').onclick=()=>paint('cover-only');
- $('coverView').hidden=year!==1986;$('coverView').onclick=()=>frame('side',{zoom:1.65},true);
+ $('rimTone').hidden=year!==1986;$('rimTone').onclick=()=>paint('rim-tone');
+ $('coverView').hidden=year!==1986;$('coverView').onclick=()=>{detailKind='cover';frame('side',{zoom:1.65},true)};
  for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>viewer.frame(button.dataset.view);
  $('copyScene').onclick=async()=>{
   if(!viewer)return;
