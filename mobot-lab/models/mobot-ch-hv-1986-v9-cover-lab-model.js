@@ -8,8 +8,8 @@ export function rearRightCover(model) {
     part.position.x===rearX && part.getObjectByName('Поднятое крайнее колесо')
   )?.getObjectByName('Лицевой диск');
 }
-export function makeMobot1986V9Lab(T) {
-  const model=makeMobot1986V8Lab(T),disc=rearRightCover(model);
+export function addRightCoverRelief(T,model) {
+  const disc=rearRightCover(model);
   const r=disc.geometry.parameters.radiusTop, h=disc.geometry.parameters.height;
   const geometry=new T.CylinderGeometry(r*.042,r*.056,r*.055,10);
   for(let i=0;i<6;i++){
@@ -21,8 +21,12 @@ export function makeMobot1986V9Lab(T) {
     head.position.set(r*.925*Math.cos(angle),h/2+r*.023,r*.925*Math.sin(angle));
     disc.add(head);model.objects.push(head);
   }
+  model.root.userData.coverExperiment={side:'right',visiblePoints:6,fastenerTypeKnown:false,dimensionsVerified:false};
+  return model;
+}
+export function makeMobot1986V9Lab(T) {
+  const model=addRightCoverRelief(T,makeMobot1986V8Lab(T));
   model.root.name='Мобот-Ч-ХВ 1986 / v9-lab';
   model.root.userData.version='1986-v9-lab';
-  model.root.userData.coverExperiment={side:'right',visiblePoints:6,fastenerTypeKnown:false,dimensionsVerified:false};
   return model;
 }

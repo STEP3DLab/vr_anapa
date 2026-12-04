@@ -37,7 +37,7 @@ function paint(key){
  surface.dataset.variant=code;
  $('modelTitle').textContent=def.title+' · '+code;
  $('variantDetail').textContent=revision.description;
- $('trial').setAttribute('aria-pressed',String(key==='trial'));$('baseline').setAttribute('aria-pressed',String(key==='baseline'));$('jaw').setAttribute('aria-pressed',String(key==='jaw'));$('cover').setAttribute('aria-pressed',String(key==='cover'));$('bucket').setAttribute('aria-pressed',String(key==='bucket'));
+ $('trial').setAttribute('aria-pressed',String(key==='trial'));$('baseline').setAttribute('aria-pressed',String(key==='baseline'));$('jaw').setAttribute('aria-pressed',String(key==='jaw'));$('cover').setAttribute('aria-pressed',String(key==='cover'));$('coverOnly').setAttribute('aria-pressed',String(key==='cover-only'));$('bucket').setAttribute('aria-pressed',String(key==='bucket'));
  if(!contextPreview)status.textContent='Открыта '+code+'. Поза и ракурс сохраняются при смене версии.';
 }
 const selectYear=document.querySelector('[data-year="'+year+'"]');selectYear.setAttribute('aria-current','page');
@@ -96,6 +96,7 @@ try{
  $('trial').onclick=()=>paint('trial');$('baseline').onclick=()=>paint('baseline');
  $('jaw').hidden=year!==1987;$('jaw').onclick=()=>paint('jaw');$('bucket').hidden=year!==1987;$('bucket').onclick=()=>paint('bucket');
  $('cover').hidden=year!==1986;$('cover').onclick=()=>paint('cover');
+ $('coverOnly').hidden=year!==1986;$('coverOnly').onclick=()=>paint('cover-only');
  $('coverView').hidden=year!==1986;$('coverView').onclick=()=>frame('side',{zoom:1.65},true);
  for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>viewer.frame(button.dataset.view);
  $('copyScene').onclick=async()=>{

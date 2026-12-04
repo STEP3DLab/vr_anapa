@@ -13,7 +13,7 @@ const data={
     })]))
   }, cover:{}, motion:{pathSamples:41,firstStepBase:0, variants:[]}
 };
-for(const id of ['baseline','trial','cover']){
+for(const id of ['baseline','trial','cover','cover-only']){
  const model=modelDefinition(1986,id).create(T);
  data.cover[id]={meshCount:model.objects.length,rightCoverRaisedCount:rearRightCover(model).children.filter(o=>o.name.startsWith('Выступ крышки')).length};
 }

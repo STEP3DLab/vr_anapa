@@ -76,6 +76,10 @@
     "cover": {
       "meshCount": 331,
       "rightCoverRaisedCount": 6
+    },
+    "cover-only": {
+      "meshCount": 331,
+      "rightCoverRaisedCount": 6
     }
   },
   "motion": {

@@ -1,6 +1,7 @@
 import {machines} from './catalog.js';
 import {makeMobot1986V8Lab} from './models/mobot-ch-hv-1986-v8-lab-model.js';
 import {makeMobot1986V9Lab} from './models/mobot-ch-hv-1986-v9-cover-lab-model.js';
+import {makeMobot1986V10Lab} from './models/mobot-ch-hv-1986-v10-cover-only-lab-model.js';
 import {makeMobot as make1987} from './models/mobot-engineering-v25-jaw-edge-lab-model.js';
 
 import {makeMobotV26Lab} from './models/mobot-engineering-v26-bucket-lab-model.js';
@@ -11,7 +12,8 @@ export const variants = {
   1986: [
     {id:'baseline',code:'v7',label:'v7 · базовая',description:'Принятая исследовательская модель. Размеры и скрытое устройство остаются условными.',create:machines[1986].create},
     {id:'trial',code:'v8-lab',label:'v8-lab · подвес грейфера',description:'Опытная версия: открытая часть подвеса удлинена на 0,03 условной единицы относительно v7. Это гипотеза по двум снимкам.',create:T=>makeMobot1986V8Lab(T)},
-    {id:'cover',code:'v9-lab',label:'v9-lab · крышка колеса',description:'На крышке правого заднего колеса добавлены шесть выступов по снимку. Их форма и высота приблизительны. Подвес сохранён из v8.',create:makeMobot1986V9Lab}
+    {id:'cover',code:'v9-lab',label:'v9-lab · крышка колеса',description:'На крышке правого заднего колеса добавлены шесть выступов по снимку. Их форма и высота приблизительны. Подвес сохранён из v8.',create:makeMobot1986V9Lab},
+    {id:'cover-only',code:'v10-lab',label:'v10-lab · только правая крышка',description:'v7 и шесть выступов на правой задней крышке. Подвес и остальная геометрия из v7; размеры выступов не подтверждены.',create:makeMobot1986V10Lab}
   ],
   1987: [
     {id:'baseline',code:'v23',label:'v23 · базовая',description:'Принятая исследовательская модель. Устройство приводов и профиль траков восстановлены приближённо.',create:machines[1987].create},
