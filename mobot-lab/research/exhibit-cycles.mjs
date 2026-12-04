@@ -4,12 +4,13 @@ import * as T from '../engine/three.module.min.js';
 import {makeMobot as baseline} from '../models/mobot-engineering-v23-model.js';
 import {makeMobot as trial} from '../models/mobot-engineering-v25-jaw-edge-lab-model.js';
 import {makeMobotV26Lab as bucketTrial} from '../models/mobot-engineering-v26-bucket-lab-model.js';
+import {makeMobotV27Lab as jawOnly} from '../models/mobot-engineering-v27-jaw-only-lab-model.js';
 import {cyclesFor,phaseProgress,sampleCycle} from '../cycles.js';
 import {inspectLoaderContacts} from '../loader-contact.js';
 globalThis.document={createElement:()=>({getContext:()=>null})};
 
 const variants=[['v23',baseline],['v24b-lab',trial],
- ['v25-lab',(t,q)=>trial(t,q,{jawEdgeTrial:true})],['v26-lab',bucketTrial]];
+ ['v25-lab',(t,q)=>trial(t,q,{jawEdgeTrial:true})],['v26-lab',bucketTrial],['v27-lab',jawOnly]];
 const tools=['gripper','breaker-arm','breaker-loader'];
 const count=21, tolerance=1e-4;
 const bounds=root=>{

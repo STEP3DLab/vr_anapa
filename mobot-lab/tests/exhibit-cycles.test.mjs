@@ -11,6 +11,7 @@ const result=new URL('../research/exhibit-cycles-results.json',import.meta.url);
 test('All four published exercise cycles reproduce the reported geometry screen',()=>{
   const out=JSON.parse(execFileSync(process.execPath,[fileURLToPath(script)],{encoding:'utf8'}));
   assert.deepEqual(out,JSON.parse(readFileSync(result,'utf8')));
+  assert.deepEqual(out.variants['v27-lab'],out.variants.v23);
   for(const qualities of Object.values(out.variants))for(const rows of Object.values(qualities)){
     assert.deepEqual(rows.map(r=>r.cycle),['gripper','loader','breaker-arm','breaker-loader']);
     assert.equal(rows.reduce((n,r)=>n+r.samples,0),420);

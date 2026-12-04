@@ -21,7 +21,29 @@
 <main id="variantsMain" tabindex="-1">
 <header class="va-hero"><p class="va-kicker">МОБОТ / СВЕРКА ВЕРСИЙ</p><h1>Что стало ближе к оригиналу</h1>
 <p>127 деталей и групп крепежа, две машины, десять исполнений. <strong>Базы: v7 и v23.</strong> Ниже 640 сопоставлений «позиция × версия», включая 40 без оценки. Равный балл не всегда означает прежнюю геометрию: помеченные детали могли измениться, но без новых данных оценку не повышали.</p>
-<nav aria-label="Разделы сравнения"><a href="#changes">Что изменилось</a><a href="#motion">Проверка движения</a><a href="#versions86">1986</a><a href="#versions87">1987</a><a href="./data/variant-rating.csv" download>Скачать оценки CSV</a></nav></header>
+<nav aria-label="Разделы сравнения"><a href="#confidence">Баллы из 100</a><a href="#changes">Что изменилось</a><a href="#motion">Проверка движения</a><a href="#versions86">1986</a><a href="#versions87">1987</a><a href="./data/variant-rating.csv" download>Скачать оценки CSV</a></nav></header>
+<section id="confidence" aria-labelledby="confidenceTitle">
+<h2 id="confidenceTitle">Сходство с оригиналом по 100-балльной шкале</h2>
+<p><strong>Это баллы визуального сходства, не проценты точности размеров.</strong> Среднее простое, без весов. Элементы без достаточного источника исключены, а не приравнены к нулю. Поэтому по среднему нельзя выбирать промышленную или историческую базу.</p>
+<div class="va-scroll"><table class="va-motion va-confidence"><caption>Среднее по оценённым позициям на одной и той же шкале</caption>
+<thead><tr><th scope="col">Модель</th><th scope="col">Из 100</th><th scope="col">К базе</th><th scope="col">Оценено</th></tr></thead><tbody>
+<tr data-summary-version="v7"><th scope="row">1986 · v7<small>База</small></th><td>60,12</td><td>0,00</td><td>57 из 61</td></tr>
+<tr data-summary-version="v8"><th scope="row">1986 · v8<small>Опытный подвес</small></th><td>60,23</td><td>+0,11</td><td>57 из 61</td></tr>
+<tr data-summary-version="v9"><th scope="row">1986 · v9<small>Подвес и крышка</small></th><td>60,33</td><td>+0,21</td><td>57 из 61</td></tr>
+<tr data-summary-version="v10"><th scope="row">1986 · v10<small>Только крышка</small></th><td>60,23</td><td>+0,11</td><td>57 из 61</td></tr>
+<tr data-summary-version="v23"><th scope="row">1987 · v23<small>База</small></th><td>57,29</td><td>0,00</td><td>62 из 66</td></tr>
+<tr data-summary-version="v24b"><th scope="row">1987 · v24b<small>Правила анимации</small></th><td>57,29</td><td>0,00</td><td>62 из 66</td></tr>
+<tr data-summary-version="v25"><th scope="row">1987 · v25<small>Губки и правила анимации</small></th><td>57,47</td><td>+0,18</td><td>62 из 66</td></tr>
+<tr data-summary-version="v27"><th scope="row">1987 · v27<small>Только губки</small></th><td>57,47</td><td>+0,18</td><td>62 из 66</td></tr>
+<tr data-summary-version="v26"><th scope="row">1987 · v26<small>Профиль и ось ковша</small></th><td>57,53</td><td>+0,24</td><td>62 из 66</td></tr>
+<tr data-summary-version="floor"><th scope="row">1987 · Дно<small>Опытное дно</small></th><td>57,53</td><td>+0,24</td><td>62 из 66</td></tr>
+</tbody></table></div>
+<h3>Два локальных изменения</h3><ul>
+<li><strong>1986, v10:</strong> крышка правого заднего колеса <strong>70 → 76</strong> (контур 36/40, пропорции 24/30, детали 16/30). Добавлены видимые выступы; их высота и размеры не подтверждены. <a href="./prototypes.html?model=1986&amp;version=cover-only&amp;focus=cover">Открыть крышку в 3D</a>.</li>
+<li><strong>1987, v27:</strong> внутренние кромки и выемки губок <strong>51 → 62</strong> (29/40, 20/30, 13/30). Форма уточнена визуально, без обмера. <a href="./prototypes.html?model=1987&amp;version=jaw-only&amp;focus=jaw&amp;pose=0,0,16,90,12,3,0">Открыть губки в 3D</a>.</li>
+</ul>
+<p><a href="#versions86">1986: баллы по всем позициям</a> · <a href="#versions87">1987: баллы по всем позициям</a> · <a href="./data/variant-rating.csv" download>Скачать ведомость с источниками</a></p>
+</section>
 <section id="changes"><h2>Что брать в следующую сборку</h2>
 <div class="va-picks">
 <article><h3>1986 · v10: v7 и правка крышки</h3><p>Показ по-прежнему на v7. В v10 перенесены только шесть выступов правой крышки (70 → 76). Подвес v8 не перенесён, поэтому траверса имеет тот же балл 50, что в v7.</p><p><a href="./prototypes.html?model=1986&amp;version=cover-only&amp;focus=cover">Крышка v10 в 3D</a> · <a href="./prototypes.html?model=1986&amp;version=baseline&amp;focus=cover">Та же крышка на v7</a></p></article>
@@ -33,6 +55,7 @@
 <h3>1986: подвес</h3>
 <p>При фиксированных камерах и одинаковой разметке по двум кадрам среднеквадратичное расхождение точки траверсы составляет <strong>12,46 → 11,70% ширины кадра</strong> для v7 → v8/v9. У v10 подвес v7, поэтому его ошибки прежние. При альтернативной разметке: <strong>8,92 → 8,11%</strong>. Числа относятся к нормированной ширине анализируемых кропов; они не устанавливают длину подвеса. Рис. 9 всё ещё даёт остаток 137,19 px при первоначальной разметке.</p>
 <h3>1987: ковш и навесное оборудование</h3>
+<p>v27 повторила результаты v23 в четырёх демонстрационных циклах (420 положений на каждом уровне детализации). Это отдельная проверка, она не повышает балл исторического сходства. <a href="./release.html#cyclesTitle">Открыть одни и те же циклы на v23 и v27</a>.</p>
 <div class="va-scroll"><table class="va-motion"><caption>Одинаковая траектория: 41 положение; ниже опоры: сетка 2 295 положений</caption>
 <thead><tr><th scope="col">Версия</th><th scope="col">Схват: первый шаг / число пар</th><th scope="col">Молоток: первый шаг / число пар</th><th scope="col">Кромка / сборка ниже опоры</th></tr></thead><tbody>
 <tr><th scope="row">v23</th><td>11 / 398</td><td>13 / 53</td><td>253 / 351</td></tr>

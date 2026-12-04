@@ -66,6 +66,16 @@
       <li><a href="./?model=1987&amp;tool=breaker-arm&amp;cycle=breaker-arm#labControls">Молоток на стреле</a></li>
       <li><a href="./?model=1987&amp;tool=breaker-loader&amp;cycle=breaker-loader#labControls">Молоток на погрузчике</a></li>
     </ul>
+    <details class="release-test" id="cyclesV27">
+      <summary>Те же четыре цикла на v27</summary>
+      <ul class="release-links">
+        <li><a href="./?model=1987&amp;version=jaw-only&amp;cycle=gripper#labControls">v27 · захват и перенос</a></li>
+        <li><a href="./?model=1987&amp;version=jaw-only&amp;cycle=loader#labControls">v27 · подъём и наклон ковша</a></li>
+        <li><a href="./?model=1987&amp;version=jaw-only&amp;tool=breaker-arm&amp;cycle=breaker-arm#labControls">v27 · молоток на стреле</a></li>
+        <li><a href="./?model=1987&amp;version=jaw-only&amp;tool=breaker-loader&amp;cycle=breaker-loader#labControls">v27 · молоток на погрузчике</a></li>
+      </ul>
+      <p>v27 и v23: одинаковый результат для 420 положений на каждом уровне детализации. В проверенных группах пересечений не выявлено. Известное пересечение у привода вне этих четырёх маршрутов остаётся.</p>
+    </details>
     <p>В 420 расчётных положениях этих четырёх циклов для каждой версии и настройки детализации не выявлено пересечений в проверенных группах. Для инструмента на стреле дополнительно проверены четыре условные цилиндрические части приводов погрузчика. Это проверка отдельных положений, а не всего хода, усилия или реального зазора.</p>
     <p><a href="./research/exhibit-cycles-results.json">Сводка проверки (JSON)</a> · <a href="./research/exhibit-cycles.mjs">Код расчёта</a></p>
   </section>
@@ -73,7 +83,7 @@
   <section class="release-evidence" aria-labelledby="evidenceTitle">
     <p class="release-kicker">ПРОВЕРКА ГЕОМЕТРИИ / 1987</p>
     <h2 id="evidenceTitle">Почему базовой остаётся v23</h2>
-    <p><a href="./parts-audit.html">Ведомость сходства деталей обеих машин</a> · <a href="./variants-audit.html">Сравнение всех версий</a></p>
+    <p><a href="./parts-audit.html">Ведомость сходства деталей обеих машин</a> · <a href="./variants-audit.html#confidence">Баллы всех версий из 100</a></p>
     <p>Во всех четырёх версиях в штатных позах проверенные пары деталей не пересеклись. В крайних позах v24b и v25 не устранили найденные ранее пересечения. У v26 новый профиль ковша уменьшил их в передней нижней позе, но увеличил при высоком положении стрелы.</p>
     <p><strong>Что это значит:</strong> v26 остаётся экспериментом. Проверка сравнивает цифровые модели в отдельных положениях; она не устанавливает реальные упоры, габариты или допустимый диапазон движения робота.</p>
     <details class="release-test">

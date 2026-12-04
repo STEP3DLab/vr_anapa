@@ -34,3 +34,8 @@
 #variantsMain .va-info ul{margin:7px 0;padding-left:22px}
 #variantsMain .va-info li{margin:5px 0}
 @media(max-width:700px){#variantsMain .va-picks{grid-template-columns:1fr}#variantsMain .va-matrix th,#variantsMain .va-matrix td{padding:6px 2px}#variantsMain .va-matrix th:first-child{width:39%;padding-left:5px}#variantsMain .va-info td{padding-inline:6px}}
+
+#variantsMain .va-confidence th:first-child{text-align:start;white-space:normal}
+#variantsMain .va-confidence thead th:not(:first-child){text-align:center}
+#variantsMain .va-confidence small{display:block;font-size:.87em;font-weight:400;color:#405471}
+#variantsMain #confidence li{margin:.6rem 0;line-height:1.5}
