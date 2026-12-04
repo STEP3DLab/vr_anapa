@@ -1,0 +1,23 @@
+#releaseMain{width:min(1100px,calc(100% - 2*clamp(18px,4vw,56px)));margin:0 auto;padding:clamp(28px,6vw,72px) 0}
+#releaseMain section{margin:clamp(26px,5vw,54px) 0 0}
+#releaseMain h2{margin:0 0 14px;font-size:clamp(23px,3vw,34px)}
+#releaseMain p{margin:0 0 14px;max-width:74ch}
+#releaseMain .release-hero,#releaseMain .release-evidence{padding:clamp(20px,4vw,48px);border-radius:18px;border:1px solid var(--line)}
+#releaseMain .release-hero{background:linear-gradient(135deg,#fff 35%,#e2ecff)}
+#releaseMain .release-kicker{color:#334d82;font-size:12px;letter-spacing:.08em;font-weight:700}
+#releaseMain .release-primary{display:inline-flex;gap:10px;align-items:center;min-height:46px;padding:8px 16px;border-radius:9px;background:#102fa1;color:#fff;box-sizing:border-box;text-decoration:none;font-weight:700;margin-top:8px}
+#releaseMain .release-primary:hover{text-decoration:underline}
+#releaseMain .release-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;gap:18px;padding:0;margin:0 0 12px}
+#releaseMain .release-grid li{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+#releaseMain .release-grid img{display:block;width:100%;height:clamp(180px,25vw,280px);object-fit:contain;background:#e5e9f0}
+#releaseMain .release-grid li div{padding:clamp(14px,3vw,24px)}
+#releaseMain .release-grid h3{font-size:clamp(17px,2.5vw,24px);margin:2px 0 8px}
+#releaseMain .release-grid a{display:table;padding:8px 0}
+#releaseMain .release-caption{color:var(--muted);font-size:14px}
+#releaseMain .release-evidence{background:#fff}
+#releaseMain .release-links{margin:12px 0 0;padding-left:22px}
+#releaseMain .release-links li{padding:6px 0}
+@media(max-width:660px){#releaseMain .release-grid{grid-template-columns:minmax(0,1fr)}}
+#releaseMain .release-test{margin:18px 0;padding:12px 16px;background:#edf3fb;border-radius:8px}
+#releaseMain .release-test summary{cursor:pointer;font-weight:700;padding:6px 0}
+#releaseMain .release-test[open] summary{margin-bottom:8px}

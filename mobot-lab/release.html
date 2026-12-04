@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#082567">
+<title>Мобот · выпуск 4 декабря 2026</title>
+<meta name="description" content="Два робота в 3D, маршрут показа и результаты сравнения опытных версий «Мобота».">
+<link rel="icon" href="./mark.svg?v=20261130-rgsu" type="image/svg+xml">
+<link rel="stylesheet" href="./rgsu-brand.css">
+<link rel="stylesheet" href="./rgsu-pages.css">
+<link rel="stylesheet" href="./release.css">
+</head>
+<body class="rgsu-themed rgsu-pages">
+<a class="page-skip" href="#releaseMain">К содержанию</a>
+<header class="rgsu-header">
+  <div class="rgsu-masthead credits" role="group" aria-label="Создатели машин и авторы реконструкции">
+    <a class="rgsu-university credit credit-rgsu" href="https://rgsu.net/" aria-label="Российский государственный социальный университет">
+      <img src="./media/rgsu.png" width="282" height="420" alt="РГСУ">
+      <span><strong>Российский государственный<br>социальный университет</strong><small>Технопарк РГСУ · цифровая реконструкция</small></span>
+    </a>
+    <a class="rgsu-origin credit credit-sktb" href="https://sktbpr.ru/node/1">
+      <img src="./media/sktbpr.png" width="137" height="60" alt="">
+      <span><small>Историческая разработка</small><strong>СКТБ ПР при МВТУ</strong></span>
+    </a>
+  </div>
+  <div class="rgsu-navigation"><div class="rgsu-navigation-inner bar">
+    <a class="rgsu-project brand" href="./" aria-label="Лаборатория Мобот"><img src="./mark.svg?v=20261130-rgsu" width="36" height="36" alt=""><span>МОБОТ<small>Инженерный архив</small></span></a>
+    <nav aria-label="Разделы лаборатории"><a href="./">Лаборатория</a><a href="./operations.html">Работа на кровле</a><a href="./#archive" class="navarch">Фотоархив</a><a href="./parameter-study.html">Сверка</a><a href="./#research" class="navresearch">Материалы</a></nav>
+  </div></div>
+</header>
+<main id="releaseMain" tabindex="-1">
+  <header class="release-hero">
+    <p class="release-kicker">ТЕХНОПАРК РГСУ / ВЫПУСК 04.12.2026</p>
+    <h1>Два «Мобота» в 3D</h1>
+    <p>Откройте обе машины рядом, покажите рабочий сценарий и сверьте детали с архивом. Для показа используются базовые модели. Опытные сборки открываются отдельно.</p>
+    <a class="release-primary" href="./?compare=1">Сравнить машины в 3D</a>
+  </header>
+
+  <section aria-labelledby="routeTitle">
+    <h2 id="routeTitle">Маршрут показа</h2>
+    <ol class="release-grid">
+      <li>
+        <img src="./media/1986-fig6.webp" width="1277" height="1000" alt="Архивный снимок машины «Мобот» 1986 года" decoding="async">
+        <div><p class="release-kicker">01 / 1986 · Ч-ХВ</p><h3>Первая машина</h3>
+        <p>Откройте базовую v7, затем покажите рабочие действия в сцене на кровле.</p>
+        <a href="./?model=1986">Открыть v7 в 3D</a><a href="./operations.html">Сценарии на кровле</a></div>
+      </li>
+      <li>
+        <img src="./media/1987-before-dispatch.webp" width="1280" height="968" alt="Архивный снимок машины «Мобот» 1987 года перед отправкой" decoding="async">
+        <div><p class="release-kicker">02 / 1987 · Ч-ХВ-2</p><h3>Модернизированная машина</h3>
+        <p>Откройте базовую v23 со схватом и ковшом. Для проверки вида включите наложение архивного кадра.</p>
+        <a href="./?model=1987">Открыть v23 в 3D</a><a href="./?model=1987&amp;mode=photo&amp;photo=1987-before-dispatch&amp;overlay=1">Наложить архивный снимок</a></div>
+      </li>
+    </ol>
+    <p class="release-caption">Источники снимков и подписи к ним: <a href="./#archive">фотоархив лаборатории</a>.</p>
+  </section>
+
+  <section class="release-evidence" aria-labelledby="evidenceTitle">
+    <p class="release-kicker">ПРОВЕРКА ГЕОМЕТРИИ / 1987</p>
+    <h2 id="evidenceTitle">Почему базовой остаётся v23</h2>
+    <p>Во всех четырёх версиях в штатных позах проверенные пары деталей не пересеклись. В крайних позах v24b и v25 не устранили найденные ранее пересечения. У v26 новый профиль ковша уменьшил их в передней нижней позе, но увеличил при высоком положении стрелы.</p>
+    <p><strong>Что это значит:</strong> v26 остаётся экспериментом. Проверка сравнивает цифровые модели в отдельных положениях; она не устанавливает реальные упоры, габариты или допустимый диапазон движения робота.</p>
+    <details class="release-test">
+      <summary>Что показала проверка промежуточных положений</summary>
+      <p>В одном и том же расчётном движении проверили 21 положение, включая крайние на каждый инструмент. С молотком на стреле первое отмеченное пересечение у v26 было на шаге 5 из 20, у v23, v24b и v25 — на шаге 7. Со схватом получилось наоборот: шаг 7 у v26 против шага 6 у остальных. Шаги отсчитываются от нуля и не задают реальных пределов движения.</p>
+      <p><a href="./research/raised-sequence-summary.json">Сводка по шагам (JSON)</a> · <a href="./research/raised-sequence.mjs">Код расчёта</a></p>
+    </details>
+    <ul class="release-links">
+      <li><a href="./prototypes.html?model=1987&amp;version=bucket">Посмотреть ковш v26-lab</a></li>
+      <li><a href="./prototypes.html?model=1987&amp;version=jaw&amp;focus=jaw">Посмотреть схват v25-lab</a></li>
+      <li><a href="./prototypes.html?model=1986&amp;version=cover&amp;focus=cover">Посмотреть крышку колеса v9-lab</a></li>
+      <li><a href="https://github.com/STEP3DLab/vr_anapa/blob/5316b9e7a16de027341566192ead2c6c7f6688aa/research/mobot/1987/2026-12-04-variant-contact-audit.md">Протокол сравнения на GitHub</a></li>
+    </ul>
+  </section>
+
+  <section class="release-preflight" aria-labelledby="preflightTitle">
+    <h2 id="preflightTitle">Если на показе не будет интернета</h2>
+    <p>На <a href="./#offline">главной странице</a> нажмите «Сохранить без сети» (или «Обновить копию») и дождитесь подтверждения. Затем проверьте сравнение с отключённой сетью. Внешние архивы и ZIP-файлы скачиваются отдельно.</p>
+    <noscript><p>Для интерактивных 3D-моделей и офлайн-сохранения нужен JavaScript. Эта страница и архивные кадры доступны без него.</p></noscript>
+  </section>
+</main>
+<footer class="rgsu-page-footer"><div><strong>Технопарк РГСУ</strong><span>Лаборатория «Мобот» · цифровая реконструкция</span></div><a href="./">К обеим моделям</a><a href="https://sktbpr.ru/node/23">История разработки · СКТБ ПР</a></footer>
+</body>
+</html>

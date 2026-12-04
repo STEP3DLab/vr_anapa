@@ -1,0 +1,228 @@
+{
+  "title": "Сверка промежуточных положений 1987",
+  "date": "2026-12-04",
+  "scope": "21 дискретный шаг для каждого из трёх инструментов и каждой версии. Это один линейный переход по параметрам цифровой модели, а не замер или непрерывное испытание. Пустой список означает отсутствие свидетельств только для проверенных групп.",
+  "pairs": [
+    "head/working",
+    "head/hood",
+    "working/hood"
+  ],
+  "samples": 21,
+  "qualities": [
+    "desktop",
+    "mobile"
+  ],
+  "syntheticTests": [
+    [
+      "disjoint",
+      true
+    ],
+    [
+      "intersect",
+      true
+    ],
+    [
+      "touch",
+      true
+    ],
+    [
+      "contained remains unresolved",
+      true
+    ]
+  ],
+  "results": [
+    {
+      "version": "v23",
+      "tools": {
+        "gripper": {
+          "surface-witness": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "unresolved": []
+        },
+        "breaker-arm": {
+          "surface-witness": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "unresolved": []
+        },
+        "breaker-loader": {
+          "surface-witness": [],
+          "unresolved": []
+        }
+      }
+    },
+    {
+      "version": "v24b",
+      "tools": {
+        "gripper": {
+          "surface-witness": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "unresolved": []
+        },
+        "breaker-arm": {
+          "surface-witness": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "unresolved": []
+        },
+        "breaker-loader": {
+          "surface-witness": [],
+          "unresolved": []
+        }
+      }
+    },
+    {
+      "version": "v25",
+      "tools": {
+        "gripper": {
+          "surface-witness": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "unresolved": []
+        },
+        "breaker-arm": {
+          "surface-witness": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "unresolved": []
+        },
+        "breaker-loader": {
+          "surface-witness": [],
+          "unresolved": []
+        }
+      }
+    },
+    {
+      "version": "v26",
+      "tools": {
+        "gripper": {
+          "surface-witness": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "unresolved": []
+        },
+        "breaker-arm": {
+          "surface-witness": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "unresolved": []
+        },
+        "breaker-loader": {
+          "surface-witness": [],
+          "unresolved": []
+        }
+      }
+    }
+  ]
+}
