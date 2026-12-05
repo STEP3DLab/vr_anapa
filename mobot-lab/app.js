@@ -172,7 +172,7 @@ function seekCycle(progress) {
   pose=updateCycle(progress).pose;apply();fitCycle();storeView();stopDemo();
 }
 function makeCycles(preferred=null) {
-  const items=cyclesFor(year,tool),selector=$('cycleSelect');
+  const items=cyclesFor(year,tool,version),selector=$('cycleSelect');
   selector.replaceChildren(...items.map(item=>new Option(item.title,item.id)));
   cycle=items.find(item=>item.id===preferred)||items[0];
   selector.value=cycle.id;
@@ -481,7 +481,7 @@ partId=initial.part;photoIndex=initial.photo;marks=initial.marks;
 if(!registrations[photoKey(photo())]&&initial.mode==='photo')photoIndex=0;
 setMode(initial.mode);
 const requestedCycle=!initial.dual&&!initial.contact&&viewer&&initial.cycle&&
-  cyclesFor(year,year===1987?initial.tool:'gripper').some(item=>item.id===initial.cycle);
+  cyclesFor(year,year===1987?initial.tool:'gripper',version).some(item=>item.id===initial.cycle);
 if(initial.pose||requestedCycle)setTool(initial.tool);
 if(requestedCycle){
   makeCycles(initial.cycle);

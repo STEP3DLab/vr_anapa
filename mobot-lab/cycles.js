@@ -57,9 +57,22 @@ function breaker(tool) {
   ]);
 }
 
+const raisedStart={...demonstrations.gripper.start};
+const sideApproach={yaw:-90,arm:-14,wrist:94,claw:24};
+const sideReach={...sideApproach,arm:25};
+const raisedRoute=make(1987,'raised-route','Схват и ковш: раздельное движение',raisedStart,[
+  ['Отвести схват','При опущенном ковше стрела поворачивается в сторону.',sideApproach],
+  ['Вывести схват','Стрела выходит в рабочее положение. Ковш ещё неподвижен.',sideReach],
+  ['Поднять ковш','Подъём и наклон ковша начинаются после установки схвата.',{...sideReach,bucket:36,tip:25}],
+  ['Опустить ковш','Сначала верните ковш, оставляя схват на месте.',sideReach],
+  ['Отвести схват','Схват отходит после опускания ковша.',sideApproach],
+  ['Вернуться','Обе системы возвращаются в исходное положение.',{}]
+]);
+raisedRoute.note='Отдельный маршрут цифровой модели, не историческая траектория. Проверены выбранные пары в отдельных положениях; пересечение в исходной стресс-позе сохраняется.';
 const cycles1987={gripper:[gripper,loader(1987,'gripper')],'breaker-arm':[breaker('breaker-arm')],'breaker-loader':[breaker('breaker-loader')]};
 const cycles1986=[grapple,loader(1986,'gripper')];
-export function cyclesFor(year,tool='gripper') {
+export function cyclesFor(year,tool='gripper',version=null) {
+  if(year===1987&&tool==='gripper'&&['baseline','jaw-only'].includes(version))return [...cycles1987.gripper,raisedRoute];
   return year===1986?cycles1986:cycles1987[tool]||cycles1987.gripper;
 }
 

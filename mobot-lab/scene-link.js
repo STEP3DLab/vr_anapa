@@ -1,7 +1,7 @@
 const validVersion=(year,id)=>id==='trial'||(year===1986&&['cover','cover-only','rim-tone','cover-ring','camera-cheek','hood-silhouette','jaw-marks'].includes(id))||(year===1987&&['jaw','bucket','jaw-only'].includes(id));
 const views = ['iso','side','front','top'];
 export const tools = ['gripper','breaker-arm','breaker-loader'];
-const cycleIds = ['grapple','gripper','loader','breaker-arm','breaker-loader'];
+const cycleIds = ['grapple','gripper','loader','breaker-arm','breaker-loader','raised-route'];
 
 export function normalizePhotoOverlay(value={}) {
   return {opacity:Number.isFinite(value?.opacity)?Math.max(0,Math.min(100,Math.round(value.opacity))):55,
