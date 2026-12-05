@@ -5,21 +5,21 @@ import {escapeHTML as h} from './archive.js';
 import {orientComparisonCamera} from './scene-link.js';
 import {setupLinkSharing,putQR} from './presentation.js';
 
-// Both panes use the very same accepted factories as the main laboratory.
-// Their geometry and control state remain independent.
-export function openDual({openModal, onModalCleanup, select, getLink, closed}) {
+// Both panes reuse the main laboratory's selected factories and keep independent poses.
+export function openDual({openModal, onModalCleanup, select, getLink, closed, definitions=machines, study=false}) {
   const years=[1986,1987], viewers=new Map(), models=new Map();
   let syncing=false, disposed=false, animation=0;
-  openModal('ДВЕ МАШИНЫ', '<h2>Два робота рядом</h2><p>Поверните любую модель. При связанных ракурсах вторая повторит направление осмотра.</p>'+
+  const title=study?'Две опытные версии рядом':'Два робота рядом';
+  openModal(study?'ОПЫТНЫЕ ВЕРСИИ':'ДВЕ МАШИНЫ', '<h2>'+title+'</h2>'+(study?'<p>Опытные v14 и v27. Отличия от базовых моделей сверены по архиву, но размеры и устройство скрытых деталей не подтверждены.</p>':'')+'<p>Поверните любую модель. При связанных ракурсах вторая повторит направление осмотра.</p>'+
     '<div class="dual-toolbar"><label><input id="dualSync" type="checkbox" checked> Связать ракурсы</label><div role="group" aria-label="Общий ракурс">'+
     [['iso','Общий'],['side','Сбоку'],['front','Спереди'],['top','Сверху']].map(([key,label])=>'<button class="text-btn" data-dual-view="'+key+'">'+label+'</button>').join('')+'</div></div>'+
     '<p id="dualKeyboard" class="evidence-note">С клавиатуры: Tab выбирает модель, стрелки поворачивают её, + и − меняют масштаб, Home возвращает общий вид.</p>'+
-    '<div class="dual-grid">'+years.map(year=>'<article class="dual-card"><div class="dual-heading"><div><span class="mini">'+year+' · '+machines[year].code+'</span><h3>'+h(machines[year].title)+'</h3></div></div>'+
+    '<div class="dual-grid">'+years.map(year=>'<article class="dual-card"><div class="dual-heading"><div><span class="mini">'+year+' · '+h(definitions[year].code)+'</span><h3>'+h(definitions[year].title)+'</h3></div></div>'+
       '<div id="dual-'+year+'" class="dual-surface" aria-label="Модель '+year+' года"></div><button class="secondary" data-dual-open="'+year+'">Управлять этой машиной</button></article>').join('')+'</div>'+
     '<div class="dual-actions"><button class="secondary" id="dualMotion" aria-pressed="false">Движение обоих роботов</button><p id="dualStatus" role="status"></p></div>'+
     '<p class="evidence-note">Каждая машина вписана в своё окно. Размеры на экране не задают общий физический масштаб. Для подробного осмотра выберите машину и откройте её узлы.</p>'+
     '<details class="dual-sharing" id="dualShare"><summary>Ссылка на два робота</summary><div class="transfer"><canvas id="dualQR" aria-label="QR-код для открытия двух роботов"></canvas><div><strong>Обе машины на одном экране</strong><p>Ссылка откроет обе модели в общем ракурсе. QR-код можно считать с другого устройства.</p></div></div>'+
-    '<label class="select-title" for="dualURL">Адрес двух моделей</label><input id="dualURL" class="url-field" type="url" readonly><button id="dualCopy" class="modal-action">Скопировать ссылку</button><p id="dualCopyStatus" role="status"></p></details>', 'Два робота рядом');
+    '<label class="select-title" for="dualURL">Адрес двух моделей</label><input id="dualURL" class="url-field" type="url" readonly><button id="dualCopy" class="modal-action">Скопировать ссылку</button><p id="dualCopyStatus" role="status"></p></details>', title);
   const dialog=document.getElementById('dialog');dialog.classList.add('dual-dialog');
   const status=document.getElementById('dualStatus'), motion=document.getElementById('dualMotion');
   const sharing=document.getElementById('dualShare'),shareLink=getLink?.();let sharingReady=false;
@@ -49,7 +49,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed}) {
     syncing=false;
   }
   for(const year of years) {
-    const surface=document.getElementById('dual-'+year), def=machines[year];
+    const surface=document.getElementById('dual-'+year), def=definitions[year];
     const accessibleName=def.title+', '+year+' год';
     let view;
     try {
@@ -67,7 +67,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed}) {
     } catch(error) {
       view?.dispose({models:true});viewers.delete(year);models.delete(year);
       surface.innerHTML='<img src="./media/'+year+'-overview.webp" alt="Обзорный вид '+h(def.title)+'">';
-      status.textContent='Для одной из моделей показан резервный кадр.';
+      status.textContent=study?'3D одной из опытных версий недоступно. На резервном кадре показана более ранняя модель.':'Для одной из моделей показан резервный кадр.';
     } finally {syncing=false;}
   }
   for(const button of dialog.querySelectorAll('[data-dual-view]'))button.onclick=()=>{
@@ -89,7 +89,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed}) {
       const t=Math.min(1,(now-start)/7400),mix=(1-Math.cos(2*Math.PI*t))/2;
       if(now-last>50||t===1){
         for(const year of years){
-          const def=machines[year],path=year===1987?demonstrations.gripper:{start:def.initial,end:def.demo};
+          const def=definitions[year],path=year===1987?demonstrations.gripper:{start:def.initial,end:def.demo};
           const pose=Object.fromEntries(Object.entries(path.end).map(([key,value])=>[key,path.start[key]+(value-path.start[key])*mix]));
           def.pose(models.get(year),pose);viewers.get(year).draw();
         }

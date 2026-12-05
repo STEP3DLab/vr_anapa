@@ -32,7 +32,7 @@ let year=Number(params.get('model'))===1987?1987:1986;
 let model,def,pose,tool='gripper',joint=0,viewer=null,mode='drive',version='baseline';
 let partId,photoIndex=0,marks=false,demoId=0,ready=false,auditTimer=0;
 let isolation=null,isolated=false,explosion=null;
-let dual=false,contactOpen=false,photoOverlay=null;
+let dual=false,dualStudy=false,contactOpen=false,photoOverlay=null;
 let cycle,cycleTime=0,cycleManual=true,cyclePhase=-1;
 const cycleEnvelopes=new Map();
 const archive=createArchive({openModal,closeModal,compare:compareFromGallery,overlay:openPhotoOverlay});
@@ -42,7 +42,7 @@ const unit=k=>k==='track'?'%':'°';
 const canUse=k=>year!==1987||k!=='claw'||tool==='gripper';
 
 function link(base=canonical,showDual=dual) {
-  return sceneURL(base,{year,def,version,mode,photo:photo(),part:partId,pose,tool,camera:viewer?.capture(),marks,isolated,explosion:explosion?.amount||0,dual:showDual,contact:contactOpen,photoOverlay,cycle:cycle?.id});
+  return sceneURL(base,{year,def,version,mode,photo:photo(),part:partId,pose,tool,camera:viewer?.capture(),marks,isolated,explosion:explosion?.amount||0,dual:showDual,dualStudy,contact:contactOpen,photoOverlay,cycle:cycle?.id});
 }
 let urlTimer=0, initialising=true, lastSceneSearch=location.search;
 function storeView() {
@@ -554,19 +554,29 @@ function openPassport(requestedYear=year) {
     '<div class="source-links"><a href="'+h(data.reference)+'" target="_blank" rel="noopener">Публикация разработчиков</a> <a href="'+definition.original+'" target="_blank" rel="noopener">Инженерная версия '+definition.code+'</a></div>',definition.title);
 }
 $('passport').onclick=()=>openPassport();
-function compareModels() {
+const studyVersions={1986:'hood-silhouette',1987:'jaw-only'};
+function compareModels(study=false) {
   stopDemo();
-  openDual({openModal,onModalCleanup,getLink:()=>comparisonURL(canonical),
-    closed(){dual=false;storeView();},
+  const definitions=study?Object.fromEntries([1986,1987].map(next=>[next,modelDefinition(next,studyVersions[next])])):machines;
+  openDual({openModal,onModalCleanup,definitions,study,getLink:()=>comparisonURL(canonical,study),
+    closed(){dual=false;dualStudy=false;storeView();},
     select(next){
-      closeModal();setMode('drive');selectYear(next);$('workbench').scrollIntoView({block:'start'});
+      closeModal();setMode('drive');selectYear(next);if(study)selectVersion(studyVersions[next]);$('workbench').scrollIntoView({block:'start'});
       $('tab-drive').focus({preventScroll:true});
     }
   });
-  dual=true;storeView();
+  dual=true;dualStudy=study;storeView();
 }
-$('compareModels').onclick=compareModels;
+$('compareModels').onclick=()=>compareModels();
 $('compareModels').hidden=false;
+const compareStudy=$('compareStudy');
+if(compareStudy){
+  compareStudy.hidden=false;
+  compareStudy.onclick=event=>{
+    if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+    event.preventDefault();compareModels(true);
+  };
+}
 setupResearch({openModal,openPassport,selectModel:next=>{setMode('drive');selectYear(next);}});
 $('about').onclick=()=>openModal('О ПРОЕКТЕ','<h2>Две машины для работ на ЧАЭС</h2><p>В 1986 году в МВТУ им. Н. Э. Баумана создали «Мобот-Ч-ХВ» для расчистки кровли. В 1987 году работы продолжили модернизированные комплексы «Мобот-Ч-ХВ-2» со сменным оснащением.</p><p>Технопарк РГСУ объединил исследовательские модели 1986 и 1987 годов. В разделе «Сверка» архивный снимок задаёт позу и ракурс, а разметка связывает модель с видимыми деталями. Углы движения и масштаб сцены условны.</p><p><a href="https://sktbpr.ru/node/23" target="_blank" rel="noopener">История комплексов в архиве СКТБ ПР ↗</a></p>');
 const presentation=setupPresentation({getLink:()=>link(canonical,false),getState});
@@ -611,8 +621,8 @@ setupLabNavigation({reconcileSceneAddress(){
   history.replaceState(null,'',url);
 }});
 if(initial.dual){
-  $('compareModels').focus({preventScroll:true});
-  compareModels();
+  ((initial.dualStudy&&compareStudy)||$('compareModels')).focus({preventScroll:true});
+  compareModels(initial.dualStudy);
 } else if(initial.contact){
   inspectPose();$('inspectContact').focus({preventScroll:true});inspectContact();
 } else if(initial.photoOverlay){

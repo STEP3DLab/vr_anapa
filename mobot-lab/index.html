@@ -21,13 +21,13 @@
   </script>
   <style>
     .static-exhibit, .startup-note {display:none}
-    .mobot-start-failed :is(#workbench, .launch, .footer-actions, #compareModels, .model-entry) {display:none!important}
+    .mobot-start-failed :is(#workbench, .launch, .footer-actions, #compareModels, #compareStudy, .model-entry) {display:none!important}
     .mobot-start-failed .static-exhibit,
     .mobot-start-failed .startup-note {display:block}
     .release-shortcuts {margin:0 0 16px;padding:12px 14px;border:1px solid #ced9e8;border-left:3px solid #2166aa;border-radius:6px;background:#f5f9ff;color:#183453}
     .release-shortcuts p {margin:0;font-size:.875rem;line-height:1.55}
     .release-shortcuts ul {display:flex;flex-wrap:wrap;gap:4px 18px;margin:4px 0 0;padding:0;list-style:none}
-    .release-shortcuts a {display:inline-block;padding:4px 0;color:#164f8c;font-weight:650;text-decoration:underline;text-underline-offset:.16em}
+    .release-shortcuts a:not([hidden]) {display:inline-block;padding:4px 0;color:#164f8c;font-weight:650;text-decoration:underline;text-underline-offset:.16em}
     .static-exhibit {margin:12px 0 44px}
     .static-exhibit p {max-width:64ch;margin:0 0 16px}
     .static-exhibit a {text-decoration:underline;text-underline-offset:.16em}
@@ -71,6 +71,7 @@
     <ul>
       <li><a href="./prototypes.html?model=1986&amp;version=hood-silhouette&amp;focus=hood">1986 · v14: силуэт кожуха</a></li>
       <li><a href="./prototypes.html?model=1987&amp;version=jaw-only&amp;focus=jaw">1987 · v27: кромки схвата</a></li>
+      <li><a href="./?compare=1&amp;pair=study" id="compareStudy" hidden>Обе опытные модели рядом</a></li>
       <li><a href="./variants-audit.html#confidence">Сравнение и оценки</a></li>
     </ul>
   </section>
