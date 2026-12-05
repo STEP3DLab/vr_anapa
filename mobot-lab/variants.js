@@ -5,6 +5,7 @@ import {makeMobot1986V10Lab} from './models/mobot-ch-hv-1986-v10-cover-only-lab-
 import {makeMobot1986V11Lab} from './models/mobot-ch-hv-1986-v11-rim-tone-lab-model.js';
 import {makeMobot1986V12Lab} from './models/mobot-ch-hv-1986-v12-cover-ring-lab-model.js';
 import {makeMobot1986V13Lab} from './models/mobot-ch-hv-1986-v13-camera-cheek-lab-model.js';
+import {makeMobot1986V15Lab} from './models/mobot-ch-hv-1986-v15-jaw-marks-lab-model.js';
 import {makeMobot1986V14Lab} from './models/mobot-ch-hv-1986-v14-hood-silhouette-lab-model.js';
 import {makeMobot as make1987} from './models/mobot-engineering-v25-jaw-edge-lab-model.js';
 
@@ -22,7 +23,8 @@ export const variants = {
     {id:'rim-tone',code:'v11-lab',label:'v11-lab · тон катков',description:'Сборка v10 с уточнённым контрастом закраины и диска нижних катков. Геометрия не менялась; исторический цвет не установлен.',create:makeMobot1986V11Lab},
     {id:'cover-ring',code:'v12-lab',label:'v12-lab · положение выступов крышки',description:'Сборка v11: смещены только шесть существующих выступов правой крышки. Подбор по одному фото, форма и размеры выступов неизвестны.',create:makeMobot1986V12Lab},
     {id:'camera-cheek',code:'v13-lab',label:'v13-lab · наружная щека камеры',description:'v12 и уточнённый видимый контур одной щеки опоры. По одному фото, без пересмотра оси, толщины и противоположной стороны.',create:makeMobot1986V13Lab},
-    {id:'hood-silhouette',code:'v14-lab',label:'v14-lab · силуэт кожуха',description:'v13 и укороченная передняя дуга заднего кожуха. Шасси, высота и поперечная ширина не менялись. Два фото, без физического обмера.',create:makeMobot1986V14Lab}
+    {id:'hood-silhouette',code:'v14-lab',label:'v14-lab · силуэт кожуха',description:'v13 и укороченная передняя дуга заднего кожуха. Шасси, высота и поперечная ширина не менялись. Два фото, без физического обмера.',create:makeMobot1986V14Lab},
+    {id:'jaw-marks',code:'v15-lab',label:'v15-lab · видимые щёки грейфера',description:'v14 с более светлой наружной поверхностью двух щёк и четырьмя тёмными отметками по архиву. Положение условное, это не отверстия и не подтверждённый крепёж. Оси, контуры и движение не изменены.',create:makeMobot1986V15Lab}
   ],
   1987: [
     {id:'baseline',code:'v23',label:'v23 · базовая',description:'Принятая исследовательская модель. Устройство приводов и профиль траков восстановлены приближённо.',create:machines[1987].create},
