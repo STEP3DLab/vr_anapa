@@ -1,0 +1,68 @@
+{
+  "scope": "Local grayscale comparison only. Private source images are not distributed. Not a calibration of color, geometry or scale.",
+  "method": "(median surrounding annulus - median center disk)/median annulus; photometric contrast checked independently of model silhouette; not fitted to the workshop contrast.",
+  "photos": {
+    "workshop": {
+      "marks": 4,
+      "contrast": [
+        0.433,
+        0.443,
+        0.406,
+        0.543
+      ],
+      "diskRadiusPx": 4,
+      "annulusPx": [
+        9,
+        15
+      ]
+    },
+    "snow": {
+      "marks": 2,
+      "contrast": [
+        0.714,
+        0.737
+      ],
+      "diskRadiusPx": 2,
+      "annulusPx": [
+        5,
+        8
+      ]
+    }
+  },
+  "renders": {
+    "v14": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "v15": [
+      0.715,
+      0.715,
+      0.715,
+      0.715
+    ],
+    "diskRadiusPx": 2,
+    "annulusPx": [
+      5,
+      8
+    ]
+  },
+  "changedRow": "Боковые щёки челюстей",
+  "v14": [
+    30,
+    21,
+    12
+  ],
+  "v15": [
+    30,
+    21,
+    14
+  ],
+  "scoredRows": 57,
+  "unscoredRows": 4,
+  "sum": {
+    "v14": 3443,
+    "v15": 3445
+  }
+}
