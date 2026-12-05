@@ -98,8 +98,10 @@ function collect(root){
   return meshes;
 }
 export function inspectSurfaces(m,hood,tool,broad){
+    const sideMount=tool==='breaker-loader' && m.loaderCarriesBucketAndGrab;
     const working=collect(tool==='breaker-loader'?m.breakerLoader:m.scoopShell);
-    const carried=tool==='breaker-loader'?[]:collect(tool==='gripper'?m.fingerHead:m.breakerArm);
+    if(sideMount)working.push(...collect(m.scoopShell));
+    const carried=tool==='breaker-loader' && !sideMount?[]:collect(tool==='breaker-arm'?m.breakerArm:m.fingerHead);
     let minY=Infinity,ground;
     for(const o of [...working,...carried])for(const [i,p] of o.points.entries()){
       if(p.y<minY){minY=p.y;ground={mesh:o.name,vertex:i,point:p.toArray(),depth:broad.datum-p.y};}

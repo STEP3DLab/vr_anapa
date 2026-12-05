@@ -1,5 +1,5 @@
 import * as T from './engine/three.module.min.js';
-import {machines,demonstrations} from './catalog.js';
+import {machines,demonstrations,workshopLoaderPose} from './catalog.js';
 import {readScene,sceneURL} from './scene-link.js';
 import {createViewer} from './viewer.js';
 import {getVariant} from './variants.js';
@@ -12,8 +12,9 @@ const models=new Map(),surface=$('prototypeScene'),status=$('viewStatus'),previe
 const activeControls=['versionControls','views','motion','hint','keyboardHelp','shareScene'];
 const initial=readScene(params,def,[],[]);
 let tool=year===1987?initial.tool:'gripper';
-const defaultPose=()=>year===1987?demonstrations[tool].start:def.initial;
-let pose={...(initial.pose??defaultPose())};
+const defaultPose=revision=>year===1986?def.initial:
+ revision==='workshop'&&tool==='breaker-loader'?workshopLoaderPose:demonstrations[tool].start;
+let pose={...(initial.pose??defaultPose(initial.version))};
 let active,viewer,variant=params.get('version')==='baseline'?'baseline':initial.version==='baseline'?'trial':initial.version,copyAttempt=0,contextPreview;
 const ranges=new Map();
 const jointStep=key=>year===1987&&variant==='bucket'&&['bucket','tip'].includes(key) ? .25 : 1;
@@ -22,24 +23,30 @@ const make=key=>{
  if(!models.has(key))models.set(key,getVariant(year,key).create(T));
  return models.get(key);
 };
-const jawNode=()=>year===1987&&tool==='gripper'?active.mechanisms.fingerHead:null;
-const bucketNode=()=>year===1987&&tool!=='breaker-loader'?active.mechanisms.scoopShell:null;
+const jawNode=()=>year===1987&&(tool==='gripper'||(tool==='breaker-loader'&&active?.mechanisms.loaderCarriesBucketAndGrab))?active.mechanisms.fingerHead:null;
+const bucketNode=()=>year===1987&&(tool!=='breaker-loader'||active?.mechanisms.loaderCarriesBucketAndGrab)?active.mechanisms.scoopShell:null;
+function syncToolViews(){
+ const jaw=$('jawView');
+ if(!jawNode()&&document.activeElement===jaw)$('tool').focus();
+ jaw.hidden=!jawNode();$('bucketView').hidden=!bucketNode();
+}
 const details=year===1986?{
  cover:()=>rearRightCover(active), grapple:()=>active.mechanisms.grab,
  rim:()=>active.sections['Борт 1'], camera:()=>active.sections['Верхний цилиндрический корпус камеры'],
- hood:()=>active.root.getObjectByName('Арочный кожух'), equipment:()=>active.sections['Оборудование на конце у ковша']
+ hood:()=>active.root.getObjectByName('Арочный кожух'), mast:()=>active.sections['Высокая решётчатая стойка'], equipment:()=>active.sections['Оборудование на конце у ковша']
 }:{
- jaw:jawNode, bucket:bucketNode, receiver:()=>active.parts.turret.getObjectByName('Стыковочная воронка с опорами')
+ jaw:jawNode, bucket:bucketNode, loader:()=>active.mechanisms.bucketLift, receiver:()=>active.parts.turret.getObjectByName('Стыковочная воронка с опорами')
 };
 let detailKind=Object.hasOwn(details,params.get('focus'))?params.get('focus'):(year===1986?'cover':'jaw');
 const detailNode=()=>details[detailKind]();
 const archiveVersion=year===1986?'front-equipment':'docking';
+const workshopVersion='workshop';
 const frame=(view,options={},detail=false)=>viewer.frame(view,{...options,node:detail?detailNode():null});
 const followJaw=()=>{const view=viewer.capture();if(view.detail&&detailNode())frame(view.view||null,{...view,center:undefined,span:undefined},true)};
 const apply=()=>{if(year===1987)active.mechanisms.setWorkTool(tool);def.pose(active,pose);viewer?.draw()};
 function paint(key){
  const view=viewer&&active?viewer.capture():null;
- variant=key;active=make(key);syncRanges();apply();viewer.select(active,def);
+ variant=key;active=make(key);syncRanges();apply();viewer.select(active,def);syncToolViews();
  if(view)frame(view.view||null,view,view.detail);
  const revision=getVariant(year,key),code=revision.code;
  surface.dataset.variant=code;
@@ -51,6 +58,7 @@ function paint(key){
  $('cameraCheek').setAttribute('aria-pressed',String(key==='camera-cheek'));
  $('coverRing').setAttribute('aria-pressed',String(key==='cover-ring'));
  $('rimTone').setAttribute('aria-pressed',String(key==='rim-tone'));
+ $('workshopVersion').setAttribute('aria-pressed',String(key===workshopVersion));
  $('archiveVersion').setAttribute('aria-pressed',String(key===archiveVersion));
  if(!contextPreview)status.textContent='Открыта '+code+'. Поза и ракурс сохраняются при смене версии.';
 }
@@ -103,13 +111,12 @@ try{
  $('toolLabel').hidden=year!==1987;
  $('tool').value=tool;
  const jawView=$('jawView');
- const syncJawView=()=>{const visible=year===1987&&tool==='gripper';if(!visible&&document.activeElement===jawView)$('tool').focus();jawView.hidden=!visible;const bucketVisible=year===1987&&tool!=='breaker-loader';$('bucketView').hidden=!bucketVisible;};
- syncJawView();jawView.onclick=()=>{detailKind='jaw';if(jawNode())frame('iso',{},true)};$('bucketView').onclick=()=>{detailKind='bucket';if(bucketNode())frame('side',{},true)};
+ jawView.onclick=()=>{detailKind='jaw';if(jawNode())frame('iso',{},true)};$('bucketView').onclick=()=>{detailKind='bucket';if(bucketNode())frame('side',{},true)};
  $('tool').onchange=e=>{
-  const old=viewer.capture();tool=e.target.value;reset(demonstrations[tool].start);
-  if(old.detail&&!detailNode())frame('iso');syncJawView();
+  const old=viewer.capture();tool=e.target.value;reset(defaultPose(variant));
+  if(old.detail&&!detailNode())frame('iso');syncToolViews();
  };
- $('reset').onclick=()=>{reset(defaultPose());followJaw()};
+ $('reset').onclick=()=>{reset(defaultPose(variant));followJaw()};
  if(year===1987)$('trial').textContent='Опытная · приводы';
  $('trial').onclick=()=>paint('trial');$('baseline').onclick=()=>paint('baseline');
  $('jaw').hidden=year!==1987;$('jaw').onclick=()=>paint('jaw');
@@ -117,8 +124,14 @@ try{
  $('cover').hidden=year!==1986;$('cover').onclick=()=>paint('cover');
  $('coverOnly').hidden=year!==1986;$('coverOnly').onclick=()=>paint('cover-only');
  $('jawMarks').hidden=year!==1986;$('jawMarks').onclick=()=>{paint('jaw-marks');detailKind='grapple';frame('side',{zoom:.84},true)};
+ $('workshopVersion').textContent=getVariant(year,workshopVersion).label;
+ $('workshopVersion').onclick=()=>{
+  if(year===1987){tool='breaker-loader';$('tool').value=tool;pose={...workshopLoaderPose};}
+  paint(workshopVersion);detailKind=year===1986?'mast':'loader';frame('side',{},true);
+ };
  $('archiveVersion').textContent=getVariant(year,archiveVersion).label;
  $('archiveVersion').onclick=()=>{
+  if(year===1987){tool='gripper';$('tool').value=tool;}
   paint(archiveVersion);
   detailKind=year===1986?'equipment':'receiver';
   frame(year===1986?'front':'iso',{},true);

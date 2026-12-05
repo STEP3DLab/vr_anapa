@@ -17,7 +17,7 @@ export function makeMobot1986V15Lab(T) {
       const o=new T.Mesh(markGeometry,markMaterial);
       o.name=jawMarkName;o.position.set(s*x,y,cheek.geometry.parameters.options.depth+.00012);
       o.userData={visualOnly:true,face:'one visible side',physicalScaleKnown:false};
-      cheek.add(o);
+      cheek.add(o);m.objects.push(o);
     }
   }
   m.root.name='Мобот-Ч-ХВ 1986 / v15-lab';

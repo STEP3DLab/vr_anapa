@@ -110,8 +110,8 @@ function addHoodDetails(T, model, add) {
   }
 }
 
-export function makeMobotV28Lab(T, quality = 'mobile') {
-  const model = makeMobotV27Lab(T, quality);
+export function makeMobotV28Lab(T, quality = 'mobile', targetTrackPitch = 0, jawEdgeDepth = .010) {
+  const model = makeMobotV27Lab(T, quality, targetTrackPitch, jawEdgeDepth);
   function add(parent, geometry, material, name, owner) {
     const mesh = new T.Mesh(geometry, model.materials[material]);
     mesh.name = name;

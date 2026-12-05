@@ -34,7 +34,7 @@ test('Sampled cycles avoid the checked contact pairs in all model revisions and 
     const def=modelDefinition(year,revision.id),model=def.create(T);
     for(const tool of year===1986?['gripper']:['gripper','breaker-arm','breaker-loader']) {
       if(year===1987)model.mechanisms.setWorkTool(tool);
-      for(const cycle of cyclesFor(year,tool))for(let i=0;i<=120;i++) {
+      for(const cycle of cyclesFor(year,tool,revision.id))for(let i=0;i<=120;i++) {
         const {pose}=sampleCycle(cycle,i/120);def.pose(model,pose);
         const {report,messages}=year===1986?assess1986Pose(model):assessPose(model,tool);
         assert.equal(report.status,'clear-in-checked-scope',JSON.stringify({year,revision:revision.code,tool,cycle:cycle.id,t:i/120,messages}));

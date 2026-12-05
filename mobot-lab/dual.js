@@ -1,5 +1,5 @@
 import * as T from './engine/three.module.min.js';
-import {machines, demonstrations, modelPoster} from './catalog.js';
+import {machines, demonstrations, workshopLoaderPose, modelPoster} from './catalog.js';
 import {createViewer} from './viewer.js';
 import {escapeHTML as h} from './archive.js';
 import {orientComparisonCamera} from './scene-link.js';
@@ -7,10 +7,10 @@ import {setupLinkSharing,putQR} from './presentation.js';
 
 // Both panes reuse the main laboratory's selected factories and keep independent poses.
 export function openDual({openModal, onModalCleanup, select, getLink, closed, definitions=machines, study=false}) {
-  const years=[1986,1987], viewers=new Map(), models=new Map();
+  const years=[1986,1987], viewers=new Map(), models=new Map(), poses=new Map();
   let syncing=false, disposed=false, animation=0;
   const title=study?'Две опытные версии рядом':'Два робота рядом';
-  openModal(study?'ОПЫТНЫЕ ВЕРСИИ':'ДВЕ МАШИНЫ', '<h2>'+title+'</h2>'+(study?'<p>У первой машины рассмотрите три прибора у переднего ковша. У второй видны стыковочная воронка над стойкой и поперечная дуга на корме.</p>':'')+'<p>Поверните любую модель. При связанных ракурсах вторая повторит направление осмотра.</p>'+
+  openModal(study?'ОПЫТНЫЕ ВЕРСИИ':'ДВЕ МАШИНЫ', '<h2>'+title+'</h2>'+(study?'<p>У Ч-ХВ видны высокая стойка и бортовой привод погрузчика. У Ч-ХВ-2 молоток закреплён вдоль щеки ковша, грейфер остаётся на стреле.</p>':'')+'<p>Поверните любую модель. При связанных ракурсах вторая повторит направление осмотра.</p>'+
     '<div class="dual-toolbar"><label><input id="dualSync" type="checkbox" checked> Связать ракурсы</label><div role="group" aria-label="Общий ракурс">'+
     [['iso','Общий'],['side','Сбоку'],['front','Спереди'],['top','Сверху']].map(([key,label])=>'<button class="text-btn" data-dual-view="'+key+'">'+label+'</button>').join('')+'</div></div>'+
     '<p id="dualKeyboard" class="evidence-note">С клавиатуры: Tab выбирает модель, стрелки поворачивают её, + и − меняют масштаб, Home возвращает общий вид.</p>'+
@@ -53,7 +53,10 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed, de
     const accessibleName=def.title+', '+year+' год';
     let view;
     try {
-      const model=def.create(T);def.pose(model,{...def.initial});models.set(year,model);
+      const model=def.create(T), combined=study&&year===1987;
+      if(combined)model.mechanisms.setWorkTool('breaker-loader');
+      const pose={...(combined?workshopLoaderPose:def.initial)};
+      def.pose(model,pose);poses.set(year,pose);models.set(year,model);
       view=createViewer(surface,{
         get:()=>({root:model.root,year,name:def.title,ground:def.ground}),
         contextLost(){status.textContent='Один из 3D-видов временно недоступен. Закройте и снова откройте сравнение.';},
@@ -78,7 +81,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed, de
   for(const button of dialog.querySelectorAll('[data-dual-open]')){
     const year=+button.dataset.dualOpen;
     button.setAttribute('aria-label','Управлять этой машиной: '+machines[year].title+', '+year+' год');
-    button.onclick=()=>select(year);
+    button.onclick=()=>select(year,poses.get(year));
   }
   motion.disabled=viewers.size!==2;
   motion.onclick=()=>{
@@ -90,9 +93,11 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed, de
       const t=Math.min(1,(now-start)/7400),mix=(1-Math.cos(2*Math.PI*t))/2;
       if(now-last>50||t===1){
         for(const year of years){
-          const def=definitions[year],path=year===1987?demonstrations.gripper:{start:def.initial,end:def.demo};
+          const def=definitions[year];
+          const path=year===1986?{start:def.initial,end:def.demo}:study?
+            {start:workshopLoaderPose,end:demonstrations.gripper.end}:demonstrations.gripper;
           const pose=Object.fromEntries(Object.entries(path.end).map(([key,value])=>[key,path.start[key]+(value-path.start[key])*mix]));
-          def.pose(models.get(year),pose);viewers.get(year).draw();
+          def.pose(models.get(year),pose);poses.set(year,pose);viewers.get(year).draw();
         }
         last=now;
       }

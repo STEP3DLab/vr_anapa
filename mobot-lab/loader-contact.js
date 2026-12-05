@@ -10,7 +10,7 @@ const planes=Array.from({length:16},(_,i)=>{
 });
 
 function activeTool(mechanisms,tool) {
-  return tool==='gripper'?mechanisms?.fingerHead:tool==='breaker-arm'?mechanisms?.breakerArm:null;
+  return (tool==='gripper'||(tool==='breaker-loader'&&mechanisms?.loaderCarriesBucketAndGrab))?mechanisms?.fingerHead:tool==='breaker-arm'?mechanisms?.breakerArm:null;
 }
 function supportedCylinder(mesh) {
   const g=mesh?.geometry?.parameters;
@@ -83,8 +83,8 @@ export function inspectLoaderContacts(mechanisms,tool) {
     completeVolumeTest:false,scope:'Carried tool surface inside four conditional loader cylinders; no reverse containment or other pairs.'};
   // The loader-mounted breaker belongs to the same assembly. Its intended
   // joints must not be mistaken for independent-tool collisions.
-  if(tool==='breaker-loader')return report;
-  if(!['gripper','breaker-arm'].includes(tool))throw Error('Unsupported carried tool');
+  if(tool==='breaker-loader' && !mechanisms?.loaderCarriesBucketAndGrab)return report;
+  if(!['gripper','breaker-arm','breaker-loader'].includes(tool))throw Error('Unsupported carried tool');
   const active=activeTool(mechanisms,tool);
   if(!active?.visible)throw Error('The selected carried tool is not visible');
   const targets=[];
