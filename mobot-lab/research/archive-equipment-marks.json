@@ -1,0 +1,724 @@
+{
+  "front": {
+    "1986-fig6": {
+      "file": "mobot-assets/archive/1986-fig6.png",
+      "sha256": "b6261760cc748a1f419ff56d491e921a86177937169b50249553135003bb0396",
+      "source": "https://elib.biblioatom.ru/data/ovchinnikov_roboty-v-chernobyle_2019/jpg/0074.jpg",
+      "role": "fit",
+      "bright": [
+        [
+          964,
+          736
+        ],
+        [
+          1019,
+          719
+        ]
+      ],
+      "dark": [
+        1078,
+        702
+      ],
+      "brightTolerancePx": [
+        4,
+        7
+      ],
+      "darkTolerancePx": 7,
+      "faces": [
+        {
+          "face": "screenLeft",
+          "box": [
+            949,
+            692,
+            980,
+            777
+          ],
+          "seed": [
+            965,
+            745
+          ],
+          "levels": [
+            85,
+            105,
+            125
+          ],
+          "measurements": [
+            {
+              "threshold": 85,
+              "top": [
+                970.0,
+                698
+              ],
+              "bottom": [
+                958.5,
+                773
+              ],
+              "height_px": 75
+            },
+            {
+              "threshold": 105,
+              "top": [
+                969.0,
+                699
+              ],
+              "bottom": [
+                958.5,
+                773
+              ],
+              "height_px": 74
+            },
+            {
+              "threshold": 125,
+              "top": [
+                969.0,
+                700
+              ],
+              "bottom": [
+                959.0,
+                772
+              ],
+              "height_px": 72
+            }
+          ],
+          "median_height_px": 74.0
+        }
+      ],
+      "positionRole": "both views used to constrain lateral order"
+    },
+    "1986-fig9": {
+      "file": "mobot-assets/archive/1986-fig9.png",
+      "sha256": "4e999c594c71045eaf007c0b78e4b98fea7c38fd62fea849a1a7ba4cdcf23458",
+      "source": "https://elib.biblioatom.ru/data/ovchinnikov_roboty-v-chernobyle_2019/jpg/0075.jpg",
+      "role": "held out",
+      "bright": [
+        [
+          277,
+          670
+        ],
+        [
+          365,
+          691
+        ]
+      ],
+      "dark": [
+        458,
+        716
+      ],
+      "brightTolerancePx": [
+        4,
+        4
+      ],
+      "darkTolerancePx": 8,
+      "faces": [
+        {
+          "face": "screenLeft",
+          "box": [
+            254,
+            632,
+            293,
+            703
+          ],
+          "seed": [
+            273,
+            671
+          ],
+          "levels": [
+            200,
+            210,
+            220
+          ],
+          "measurements": [
+            {
+              "threshold": 200,
+              "top": [
+                284.0,
+                638
+              ],
+              "bottom": [
+                270.5,
+                700
+              ],
+              "height_px": 62
+            },
+            {
+              "threshold": 210,
+              "top": [
+                284.0,
+                639
+              ],
+              "bottom": [
+                271.0,
+                700
+              ],
+              "height_px": 61
+            },
+            {
+              "threshold": 220,
+              "top": [
+                283.5,
+                639
+              ],
+              "bottom": [
+                272.0,
+                699
+              ],
+              "height_px": 60
+            }
+          ],
+          "median_height_px": 61.0
+        },
+        {
+          "face": "screenRight",
+          "box": [
+            339,
+            651,
+            385,
+            730
+          ],
+          "seed": [
+            366,
+            697
+          ],
+          "levels": [
+            190,
+            205,
+            225
+          ],
+          "measurements": [
+            {
+              "threshold": 190,
+              "top": [
+                368.0,
+                659
+              ],
+              "bottom": [
+                363.0,
+                723
+              ],
+              "height_px": 64
+            },
+            {
+              "threshold": 205,
+              "top": [
+                368.0,
+                659
+              ],
+              "bottom": [
+                363.0,
+                723
+              ],
+              "height_px": 64
+            },
+            {
+              "threshold": 225,
+              "top": [
+                368.0,
+                661
+              ],
+              "bottom": [
+                364.0,
+                722
+              ],
+              "height_px": 61
+            }
+          ],
+          "median_height_px": 64.0
+        }
+      ],
+      "positionRole": "both views used to constrain lateral order"
+    }
+  },
+  "docking": {
+    "S12": {
+      "display": [
+        1024,
+        722
+      ],
+      "rimLeft": [
+        592,
+        190,
+        4
+      ],
+      "rimRight": [
+        819,
+        185,
+        4
+      ],
+      "throat": [
+        699,
+        278,
+        4
+      ],
+      "footLeft": [
+        666,
+        326,
+        3
+      ],
+      "footRight": [
+        748,
+        333,
+        4
+      ],
+      "bladeLeft": [
+        622,
+        643,
+        3
+      ],
+      "bladeRight": [
+        915,
+        632,
+        3
+      ],
+      "role": "fit",
+      "nativeSize": [
+        2042,
+        1440
+      ],
+      "sha256": "5dfed70e0a881b88e5dc94c8759d46013a19782a86fa097a9eec33871af791b4",
+      "source": "http://sktbpr.ru/sites/default/files/foto_album/11.jpg",
+      "braceScans": [
+        {
+          "side": "left",
+          "origin": [
+            682.5,
+            302
+          ],
+          "normal": [
+            0.824,
+            0.567
+          ],
+          "polarity": "bright",
+          "thresholds": [
+            184,
+            192,
+            200
+          ],
+          "widthsPx": [
+            9.8,
+            9.5,
+            9.1
+          ]
+        },
+        {
+          "side": "right",
+          "origin": [
+            723.5,
+            305.5
+          ],
+          "normal": [
+            0.75,
+            -0.66
+          ],
+          "polarity": "bright",
+          "thresholds": [
+            166,
+            171,
+            176
+          ],
+          "widthsPx": [
+            8.9,
+            8.4,
+            8.0
+          ]
+        }
+      ]
+    },
+    "S26": {
+      "display": [
+        1024,
+        709
+      ],
+      "rimLeft": [
+        345,
+        288,
+        3
+      ],
+      "rimRight": [
+        518,
+        276,
+        4
+      ],
+      "throat": [
+        435,
+        349,
+        4
+      ],
+      "footLeft": [
+        400,
+        397,
+        4
+      ],
+      "footRight": [
+        476,
+        390,
+        4
+      ],
+      "bladeLeft": [
+        391,
+        458,
+        10
+      ],
+      "bladeRight": [
+        610,
+        448,
+        5
+      ],
+      "role": "second view",
+      "nativeSize": [
+        2032,
+        1407
+      ],
+      "sha256": "7ed17fe5ec9a959d4eadd8d9ddafbc698400cd58ad2e2091c1da45a2a09f345a",
+      "source": "http://sktbpr.ru/sites/default/files/foto_album/16-3.jpg",
+      "braceScans": [
+        {
+          "side": "left",
+          "origin": [
+            422,
+            363
+          ],
+          "normal": [
+            0.94,
+            0.33
+          ],
+          "polarity": "dark",
+          "thresholds": [
+            110,
+            121,
+            133
+          ],
+          "widthsPx": [
+            6.3,
+            6.7,
+            7.3
+          ]
+        },
+        {
+          "side": "right",
+          "origin": [
+            463,
+            372
+          ],
+          "normal": [
+            0.76,
+            -0.65
+          ],
+          "polarity": "dark",
+          "thresholds": [
+            106,
+            120,
+            133
+          ],
+          "widthsPx": [
+            5.5,
+            6.1,
+            6.7
+          ]
+        }
+      ]
+    },
+    "S27": {
+      "display": [
+        1024,
+        730
+      ],
+      "rimLeft": [
+        431,
+        208,
+        3
+      ],
+      "rimRight": [
+        673,
+        231,
+        5
+      ],
+      "throat": [
+        560,
+        311,
+        5
+      ],
+      "footLeft": [
+        515,
+        367,
+        4
+      ],
+      "footRight": [
+        602,
+        367,
+        6
+      ],
+      "role": "held out",
+      "nativeSize": [
+        2030,
+        1447
+      ],
+      "sha256": "95960cc3aed0e7f544b55d8c6e703de81d5fd72c92a310375c72477612913828",
+      "source": "http://sktbpr.ru/sites/default/files/foto_album/17.jpg"
+    },
+    "S28": {
+      "display": [
+        1024,
+        755
+      ],
+      "rimLeft": [
+        335,
+        149,
+        3
+      ],
+      "rimRight": [
+        647,
+        87,
+        3
+      ],
+      "throat": [
+        508,
+        239,
+        5
+      ],
+      "role": "held out",
+      "nativeSize": [
+        2778,
+        2047
+      ],
+      "sha256": "21b94c934d7adb268bbbccc5dab1a79e437eedd1c39d00052bd29ec477751ce2",
+      "source": "http://sktbpr.ru/sites/default/files/foto_album/17-1.jpg"
+    },
+    "S14": {
+      "display": [
+        1024,
+        717
+      ],
+      "rimLeft": [
+        315,
+        55,
+        3
+      ],
+      "rimRight": [
+        604,
+        78,
+        12
+      ],
+      "throat": [
+        469,
+        171,
+        5
+      ],
+      "role": "lower-confidence check",
+      "nativeSize": [
+        2038,
+        1427
+      ],
+      "sha256": "442e03ac7aeb22f5089f9cf510d13e60b25a0bc31c92a36c7399b65f9101b5a3",
+      "source": "http://sktbpr.ru/sites/default/files/foto_album/13.jpg"
+    },
+    "S19": {
+      "display": [
+        1024,
+        732
+      ],
+      "rimLeft": [
+        185,
+        104,
+        5
+      ],
+      "rimRight": [
+        565,
+        58,
+        5
+      ],
+      "throat": [
+        397,
+        178,
+        11
+      ],
+      "footLeft": [
+        326,
+        248,
+        8
+      ],
+      "footRight": [
+        428,
+        239,
+        8
+      ],
+      "role": "video projection, diagnostic only",
+      "nativeSize": [
+        2054,
+        1468
+      ],
+      "sha256": "81fc989e0f4a0b26a736ee1917aac87567cdca634a43af2573c78083c427e421",
+      "source": "http://sktbpr.ru/sites/default/files/foto_album/13-5.jpg"
+    },
+    "leaf41": {
+      "display": [
+        1130,
+        830
+      ],
+      "rimLeft": [
+        696,
+        79,
+        4
+      ],
+      "rimRight": [
+        1058,
+        100,
+        6
+      ],
+      "throat": [
+        868,
+        234,
+        6
+      ],
+      "footLeft": [
+        818,
+        317,
+        6
+      ],
+      "footRight": [
+        943,
+        322,
+        6
+      ],
+      "role": "external visual check",
+      "nativeSize": [
+        1130,
+        830
+      ],
+      "sha256": "1aa6b517096c0695bc48f8c7c27b253a04960edd5bac410918c64f4823abc02c",
+      "source": "Архивная подборка «Итог2», лист 41"
+    }
+  },
+  "hoodArc": {
+    "S08": {
+      "display": [
+        2774,
+        2001
+      ],
+      "panelLeft": [
+        825,
+        1448,
+        5
+      ],
+      "panelRight": [
+        1085,
+        1431,
+        6
+      ],
+      "arcLeft": [
+        873,
+        1441,
+        5
+      ],
+      "arcRight": [
+        1054,
+        1432,
+        6
+      ],
+      "innerCrown": [
+        965,
+        1398,
+        8
+      ],
+      "nativeSize": [
+        2774,
+        2001
+      ],
+      "sha256": "5e716b124741ef8eedab8d6835ddaa15677f044ec1bf6d267ca45a9ea2098572",
+      "source": "http://sktbpr.ru/sites/default/files/foto_album/6.jpg"
+    },
+    "leaf36": {
+      "display": [
+        1477,
+        2088
+      ],
+      "panelLeft": [
+        953,
+        1501,
+        5
+      ],
+      "panelRight": [
+        1458,
+        1404,
+        8
+      ],
+      "arcLeft": [
+        1020,
+        1467,
+        6
+      ],
+      "arcRight": [
+        1398,
+        1403,
+        6
+      ],
+      "innerCrown": [
+        1190,
+        1363,
+        6
+      ],
+      "slotsLeftMin": [
+        996,
+        1309,
+        8
+      ],
+      "slotsLeftMax": [
+        1177,
+        1332,
+        6
+      ],
+      "slotsRightMin": [
+        1238,
+        1274,
+        8
+      ],
+      "slotsRightMax": [
+        1386,
+        1303,
+        8
+      ],
+      "nativeSize": [
+        1477,
+        2088
+      ],
+      "sha256": "1cfee6b69c77b3181d5aab323f6e7ea860b5ef2168f18d3ad13d448fd872430b",
+      "source": "Архивная подборка «Итог2», лист 36"
+    },
+    "leaf41": {
+      "display": [
+        1807,
+        1280
+      ],
+      "panelLeft": [
+        889,
+        911,
+        4
+      ],
+      "panelRight": [
+        1144,
+        944,
+        5
+      ],
+      "arcLeft": [
+        915,
+        908,
+        3
+      ],
+      "arcRight": [
+        1111,
+        933,
+        3
+      ],
+      "innerCrown": [
+        1020,
+        883,
+        3
+      ],
+      "nativeSize": [
+        1807,
+        1280
+      ],
+      "sha256": "6ec49465afda6ffe6eedbb7309374bd514658df6d37b047fe3da524730e79ed7",
+      "source": "Архивная подборка «Итог2», лист 41"
+    }
+  }
+}

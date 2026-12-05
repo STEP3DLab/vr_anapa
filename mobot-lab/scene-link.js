@@ -1,4 +1,4 @@
-const validVersion=(year,id)=>id==='trial'||(year===1986&&['cover','cover-only','rim-tone','cover-ring','camera-cheek','hood-silhouette','jaw-marks'].includes(id))||(year===1987&&['jaw','bucket','jaw-only'].includes(id));
+const validVersion=(year,id)=>id==='trial'||(year===1986&&['cover','cover-only','rim-tone','cover-ring','camera-cheek','hood-silhouette','jaw-marks','front-equipment','workshop'].includes(id))||(year===1987&&['jaw','bucket','jaw-only','docking','workshop'].includes(id));
 const views = ['iso','side','front','top'];
 export const tools = ['gripper','breaker-arm','breaker-loader'];
 const cycleIds = ['grapple','gripper','loader','breaker-arm','breaker-loader','raised-route'];

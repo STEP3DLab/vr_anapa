@@ -1,6 +1,6 @@
 import * as T from './engine/three.module.min.js';
 import {insertIcons,icon} from './icons.js';
-import {modelPoster,machines,demonstrations} from './catalog.js';
+import {modelPoster,machines,demonstrations,workshopLoaderPose} from './catalog.js';
 import {inspections} from './inspection.js';
 import {registrations} from './registrations.js';
 import {evidence} from './evidence.js';
@@ -39,7 +39,7 @@ const archive=createArchive({openModal,closeModal,compare:compareFromGallery,ove
 const part=()=>inspections[year].find(p=>p.id===partId);
 const photo=()=>evidence[year].photos[photoIndex];
 const unit=k=>k==='track'?'%':'°';
-const canUse=k=>year!==1987||k!=='claw'||tool==='gripper';
+const canUse=k=>year!==1987||k!=='claw'||tool==='gripper'||(tool==='breaker-loader'&&!!model?.mechanisms.loaderCarriesBucketAndGrab);
 
 function link(base=canonical,showDual=dual) {
   return sceneURL(base,{year,def,version,mode,photo:photo(),part:partId,pose,tool,camera:viewer?.capture(),marks,isolated,explosion:explosion?.amount||0,dual:showDual,dualStudy,contact:contactOpen,photoOverlay,cycle:cycle?.id});
@@ -60,7 +60,9 @@ function setTool(value) {
   tool=value;
   const select=$('tool'),loaderScope=$('loaderOnlyScope');
   select.value=tool;model?.mechanisms.setWorkTool(tool);
-  const limited=tool==='breaker-loader'&&!!model;
+  const limited=tool==='breaker-loader'&&!!model&&!model.mechanisms.loaderCarriesBucketAndGrab;
+  const combined=!!model?.mechanisms.loaderCarriesBucketAndGrab;
+  $('legacyLoaderExplanation').hidden=combined;$('workshopLoaderExplanation').hidden=!combined;
   loaderScope.hidden=!limited;
   if(limited)select.setAttribute('aria-describedby',loaderScope.id);
   else select.removeAttribute('aria-describedby');
@@ -71,8 +73,9 @@ function setTool(value) {
 function chooseTool(value) {
   if(!workTools.includes(value)||year!==1987)return;
   stopDemo();setTool(value);
-  pose={...demonstrations[value].start};makeCycles();apply();storeView();
-  tell(value==='breaker-loader'?'Молоток установлен на поднятый погрузчик. Форма крепления восстановлена приближённо.':'');
+  pose={...(value==='breaker-loader'&&version==='workshop'?workshopLoaderPose:demonstrations[value].start)};makeCycles();apply();storeView();
+  if(value==='breaker-loader' && model?.mechanisms.loaderCarriesBucketAndGrab)tell('Молоток установлен вдоль наружной щеки ковша. Грейфер остаётся на стреле, как на стендовом снимке ТАСС.');
+  else tell(value==='breaker-loader'?'Молоток установлен на поднятый погрузчик. Форма крепления восстановлена приближённо.':'');
 }
 function sync() {
   for(const [key,,min,max] of def.joints) {
@@ -483,6 +486,7 @@ setMode(initial.mode);
 const requestedCycle=!initial.dual&&!initial.contact&&viewer&&initial.cycle&&
   cyclesFor(year,year===1987?initial.tool:'gripper',version).some(item=>item.id===initial.cycle);
 if(initial.pose||requestedCycle)setTool(initial.tool);
+else if(year===1987&&initial.mode==='drive'&&params.has('tool'))chooseTool(initial.tool);
 if(requestedCycle){
   makeCycles(initial.cycle);
   if(!initial.pose){$('cycleControls').open=true;seekCycle(0);}
@@ -555,14 +559,21 @@ function openPassport(requestedYear=year) {
     '<div class="source-links"><a href="'+h(data.reference)+'" target="_blank" rel="noopener">Публикация разработчиков</a> <a href="'+definition.original+'" target="_blank" rel="noopener">Инженерная версия '+definition.code+'</a></div>',definition.title);
 }
 $('passport').onclick=()=>openPassport();
-const studyVersions={1986:'hood-silhouette',1987:'jaw-only'};
+const studyVersions={1986:'workshop',1987:'workshop'};
 function compareModels(study=false) {
   stopDemo();
   const definitions=study?Object.fromEntries([1986,1987].map(next=>[next,modelDefinition(next,studyVersions[next])])):machines;
   openDual({openModal,onModalCleanup,definitions,study,getLink:()=>comparisonURL(canonical,study),
     closed(){dual=false;dualStudy=false;storeView();},
-    select(next){
-      closeModal();setMode('drive');selectYear(next);if(study)selectVersion(studyVersions[next]);$('workbench').scrollIntoView({block:'start'});
+    select(next,comparisonPose){
+      closeModal();setMode('drive');selectYear(next);
+      if(study){
+        selectVersion(studyVersions[next]);
+        if(next===1987)setTool('breaker-loader');
+        if(comparisonPose){markManualPose();pose={...comparisonPose};apply();}
+        storeView();
+      }
+      $('workbench').scrollIntoView({block:'start'});
       $('tab-drive').focus({preventScroll:true});
     }
   });

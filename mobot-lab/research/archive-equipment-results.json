@@ -1,0 +1,134 @@
+{
+  "front": {
+    "1986-fig6": {
+      "radiusRole": "fit",
+      "positionRole": "both views used to constrain lateral order",
+      "observedHeights": [
+        74
+      ],
+      "v15-lab": {
+        "discHeights": [
+          50.38
+        ],
+        "meanHeightErrorPx": 23.62,
+        "darkOffsetPx": [
+          2.99,
+          -6.12
+        ],
+        "darkOffsetErrorPx": 85.73,
+        "darkBeyondBoth": false
+      },
+      "v16-lab": {
+        "discHeights": [
+          73.79
+        ],
+        "meanHeightErrorPx": 0.21,
+        "darkOffsetPx": [
+          38.64,
+          -15.09
+        ],
+        "darkOffsetErrorPx": 48.98,
+        "darkBeyondBoth": true
+      }
+    },
+    "1986-fig9": {
+      "radiusRole": "held out",
+      "positionRole": "both views used to constrain lateral order",
+      "observedHeights": [
+        61,
+        64
+      ],
+      "v15-lab": {
+        "discHeights": [
+          40.24,
+          40.24
+        ],
+        "meanHeightErrorPx": 22.26,
+        "darkOffsetPx": [
+          -0.76,
+          -5.18
+        ],
+        "darkOffsetErrorPx": 143.64,
+        "darkBeyondBoth": false
+      },
+      "v16-lab": {
+        "discHeights": [
+          58.95,
+          58.95
+        ],
+        "meanHeightErrorPx": 3.55,
+        "darkOffsetPx": [
+          74.6,
+          20.3
+        ],
+        "darkOffsetErrorPx": 64.22,
+        "darkBeyondBoth": true
+      }
+    }
+  },
+  "docking": {
+    "S12": {
+      "depthOverDiameter": 0.3979,
+      "braceWidthsOverDiameter": [
+        0.0418,
+        0.037
+      ],
+      "supportOverDiameter": 0.2275,
+      "diameterOverBlade": 0.7744
+    },
+    "S26": {
+      "depthOverDiameter": 0.3868,
+      "braceWidthsOverDiameter": [
+        0.0386,
+        0.0352
+      ],
+      "supportOverDiameter": 0.2572,
+      "diameterOverBlade": 0.791
+    },
+    "S27": {
+      "depthOverDiameter": 0.3716,
+      "supportOverDiameter": 0.2299
+    },
+    "S28": {
+      "depthOverDiameter": 0.3835
+    },
+    "S14": {
+      "depthOverDiameter": 0.3567
+    },
+    "S19": {
+      "depthOverDiameter": 0.2585,
+      "supportOverDiameter": 0.1636
+    },
+    "leaf41": {
+      "depthOverDiameter": 0.3993,
+      "supportOverDiameter": 0.2334
+    }
+  },
+  "hoodArc": {
+    "S08": {
+      "spanOverShelf": 0.6955,
+      "clearRiseOverSpan": 0.2118
+    },
+    "leaf36": {
+      "spanOverShelf": 0.7455,
+      "clearRiseOverSpan": 0.1934
+    },
+    "leaf41": {
+      "spanOverShelf": 0.7684,
+      "clearRiseOverSpan": 0.1927
+    }
+  },
+  "geometry": {
+    "v27-lab": null,
+    "v28-lab": {
+      "braceWidthRatioRange": [
+        0.032,
+        0.0453
+      ],
+      "depthOverDiameter": 0.4,
+      "diameterOverBlade": 0.7692,
+      "spanOverShelf": 0.755,
+      "clearRiseOverSpan": 0.195
+    }
+  }
+}

@@ -1,0 +1,474 @@
+{
+  "sources": {
+    "M02": {
+      "credit": "А. Батанов, В. Лосицкий",
+      "page": "https://arsenal-otechestva.ru/article/2375-chernobylskaya-krysha",
+      "size": [
+        800,
+        581
+      ],
+      "sha256": "3ec759c09baf7ca131d65656a885c5870bc072d77493392853aaef718a2535b9"
+    },
+    "S04": {
+      "credit": "Фотоальбом СКТБ ПР",
+      "page": "http://sktbpr.ru/foto-alb/65",
+      "size": [
+        2786,
+        2106
+      ],
+      "sha256": "c78dbd5cbcb71cbd08ef9c1e13f9798cfe02baacd5af323e7512b0d6ec62385f"
+    },
+    "S05": {
+      "credit": "Фотоальбом СКТБ ПР",
+      "page": "http://sktbpr.ru/foto-alb/65",
+      "size": [
+        2721,
+        2014
+      ],
+      "sha256": "15c9f105828b5a66fec9723ed2948c73f0c0ff1c52c20e65863b228072abd994"
+    },
+    "S06": {
+      "credit": "Фотоальбом СКТБ ПР",
+      "page": "http://sktbpr.ru/foto-alb/65",
+      "size": [
+        2782,
+        1993
+      ],
+      "sha256": "40d4d552ec96cd2cf45ac62baa8c1a99bb4859fedd24569993258c5481c971d8"
+    },
+    "S11": {
+      "credit": "Фотоальбом СКТБ ПР",
+      "page": "http://sktbpr.ru/foto-alb/65",
+      "size": [
+        2056,
+        1346
+      ],
+      "sha256": "1081b90ab101a7c8a84cec10e0013328f7f1578c7ee11b80855b67daceccea33"
+    },
+    "T01": {
+      "credit": "СКТБ ПР / ТАСС",
+      "page": "https://tass.ru/interviews/27220349",
+      "size": [
+        1021,
+        651
+      ],
+      "sha256": "701dbc994230a3f4970240c263aeefff6d910427b2ef9dfb9d848fb3fdb07d1c"
+    },
+    "T02": {
+      "credit": "СКТБ ПР / ТАСС",
+      "page": "https://tass.ru/interviews/27220349",
+      "size": [
+        1024,
+        728
+      ],
+      "sha256": "177b4f41ea9e6a058959badb5677589e6a6207973cab9578309c0cb57e0acc94"
+    },
+    "F6": {
+      "credit": "Овчинников, Батанов, Мингалеев, издание 2019 г.",
+      "page": "https://elib.biblioatom.ru/data/ovchinnikov_roboty-v-chernobyle_2019/jpg/0074.jpg",
+      "sha256": "b6261760cc748a1f419ff56d491e921a86177937169b50249553135003bb0396"
+    },
+    "F9": {
+      "credit": "Овчинников, Батанов, Мингалеев, издание 2019 г.",
+      "page": "https://elib.biblioatom.ru/data/ovchinnikov_roboty-v-chernobyle_2019/jpg/0075.jpg",
+      "sha256": "4e999c594c71045eaf007c0b78e4b98fea7c38fd62fea849a1a7ba4cdcf23458"
+    },
+    "S08": {
+      "credit": "Фотоальбом СКТБ ПР",
+      "page": "http://sktbpr.ru/foto-alb/65",
+      "size": [
+        2774,
+        2001
+      ],
+      "sha256": "5e716b124741ef8eedab8d6835ddaa15677f044ec1bf6d267ca45a9ea2098572"
+    },
+    "P03": {
+      "credit": "Технический очерк СКТБ ПР",
+      "page": "http://sktbpr.ru/node/23",
+      "size": [
+        228,
+        177
+      ],
+      "sha256": "427881704c688e8e5ae80d6264d12a67e65170f15b8432ab7b3f323c74c57158"
+    }
+  },
+  "book": {
+    "title": "Робототехнические системы и комплексы. Под ред. И. И. Мачульского. М., Транспорт, 1999.",
+    "pages": [
+      17,
+      18,
+      19,
+      303
+    ],
+    "figure": "1.5",
+    "table": "1.1",
+    "page": "https://files.sheba.spb.ru/delo/robo-komplexy-1989.htm",
+    "sha256": "ceb5a8923fd80c2bb3ea0281907c1db581190209ebb1e578ad6fb90beca613a8",
+    "publishedDimensionsMetres": {
+      "1986": [
+        2.2,
+        1.1,
+        1.75
+      ],
+      "1987": [
+        2.2,
+        1.1,
+        1.4
+      ]
+    },
+    "publishedGrabOpeningMetres": {
+      "1986": 0.25,
+      "1987": 0.3
+    },
+    "limitation": "The reference does not specify the pose used for the outer dimensions or identify the jaw attachment for each maximum opening."
+  },
+  "mast": {
+    "1986-fig6": {
+      "source": "F6 fit",
+      "top": [
+        710,
+        915
+      ],
+      "bottom": [
+        695,
+        892
+      ]
+    },
+    "1986-fig9": {
+      "source": "F9 holdout",
+      "top": [
+        478,
+        659
+      ],
+      "bottom": [
+        414,
+        594
+      ]
+    }
+  },
+  "collar": {
+    "F6": {
+      "collarY": 380,
+      "traverseY": 467,
+      "crossbarY": 590,
+      "readingRadiusPx": 7
+    },
+    "M02": {
+      "collarY": 134,
+      "traverseY": 187,
+      "crossbarY": 255,
+      "readingRadiusPx": 4
+    }
+  },
+  "ram": {
+    "1987-before-dispatch": {
+      "source": "S04 fit, 1000 × 756",
+      "fixed": [
+        250,
+        620
+      ],
+      "moving": [
+        400,
+        600
+      ],
+      "readingRadiusPx": 8
+    },
+    "1987-snow-side": {
+      "source": "S06 holdout, 1000 × 716",
+      "fixed": [
+        250,
+        499
+      ],
+      "moving": [
+        356,
+        480
+      ],
+      "readingRadiusPx": 12
+    }
+  },
+  "barrel": {
+    "1987-before-dispatch": [
+      [
+        430,
+        353
+      ],
+      [
+        565,
+        285
+      ]
+    ],
+    "1987-snow-side": [
+      [
+        464,
+        303
+      ],
+      [
+        340,
+        246
+      ]
+    ]
+  },
+  "roadWheelMarks1986": {
+    "source": "M02, original pixels",
+    "first": [
+      [
+        153,
+        455
+      ],
+      [
+        160,
+        463
+      ],
+      [
+        154,
+        471
+      ],
+      [
+        147,
+        464
+      ]
+    ],
+    "second": [
+      [
+        178,
+        477
+      ],
+      [
+        187,
+        477
+      ],
+      [
+        188,
+        488
+      ],
+      [
+        178,
+        488
+      ]
+    ],
+    "note": "Two visible disks. Depth and fastener type unresolved."
+  },
+  "breaker": {
+    "source": "T01, original pixels",
+    "tip": [
+      243,
+      609
+    ],
+    "rear": [
+      571,
+      542
+    ],
+    "frontOfBody": [
+      332,
+      593
+    ],
+    "uncertaintyPx": 6,
+    "note": "Single-side longitudinal tool, bucket and grapple retained. Independent side placement and direction in fig. 1.5 and p. 19; proportions of the schematic differ."
+  },
+  "wheelCap": {
+    "source": "S04, original pixels",
+    "centresX": [
+      512,
+      693,
+      884,
+      1053,
+      1232,
+      1408,
+      1574
+    ],
+    "outerRadiiPx": [
+      70,
+      73,
+      73,
+      69,
+      68,
+      69,
+      69
+    ],
+    "thresholds": [
+      87,
+      96,
+      105
+    ],
+    "rangeY": [
+      1860,
+      1990
+    ]
+  },
+  "scope": "The camera and registered angles are identical for old and new models. The score is a separate per-part expert rubric. A good local reprojection does not establish factory dimensions.",
+  "track": {
+    "F6": {
+      "line": [
+        [
+          387,
+          755
+        ],
+        [
+          809,
+          816
+        ]
+      ],
+      "periodRange": [
+        9,
+        27
+      ],
+      "role": "1986 fit"
+    },
+    "M02": {
+      "line": [
+        [
+          171,
+          364
+        ],
+        [
+          398,
+          428
+        ]
+      ],
+      "periodRange": [
+        7,
+        21
+      ],
+      "role": "1986 independent exposure"
+    },
+    "S04": {
+      "line": [
+        [
+          411,
+          1589
+        ],
+        [
+          1445,
+          1627
+        ]
+      ],
+      "periodRange": [
+        45,
+        68
+      ],
+      "role": "1987 fit"
+    },
+    "T01": {
+      "line": [
+        [
+          653,
+          394
+        ],
+        [
+          915,
+          365
+        ]
+      ],
+      "periodRange": [
+        11,
+        21
+      ],
+      "role": "1987 independent exposure"
+    },
+    "T02": {
+      "line": [
+        [
+          133,
+          398
+        ],
+        [
+          390,
+          469
+        ]
+      ],
+      "periodRange": [
+        8,
+        18
+      ],
+      "role": "1987 independent opposite side"
+    }
+  },
+  "cameraOpening": {
+    "1986-fig6": {
+      "chord": [
+        [
+          775,
+          268
+        ],
+        [
+          856,
+          218
+        ]
+      ],
+      "readingRadiusPx": 5
+    },
+    "1986-fig9": {
+      "chord": [
+        [
+          724,
+          377
+        ],
+        [
+          779,
+          422
+        ]
+      ],
+      "readingRadiusPx": 6
+    }
+  },
+  "distalTube": {
+    "1987-before-dispatch": [
+      [
+        882,
+        144
+      ],
+      [
+        882,
+        40
+      ]
+    ],
+    "1987-snow-side": [
+      [
+        78,
+        132
+      ],
+      [
+        74,
+        52
+      ]
+    ]
+  },
+  "jawEdge": {
+    "S04": {
+      "line": [
+        [
+          2254,
+          987
+        ],
+        [
+          2255,
+          1109
+        ]
+      ],
+      "searchRadius": 13,
+      "periodRange": [
+        10,
+        24
+      ],
+      "role": "Pre-dispatch, near edge in native pixels"
+    },
+    "T01": {
+      "line": [
+        [
+          151,
+          414
+        ],
+        [
+          143,
+          466
+        ]
+      ],
+      "searchRadius": 9,
+      "periodRange": [
+        4,
+        12
+      ],
+      "role": "Separate exposure, oblique projection and lower contrast"
+    }
+  }
+}

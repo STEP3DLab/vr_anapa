@@ -50,7 +50,8 @@ export function makeMobot1986(T) {
     return segments[0].at(0);
   }
   const contour=tangents.map(edge=>edge.from);
-  const count=82, pitch=length/count, width=.258, modules=[], rotors=[];
+  let count=82, pitch=length/count;
+  const width=.258, modules=[], rotors=[];
   const dummy=new T.Object3D();
   for(const sign of [-1,1]){
     const g=group('Борт '+sign,running,'B внешний профиль / C подвеска');
@@ -91,6 +92,24 @@ export function makeMobot1986(T) {
       inst.instanceMatrix.needsUpdate=true;
       inst.computeBoundingSphere();inst.computeBoundingBox();
     }
+  }
+  // Configure the tread before first render when a variant has a measured
+  // image-space pitch. Both sides retain the same closed, animated tangent path.
+  function setTrackPitch(targetPitch,ribFraction){
+    if(!(Number.isFinite(targetPitch)&&targetPitch>0&&ribFraction>0&&ribFraction<1))
+      throw new RangeError('Некорректный шаг трака');
+    count=Math.round(length/targetPitch);
+    if(count<3)throw new RangeError('Слишком мало звеньев замкнутой ленты');
+    pitch=length/count;
+    for(const {belt,cleats} of modules) {
+      for(const [inst,size] of [[belt,[pitch*.975,shoeThickness,width]],[cleats,[pitch*ribFraction,cleatHeight,width+.005]]]) {
+        if(count>inst.instanceMatrix.count)
+          inst.instanceMatrix=new T.InstancedBufferAttribute(new Float32Array(count*16),16);
+        inst.count=count;inst.geometry.dispose();inst.geometry=new T.BoxGeometry(...size);
+      }
+    }
+    const phase=Number.isFinite(lastPhase)?lastPhase:0;
+    lastPhase=NaN;setTrackPhase(phase);
   }
   setTrackPhase();
   const body=group('Рама и округлый кожух',root,'B contours in fig6');
@@ -246,7 +265,7 @@ export function makeMobot1986(T) {
       const span=delta.length(),axis=delta.normalize();
       rod.position.copy(anchor).lerp(end,.5);rod.scale.y=span;
       rod.quaternion.setFromUnitVectors(up,axis);
-      sleeve.position.copy(anchor).addScaledVector(axis,.155);sleeve.quaternion.copy(rod.quaternion);
+      sleeve.position.copy(anchor).addScaledVector(axis,sleeve.geometry.parameters.height*sleeve.scale.y/2);sleeve.quaternion.copy(rod.quaternion);
     }
   }
 
@@ -300,5 +319,5 @@ export function makeMobot1986(T) {
   setPose();
   root.userData={version:'1986-v6',basis:'B, рис. 6 и 9',allDimensions:'C',units:'arbitrary scene units',historicallyCalibrated:false,roadWheelsPerSide:7};
 
-  return {root,sections,objects,materials,setPose,auditPose,defaults,limits,groundY,mechanisms:{turntable,boom,grab,loader,scoop},sourceProfile:()=>({wheelXs,wheelRadius,wheelY,endWheels,shoeThickness,cleatHeight,width,pitch,length,onBelt,contour,dimensionsVerified:false})};
+  return {root,sections,objects,materials,setPose,auditPose,defaults,limits,groundY,mechanisms:{turntable,boom,grab,loader,scoop,tiltLinks,setTrackPitch},sourceProfile:()=>({wheelXs,wheelRadius,wheelY,endWheels,shoeThickness,cleatHeight,width,pitch,length,onBelt,contour,dimensionsVerified:false})};
 }

@@ -17,6 +17,8 @@ export const demonstrations = {
     end:{yaw:65,arm:-12,wrist:85,claw:4,bucket:27,tip:-8,track:75}
   }
 };
+// Presentation pose for the combined bucket, breaker and grapple on the workshop model.
+export const workshopLoaderPose={yaw:-12,arm:0,wrist:90,claw:12,bucket:3,tip:0,track:0};
 export const machines = {
   1986:{
     title:'Мобот-Ч-ХВ',short:'Ч-ХВ',code:'v7',ground:.12,side:1,
@@ -40,7 +42,7 @@ export const machines = {
   }
 };
 
-const posterCodes={1986:['v7','v14-lab'],1987:['v23','v27-lab']};
+const posterCodes={1986:['v7','v14-lab','v16-lab','v17-lab'],1987:['v23','v27-lab','v28-lab','v29-lab']};
 // Only label a still with the selected revision when it was rendered from that revision.
 export function modelPoster(year, requestedCode) {
   const versions=posterCodes[year];

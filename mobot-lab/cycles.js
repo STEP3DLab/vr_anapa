@@ -42,8 +42,8 @@ const gripper=make(1987,'gripper','Захват и перенос схватом
   ['Вернуться','Стрела, опора и схват возвращаются в исходную позу.',{}]
 ]);
 
-function breaker(tool) {
-  const arm=tool==='breaker-arm',start=demonstrations[tool].start;
+function breaker(tool,start=demonstrations[tool].start) {
+  const arm=tool==='breaker-arm';
   return make(1987,tool,arm?'Молоток на стреле':'Молоток на погрузчике',start,arm?[
     ['Навести','Поворотная опора ориентирует стрелу со сменным молотком.',{yaw:-90}],
     ['Опустить','Стрела меняет положение, головка удерживает заданный наклон.',{yaw:-90,arm:-6,wrist:84}],
@@ -70,8 +70,11 @@ const raisedRoute=make(1987,'raised-route','Схват и ковш: раздел
 ]);
 raisedRoute.note='Отдельный маршрут цифровой модели, не историческая траектория. Проверены выбранные пары в отдельных положениях; пересечение в исходной стресс-позе сохраняется.';
 const cycles1987={gripper:[gripper,loader(1987,'gripper')],'breaker-arm':[breaker('breaker-arm')],'breaker-loader':[breaker('breaker-loader')]};
+// Keep the attached grapple clear of the raised loader throughout this cycle.
+const workshopBreaker=[breaker('breaker-loader',{...demonstrations['breaker-loader'].start,yaw:90,arm:-14})];
 const cycles1986=[grapple,loader(1986,'gripper')];
 export function cyclesFor(year,tool='gripper',version=null) {
+  if(year===1987&&tool==='breaker-loader'&&version==='workshop')return workshopBreaker;
   if(year===1987&&tool==='gripper'&&['baseline','jaw-only'].includes(version))return [...cycles1987.gripper,raisedRoute];
   return year===1986?cycles1986:cycles1987[tool]||cycles1987.gripper;
 }
