@@ -47,7 +47,7 @@
       "positions": 66,
       "newlyScored": 0,
       "sumBefore": 4419,
-      "sumAfter": 4425,
+      "sumAfter": 4422,
       "unscored": [
         "Балансиры",
         "Внутренний кабелеукладчик",
@@ -70,7 +70,9 @@
         "visibleMeshesOriginalAndReopened": 516,
         "instancesOriginalAndReopened": 386,
         "maxWorldBoundsDifferenceBelowSceneUnits": 2.23e-16
-      }
+      },
+      "firstPublishedSum": 4425,
+      "scoreCorrection": "Cheek shape on SKTB 3 and 6, see cheek-revision.csv. Three points withdrawn."
     }
   },
   "comparison": {

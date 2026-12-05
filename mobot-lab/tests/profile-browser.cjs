@@ -7,20 +7,21 @@ async function checkProfilePair(browser,base) {
     const page=await context.newPage(),errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     const open=path=>page.goto(new URL(path,base).href,{waitUntil:'domcontentloaded'});
-    const pair=async()=>{
-      await open('?compare=1&pair=profile');
+    const pair=async(id='contour')=>{
+      const revision=id==='contour'?'cheek-profile':'profile',code=id==='contour'?'v31-lab':'v30-lab';
+      await open('?compare=1&pair='+id);
       await page.locator('#dual-1987 canvas').waitFor();
       assert.equal(await page.locator('.dual-card canvas').count(),2);
-      assert.deepEqual(await page.locator('.dual-card .mini').allTextContents(),['1986 · v18-lab','1987 · v30-lab']);
+      assert.deepEqual(await page.locator('.dual-card .mini').allTextContents(),['1986 · v18-lab','1987 · '+code]);
       const left=await page.locator('#dual-1986').boundingBox(),right=await page.locator('#dual-1987').boundingBox();
       assert(right.x>=left.x+left.width-1 && Math.abs(left.y-right.y)<25,'two adjacent live surfaces');
       await page.locator('[data-dual-view="side"]').click();
       await page.locator('#dualMotion').click();
       assert.equal(await page.locator('#dualMotion').getAttribute('aria-pressed'),'true');
       await page.locator('#dualMotion').click();
-      assert(new URL(await page.locator('#dualURL').inputValue()).searchParams.get('pair')==='profile');
+      assert(new URL(await page.locator('#dualURL').inputValue()).searchParams.get('pair')===id);
       await page.locator('[data-dual-open="1987"]').click();
-      assert.equal(await page.locator('#versionSelect').inputValue(),'profile');
+      assert.equal(await page.locator('#versionSelect').inputValue(),revision);
     };
     try{
       await pair();
@@ -29,10 +30,19 @@ async function checkProfilePair(browser,base) {
       await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
       await context.setOffline(true);
       await pair();
-      for(const [year,code] of [[1986,'v18'],[1987,'v30']]){
-        await open('?model='+year+'&version=profile');
+      await pair('profile');
+      for(const [year,code] of [[1986,'v18'],[1987,'v30'],[1987,'v31']]){
+        const revision=code==='v31'?'cheek-profile':'profile';
+        await open('?model='+year+'&version='+revision);
         await page.locator('#surface canvas').waitFor();
-        assert.equal(await page.locator('#versionSelect').inputValue(),'profile');
+        assert.equal(await page.locator('#versionSelect').inputValue(),revision);
+        if(code==='v31'){
+          for(const tool of ['breaker-arm','breaker-loader','gripper']){
+            await page.locator('#tool').selectOption(tool);
+            await page.waitForURL(url=>(url.searchParams.get('tool')||'gripper')===tool);
+            assert.equal(await page.locator('#versionSelect').inputValue(),revision);
+          }
+        }
         const loaded=await page.evaluate(async path=>{
           const response=await fetch(path);
           const b=await response.arrayBuffer(),data=new DataView(b),text=new TextDecoder();
@@ -41,7 +51,15 @@ async function checkProfilePair(browser,base) {
         },'./downloads/mobot-'+year+'-'+code+'.glb');
         assert.deepEqual(loaded,[200,0x46546c67,code+'-lab']);
       }
-      await open('variants-audit.html#profile');
+      await open('prototypes.html?model=1987&version=cheek-profile&focus=bucket');
+      await page.locator('#prototypeScene[data-variant="v31-lab"] canvas').waitFor();
+      await page.locator('#profileDocking').click();
+      assert.equal(await page.locator('#prototypeScene').getAttribute('data-variant'),'v30-docking-lab');
+      await page.locator('#cheekVersion').click();
+      assert.equal(await page.locator('#prototypeScene').getAttribute('data-variant'),'v31-lab');
+      await open('variants-audit.html#contour');
+      assert.equal(await page.locator('#contour img').count(),2);
+      for(const img of await page.locator('#contour img').all()){await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());}
       assert.equal(await page.locator('#profile img').count(),7);
       for(const figure of await page.locator('#profile figure').all())await figure.scrollIntoViewIfNeeded();
       await page.waitForFunction(()=>[...document.querySelectorAll('#profile img')].every(i=>i.complete&&i.naturalWidth>0));
@@ -50,7 +68,7 @@ async function checkProfilePair(browser,base) {
         assert.deepEqual(await page.locator('.dual-card .mini').allTextContents(),expected);
       }
       assert.deepEqual(errors,[]);
-      console.log(width+'px, online and offline: adjacent v18/v30, camera, motion, both GLBs, audit plates, v17/v29 and v7/v23.');
+      console.log(width+'px, online and offline: adjacent v18/v31 and v18/v30, camera, motion, three GLBs, audit plates, v17/v29 and v7/v23.');
     }finally{await context.close()}
   }
 }

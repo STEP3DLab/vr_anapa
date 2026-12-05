@@ -73,7 +73,7 @@ function setTool(value) {
 function chooseTool(value) {
   if(!workTools.includes(value)||year!==1987)return;
   stopDemo();setTool(value);
-  pose={...(value==='breaker-loader'&&['workshop','profile','profile-docking'].includes(version)?workshopLoaderPose:demonstrations[value].start)};makeCycles();apply();storeView();
+  pose={...(value==='breaker-loader'&&['workshop','profile','profile-docking','cheek-profile'].includes(version)?workshopLoaderPose:demonstrations[value].start)};makeCycles();apply();storeView();
   if(value==='breaker-loader' && model?.mechanisms.loaderCarriesBucketAndGrab)tell('Молоток установлен вдоль наружной щеки ковша. Грейфер остаётся на стреле, как на стендовом снимке ТАСС.');
   else tell(value==='breaker-loader'?'Молоток установлен на поднятый погрузчик. Форма крепления восстановлена приближённо.':'');
 }
@@ -559,16 +559,21 @@ function openPassport(requestedYear=year) {
     '<div class="source-links"><a href="'+h(data.reference)+'" target="_blank" rel="noopener">Публикация разработчиков</a> <a href="'+definition.original+'" target="_blank" rel="noopener">Инженерная версия '+definition.code+'</a></div>',definition.title);
 }
 $('passport').onclick=()=>openPassport();
+const studyEditions=new Map([
+  [true,{button:'compareStudy',1986:'workshop',1987:'workshop'}],
+  ['profile',{button:'compareProfile',1986:'profile',1987:'profile'}],
+  ['contour',{button:'compareContour',1986:'profile',1987:'cheek-profile'}]
+]);
 function compareModels(study=false) {
-  const revision=study==='profile'?'profile':'workshop';
+  const edition=studyEditions.get(study);
   stopDemo();
-  const definitions=study?Object.fromEntries([1986,1987].map(next=>[next,modelDefinition(next,revision)])):machines;
+  const definitions=study?Object.fromEntries([1986,1987].map(next=>[next,modelDefinition(next,edition[next])])):machines;
   openDual({openModal,onModalCleanup,definitions,study,getLink:()=>comparisonURL(canonical,study),
     closed(){dual=false;dualStudy=false;storeView();},
     select(next,comparisonPose){
       closeModal();setMode('drive');selectYear(next);
       if(study){
-        selectVersion(revision);
+        selectVersion(edition[next]);
         if(next===1987)setTool(study===true?'breaker-loader':'gripper');
         if(comparisonPose){markManualPose();pose={...comparisonPose};apply();}
         storeView();
@@ -581,18 +586,12 @@ function compareModels(study=false) {
 }
 $('compareModels').onclick=()=>compareModels();
 $('compareModels').hidden=false;
-const compareStudy=$('compareStudy');
-const compareProfile=$('compareProfile');
-compareProfile.hidden=false;
-compareProfile.onclick=event=>{
-  if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
-  event.preventDefault();compareModels('profile');
-};
-if(compareStudy){
-  compareStudy.hidden=false;
-  compareStudy.onclick=event=>{
+for(const [pair,edition] of studyEditions){
+  const anchor=$(edition.button);
+  anchor.hidden=false;
+  anchor.onclick=event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
-    event.preventDefault();compareModels(true);
+    event.preventDefault();compareModels(pair);
   };
 }
 setupResearch({openModal,openPassport,selectModel:next=>{setMode('drive');selectYear(next);}});
@@ -639,7 +638,7 @@ setupLabNavigation({reconcileSceneAddress(){
   history.replaceState(null,'',url);
 }});
 if(initial.dual){
-  (initial.dualStudy==='profile'?compareProfile:initial.dualStudy?compareStudy:$('compareModels')).focus({preventScroll:true});
+  $(studyEditions.get(initial.dualStudy)?.button||'compareModels').focus({preventScroll:true});
   compareModels(initial.dualStudy);
 } else if(initial.contact){
   inspectPose();$('inspectContact').focus({preventScroll:true});inspectContact();

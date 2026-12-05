@@ -1,7 +1,9 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-05.76-profiles';
+const cacheName=prefix+'2026-12-05.77-cheek';
 const files=[
+  'models/mobot-engineering-v31-cheek-model.js','media/posters/1987-v31.webp','research/cheek-release.json',
+  'media/compare/cheek-s04.webp','media/compare/cheek-s06.webp','data/cheek-revision.csv','downloads/mobot-1987-v31.glb',
   'models/mobot-ch-hv-1986-v18-profile-model.js','models/mobot-engineering-v30-profile-model.js','data/profile-audit.csv',
   'research/profile-cameras.json','research/profile-cameras.py','research/profile-marks.json',
   'research/profile-fit.mjs','research/profile-results.json','research/profile-motion.mjs',

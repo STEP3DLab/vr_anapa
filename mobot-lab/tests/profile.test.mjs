@@ -17,10 +17,10 @@ function csv(file){
   return rows.map(line=>Object.fromEntries(fields(line).map((v,i)=>[names[i],v])));
 }
 test('Fixed cohorts and all three score components reconcile with the public ledger',()=>{
-  const master=csv('data/variant-rating.csv'),audit=csv('data/profile-audit.csv');
+  const master=csv('data/variant-rating.csv'),audit=csv('data/profile-audit.csv'),cheek=csv('data/cheek-revision.csv');
   assert.equal(master.length,127);assert.equal(audit.length,127);
-  for(const [year,old,now,n,base,sum] of [[1986,'v17','v18',57,3996,4002],[1987,'v29','v30',63,4419,4425]]){
-    const rows=master.filter(r=>+r['Год']===year),checks=audit.filter(r=>+r['Год']===year);
+  for(const [year,old,now,n,base,sum] of [[1986,'v17','v18',57,3996,4002],[1987,'v29','v30',63,4419,4422],[1987,'v30','v31',63,4422,4425]]){
+    const rows=master.filter(r=>+r['Год']===year),checks=(now==='v31'?cheek:audit).filter(r=>+r['Год']===year);
     assert.equal(rows.length,year===1986?61:66);
     assert.equal(checks.length,rows.length);
     const original=rows.map(r=>r[old+' балл /100']),current=rows.map(r=>r[now+' балл /100']);
@@ -52,13 +52,20 @@ test('Registered controls reproduce both accepted components and the rejected wh
   assert(accepted.root.errorPx<old.root.errorPx && accepted.externalBearing.errorPx<old.externalBearing.errorPx);
   assert(trial.knee.errorPx>old.knee.errorPx && trial.heel.errorPx>old.heel.errorPx);
   assert.equal(accepted.liftAxis.observed,null);
+  for(const f of ['S05','S08']){
+    const oldShape=observed['v29-lab'][f],partial=observed['v30-lab'][f],complete=observed['v31-lab'][f];
+    assert.deepEqual(complete,oldShape);
+    assert(complete.shapeResidualPx<complete.readBoundPx && partial.shapeResidualPx>partial.readBoundPx);
+  }
+  assert(observed['v31-lab'].S06.heel.errorPx<accepted.heel.errorPx);
+  assert.equal(observed['v31-lab'].S06.knee.errorPx,accepted.knee.errorPx);
   assert.equal(observed['v18-lab'].F9.mast.workshopCamera.centreError,-71.67);
   assert.equal(observed['v18-lab'].F9.mast.workshopCamera.absoluteWidthError,9.12);
   assert(observed['v18-lab'].F9.traverse.errorPx<observed['v17-lab'].F9.traverse.errorPx);
 });
 test('Both rotating bucket cheeks and the visible stubs stay seated on the carrier through inclination and tool switches',()=>{
   const def=modelDefinition(1987,'profile');
-  for(const id of ['profile','profile-docking']){
+  for(const id of ['profile','profile-docking','cheek-profile']){
     const model=modelDefinition(1987,id).create(T),k=model.mechanisms;
     const receiver=model.root.getObjectByName('Стыковочная воронка с опорами');
     const stubs=k.scoopShell.children.filter(o=>o.name==='Наружный конец оси ковша');
@@ -70,7 +77,7 @@ test('Both rotating bucket cheeks and the visible stubs stay seated on the carri
       assert.equal(k.breakerArm.visible,mode==='breaker-arm');assert.equal(k.breakerLoader.visible,mode==='breaker-loader');
       assert.equal(k.fingerHead.visible,mode!=='breaker-arm');
       assert.equal(k.scoopShell.visible,true);
-      const field=id==='profile'&&mode==='gripper';
+      const field=id!=='profile-docking'&&mode==='gripper';
       assert.equal(k.bucketTilt.position.x,field?-1.395:prior.x);
       for(const [bucket,tip] of [[-8,-25],[12,3],[22,0],[36,25]]){
         def.pose(model,{...def.initial,bucket,tip});
@@ -94,19 +101,20 @@ test('Both rotating bucket cheeks and the visible stubs stay seated on the carri
   }
 });
 test('Release GLBs contain static, versioned, nonmetric exhibits and the new pair has a stable deep link',()=>{
-  for(const [year,v] of [[1986,'v18'],[1987,'v30']]){
+  for(const [year,v] of [[1986,'v18'],[1987,'v30'],[1987,'v31']]){
     const bytes=read('downloads/mobot-'+year+'-'+v+'.glb');assert.equal(bytes.toString('ascii',0,4),'glTF');
     assert.equal(bytes.readUInt32LE(8),bytes.length);
-    const verified=json('research/profile-release.json').models[year].glb;
+    const verified=json(v==='v31'?'research/cheek-release.json':'research/profile-release.json').models[year].glb;
     assert.equal(createHash('sha256').update(bytes).digest('hex'),verified.sha256);
     assert.equal(verified.errors+verified.warnings,0);
     const asset=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
     const metadata=asset.scenes[0].extras.reconstruction;
     assert.equal(metadata.code,v+'-lab');assert.equal(metadata.physicalScaleKnown,false);
-    assert.equal(new URL(metadata.sceneURL).searchParams.get('version'),'profile');
+    assert.equal(new URL(metadata.sceneURL).searchParams.get('version'),v==='v31'?'cheek-profile':'profile');
     assert(!asset.animations?.length && asset.meshes.length>400);
     if(year===1987)assert(!asset.nodes.some(n=>n.name?.includes('Стыковочная воронка')));
-    const def=modelDefinition(year,'profile'),u=new URL(comparisonURL('https://example.test/','profile'));
-    assert.equal(readScene(u.searchParams,def,[],[]).dualStudy,'profile');
+    const pair=v==='v31'?'contour':'profile',def=modelDefinition(year,v==='v31'?'cheek-profile':'profile');
+    const u=new URL(comparisonURL('https://example.test/',pair));
+    assert.equal(readScene(u.searchParams,def,[],[]).dualStudy,pair);
   }
 });

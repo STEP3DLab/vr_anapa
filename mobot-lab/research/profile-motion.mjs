@@ -26,7 +26,7 @@ function classify(year,model,tool) {
   }
   return {hits,uncertain};
 }
-for(const year of [1986,1987])for(const id of ['workshop','profile']){
+for(const year of [1986,1987])for(const id of (year===1987?['workshop','profile','cheek-profile']:['workshop','profile'])){
   const def=modelDefinition(year,id), model=def.create(T),runs={};
   result.models[def.code]=runs;
   for(const tool of year===1986?['gripper']:['gripper','breaker-arm','breaker-loader']){

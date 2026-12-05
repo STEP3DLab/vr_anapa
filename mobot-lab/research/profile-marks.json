@@ -6,8 +6,12 @@
     "M02": {"imageUrl":"https://arsenal-otechestva.ru/images/articles/2026/04/chern/image005.jpg","size":[800,581],"url":"https://arsenal-otechestva.ru/article/2375-chernobylskaya-krysha","sha256":"3ec759c09baf7ca131d65656a885c5870bc072d77493392853aaef718a2535b9","role":"control; loaded raised bucket, different camera position in hangar"},
     "S04": {"size":[1000,756],"originalSize":[2786,2106],"url":"http://sktbpr.ru/sites/default/files/foto_album/2.jpg","sha256":"c78dbd5cbcb71cbd08ef9c1e13f9798cfe02baacd5af323e7512b0d6ec62385f","role":"fit; pre-dispatch, side of raised shovel, no receiver"},
     "S06": {"size":[1000,716],"originalSize":[2782,1993],"url":"http://sktbpr.ru/sites/default/files/foto_album/4.jpg","sha256":"40d4d552ec96cd2cf45ac62baa8c1a99bb4859fedd24569993258c5481c971d8","role":"control; different exposure on snow, boom reversed, lower wheels have different faces"},
-    "S05": {"originalSize": [2721, 2014], "url": "http://sktbpr.ru/sites/default/files/foto_album/3.jpg", "sha256": "15c9f105828b5a66fec9723ed2948c73f0c0ff1c52c20e65863b228072abd994", "role": "independent frontal snow view; configuration only"},
-    "S08": {"originalSize": [2774, 2001], "url": "http://sktbpr.ru/sites/default/files/foto_album/6.jpg", "sha256": "5e716b124741ef8eedab8d6835ddaa15677f044ec1bf6d267ca45a9ea2098572", "role": "independent two-machine frame; only right-hand gripper machine used"}
+    "S05": {"originalSize": [2721, 2014], "url": "http://sktbpr.ru/sites/default/files/foto_album/3.jpg", "sha256": "15c9f105828b5a66fec9723ed2948c73f0c0ff1c52c20e65863b228072abd994", "role": "independent frontal-oblique snow view, also reserved for final cheek shape control"},
+    "S08": {"originalSize": [2774, 2001], "url": "http://sktbpr.ru/sites/default/files/foto_album/6.jpg", "sha256": "5e716b124741ef8eedab8d6835ddaa15677f044ec1bf6d267ca45a9ea2098572", "role": "independent two-machine frame, right-hand gripper machine only; shape review"}
+  },
+  "cheekControl": {
+    "S08":{"root":[2339,1352],"knee":[2461,1378],"tip":[2548,1474],"heel":[2379,1491],"readPx":{"root":7,"knee":8,"tip":8,"heel":12},"role":"shape review after v30; right-hand machine, separate exposure, native 2774×2001"},
+    "S05":{"root":[2187,1147],"knee":[2375,1102],"tip":[2515,1196],"heel":[2301,1368],"readPx":{"root":8,"knee":7,"tip":9,"heel":12},"role":"reserved for cheek shape after freezing v31; front oblique, native 2721×2014"}
   },
   "fixedChassis1986": {
     "F6":{"side":1,"initial":[15,8,-4,360,650,1010],"fit":{"rear":[295,809],"front":[900,872],"r0":[350,920],"r4":[630,970],"crown":[439,633],"discPlus":[964,736],"discMinus":[1019,719]},"check":{"r2":[480,941],"r6":[790,993]}},

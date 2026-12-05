@@ -346,6 +346,32 @@
         }
       ],
       "receiverVisible": true
+    },
+    "S08": {
+      "kneeWeights": {
+        "tip": 0.70645,
+        "heel": -0.402047,
+        "root": 0.695597
+      },
+      "projectedFromThreeMarks": [
+        2470.57,
+        1382.3
+      ],
+      "shapeResidualPx": 10.49,
+      "readBoundPx": 23.35
+    },
+    "S05": {
+      "kneeWeights": {
+        "tip": 0.70645,
+        "heel": -0.402047,
+        "root": 0.695597
+      },
+      "projectedFromThreeMarks": [
+        2372.88,
+        1092.76
+      ],
+      "shapeResidualPx": 9.48,
+      "readBoundPx": 23.75
     }
   },
   "v30-lab": {
@@ -469,6 +495,32 @@
         }
       ],
       "receiverVisible": false
+    },
+    "S08": {
+      "kneeWeights": {
+        "tip": 0.550447,
+        "heel": -0.351807,
+        "root": 0.801359
+      },
+      "projectedFromThreeMarks": [
+        2439.97,
+        1370.25
+      ],
+      "shapeResidualPx": 22.41,
+      "readBoundPx": 22.23
+    },
+    "S05": {
+      "kneeWeights": {
+        "tip": 0.550447,
+        "heel": -0.351807,
+        "root": 0.801359
+      },
+      "projectedFromThreeMarks": [
+        2327.44,
+        1096.22
+      ],
+      "shapeResidualPx": 47.91,
+      "readBoundPx": 22.59
     }
   },
   "whole-cheek-trial": {
@@ -592,6 +644,181 @@
         }
       ],
       "receiverVisible": false
+    },
+    "S08": {
+      "kneeWeights": {
+        "tip": 0.70645,
+        "heel": -0.402048,
+        "root": 0.695597
+      },
+      "projectedFromThreeMarks": [
+        2470.57,
+        1382.3
+      ],
+      "shapeResidualPx": 10.49,
+      "readBoundPx": 23.35
+    },
+    "S05": {
+      "kneeWeights": {
+        "tip": 0.70645,
+        "heel": -0.402048,
+        "root": 0.695597
+      },
+      "projectedFromThreeMarks": [
+        2372.88,
+        1092.76
+      ],
+      "shapeResidualPx": 9.48,
+      "readBoundPx": 23.75
+    }
+  },
+  "v31-lab": {
+    "S04": {
+      "externalBearing": {
+        "xy": [
+          775.99,
+          554.94
+        ],
+        "errorPx": 0.06
+      },
+      "liftAxis": {
+        "projected": [
+          282.24,
+          574.73
+        ],
+        "observed": null,
+        "reason": "rear shaft partly masked by the upper track; centre not identifiable in both views"
+      },
+      "root": {
+        "xy": [
+          747.01,
+          469.9
+        ],
+        "errorPx": 0.1
+      },
+      "knee": {
+        "xy": [
+          855.05,
+          473.36
+        ],
+        "errorPx": 18.7
+      },
+      "tip": {
+        "xy": [
+          933.38,
+          539.23
+        ],
+        "errorPx": 34.82
+      },
+      "heel": {
+        "xy": [
+          805.76,
+          583.12
+        ],
+        "errorPx": 18.17
+      },
+      "upperSpan": {
+        "actualPx": 108.1,
+        "observedPx": 99.85
+      },
+      "headBands": [
+        {
+          "widthPx": 17.24,
+          "observedWidthPx": 17,
+          "absoluteCentreErrorPx": 11.59,
+          "stationError": 0.11
+        },
+        {
+          "widthPx": 19.31,
+          "observedWidthPx": 19,
+          "absoluteCentreErrorPx": 19.89,
+          "stationError": 0.19
+        }
+      ],
+      "receiverVisible": false
+    },
+    "S06": {
+      "externalBearing": {
+        "xy": [
+          688.21,
+          527.11
+        ],
+        "errorPx": 33.09
+      },
+      "liftAxis": {
+        "projected": [
+          283.37,
+          461.78
+        ],
+        "observed": null,
+        "reason": "rear shaft partly masked by the upper track; centre not identifiable in both views"
+      },
+      "root": {
+        "xy": [
+          673.89,
+          456.16
+        ],
+        "errorPx": 49.69
+      },
+      "knee": {
+        "xy": [
+          761.95,
+          472.3
+        ],
+        "errorPx": 66.35
+      },
+      "heel": {
+        "xy": [
+          706.2,
+          557.06
+        ],
+        "errorPx": 22.05
+      },
+      "upperSpan": {
+        "actualPx": 89.53,
+        "observedPx": 94.03
+      },
+      "headBands": [
+        {
+          "widthPx": 14.47,
+          "observedWidthPx": 17,
+          "absoluteCentreErrorPx": 7.96,
+          "stationError": 0.06
+        },
+        {
+          "widthPx": 16.21,
+          "observedWidthPx": 17,
+          "absoluteCentreErrorPx": 0.56,
+          "stationError": 0.17
+        }
+      ],
+      "receiverVisible": false
+    },
+    "S08": {
+      "kneeWeights": {
+        "tip": 0.70645,
+        "heel": -0.402047,
+        "root": 0.695597
+      },
+      "projectedFromThreeMarks": [
+        2470.57,
+        1382.3
+      ],
+      "shapeResidualPx": 10.49,
+      "readBoundPx": 23.35
+    },
+    "S05": {
+      "kneeWeights": {
+        "tip": 0.70645,
+        "heel": -0.402047,
+        "root": 0.695597
+      },
+      "projectedFromThreeMarks": [
+        2372.88,
+        1092.76
+      ],
+      "shapeResidualPx": 9.48,
+      "readBoundPx": 23.75
     }
   }
 }

@@ -18,6 +18,7 @@ import {makeMobot1986V17Lab} from './models/mobot-ch-hv-1986-v17-workshop-lab-mo
 import {makeMobotV29Lab} from './models/mobot-engineering-v29-workshop-lab-model.js';
 
 import {makeMobot1986V18Lab} from './models/mobot-ch-hv-1986-v18-profile-model.js';
+import {makeMobotV31Lab} from './models/mobot-engineering-v31-cheek-model.js';
 import {makeMobotV30Lab} from './models/mobot-engineering-v30-profile-model.js';
 
 // One registry for the accepted exhibits and the dated research candidates.
@@ -46,6 +47,7 @@ export const variants = {
     {id:'docking',code:'v28-lab',label:'v28-lab · стыковочная воронка',description:'Исполнение с открытой стыковочной воронкой на наклонных опорах. На кормовом кожухе видны поперечная дуга и две полосы штрихов. Исходная модель для этой сборки — v27.',create:T=>makeMobotV28Lab(T)},
     {id:'workshop',code:'v29-lab',label:'v29-lab · стендовая оснастка',description:'На погрузчике молоток расположен вдоль щеки ковша. Грейфер остаётся на стреле. По стендовым снимкам уточнены внутренние полосы ковша, крайние колёса и наружные корпуса.',create:makeMobotV29Lab},
     {id:'profile',code:'v30-lab',label:'v30-lab · ковш перед отправкой',description:'Грейфер и ковш по двум видам СКТБ. Молотки открывают отдельные стендовые комплектации v29.',create:T=>makeMobotV30Lab(T)},
+    {id:'cheek-profile',code:'v31-lab',label:'v31-lab · контур ковша',description:'Полевой ковш с сохранённой формой боковины. Положение угла, перегиба и пятки сверено на снегу, отношение четырёх углов проверено на двух дополнительных снимках.',create:makeMobotV31Lab},
     {id:'profile-docking',code:'v30-docking-lab',label:'v30 · оснастка со стыковочной воронкой',description:'Отдельное исполнение на S12 и S26. Ковш и посадка воронки унаследованы от v29.',create:T=>makeMobotV30Lab(T,{docking:true})}
   ]
 };

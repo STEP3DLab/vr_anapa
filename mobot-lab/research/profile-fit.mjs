@@ -127,6 +127,20 @@ function check87(frame,model,camera,indices) {
   result.receiverVisible=model.root.getObjectByName('Стыковочная воронка с опорами').visible;
   return result;
 }
+// For coplanar points, the coefficients in knee-root = a(tip-root) +
+// b(heel-root) survive every affine camera, rigid pose and raster scale.
+// This evaluates shape only. No axle, position, or absolute scale is inferred.
+function cheekControl(model,indices,mark) {
+  const mesh=nearSheet(model),p=mesh.geometry.attributes.position;
+  const [r,k,t,h]=['root','knee','tip','heel'].map(name=>new T.Vector3().fromBufferAttribute(p,indices[name]));
+  if(Math.max(...[k,t,h].map(v=>Math.abs(v.z-r.z)))>1e-6)throw Error('Cheek landmarks must be coplanar');
+  const v1=new T.Vector2(t.x-r.x,t.y-r.y),v2=new T.Vector2(h.x-r.x,h.y-r.y),vk=new T.Vector2(k.x-r.x,k.y-r.y);
+  const a=vk.cross(v2)/v1.cross(v2),b=v1.cross(vk)/v1.cross(v2),c=1-a-b;
+  const predicted=mark.root.map((x,i)=>c*x+a*mark.tip[i]+b*mark.heel[i]);
+  const u=mark.readPx;
+  return {kneeWeights:{tip:+a.toFixed(6),heel:+b.toFixed(6),root:+c.toFixed(6)},projectedFromThreeMarks:predicted.map(round),
+    shapeResidualPx:round(distance(predicted,mark.knee)),readBoundPx:round(Math.abs(c)*u.root+Math.abs(a)*u.tip+Math.abs(b)*u.heel+u.knee)};
+}
 function render(root,camera,width,height,path) {
   let rgba;
   const context={createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:p=>{rgba=p.data;}};
@@ -141,8 +155,8 @@ export function profileFit(renderDirectory) {
   for(const year of [1986,1987]) {
     const original=modelDefinition(year,'workshop').create(T);
     const indices=year===1987?corners(nearSheet(original)):null;
-    for(const id of (year===1986?['workshop','profile']:['workshop','profile','whole-cheek-trial'])){
-      const trial=id==='whole-cheek-trial';
+    for(const id of (year===1986?['workshop','profile']:['workshop','profile','whole-cheek-trial','cheek-profile'])){
+      const trial=id.endsWith('-trial');
       const def=modelDefinition(year,trial?'profile':id),model=trial?makeMobotV30Lab(T,{wholeCheekTrial:true}):id==='workshop'?original:def.create(T);
       const result=out[trial?id:def.code]={};
       for(const frame of Object.keys(marks[year])) {
@@ -156,6 +170,8 @@ export function profileFit(renderDirectory) {
           render(subject,c,...marks.sources[frame].size,renderDirectory+'/'+def.code+'-'+frame+'.ppm');
         }
       }
+      if(year===1987)for(const [frame,mark] of Object.entries(marks.cheekControl))
+        result[frame]=cheekControl(model,indices,mark);
     }
   }
   return out;

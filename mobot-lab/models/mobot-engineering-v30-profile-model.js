@@ -3,7 +3,7 @@ import {PROFILE_V15, auditBucketPose, sweepBucketEnvelope} from './mobot-kinemat
 
 // On the dispatch/snow shovel the outer carrier bearing is below the small
 // circular feature on the side sheet. The inside of the bearing is unresolved.
-export function makeMobotV30Lab(T, {docking=false, wholeCheekTrial=false} = {}) {
+export function makeMobotV30Lab(T, {docking=false, wholeCheekTrial=false, similarCheek=false} = {}) {
   const model = makeMobotV29Lab(T);
   const k = model.mechanisms;
   const hinge = k.bucketTilt;
@@ -17,8 +17,18 @@ export function makeMobotV30Lab(T, {docking=false, wholeCheekTrial=false} = {}) 
   );
   const targetRoot = new T.Vector2(.05637,.23413);
   const offset = targetRoot.clone().sub(new T.Vector2(.075-shift.x,.23-shift.y));
+  // Similarity anchored on the observed rear corner, holding the preceding
+  // neutral knee station fixed. Only the v31 factory selects this transform.
+  const fromRoot=new T.Vector2(.075,.23);
+  const chord=new T.Vector2(-.352,.123).sub(fromRoot);
+  const fieldChord=new T.Vector2(-.352-shift.x,.123-shift.y).sub(targetRoot);
+  const along=chord.dot(fieldChord)/chord.lengthSq(), across=chord.cross(fieldChord)/chord.lengthSq();
   function shapePoint(v) {
     if (wholeCheekTrial) return v.applyMatrix4(profile);
+    if (similarCheek) {
+      const x=v.x-fromRoot.x, y=v.y-fromRoot.y;
+      return v.set(targetRoot.x+along*x-across*y,targetRoot.y+across*x+along*y,v.z);
+    }
     // Keep the forward panel, heel and blade at their v29 neutral stations.
     // Only the rear upper lip is traced unambiguously in both side views.
     const t=T.MathUtils.clamp((v.x+.352)/.427,0,1)*T.MathUtils.clamp((v.y+.04)/.27,0,1);

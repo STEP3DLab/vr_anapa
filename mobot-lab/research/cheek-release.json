@@ -1,0 +1,72 @@
+{
+  "referenceCommit": "aff01ee9f6c04ad0781101a857e5f8797b8af2e0",
+  "models": {
+    "1986": {
+      "from": "v17",
+      "to": "v18",
+      "scored": 57,
+      "positions": 61,
+      "newlyScored": 0,
+      "sumBefore": 3996,
+      "sumAfter": 4002,
+      "unscored": [
+        "Скрытая передача раскрытия",
+        "Внутренний кабелеукладчик",
+        "Дозиметр семейства ИМД-21 и крепление",
+        "Система освещения и крепления"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1986-v18.glb",
+        "bytes": 2268224,
+        "sha256": "c993757914766152c271e95f5b78c3c5d5b6c316c011d4e3362bd54923af2342",
+        "meshDefinitions": 430,
+        "nodes": 504,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 451,
+        "instancesOriginalAndReopened": 280,
+        "maxWorldBoundsDifferenceBelowSceneUnits": 2.99e-10
+      }
+    },
+    "1987": {
+      "from": "v30",
+      "to": "v31",
+      "scored": 63,
+      "positions": 66,
+      "newlyScored": 0,
+      "sumBefore": 4422,
+      "sumAfter": 4425,
+      "unscored": [
+        "Балансиры",
+        "Внутренний кабелеукладчик",
+        "Дозиметр ИМД-21 и его крепление"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1987-v31.glb",
+        "bytes": 4005984,
+        "sha256": "4a32a75763382f53cf2cf71c54f396ab7a7b72c64d1e510b8069c023979880a6",
+        "meshDefinitions": 513,
+        "nodes": 572,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing",
+          "EXT_materials_bump"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 516,
+        "instancesOriginalAndReopened": 386,
+        "maxWorldBoundsDifferenceBelowSceneUnits": 2.23e-16
+      },
+      "sumAtV29": 4419
+    }
+  },
+  "comparison": "?compare=1&pair=contour",
+  "cohorts": "Unchanged from v17/v29. No row dropped or newly graded."
+}

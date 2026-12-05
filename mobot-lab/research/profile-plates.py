@@ -56,3 +56,27 @@ for year,frame,version in [(1986,'F6','v18'),(1987,'S04','v30')]:
     im=Image.open(input_dir / f'{version}-lab-{frame}.ppm')
     im.thumbnail((760,570),Image.Resampling.LANCZOS)
     im.save(lab/'media/posters'/f'{year}-{version}.webp',quality=90,method=6)
+
+# Compare successive released pans in identical native camera rectangles.
+for frame in ('S04','S06'):
+    _,crop,names,_=cases[frame]
+    panels=[]
+    for version in ('v30','v31'):
+        im=Image.open(input_dir / f'{version}-lab-{frame}.ppm')
+        paint=ImageDraw.Draw(im)
+        for name in ('root','knee','heel','tip'):
+            mark=marks['1987'][frame][name]
+            if mark is None:
+                continue
+            x,y=mark
+            for ink,line_width in [('#fff8e9',5),('#af3117',2)]:
+                paint.line((x-6,y,x+6,y),fill=ink,width=line_width)
+                paint.line((x,y-6,x,y+6),fill=ink,width=line_width)
+        panels.append(im.crop(crop))
+    w,h=panels[0].size
+    out=Image.new('RGB',(w*2+4,h),'#364553')
+    out.paste(panels[0],(0,0));out.paste(panels[1],(w+4,0))
+    out.save(lab/'media/compare'/f'cheek-{frame.lower()}.webp',quality=92,method=6)
+im=Image.open(input_dir/'v31-lab-S04.ppm')
+im.thumbnail((760,570),Image.Resampling.LANCZOS)
+im.save(lab/'media/posters/1987-v31.webp',quality=90,method=6)
