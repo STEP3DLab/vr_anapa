@@ -970,7 +970,7 @@ async function exercise(browser, width, height, software) {
     await page.waitForFunction(()=>document.querySelector('#photoEnlarge img').naturalWidth>800);
     assert.deepEqual(errors,[]);
     await page.waitForFunction(()=>document.querySelector('#sceneId').textContent.endsWith('v23'));
-    assert.match(await page.locator('#poster').getAttribute('alt'),/v22$/);
+    assert.match(await page.locator('#poster').getAttribute('alt'),/v23$/);
     console.log(width+'×'+height+' · '+(software?'software rasterizer':'WebGL2')+' · views, tool motion, archive, links and offline navigation passed');
   } finally {await context.close()}
 }
@@ -1368,8 +1368,8 @@ async function staticRobots(browser) {
       const exhibit=page.getByRole('region',{name:'Обзор обеих моделей'});
       assert(await exhibit.isVisible(),'Both models need an in-page no-script alternative');
       assert.equal(await exhibit.locator('figure').count(),2);
-      assert.match(await exhibit.locator('figcaption').first().innerText(),/1986 · Мобот-Ч-ХВ$/);
-      assert.match(await exhibit.locator('figcaption').last().innerText(),/1987 · Мобот-Ч-ХВ-2$/);
+      assert.match(await exhibit.locator('figcaption').first().innerText(),/1986 · Мобот-Ч-ХВ · v7$/);
+      assert.match(await exhibit.locator('figcaption').last().innerText(),/1987 · Мобот-Ч-ХВ-2 · v23$/);
       for(const image of await exhibit.locator('img').all()) {
         await image.scrollIntoViewIfNeeded();
         await image.evaluate(el=>el.decode());
@@ -1406,6 +1406,36 @@ async function staticRobots(browser) {
     } finally {await context.close()}
   }
   console.log('Both reconstructions, original archive photos and multipart downloads are reachable without JavaScript at 320 and 1440 px');
+}
+
+async function versionMatchedFallback(browser) {
+  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+  try {
+    await context.addInitScript(()=>{
+      const get=HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext=function(type,...args){
+        return ['webgl2','2d'].includes(type)?null:get.call(this,type,...args);
+      };
+    });
+    const page=await context.newPage();
+    await page.goto(base);
+    await page.locator('#offline').click();
+    await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.querySelector('#offlineStatus').textContent.includes('сохранены'));
+    await context.setOffline(true);
+    for(const [suffix,files] of [['',['1986-v7','1987-v23']],['&pair=study',['1986-v14','1987-v27']]]){
+      const response=await page.goto(base+'?compare=1'+suffix);
+      assert(response.fromServiceWorker());
+      const dialog=page.locator('#dialog');
+      await dialog.waitFor({state:'visible'});
+      for(let i=0;i<files.length;i++){
+        const still=dialog.locator('#dual-'+(1986+i)+' img');
+        assert.equal(await still.getAttribute('src'),'./media/posters/'+files[i]+'.webp');
+        assert.equal(await still.evaluate(async el=>{await el.decode();return el.naturalWidth}),960);
+      }
+      assert(await dialog.locator('#dualMotion').isDisabled());
+    }
+  }finally{await context.close()}
+  console.log('Offline static comparison matches both baseline and experimental versions');
 }
 
 async function moduleStartupFallback(browser) {
@@ -1865,6 +1895,7 @@ async function keyboardExport(browser){
     await compactControls(browser);
     await fullscreenFallback(browser);
     await staticRobots(browser);
+    await versionMatchedFallback(browser);
     await moduleStartupFallback(browser);
     await vrAvailability(browser);
     await sharingClipboard(browser);
