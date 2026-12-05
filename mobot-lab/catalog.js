@@ -40,7 +40,7 @@ export const machines = {
   }
 };
 
-const posterCodes={1986:['v7','v14-lab'],1987:['v23','v27-lab']};
+const posterCodes={1986:['v7','v14-lab','v16-lab'],1987:['v23','v27-lab','v28-lab']};
 // Only label a still with the selected revision when it was rendered from that revision.
 export function modelPoster(year, requestedCode) {
   const versions=posterCodes[year];

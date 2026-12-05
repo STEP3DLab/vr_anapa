@@ -555,7 +555,7 @@ function openPassport(requestedYear=year) {
     '<div class="source-links"><a href="'+h(data.reference)+'" target="_blank" rel="noopener">Публикация разработчиков</a> <a href="'+definition.original+'" target="_blank" rel="noopener">Инженерная версия '+definition.code+'</a></div>',definition.title);
 }
 $('passport').onclick=()=>openPassport();
-const studyVersions={1986:'hood-silhouette',1987:'jaw-only'};
+const studyVersions={1986:'front-equipment',1987:'docking'};
 function compareModels(study=false) {
   stopDemo();
   const definitions=study?Object.fromEntries([1986,1987].map(next=>[next,modelDefinition(next,studyVersions[next])])):machines;

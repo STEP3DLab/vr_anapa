@@ -10,7 +10,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed, de
   const years=[1986,1987], viewers=new Map(), models=new Map();
   let syncing=false, disposed=false, animation=0;
   const title=study?'Две опытные версии рядом':'Два робота рядом';
-  openModal(study?'ОПЫТНЫЕ ВЕРСИИ':'ДВЕ МАШИНЫ', '<h2>'+title+'</h2>'+(study?'<p>Опытные v14 и v27. Отличия от базовых моделей сверены по архиву, но размеры и устройство скрытых деталей не подтверждены.</p>':'')+'<p>Поверните любую модель. При связанных ракурсах вторая повторит направление осмотра.</p>'+
+  openModal(study?'ОПЫТНЫЕ ВЕРСИИ':'ДВЕ МАШИНЫ', '<h2>'+title+'</h2>'+(study?'<p>У первой машины рассмотрите три прибора у переднего ковша. У второй видны стыковочная воронка над стойкой и поперечная дуга на корме.</p>':'')+'<p>Поверните любую модель. При связанных ракурсах вторая повторит направление осмотра.</p>'+
     '<div class="dual-toolbar"><label><input id="dualSync" type="checkbox" checked> Связать ракурсы</label><div role="group" aria-label="Общий ракурс">'+
     [['iso','Общий'],['side','Сбоку'],['front','Спереди'],['top','Сверху']].map(([key,label])=>'<button class="text-btn" data-dual-view="'+key+'">'+label+'</button>').join('')+'</div></div>'+
     '<p id="dualKeyboard" class="evidence-note">С клавиатуры: Tab выбирает модель, стрелки поворачивают её, + и − меняют масштаб, Home возвращает общий вид.</p>'+

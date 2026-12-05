@@ -55,9 +55,9 @@
 #variantsMain .va-hood-plot figcaption{font-size:.88rem;line-height:1.5;margin-top:7px}
 @media(max-width:700px){#variantsMain .va-hood-pair{grid-template-columns:1fr}}
 
-#versions86 .va-matrix{min-width:560px}
-#jawMarksEvidence figure{margin:0;min-width:0}
-#jawMarksEvidence img{display:block;max-width:100%;height:auto;border-radius:8px}
-#jawMarksEvidence figcaption{font-size:.88rem;margin-top:6px}
+:is(#versions86,#versions87) .va-matrix{min-width:600px}
+:is(#jawMarksEvidence,#archive-equipment) figure{margin:0;min-width:0}
+:is(#jawMarksEvidence,#archive-equipment) img{display:block;max-width:100%;height:auto;border-radius:8px}
+:is(#jawMarksEvidence,#archive-equipment) figcaption{font-size:.88rem;margin-top:6px}
 #versions86 .va-scroll{max-width:100%;overflow-x:auto}
 #versions86 .va-scroll:focus-visible{outline:2px solid #153f8a;outline-offset:-2px}
