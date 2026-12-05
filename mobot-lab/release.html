@@ -35,6 +35,7 @@
     <h1>Два «Мобота» в 3D</h1>
     <p>Откройте обе машины рядом, покажите рабочий сценарий и сверьте детали с архивом. Для показа используются базовые модели. Опытные сборки открываются отдельно.</p>
     <a class="release-primary" href="./?compare=1">Сравнить машины в 3D</a>
+    <a class="release-alt" href="#before-after">Показать до и после</a>
   </header>
 
   <section aria-labelledby="routeTitle">
@@ -54,6 +55,42 @@
       </li>
     </ol>
     <p class="release-caption">Источники снимков и подписи к ним: <a href="./#archive">фотоархив лаборатории</a>.</p>
+  </section>
+
+
+  <section id="before-after" class="release-evidence" aria-labelledby="deltaTitle">
+    <p class="release-kicker">РЕКОНСТРУКЦИЯ / БАЗОВЫЕ И ОПЫТНЫЕ ДЕТАЛИ</p>
+    <h2 id="deltaTitle">Что изменилось в опытных моделях</h2>
+    <p>Переключите «До» и «После». В каждой паре поза, ракурс и масштаб кадра одинаковы. Это кадры 3D-моделей, не архивные фотографии.</p>
+    <div class="delta-grid">
+    <fieldset class="delta-card">
+      <legend>1986 · задний кожух</legend>
+      <input class="delta-option" name="hoodDelta" id="hoodAfter" type="radio" checked>
+      <label for="hoodAfter">После · v14</label>
+      <input class="delta-option" name="hoodDelta" id="hoodBefore" type="radio">
+      <label for="hoodBefore">До · v13</label>
+      <div class="delta-visual">
+        <img class="delta-after" src="./media/compare/hood-v14.webp" width="912" height="384" alt="v14: передняя дуга короче; вершина и задний край на прежнем месте" decoding="async">
+        <img class="delta-before" src="./media/compare/hood-v13.webp" width="912" height="384" alt="v13: передняя дуга кожуха длиннее и ближе к стойке" decoding="async">
+      </div>
+      <p>Передняя дуга короче, вершина и задний край сохранены. <strong>Сходство кожуха: 79 → 83 из 100.</strong></p>
+      <p class="delta-links"><a href="./prototypes.html?model=1986&amp;version=hood-silhouette&amp;focus=hood">Кожух в 3D</a> · <a href="./variants-audit.html#hoodSilhouetteEvidence">Сверка по двум снимкам</a></p>
+    </fieldset>
+    <fieldset class="delta-card">
+      <legend>1987 · кромки схвата</legend>
+      <input class="delta-option" name="jawDelta" id="jawAfter" type="radio" checked>
+      <label for="jawAfter">После · v27</label>
+      <input class="delta-option" name="jawDelta" id="jawBefore" type="radio">
+      <label for="jawBefore">До · v23</label>
+      <div class="delta-visual">
+        <img class="delta-after" src="./media/compare/jaw-v27.webp" width="384" height="226" alt="v27: на внутренних кромках губок видны выемки" decoding="async">
+        <img class="delta-before" src="./media/compare/jaw-v23.webp" width="384" height="226" alt="v23: внутренние кромки губок гладкие" decoding="async">
+      </div>
+      <p>Выемки на внутренних кромках, остальной схват не меняли. <strong>Сходство кромок: 51 → 62 из 100.</strong></p>
+      <p class="delta-links"><a href="./prototypes.html?model=1987&amp;version=jaw-only&amp;focus=jaw&amp;pose=0,0,16,90,12,3,0">Схват в 3D</a> · <a href="./variants-audit.html#confidence">Ведомость оценок</a></p>
+    </fieldset>
+    </div>
+    <p class="release-caption">Баллы отражают визуальное сходство, а не точность размеров. Базовые модели и их файлы не заменены.</p>
   </section>
 
   <section class="release-evidence release-cycles" aria-labelledby="cyclesTitle">
