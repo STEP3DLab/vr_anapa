@@ -12,7 +12,7 @@ export function assessPose(model, tool) {
     modelOnly: true,
     allPairsChecked: false,
     scope: {
-      contactPairs: tool === 'breaker-loader' ? [] : ['active-tool/bucket', 'active-tool/hood', 'active-tool/loader-cylinders'],
+      contactPairs: tool === 'breaker-loader' && !mechanisms?.loaderCarriesBucketAndGrab ? [] : ['active-tool/bucket', 'active-tool/hood', 'active-tool/loader-cylinders'],
       nominalGround: true,
       excluded: 'Приводы стрелы, ходовая, остальные пары деталей и другие положения не проверяются. Для цилиндров погрузчика не проверяется обратное вложение объёмов.'
     },
@@ -84,7 +84,7 @@ export function assessPose(model, tool) {
   }
   report.status = surfaces.ground || confirmed ? 'confirmed' : unresolved ? 'unresolved' : 'clear-in-checked-scope';
   if (!messages.length && broad.alerts.length) {
-    messages.push(tool === 'breaker-loader'
+    messages.push(tool === 'breaker-loader' && !mechanisms.loaderCarriesBucketAndGrab
       ? 'Рабочий орган выше условной плоскости. Контакты остальных узлов этой комплектации не проверены.'
       : 'Предварительное предупреждение не подтвердилось: в проверенных парах поверхностей установлен зазор.');
   }

@@ -1,7 +1,7 @@
 import { PROFILE_V15, auditBucketPose as sharedAudit, sweepBucketEnvelope as sharedSweep } from './mobot-kinematics-v15.js';
 // v24b-actuator-lab: experimental track mesh derived from v22. All geometry uses uncalibrated scene units; no new historical measurements.
 // Photo 2: measured image coordinates in mobot-qa/demo-2026-11-18/sktb-2-landmarks-manual.json.
-export function makeMobot(THREE, quality='auto', {jawEdgeTrial=false,fixedActuatorLengths=true}={}) {
+export function makeMobot(THREE, quality='auto', {jawEdgeTrial=false,fixedActuatorLengths=true,targetTrackPitch=0,jawEdgeDepth=.010}={}) {
   const version=!fixedActuatorLengths?'v27-jaw-only-lab':jawEdgeTrial?'v25-jaw-edge-lab':'v24b-actuator-lab';
   const root=new THREE.Group(); root.name='Мобот-Ч-ХВ-2 / исследовательская реконструкция';
   const parts={}, meshes=[], materialRegistry={};
@@ -233,12 +233,12 @@ export function makeMobot(THREE, quality='auto', {jawEdgeTrial=false,fixedActuat
       beam(g,[x,.38,-sign*.081],[x,y,-sign*.081],.030,m.frame,id);
     }
     // Link geometry is instanced for mobile rendering performance.
-    const linkCount=114; // Same geometry on mobile; historical pitch remains C.
+    const linkCount=targetTrackPitch>0?Math.round(P/targetTrackPitch):114;
     const hx=P/linkCount*.91/2, d=.004; const shape=new THREE.Shape(); shape.moveTo(-hx+d,-padHalf); shape.lineTo(hx-d,-padHalf); shape.lineTo(hx,-padHalf+d); shape.lineTo(hx,padHalf); shape.lineTo(-hx,padHalf); shape.lineTo(-hx,-padHalf+d); shape.closePath(); const treadGeo=new THREE.ExtrudeGeometry(shape,{depth:.298,bevelEnabled:false,steps:1}); treadGeo.translate(0,0,-.149);
     const tread=new THREE.InstancedMesh(treadGeo,m.rubber,linkCount);
     tread.name='Отдельные траки · материал Ч-ХВ-2 не установлен';tread.userData.part=id;
     tread.castShadow=true;tread.receiveShadow=true;g.add(tread);meshes.push(tread);count++;
-    const shoeGeo=new THREE.BoxGeometry(P/linkCount*.62,2*cleatHalf-.0011,.310); shoeGeo.translate(0,-.0011/2,0);
+    const shoeGeo=new THREE.BoxGeometry(P/linkCount*(targetTrackPitch>0?.18:.62),2*cleatHalf-.0011,.310); shoeGeo.translate(0,-.0011/2,0);
     const cleats=new THREE.InstancedMesh(shoeGeo,m.tread,linkCount);
     cleats.userData.part=id;cleats.castShadow=true;cleats.receiveShadow=true;g.add(cleats);meshes.push(cleats);count++;
     const a=new THREE.Object3D(),b=new THREE.Object3D();
@@ -465,7 +465,7 @@ export function makeMobot(THREE, quality='auto', {jawEdgeTrial=false,fixedActuat
       const edgeCount=8;
       for(let i=1;i<edgeCount*8;i++){
         const t=i/(edgeCount*8);
-        cheek.splice(3+i,0,[-.405+.175*t,side*(.025+.010*Math.sin(Math.PI*edgeCount*t)**2)]);
+        cheek.splice(3+i,0,[-.405+.175*t,side*(.025+jawEdgeDepth*Math.sin(Math.PI*edgeCount*t)**2)]);
       }
     }
     for(const z of [-.155,.133]){
@@ -474,7 +474,7 @@ export function makeMobot(THREE, quality='auto', {jawEdgeTrial=false,fixedActuat
     }
     // The original connecting sheet covers the recessed edge; set back just
     // its lip within the former envelope, keeping joint positions unchanged.
-    box(jaw,[.175,jawEdgeTrial?.002:.024,.31],[-.3175,side*(jawEdgeTrial?.036:.025),0],m.panel,'gripper');
+    box(jaw,[.175,jawEdgeTrial?.002:.024,.31],[-.3175,side*(jawEdgeTrial?.026+jawEdgeDepth:.025),0],m.panel,'gripper');
     fingerMechanisms.push({side,group:jaw,links,end,fixedPins,jawPins});
   }
   tube(fingerHead,[[.03,.08,-.09],[.10,.17,-.09],[-.20,.17,-.09],[-.34,.09,-.09]],.009,m.cable,'gripper');

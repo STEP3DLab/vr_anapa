@@ -1,0 +1,153 @@
+{
+  "track": {
+    "F6": [
+      {
+        "offset": -2,
+        "periodPx": 24,
+        "correlation": 0.509,
+        "brightWidthOverPeriod": 0.524
+      },
+      {
+        "offset": 0,
+        "periodPx": 23,
+        "correlation": 0.558,
+        "brightWidthOverPeriod": 0.567
+      },
+      {
+        "offset": 2,
+        "periodPx": 23,
+        "correlation": 0.522,
+        "brightWidthOverPeriod": 0.528
+      }
+    ],
+    "M02": [
+      {
+        "offset": -2,
+        "periodPx": 13,
+        "correlation": 0.632,
+        "brightWidthOverPeriod": 0.428
+      },
+      {
+        "offset": 0,
+        "periodPx": 13,
+        "correlation": 0.807,
+        "brightWidthOverPeriod": 0.509
+      },
+      {
+        "offset": 2,
+        "periodPx": 12,
+        "correlation": 0.355,
+        "brightWidthOverPeriod": 0.511
+      }
+    ],
+    "S04": [
+      {
+        "offset": -2,
+        "periodPx": 57,
+        "correlation": 0.926,
+        "brightWidthOverPeriod": 0.205
+      },
+      {
+        "offset": 0,
+        "periodPx": 57,
+        "correlation": 0.948,
+        "brightWidthOverPeriod": 0.212
+      },
+      {
+        "offset": 2,
+        "periodPx": 57,
+        "correlation": 0.947,
+        "brightWidthOverPeriod": 0.216
+      }
+    ],
+    "T01": [
+      {
+        "offset": -2,
+        "periodPx": 14,
+        "correlation": 0.849,
+        "brightWidthOverPeriod": 0.655
+      },
+      {
+        "offset": 0,
+        "periodPx": 15,
+        "correlation": 0.869,
+        "brightWidthOverPeriod": 0.564
+      },
+      {
+        "offset": 2,
+        "periodPx": 15,
+        "correlation": 0.688,
+        "brightWidthOverPeriod": 0.541
+      }
+    ],
+    "T02": [
+      {
+        "offset": -2,
+        "periodPx": 11,
+        "correlation": 0.565,
+        "brightWidthOverPeriod": 0.468
+      },
+      {
+        "offset": 0,
+        "periodPx": 12,
+        "correlation": 0.588,
+        "brightWidthOverPeriod": 0.304
+      },
+      {
+        "offset": 2,
+        "periodPx": 12,
+        "correlation": 0.504,
+        "brightWidthOverPeriod": 0.276
+      }
+    ]
+  },
+  "jawEdge": {
+    "S04": {
+      "periodPx": 19,
+      "correlation": 0.993,
+      "reliefP90MinusP10Px": 4.25
+    },
+    "T01": {
+      "periodPx": 8,
+      "correlation": 0.658,
+      "reliefP90MinusP10Px": 1.02
+    }
+  },
+  "wheelCapWidthOverWheelDiameter": [
+    [
+      0.5,
+      0.493,
+      0.493
+    ],
+    [
+      0.486,
+      0.479,
+      0.479
+    ],
+    [
+      0.486,
+      0.479,
+      0.466
+    ],
+    [
+      0.507,
+      0.507,
+      0.5
+    ],
+    [
+      0.515,
+      0.507,
+      0.5
+    ],
+    [
+      0.493,
+      0.493,
+      0.493
+    ],
+    [
+      0.5,
+      0.5,
+      0.486
+    ]
+  ]
+}

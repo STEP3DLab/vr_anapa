@@ -1,0 +1,228 @@
+{
+  "mast": {
+    "v16-lab": {
+      "1986-fig6": {
+        "projected": [
+          736.5,
+          886.44
+        ],
+        "upperWidth": 149.94,
+        "lowerWidth": 196.57,
+        "absoluteWidthError": 55.06,
+        "centreError": -1.03
+      },
+      "1986-fig9": {
+        "projected": [
+          433.15,
+          560.5
+        ],
+        "upperWidth": 127.34,
+        "lowerWidth": 163.63,
+        "absoluteWidthError": 53.66,
+        "centreError": -71.67
+      }
+    },
+    "v17-lab": {
+      "1986-fig6": {
+        "projected": [
+          710.29,
+          912.67
+        ],
+        "upperWidth": 202.38,
+        "lowerWidth": 196.63,
+        "absoluteWidthError": 2.62,
+        "centreError": -1.02
+      },
+      "1986-fig9": {
+        "projected": [
+          410.89,
+          582.77
+        ],
+        "upperWidth": 171.88,
+        "lowerWidth": 163.67,
+        "absoluteWidthError": 9.12,
+        "centreError": -71.67
+      }
+    }
+  },
+  "suspension": {
+    "v16-lab": 0.64,
+    "v17-lab": 0.73
+  },
+  "aperture": {
+    "v16-lab": {
+      "1986-fig6": {
+        "projectedChord": 67.34,
+        "observedChord": 95.19,
+        "error": 27.85
+      },
+      "1986-fig9": {
+        "projectedChord": 53.43,
+        "observedChord": 71.06,
+        "error": 17.63
+      }
+    },
+    "v17-lab": {
+      "1986-fig6": {
+        "projectedChord": 90.91,
+        "observedChord": 95.19,
+        "error": 4.28
+      },
+      "1986-fig9": {
+        "projectedChord": 72.14,
+        "observedChord": 71.06,
+        "error": 1.07
+      }
+    }
+  },
+  "loader": {
+    "v28-lab": {
+      "1987-before-dispatch": {
+        "projectedPins": [
+          [
+            202.86,
+            546.38
+          ],
+          [
+            520.4,
+            575.48
+          ]
+        ],
+        "errors": [
+          87.42,
+          122.87
+        ],
+        "meanError": 105.14
+      },
+      "1987-snow-side": {
+        "projectedPins": [
+          [
+            217.33,
+            439.8
+          ],
+          [
+            475.64,
+            502.82
+          ]
+        ],
+        "errors": [
+          67.61,
+          121.8
+        ],
+        "meanError": 94.7
+      }
+    },
+    "v29-lab": {
+      "1987-before-dispatch": {
+        "projectedPins": [
+          [
+            250.06,
+            619.87
+          ],
+          [
+            400.11,
+            600.14
+          ]
+        ],
+        "errors": [
+          0.14,
+          0.18
+        ],
+        "meanError": 0.16
+      },
+      "1987-snow-side": {
+        "projectedPins": [
+          [
+            255.81,
+            501.22
+          ],
+          [
+            373.42,
+            503.1
+          ]
+        ],
+        "errors": [
+          6.22,
+          28.93
+        ],
+        "meanError": 17.57
+      }
+    }
+  },
+  "tube": {
+    "1987-before-dispatch": {
+      "projectedEnds": [
+        [
+          430.12,
+          353.09
+        ],
+        [
+          565.09,
+          284.98
+        ]
+      ],
+      "endpointErrors": [
+        0.15,
+        0.09
+      ],
+      "projectedLength": 151.18,
+      "observedLength": 151.16
+    },
+    "1987-snow-side": {
+      "projectedEnds": [
+        [
+          447.1,
+          305.53
+        ],
+        [
+          336.13,
+          243.62
+        ]
+      ],
+      "endpointErrors": [
+        17.09,
+        4.54
+      ],
+      "projectedLength": 127.07,
+      "observedLength": 136.47
+    }
+  },
+  "distalTube": {
+    "1987-before-dispatch": {
+      "projectedEnds": [
+        [
+          882.43,
+          144.15
+        ],
+        [
+          881.66,
+          40.03
+        ]
+      ],
+      "projectedLength": 104.12,
+      "observedLength": 104,
+      "endpointErrors": [
+        0.46,
+        0.35
+      ]
+    },
+    "1987-snow-side": {
+      "projectedEnds": [
+        [
+          75.67,
+          115.05
+        ],
+        [
+          75.89,
+          27.62
+        ]
+      ],
+      "projectedLength": 87.43,
+      "observedLength": 80.1,
+      "endpointErrors": [
+        17.11,
+        24.45
+      ]
+    }
+  }
+}

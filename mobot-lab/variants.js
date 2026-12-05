@@ -5,12 +5,17 @@ import {makeMobot1986V10Lab} from './models/mobot-ch-hv-1986-v10-cover-only-lab-
 import {makeMobot1986V11Lab} from './models/mobot-ch-hv-1986-v11-rim-tone-lab-model.js';
 import {makeMobot1986V12Lab} from './models/mobot-ch-hv-1986-v12-cover-ring-lab-model.js';
 import {makeMobot1986V13Lab} from './models/mobot-ch-hv-1986-v13-camera-cheek-lab-model.js';
-import {makeMobot1986V15Lab} from './models/mobot-ch-hv-1986-v15-jaw-marks-lab-model.js';
 import {makeMobot1986V14Lab} from './models/mobot-ch-hv-1986-v14-hood-silhouette-lab-model.js';
+import {makeMobot1986V15Lab} from './models/mobot-ch-hv-1986-v15-jaw-marks-lab-model.js';
+import {makeMobot1986V16Lab} from './models/mobot-ch-hv-1986-v16-front-lab-model.js';
 import {makeMobot as make1987} from './models/mobot-engineering-v25-jaw-edge-lab-model.js';
 
 import {makeMobotV26Lab} from './models/mobot-engineering-v26-bucket-lab-model.js';
 import {makeMobotV27Lab} from './models/mobot-engineering-v27-jaw-only-lab-model.js';
+import {makeMobotV28Lab} from './models/mobot-engineering-v28-docking-lab-model.js';
+
+import {makeMobot1986V17Lab} from './models/mobot-ch-hv-1986-v17-workshop-lab-model.js';
+import {makeMobotV29Lab} from './models/mobot-engineering-v29-workshop-lab-model.js';
 
 // One registry for the accepted exhibits and the dated research candidates.
 // An experimental shape is always a separate choice, never a silent promotion.
@@ -24,14 +29,18 @@ export const variants = {
     {id:'cover-ring',code:'v12-lab',label:'v12-lab · положение выступов крышки',description:'Сборка v11: смещены только шесть существующих выступов правой крышки. Подбор по одному фото, форма и размеры выступов неизвестны.',create:makeMobot1986V12Lab},
     {id:'camera-cheek',code:'v13-lab',label:'v13-lab · наружная щека камеры',description:'v12 и уточнённый видимый контур одной щеки опоры. По одному фото, без пересмотра оси, толщины и противоположной стороны.',create:makeMobot1986V13Lab},
     {id:'hood-silhouette',code:'v14-lab',label:'v14-lab · силуэт кожуха',description:'v13 и укороченная передняя дуга заднего кожуха. Шасси, высота и поперечная ширина не менялись. Два фото, без физического обмера.',create:makeMobot1986V14Lab},
-    {id:'jaw-marks',code:'v15-lab',label:'v15-lab · видимые щёки грейфера',description:'v14 с более светлой наружной поверхностью двух щёк и четырьмя тёмными отметками по архиву. Положение условное, это не отверстия и не подтверждённый крепёж. Оси, контуры и движение не изменены.',create:makeMobot1986V15Lab}
+    {id:'jaw-marks',code:'v15-lab',label:'v15-lab · видимые щёки грейфера',description:'v14 с более светлой наружной поверхностью двух щёк и четырьмя тёмными отметками по архиву. Положение условное, это не отверстия и не подтверждённый крепёж. Оси, контуры и движение не изменены.',create:makeMobot1986V15Lab},
+    {id:'front-equipment',code:'v16-lab',label:'v16-lab · приборы у ковша',description:'На основе v15 увеличены два светлых диска у ковша. Низкий цилиндр с тёмным торцом перенесён к краю настила. Компоновка сверена по двум фотографиям первой машины.',create:makeMobot1986V16Lab},
+    {id:'workshop',code:'v17-lab',label:'v17-lab · катки и погрузчик',description:'По фотографии испытания с грунтом уточнены катки, наружные рычаги и подъёмные приводы. На стреле видны ребристые элементы и петля кабеля, на кожухе — знак и верхняя проушина.',create:makeMobot1986V17Lab}
   ],
   1987: [
     {id:'baseline',code:'v23',label:'v23 · базовая',description:'Принятая исследовательская модель. Устройство приводов и профиль траков восстановлены приближённо.',create:machines[1987].create},
     {id:'trial',code:'v24b-lab',label:'v24b-lab · приводы',description:'Опытная версия: корпуса и штоки приводов сохраняют длину. Это не устраняет пересечения инструмента с приводами погрузчика; пульт предупреждает о найденном контакте.',create:T=>make1987(T,'mobile')},
     {id:'jaw',code:'v25-lab',label:'v25-lab · приводы и схват',description:'Опытная версия: приводы v24b и приблизительные выемки схвата по фото. Известные пересечения с приводами сохраняются; историческая геометрия не подтверждена.',create:T=>make1987(T,'mobile',{jawEdgeTrial:true})},
     {id:'bucket',code:'v26-lab',label:'v26-lab · профиль ковша',description:'Опытная сборка от v23: плоский профиль 0,625, перенос оси наклона и согласованные рычаги. Ширина сохранена; привод наклона неизвестен. Размеры и пределы не подтверждены; вне учебных циклов возможны дополнительные пересечения условной опоры. Известный контакт схвата с приводом не устранён.',create:T=>makeMobotV26Lab(T)},
-    {id:'jaw-only',code:'v27-lab',label:'v27-lab · только выемки губок',description:'v23 с выемками и примыкающей полосой губок из v25. Приводы и ковш без изменений, размеры выемок условны.',create:T=>makeMobotV27Lab(T)}
+    {id:'jaw-only',code:'v27-lab',label:'v27-lab · только выемки губок',description:'v23 с выемками и примыкающей полосой губок из v25. Приводы и ковш без изменений, размеры выемок условны.',create:T=>makeMobotV27Lab(T)},
+    {id:'docking',code:'v28-lab',label:'v28-lab · стыковочная воронка',description:'Исполнение с открытой стыковочной воронкой на наклонных опорах. На кормовом кожухе видны поперечная дуга и две полосы штрихов. Исходная модель для этой сборки — v27.',create:T=>makeMobotV28Lab(T)},
+    {id:'workshop',code:'v29-lab',label:'v29-lab · стендовая оснастка',description:'На погрузчике молоток расположен вдоль щеки ковша. Грейфер остаётся на стреле. По стендовым снимкам уточнены внутренние полосы ковша, крайние колёса и наружные корпуса.',create:makeMobotV29Lab}
   ]
 };
 

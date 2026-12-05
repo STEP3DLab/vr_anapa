@@ -1422,7 +1422,7 @@ async function versionMatchedFallback(browser) {
     await page.locator('#offline').click();
     await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.querySelector('#offlineStatus').textContent.includes('сохранены'));
     await context.setOffline(true);
-    for(const [suffix,files] of [['',['1986-v7','1987-v23']],['&pair=study',['1986-v14','1987-v27']]]){
+    for(const [suffix,files] of [['',['1986-v7','1987-v23']],['&pair=study',['1986-v17','1987-v29']]]){
       const response=await page.goto(base+'?compare=1'+suffix);
       assert(response.fromServiceWorker());
       const dialog=page.locator('#dialog');

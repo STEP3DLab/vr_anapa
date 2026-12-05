@@ -107,7 +107,7 @@ export const inspections = {
       source: developer,
       anchor(model) {
         const {fingerHead, breakerArm, breakerLoader} = model.mechanisms;
-        return [fingerHead, breakerArm, breakerLoader].find(part => part.visible);
+        return [breakerLoader, breakerArm, fingerHead].find(part => part.visible);
       },
       selection: model => model.root.userData.activeWorkTool === 'breaker-loader'
         ? [model.mechanisms.breakerLoader,model.mechanisms.gripper] : model.mechanisms.gripper
