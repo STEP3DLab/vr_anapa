@@ -21,6 +21,9 @@ import {makeMobot1986V18Lab} from './models/mobot-ch-hv-1986-v18-profile-model.j
 import {makeMobotV31Lab} from './models/mobot-engineering-v31-cheek-model.js';
 import {makeMobotV30Lab} from './models/mobot-engineering-v30-profile-model.js';
 
+import {makeMobot1986V19Lab} from './models/mobot-ch-hv-1986-v19-mast-model.js';
+import {makeMobotV32Lab} from './models/mobot-engineering-v32-field-model.js';
+
 // One registry for the accepted exhibits and the dated research candidates.
 // An experimental shape is always a separate choice, never a silent promotion.
 export const variants = {
@@ -36,7 +39,8 @@ export const variants = {
     {id:'jaw-marks',code:'v15-lab',label:'v15-lab · видимые щёки грейфера',description:'v14 с более светлой наружной поверхностью двух щёк и четырьмя тёмными отметками по архиву. Положение условное, это не отверстия и не подтверждённый крепёж. Оси, контуры и движение не изменены.',create:makeMobot1986V15Lab},
     {id:'front-equipment',code:'v16-lab',label:'v16-lab · приборы у ковша',description:'На основе v15 увеличены два светлых диска у ковша. Низкий цилиндр с тёмным торцом перенесён к краю настила. Компоновка сверена по двум фотографиям первой машины.',create:makeMobot1986V16Lab},
     {id:'workshop',code:'v17-lab',label:'v17-lab · катки и погрузчик',description:'По фотографии испытания с грунтом уточнены катки, наружные рычаги и подъёмные приводы. На стреле видны ребристые элементы и петля кабеля, на кожухе — знак и верхняя проушина.',create:makeMobot1986V17Lab},
-    {id:'profile',code:'v18-lab',label:'v18-lab · подвес и оголовок',description:'Подвес, концевые щёки стрелы и задняя проушина по рис. 6, 9 и ангарному кадру. Геометрия верхней опоры остаётся приближённой.',create:makeMobot1986V18Lab}
+    {id:'profile',code:'v18-lab',label:'v18-lab · подвес и оголовок',description:'Подвес, концевые щёки стрелы и задняя проушина по рис. 6, 9 и ангарному кадру. Геометрия верхней опоры остаётся приближённой.',create:makeMobot1986V18Lab},
+    {id:'exterior',code:'v19-lab',label:'v19-lab · стойка и рамка грейфера',description:'Кромка верхней плиты стойки, подвес и траверса грейфера, проушина кожуха. Положение стойки на поднятой стреле остаётся приблизительным.',create:makeMobot1986V19Lab}
   ],
   1987: [
     {id:'baseline',code:'v23',label:'v23 · базовая',description:'Принятая исследовательская модель. Устройство приводов и профиль траков восстановлены приближённо.',create:machines[1987].create},
@@ -48,6 +52,7 @@ export const variants = {
     {id:'workshop',code:'v29-lab',label:'v29-lab · стендовая оснастка',description:'На погрузчике молоток расположен вдоль щеки ковша. Грейфер остаётся на стреле. По стендовым снимкам уточнены внутренние полосы ковша, крайние колёса и наружные корпуса.',create:makeMobotV29Lab},
     {id:'profile',code:'v30-lab',label:'v30-lab · ковш перед отправкой',description:'Грейфер и ковш по двум видам СКТБ. Молотки открывают отдельные стендовые комплектации v29.',create:T=>makeMobotV30Lab(T)},
     {id:'cheek-profile',code:'v31-lab',label:'v31-lab · контур ковша',description:'Полевой ковш с сохранённой формой боковины. Положение угла, перегиба и пятки сверено на снегу, отношение четырёх углов проверено на двух дополнительных снимках.',create:makeMobotV31Lab},
+    {id:'exterior',code:'v32-lab',label:'v32-lab · кромка ковша и хомуты',description:'Полевая машина с грейфером. Проверены выступ носка кромки ковша и два хомута бокового цилиндра. Задняя ось подъёма скрыта гусеницей.',create:makeMobotV32Lab},
     {id:'profile-docking',code:'v30-docking-lab',label:'v30 · оснастка со стыковочной воронкой',description:'Отдельное исполнение на S12 и S26. Ковш и посадка воронки унаследованы от v29.',create:T=>makeMobotV30Lab(T,{docking:true})}
   ]
 };

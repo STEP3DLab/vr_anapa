@@ -17,10 +17,10 @@ function csv(file){
   return rows.map(line=>Object.fromEntries(fields(line).map((v,i)=>[names[i],v])));
 }
 test('Fixed cohorts and all three score components reconcile with the public ledger',()=>{
-  const master=csv('data/variant-rating.csv'),audit=csv('data/profile-audit.csv'),cheek=csv('data/cheek-revision.csv');
+  const master=csv('data/variant-rating.csv'),audit=csv('data/profile-audit.csv'),cheek=csv('data/cheek-revision.csv'),exterior=csv('data/exterior-revision.csv');
   assert.equal(master.length,127);assert.equal(audit.length,127);
-  for(const [year,old,now,n,base,sum] of [[1986,'v17','v18',57,3996,4002],[1987,'v29','v30',63,4419,4422],[1987,'v30','v31',63,4422,4425]]){
-    const rows=master.filter(r=>+r['Год']===year),checks=(now==='v31'?cheek:audit).filter(r=>+r['Год']===year);
+  for(const [year,old,now,n,base,sum] of [[1986,'v17','v18',57,3996,4002],[1987,'v29','v30',63,4419,4422],[1987,'v30','v31',63,4422,4425],[1986,'v18','v19',57,4002,4005],[1987,'v31','v32',63,4425,4425]]){
+    const rows=master.filter(r=>+r['Год']===year),checks=(['v19','v32'].includes(now)?exterior:now==='v31'?cheek:audit).filter(r=>+r['Год']===year);
     assert.equal(rows.length,year===1986?61:66);
     assert.equal(checks.length,rows.length);
     const original=rows.map(r=>r[old+' балл /100']),current=rows.map(r=>r[now+' балл /100']);

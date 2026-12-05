@@ -3,7 +3,7 @@ import {PROFILE_V15, auditBucketPose, sweepBucketEnvelope} from './mobot-kinemat
 
 // On the dispatch/snow shovel the outer carrier bearing is below the small
 // circular feature on the side sheet. The inside of the bearing is unresolved.
-export function makeMobotV30Lab(T, {docking=false, wholeCheekTrial=false, similarCheek=false} = {}) {
+export function makeMobotV30Lab(T, {docking=false, wholeCheekTrial=false, similarCheek=false, fieldLipRise=0, fieldBandRanges=null} = {}) {
   const model = makeMobotV29Lab(T);
   const k = model.mechanisms;
   const hinge = k.bucketTilt;
@@ -36,6 +36,12 @@ export function makeMobotV30Lab(T, {docking=false, wholeCheekTrial=false, simila
     v.y+=t*offset.y-shift.y;
     return v;
   }
+  // v32 uses the same local bend for the visible blade, bevel and clearance
+  // probes. It tapers to zero at the lip seat on the folded floor.
+  function bendLip(v) {
+    v.y+=fieldLipRise*T.MathUtils.clamp((-.435-v.x)/.035,0,1);
+    return v;
+  }
   const changes = [];
   const keep = (mesh, geometry) => {
     geometry.computeBoundingBox();
@@ -50,7 +56,9 @@ export function makeMobotV30Lab(T, {docking=false, wholeCheekTrial=false, simila
     const v=new T.Vector3();
     for(let i=0; i<positions.count; i++) {
       v.fromBufferAttribute(positions,i).applyMatrix4(mesh.matrix);
-      shapePoint(v).applyMatrix4(inverse);
+      shapePoint(v);
+      if (fieldLipRise && (mesh===k.blade || mesh.name==='Светлая фаска вдоль режущей кромки')) bendLip(v);
+      v.applyMatrix4(inverse);
       positions.setXYZ(i,v.x,v.y,v.z);
     }
     geometry.computeVertexNormals();
@@ -80,8 +88,8 @@ export function makeMobotV30Lab(T, {docking=false, wholeCheekTrial=false, simila
   // Two broad bands and a narrow cap shoulder are distinct on both SKTB 2
   // and 4. Preserve the old axial location of the housing and its brackets.
   const bands = k.gripper.children.filter(o=>o.name==='Поясок бокового цилиндра оголовка');
-  const bandRanges = wholeCheekTrial ? [[-.034,.022],[.087,.137],[.146,.157]] :
-    [[-.092,-.036],[.054,.104]];
+  const bandRanges = fieldBandRanges ?? (wholeCheekTrial ? [[-.034,.022],[.087,.137],[.146,.157]] :
+    [[-.092,-.036],[.054,.104]]);
   for (const [i,band] of bands.slice(0,bandRanges.length).entries()) {
     const [lo,hi] = bandRanges[i];
     const section = [[.031,lo],[.035,lo+.002],[.035,hi-.002],[.031,hi]];
@@ -92,7 +100,7 @@ export function makeMobotV30Lab(T, {docking=false, wholeCheekTrial=false, simila
   const originalProfile=k.sourceProfile;
   const previousProbes=originalProfile().bucketProbes;
   const fieldProbes=previousProbes.map(p=>{
-    const v=shapePoint(new T.Vector3(p.x,p.y,p.z));
+    const v=bendLip(shapePoint(new T.Vector3(p.x,p.y,p.z)));
     return {...p,x:v.x,y:v.y,z:v.z};
   });
   let dispatch;

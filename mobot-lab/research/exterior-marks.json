@@ -1,0 +1,269 @@
+{
+  "sourceRegister": "profile-marks.json",
+  "units": "Pixels from upper left. The cheek images below use the native rasters. No physical scale. Reading allowances describe edge ambiguity.",
+  "mast": {
+    "F6": {
+      "postX": 915,
+      "capX": 936,
+      "postRead": 7,
+      "capRead": 5,
+      "role": "fit; right-hand overhang behind the boom heel, no reading on the obstructed side"
+    },
+    "M02": {
+      "postX": 535,
+      "capX": 546,
+      "postRead": 3,
+      "capRead": 2,
+      "role": "independent loaded-bucket exposure; near outer post and overhanging cap"
+    },
+    "P03": {
+      "size": [
+        228,
+        177
+      ],
+      "url": "http://sktbpr.ru/sites/default/files/chernobyl/03.png",
+      "capX": 84,
+      "postX": 88,
+      "readPx": 3,
+      "role": "outdoor opposite presentation, left overhang partly blurred; direction only",
+      "sha256": "427881704c688e8e5ae80d6264d12a67e65170f15b8432ab7b3f323c74c57158"
+    },
+    "F9": {
+      "role": "raised boom obscures the edge of the plate. Keep the absolute mast-position check, no reading for the plate."
+    }
+  },
+  "hanger": {
+    "F6": {
+      "traverseEdgesX": [
+        277,
+        374
+      ],
+      "readEdgePx": 8,
+      "role": "fit the pin-to-traverse height at fixed width; limit the proposed length by visibility of the separate hood eye on F6 and M02; F9 is withheld"
+    },
+    "F9": {
+      "traverseEdgesX": [
+        190,
+        315
+      ],
+      "readEdgePx": 12,
+      "role": "independent raised-boom control; upper frame partly overlapped by the boom"
+    },
+    "M02": {
+      "traverseEdgesX": [
+        137,
+        199
+      ],
+      "readEdgePx": 3,
+      "role": "independent hangar control. The vertical intervals do not depend on turret yaw. The absolute pose inferred from the boom chord is provisional."
+    }
+  },
+  "hangarPose": {
+    "fit": [
+      "pin minus heel"
+    ],
+    "observed": [
+      -254,
+      -120
+    ],
+    "yawDegrees": [
+      -95,
+      100
+    ],
+    "boomDegrees": [
+      0,
+      32
+    ],
+    "stepDegrees": 1,
+    "noTargetFrom": "mounting plate, eye or hanger traverse",
+    "displayJawDegrees": 4,
+    "jawVisibilityChecks": [
+      0,
+      4,
+      8,
+      16,
+      24,
+      28,
+      32
+    ]
+  },
+  "cheekPlane": {
+    "S04": {
+      "role": "fit, near cheek before dispatch",
+      "root": [
+        2081,
+        1309
+      ],
+      "knee": [
+        2357,
+        1273
+      ],
+      "tip": [
+        2585,
+        1408
+      ],
+      "heel": [
+        2248,
+        1574
+      ],
+      "blade": [
+        2617,
+        1395
+      ],
+      "readPx": [
+        11,
+        11,
+        3,
+        14,
+        3
+      ]
+    },
+    "S05": {
+      "role": "independent front oblique on snow",
+      "root": [
+        2187,
+        1147
+      ],
+      "knee": [
+        2375,
+        1102
+      ],
+      "tip": [
+        2516,
+        1204
+      ],
+      "heel": [
+        2301,
+        1368
+      ],
+      "blade": [
+        2535,
+        1192
+      ],
+      "readPx": [
+        8,
+        7,
+        4,
+        12,
+        5
+      ]
+    },
+    "S08": {
+      "role": "independent two-machine view, right-hand machine only",
+      "root": [
+        2339,
+        1352
+      ],
+      "knee": [
+        2461,
+        1378
+      ],
+      "tip": [
+        2547,
+        1475
+      ],
+      "heel": [
+        2379,
+        1491
+      ],
+      "blade": [
+        2556,
+        1475
+      ],
+      "readPx": [
+        7,
+        8,
+        6,
+        12,
+        7
+      ]
+    }
+  },
+  "bucketWidthTrial": {
+    "frame": "S04",
+    "nearRearCorner": [
+      747,
+      470
+    ],
+    "farRearCorner": [
+      662,
+      403
+    ],
+    "readPx": [
+      4,
+      8
+    ],
+    "radiusNote": "Far edge partly overlapped. The old chassis camera predicts a transverse direction with the opposite horizontal sign. Do not invert this vector to obtain a bucket width."
+  },
+  "liftAxis": {
+    "S04": "Upper crawler run overlaps rear hinge. The bright actuator and its pins are separate.",
+    "S06": "Track and loader overlap at the estimated frame axis. The scoop tip is in snow.",
+    "S05": "Loaded bucket, drive and near cheek hide the frame attachment in the frontal oblique view.",
+    "S08": "Right-hand vehicle only; the track hides the rear joint. Snow masks the lower tread and the actuator mount."
+  },
+  "head": {
+    "fit": "S04",
+    "control": "S06",
+    "reference": "profile-marks.json, 1987 bandEdgesY and bodyEndsY",
+    "observed": "Two broad collars with stepped plate ends and a separate narrow cap shoulder. Internal closure and reverse fasteners unresolved."
+  },
+  "transverseLines": {
+    "source": "S04, resized to width 1000",
+    "fit": [
+      [
+        [
+          139.25,
+          571.75
+        ],
+        [
+          151.25,
+          551.75
+        ]
+      ],
+      [
+        [
+          159.75,
+          572
+        ],
+        [
+          171.5,
+          551.75
+        ]
+      ],
+      [
+        [
+          524.75,
+          584
+        ],
+        [
+          520,
+          565.5
+        ]
+      ]
+    ],
+    "holdout": [
+      [
+        [
+          364.25,
+          579.25
+        ],
+        [
+          366.5,
+          561.75
+        ]
+      ],
+      [
+        [
+          424.5,
+          580.75
+        ],
+        [
+          424,
+          563
+        ]
+      ]
+    ],
+    "readPx": 1.5,
+    "note": "Projected transverse rails of the unchanged straight upper run. Lines on the chassis establish direction only. The bucket plays no part in fitting or selection."
+  }
+}

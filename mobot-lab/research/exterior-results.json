@@ -1,0 +1,905 @@
+{
+  "models": {
+    "v18-lab": {
+      "F6": {
+        "pinToTraverse": {
+          "actual": 171.97,
+          "photo": 207
+        },
+        "traverseToBar": {
+          "actual": 102.26,
+          "photo": 123
+        },
+        "traverse": {
+          "projected": [
+            254.78,
+            436.17
+          ],
+          "photoCentre": [
+            325.5,
+            467
+          ],
+          "widthPx": 95.24,
+          "photoWidth": 97,
+          "residualPx": 77.15,
+          "legacyPointResidualPx": 49.1
+        },
+        "mast": {
+          "chassis": {
+            "projected": [
+              711.41,
+              911.25
+            ],
+            "upperWidth": 199.84,
+            "lowerWidth": 194.52,
+            "absoluteWidthError": 5.16,
+            "centreError": -1.17
+          },
+          "original": {
+            "projected": [
+              710.29,
+              912.67
+            ],
+            "upperWidth": 202.38,
+            "lowerWidth": 196.63,
+            "absoluteWidthError": 2.62,
+            "centreError": -1.02
+          }
+        },
+        "cap": {
+          "right": 896.08,
+          "edgeErrorPx": 39.92,
+          "overhang": -15.17,
+          "photoOverhang": 21
+        },
+        "eye": {
+          "projected": [
+            310.75,
+            653.59
+          ],
+          "residualPx": 20.84
+        }
+      },
+      "M02": {
+        "pinToTraverse": {
+          "actual": 103.08,
+          "photo": 118
+        },
+        "traverseToBar": {
+          "actual": 61.3,
+          "photo": 68
+        },
+        "traverse": {
+          "projected": [
+            174.23,
+            168.16
+          ],
+          "photoCentre": [
+            168,
+            187
+          ],
+          "widthPx": 64.47,
+          "photoWidth": 62,
+          "residualPx": 19.84,
+          "legacyPointResidualPx": 19.55
+        },
+        "cap": {
+          "right": 536.31,
+          "edgeErrorPx": 9.69,
+          "overhang": -10.26,
+          "photoOverhang": 11
+        },
+        "eye": {
+          "projected": [
+            149.75,
+            298.81
+          ],
+          "residualPx": 16.25
+        }
+      },
+      "F9": {
+        "pinToTraverse": {
+          "actual": 131.56,
+          "photo": 265
+        },
+        "traverseToBar": {
+          "actual": 78.23,
+          "photo": 127
+        },
+        "traverse": {
+          "projected": [
+            247.08,
+            265.16
+          ],
+          "photoCentre": [
+            252.5,
+            345
+          ],
+          "widthPx": 82.11,
+          "photoWidth": 125,
+          "residualPx": 80.02,
+          "legacyPointResidualPx": 79.94
+        },
+        "mast": {
+          "chassis": {
+            "projected": [
+              421.17,
+              588.85
+            ],
+            "upperWidth": 167.68,
+            "lowerWidth": 159.04,
+            "absoluteWidthError": 13.32,
+            "centreError": -63.49
+          },
+          "original": {
+            "projected": [
+              410.89,
+              582.77
+            ],
+            "upperWidth": 171.88,
+            "lowerWidth": 163.67,
+            "absoluteWidthError": 9.12,
+            "centreError": -71.67
+          }
+        }
+      }
+    },
+    "v19-lab": {
+      "F6": {
+        "pinToTraverse": {
+          "actual": 184.87,
+          "photo": 207
+        },
+        "traverseToBar": {
+          "actual": 109.93,
+          "photo": 123
+        },
+        "traverse": {
+          "projected": [
+            253.68,
+            449.07
+          ],
+          "photoCentre": [
+            325.5,
+            467
+          ],
+          "widthPx": 95.24,
+          "photoWidth": 97,
+          "residualPx": 74.02,
+          "legacyPointResidualPx": 43.21
+        },
+        "mast": {
+          "chassis": {
+            "projected": [
+              711.41,
+              911.25
+            ],
+            "upperWidth": 199.84,
+            "lowerWidth": 194.52,
+            "absoluteWidthError": 5.16,
+            "centreError": -1.17
+          },
+          "original": {
+            "projected": [
+              710.29,
+              912.67
+            ],
+            "upperWidth": 202.38,
+            "lowerWidth": 196.63,
+            "absoluteWidthError": 2.62,
+            "centreError": -1.02
+          }
+        },
+        "cap": {
+          "right": 920.41,
+          "edgeErrorPx": 15.59,
+          "overhang": 9.16,
+          "photoOverhang": 21
+        },
+        "eye": {
+          "projected": [
+            303.71,
+            666.7
+          ],
+          "residualPx": 9.73
+        }
+      },
+      "M02": {
+        "pinToTraverse": {
+          "actual": 110.81,
+          "photo": 118
+        },
+        "traverseToBar": {
+          "actual": 65.89,
+          "photo": 68
+        },
+        "traverse": {
+          "projected": [
+            172.03,
+            175.9
+          ],
+          "photoCentre": [
+            168,
+            187
+          ],
+          "widthPx": 64.47,
+          "photoWidth": 62,
+          "residualPx": 11.81,
+          "legacyPointResidualPx": 11.51
+        },
+        "cap": {
+          "right": 553.71,
+          "edgeErrorPx": 7.71,
+          "overhang": 7.14,
+          "photoOverhang": 11
+        },
+        "eye": {
+          "projected": [
+            143.83,
+            305.99
+          ],
+          "residualPx": 6.96
+        }
+      },
+      "F9": {
+        "pinToTraverse": {
+          "actual": 141.43,
+          "photo": 265
+        },
+        "traverseToBar": {
+          "actual": 84.1,
+          "photo": 127
+        },
+        "traverse": {
+          "projected": [
+            245.51,
+            275.03
+          ],
+          "photoCentre": [
+            252.5,
+            345
+          ],
+          "widthPx": 82.11,
+          "photoWidth": 125,
+          "residualPx": 70.32,
+          "legacyPointResidualPx": 70.02
+        },
+        "mast": {
+          "chassis": {
+            "projected": [
+              421.17,
+              588.85
+            ],
+            "upperWidth": 167.68,
+            "lowerWidth": 159.04,
+            "absoluteWidthError": 13.32,
+            "centreError": -63.49
+          },
+          "original": {
+            "projected": [
+              410.89,
+              582.77
+            ],
+            "upperWidth": 171.88,
+            "lowerWidth": 163.67,
+            "absoluteWidthError": 9.12,
+            "centreError": -71.67
+          }
+        }
+      }
+    },
+    "v31-lab": {
+      "S04": {
+        "housingEnds": [
+          40.03,
+          144.15
+        ],
+        "observedEnds": [
+          40,
+          144
+        ],
+        "bands": [
+          {
+            "width": 17.24,
+            "photoWidth": 17,
+            "stationError": 0.11,
+            "centreErrorPx": 11.59,
+            "actualCentre": 72.09,
+            "photoCentre": 60.5
+          },
+          {
+            "width": 19.31,
+            "photoWidth": 19,
+            "stationError": 0.19,
+            "centreErrorPx": 19.89,
+            "actualCentre": 121.39,
+            "photoCentre": 101.5
+          }
+        ],
+        "bladeAbsolutePx": 38.57,
+        "transverseTrial": {
+          "projected": [
+            58.98,
+            -116.4
+          ],
+          "observed": [
+            -85,
+            -67
+          ]
+        },
+        "bladeInCheek": {
+          "projected": [
+            2617.3,
+            1401.87
+          ],
+          "photo": [
+            2617,
+            1395
+          ],
+          "residualPx": 6.87,
+          "singleMarkSensitivityPx": 3.46,
+          "bladeReadPx": 3
+        }
+      },
+      "S06": {
+        "housingEnds": [
+          27.62,
+          115.05
+        ],
+        "observedEnds": [
+          40,
+          132
+        ],
+        "bands": [
+          {
+            "width": 14.47,
+            "photoWidth": 17,
+            "stationError": 0.06,
+            "centreErrorPx": 7.96,
+            "actualCentre": 54.54,
+            "photoCentre": 62.5
+          },
+          {
+            "width": 16.21,
+            "photoWidth": 17,
+            "stationError": 0.17,
+            "centreErrorPx": 0.56,
+            "actualCentre": 95.94,
+            "photoCentre": 96.5
+          }
+        ]
+      },
+      "S05": {
+        "bladeInCheek": {
+          "projected": [
+            2535.39,
+            1197.12
+          ],
+          "photo": [
+            2535,
+            1192
+          ],
+          "residualPx": 5.13,
+          "singleMarkSensitivityPx": 4.61,
+          "bladeReadPx": 5
+        }
+      },
+      "S08": {
+        "bladeInCheek": {
+          "projected": [
+            2562.72,
+            1477.76
+          ],
+          "photo": [
+            2556,
+            1475
+          ],
+          "residualPx": 7.26,
+          "singleMarkSensitivityPx": 6.67,
+          "bladeReadPx": 7
+        }
+      }
+    },
+    "v32-lab": {
+      "S04": {
+        "housingEnds": [
+          40.03,
+          144.15
+        ],
+        "observedEnds": [
+          40,
+          144
+        ],
+        "bands": [
+          {
+            "width": 16.89,
+            "photoWidth": 17,
+            "stationError": 0,
+            "centreErrorPx": 0.04,
+            "actualCentre": 60.54,
+            "photoCentre": 60.5
+          },
+          {
+            "width": 18.96,
+            "photoWidth": 19,
+            "stationError": 0,
+            "centreErrorPx": 0.07,
+            "actualCentre": 101.57,
+            "photoCentre": 101.5
+          }
+        ],
+        "bladeAbsolutePx": 35.97,
+        "transverseTrial": {
+          "projected": [
+            58.98,
+            -116.4
+          ],
+          "observed": [
+            -85,
+            -67
+          ]
+        },
+        "bladeInCheek": {
+          "projected": [
+            2615.26,
+            1395.32
+          ],
+          "photo": [
+            2617,
+            1395
+          ],
+          "residualPx": 1.77,
+          "singleMarkSensitivityPx": 3.37,
+          "bladeReadPx": 3
+        }
+      },
+      "S06": {
+        "housingEnds": [
+          27.62,
+          115.05
+        ],
+        "observedEnds": [
+          40,
+          132
+        ],
+        "bands": [
+          {
+            "width": 14.19,
+            "photoWidth": 17,
+            "stationError": 0.05,
+            "centreErrorPx": 17.66,
+            "actualCentre": 44.84,
+            "photoCentre": 62.5
+          },
+          {
+            "width": 15.92,
+            "photoWidth": 17,
+            "stationError": 0.02,
+            "centreErrorPx": 17.21,
+            "actualCentre": 79.29,
+            "photoCentre": 96.5
+          }
+        ]
+      },
+      "S05": {
+        "bladeInCheek": {
+          "projected": [
+            2534.26,
+            1191.86
+          ],
+          "photo": [
+            2535,
+            1192
+          ],
+          "residualPx": 0.75,
+          "singleMarkSensitivityPx": 4.5,
+          "bladeReadPx": 5
+        }
+      },
+      "S08": {
+        "bladeInCheek": {
+          "projected": [
+            2562.62,
+            1474.48
+          ],
+          "photo": [
+            2556,
+            1475
+          ],
+          "residualPx": 6.64,
+          "singleMarkSensitivityPx": 6.62,
+          "bladeReadPx": 7
+        }
+      }
+    }
+  },
+  "capContact": {
+    "v18-lab": {
+      "count": 33,
+      "clashes": []
+    },
+    "v19-lab": {
+      "count": 33,
+      "clashes": []
+    },
+    "symmetricTrial": {
+      "count": 33,
+      "clashes": [
+        {
+          "boom": 0,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 1,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 2,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 3,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 4,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 5,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 6,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 7,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 8,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 9,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 10,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 11,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 12,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 13,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 14,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 15,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 16,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 17,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 18,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 19,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 20,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 21,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 22,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 23,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 24,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 25,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 26,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 27,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 28,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 29,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 30,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 31,
+          "confirmed": 10,
+          "unresolved": 0
+        },
+        {
+          "boom": 32,
+          "confirmed": 10,
+          "unresolved": 0
+        }
+      ]
+    }
+  },
+  "transverseDirections": {
+    "vanishing": [
+      408.88,
+      132.3
+    ],
+    "holdout": [
+      {
+        "predictedFarX": 366,
+        "photoFarX": 366.5,
+        "absErrorPx": 0.5
+      },
+      {
+        "predictedFarX": 423.88,
+        "photoFarX": 424,
+        "absErrorPx": 0.12
+      }
+    ],
+    "bucket": {
+      "predictedFarX": 679.92,
+      "photoFarX": 662,
+      "absErrorPx": 17.92
+    }
+  },
+  "liftCentreTrial": {
+    "sourceFrames": [
+      "S04",
+      "S06"
+    ],
+    "observedDepths": false,
+    "assumedDepthScene": [
+      -0.83,
+      -0.88
+    ],
+    "nominalAxis": [
+      0.28,
+      0.65
+    ],
+    "inferredAxisScene": [
+      -0.03,
+      0.7
+    ],
+    "rigidSpanByFrameScene": [
+      1.09,
+      1.13
+    ],
+    "singleMarkRangeScene": {
+      "x": [
+        -0.07,
+        0.05
+      ],
+      "y": [
+        0.65,
+        0.75
+      ]
+    },
+    "adopted": false
+  },
+  "hangarPose": {
+    "yaw": 41,
+    "boom": 0,
+    "score": 8.67
+  },
+  "eyeVisibility": {
+    "1": {
+      "F6": {
+        "samples": 136,
+        "visible": 76,
+        "blockedByJaw": 0
+      },
+      "M02": {
+        "samples": 136,
+        "visible": 71,
+        "blockedByJaw": 0
+      }
+    },
+    "1.025": {
+      "F6": {
+        "samples": 136,
+        "visible": 76,
+        "blockedByJaw": 0
+      },
+      "M02": {
+        "samples": 136,
+        "visible": 71,
+        "blockedByJaw": 0
+      }
+    },
+    "1.05": {
+      "F6": {
+        "samples": 136,
+        "visible": 76,
+        "blockedByJaw": 0
+      },
+      "M02": {
+        "samples": 136,
+        "visible": 71,
+        "blockedByJaw": 0
+      }
+    },
+    "1.075": {
+      "F6": {
+        "samples": 136,
+        "visible": 76,
+        "blockedByJaw": 0
+      },
+      "M02": {
+        "samples": 136,
+        "visible": 71,
+        "blockedByJaw": 0
+      }
+    },
+    "1.1": {
+      "F6": {
+        "samples": 136,
+        "visible": 76,
+        "blockedByJaw": 0
+      },
+      "M02": {
+        "samples": 136,
+        "visible": 68,
+        "blockedByJaw": 6
+      }
+    },
+    "1.125": {
+      "F6": {
+        "samples": 136,
+        "visible": 57,
+        "blockedByJaw": 24
+      },
+      "M02": {
+        "samples": 136,
+        "visible": 34,
+        "blockedByJaw": 49
+      }
+    },
+    "1.15": {
+      "F6": {
+        "samples": 136,
+        "visible": 25,
+        "blockedByJaw": 64
+      },
+      "M02": {
+        "samples": 136,
+        "visible": 20,
+        "blockedByJaw": 86
+      }
+    },
+    "1.175": {
+      "F6": {
+        "samples": 136,
+        "visible": 9,
+        "blockedByJaw": 103
+      },
+      "M02": {
+        "samples": 136,
+        "visible": 3,
+        "blockedByJaw": 129
+      }
+    },
+    "1.2": {
+      "F6": {
+        "samples": 136,
+        "visible": 0,
+        "blockedByJaw": 136
+      },
+      "M02": {
+        "samples": 136,
+        "visible": 0,
+        "blockedByJaw": 136
+      }
+    }
+  },
+  "hangarJawSensitivity": {
+    "0": {
+      "samples": 136,
+      "visible": 71,
+      "blockedByJaw": 0
+    },
+    "4": {
+      "samples": 136,
+      "visible": 71,
+      "blockedByJaw": 0
+    },
+    "8": {
+      "samples": 136,
+      "visible": 71,
+      "blockedByJaw": 0
+    },
+    "16": {
+      "samples": 136,
+      "visible": 66,
+      "blockedByJaw": 7
+    },
+    "24": {
+      "samples": 136,
+      "visible": 71,
+      "blockedByJaw": 0
+    },
+    "28": {
+      "samples": 136,
+      "visible": 71,
+      "blockedByJaw": 0
+    },
+    "32": {
+      "samples": 136,
+      "visible": 71,
+      "blockedByJaw": 0
+    }
+  }
+}

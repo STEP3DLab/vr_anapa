@@ -1,7 +1,11 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-05.77-cheek';
+const cacheName=prefix+'2026-12-05.78-exterior';
 const files=[
+  'models/mobot-ch-hv-1986-v19-mast-model.js','models/mobot-engineering-v32-field-model.js','data/exterior-revision.csv',
+  'research/exterior-marks.json','research/exterior-results.json','research/exterior-release.json','research/exterior-motion.json',
+  'media/posters/1986-v19.webp','media/posters/1987-v32.webp','media/compare/exterior-f6.webp','media/compare/exterior-f9.webp',
+  'media/compare/exterior-s04.webp','media/compare/exterior-s06.webp','media/compare/exterior-m02.webp','media/compare/exterior-blade-control.webp','downloads/mobot-1986-v19.glb','downloads/mobot-1987-v32.glb',
   'models/mobot-engineering-v31-cheek-model.js','media/posters/1987-v31.webp','research/cheek-release.json',
   'media/compare/cheek-s04.webp','media/compare/cheek-s06.webp','data/cheek-revision.csv','downloads/mobot-1987-v31.glb',
   'models/mobot-ch-hv-1986-v18-profile-model.js','models/mobot-engineering-v30-profile-model.js','data/profile-audit.csv',

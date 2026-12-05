@@ -8,11 +8,11 @@ async function checkProfilePair(browser,base) {
     page.on('pageerror',error=>errors.push(error.message));
     const open=path=>page.goto(new URL(path,base).href,{waitUntil:'domcontentloaded'});
     const pair=async(id='contour')=>{
-      const revision=id==='contour'?'cheek-profile':'profile',code=id==='contour'?'v31-lab':'v30-lab';
+      const [leftCode,revision,code]={contour:['v18-lab','cheek-profile','v31-lab'],profile:['v18-lab','profile','v30-lab'],exterior:['v19-lab','exterior','v32-lab']}[id];
       await open('?compare=1&pair='+id);
       await page.locator('#dual-1987 canvas').waitFor();
       assert.equal(await page.locator('.dual-card canvas').count(),2);
-      assert.deepEqual(await page.locator('.dual-card .mini').allTextContents(),['1986 · v18-lab','1987 · '+code]);
+      assert.deepEqual(await page.locator('.dual-card .mini').allTextContents(),['1986 · '+leftCode,'1987 · '+code]);
       const left=await page.locator('#dual-1986').boundingBox(),right=await page.locator('#dual-1987').boundingBox();
       assert(right.x>=left.x+left.width-1 && Math.abs(left.y-right.y)<25,'two adjacent live surfaces');
       await page.locator('[data-dual-view="side"]').click();
@@ -24,19 +24,21 @@ async function checkProfilePair(browser,base) {
       assert.equal(await page.locator('#versionSelect').inputValue(),revision);
     };
     try{
+      await pair('exterior');
       await pair();
       await page.locator('#offline').click();
       await page.waitForFunction(()=>document.querySelector('#offlineStatus')?.textContent.includes('сохранены'),{},{timeout:120000});
       await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
       await context.setOffline(true);
+      await pair('exterior');
       await pair();
       await pair('profile');
-      for(const [year,code] of [[1986,'v18'],[1987,'v30'],[1987,'v31']]){
-        const revision=code==='v31'?'cheek-profile':'profile';
+      for(const [year,code] of [[1986,'v18'],[1987,'v30'],[1987,'v31'],[1986,'v19'],[1987,'v32']]){
+        const revision=['v19','v32'].includes(code)?'exterior':code==='v31'?'cheek-profile':'profile';
         await open('?model='+year+'&version='+revision);
         await page.locator('#surface canvas').waitFor();
         assert.equal(await page.locator('#versionSelect').inputValue(),revision);
-        if(code==='v31'){
+        if(code==='v31'||code==='v32'){
           for(const tool of ['breaker-arm','breaker-loader','gripper']){
             await page.locator('#tool').selectOption(tool);
             await page.waitForURL(url=>(url.searchParams.get('tool')||'gripper')===tool);
@@ -57,6 +59,13 @@ async function checkProfilePair(browser,base) {
       assert.equal(await page.locator('#prototypeScene').getAttribute('data-variant'),'v30-docking-lab');
       await page.locator('#cheekVersion').click();
       assert.equal(await page.locator('#prototypeScene').getAttribute('data-variant'),'v31-lab');
+      await page.locator('#exteriorVersion').click();
+      assert.equal(await page.locator('#prototypeScene').getAttribute('data-variant'),'v32-lab');
+      await open('prototypes.html?model=1986&version=exterior&focus=mast');
+      await page.locator('#prototypeScene[data-variant="v19-lab"] canvas').waitFor();
+      await open('variants-audit.html#exterior');
+      assert.equal(await page.locator('#exterior img').count(),6);
+      for(const img of await page.locator('#exterior img').all()){await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());}
       await open('variants-audit.html#contour');
       assert.equal(await page.locator('#contour img').count(),2);
       for(const img of await page.locator('#contour img').all()){await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());}
@@ -68,7 +77,7 @@ async function checkProfilePair(browser,base) {
         assert.deepEqual(await page.locator('.dual-card .mini').allTextContents(),expected);
       }
       assert.deepEqual(errors,[]);
-      console.log(width+'px, online and offline: adjacent v18/v31 and v18/v30, camera, motion, three GLBs, audit plates, v17/v29 and v7/v23.');
+      console.log(width+'px, online and offline: adjacent v19/v32, v18/v31 and v18/v30, camera, motion, five GLBs, audit plates, v17/v29 and v7/v23.');
     }finally{await context.close()}
   }
 }

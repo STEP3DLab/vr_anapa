@@ -13,7 +13,7 @@ const activeControls=['versionControls','views','motion','hint','keyboardHelp','
 const initial=readScene(params,def,[],[]);
 let tool=year===1987?initial.tool:'gripper';
 const defaultPose=revision=>year===1986?def.initial:
- ['workshop','profile','profile-docking','cheek-profile'].includes(revision)&&tool==='breaker-loader'?workshopLoaderPose:demonstrations[tool].start;
+ ['workshop','profile','profile-docking','cheek-profile','exterior'].includes(revision)&&tool==='breaker-loader'?workshopLoaderPose:demonstrations[tool].start;
 let pose={...(initial.pose??defaultPose(initial.version))};
 let active,viewer,variant=params.get('version')==='baseline'?'baseline':initial.version==='baseline'?'trial':initial.version,copyAttempt=0,contextPreview;
 const ranges=new Map();
@@ -58,6 +58,7 @@ function paint(key){
  $('cameraCheek').setAttribute('aria-pressed',String(key==='camera-cheek'));
  $('coverRing').setAttribute('aria-pressed',String(key==='cover-ring'));
  $('rimTone').setAttribute('aria-pressed',String(key==='rim-tone'));
+ $('exteriorVersion').setAttribute('aria-pressed',String(key==='exterior'));
  $('cheekVersion').setAttribute('aria-pressed',String(key==='cheek-profile'));
  $('profileVersion').setAttribute('aria-pressed',String(key==='profile'));
  $('profileDocking').setAttribute('aria-pressed',String(key==='profile-docking'));
@@ -127,10 +128,11 @@ try{
  $('cover').hidden=year!==1986;$('cover').onclick=()=>paint('cover');
  $('coverOnly').hidden=year!==1986;$('coverOnly').onclick=()=>paint('cover-only');
  $('jawMarks').hidden=year!==1986;$('jawMarks').onclick=()=>{paint('jaw-marks');detailKind='grapple';frame('side',{zoom:.84},true)};
+ $('exteriorVersion').textContent=getVariant(year,'exterior').label;
  $('profileVersion').textContent=getVariant(year,'profile').label;
  $('cheekVersion').hidden=year!==1987;
  $('profileDocking').hidden=year!==1987;
- for (const [id,key,focus] of [['cheekVersion','cheek-profile','bucket'],['profileVersion','profile',year===1986?'grapple':'bucket'],['profileDocking','profile-docking','receiver']]){
+ for (const [id,key,focus] of [['exteriorVersion','exterior',year===1986?'grapple':'bucket'],['cheekVersion','cheek-profile','bucket'],['profileVersion','profile',year===1986?'grapple':'bucket'],['profileDocking','profile-docking','receiver']]){
   $(id).onclick=()=>{
    if(year===1987){tool='gripper';$('tool').value=tool;pose={...defaultPose(key)};}
    paint(key);detailKind=focus;frame('side',{},true);

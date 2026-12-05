@@ -1,0 +1,80 @@
+{
+  "referenceCommit": "f9a9f5189b134f7b744bdbfe82c318002fb51f53",
+  "models": {
+    "1986": {
+      "from": "v18",
+      "to": "v19",
+      "positions": 61,
+      "scored": 57,
+      "newlyScored": 0,
+      "sumBefore": 4002,
+      "sumAfter": 4005,
+      "originalSum": 3996,
+      "unscored": [
+        "Скрытая передача раскрытия",
+        "Внутренний кабелеукладчик",
+        "Дозиметр семейства ИМД-21 и крепление",
+        "Система освещения и крепления"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1986-v19.glb",
+        "bytes": 2268320,
+        "sha256": "47c9b9da490c12956cf987a2ee5c43c7dc67e8533d6c693413032d8062a07618",
+        "meshDefinitions": 430,
+        "nodes": 504,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 451,
+        "instancesOriginalAndReopened": 280,
+        "maxWorldBoundsDifferenceBelowSceneUnits": 3e-10
+      }
+    },
+    "1987": {
+      "from": "v31",
+      "to": "v32",
+      "positions": 66,
+      "scored": 63,
+      "newlyScored": 0,
+      "sumBefore": 4425,
+      "sumAfter": 4425,
+      "originalSum": 4419,
+      "unscored": [
+        "Балансиры",
+        "Внутренний кабелеукладчик",
+        "Дозиметр ИМД-21 и его крепление"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1987-v32.glb",
+        "bytes": 4020364,
+        "sha256": "cbbdb7fab5cd12bd13cdf27962001d42ce56aaa5e94b16f47f8a4ad0d3e506e1",
+        "meshDefinitions": 517,
+        "nodes": 576,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing",
+          "EXT_materials_bump"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 520,
+        "instancesOriginalAndReopened": 386,
+        "maxWorldBoundsDifferenceBelowSceneUnits": 2.23e-16
+      }
+    }
+  },
+  "scale": [
+    40,
+    30,
+    30
+  ],
+  "comparison": "?compare=1&pair=exterior",
+  "motion": "exterior-motion.json",
+  "measurements": "exterior-results.json",
+  "audit": "../data/exterior-revision.csv"
+}

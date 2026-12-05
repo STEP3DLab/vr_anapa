@@ -141,7 +141,7 @@ function cheekControl(model,indices,mark) {
   return {kneeWeights:{tip:+a.toFixed(6),heel:+b.toFixed(6),root:+c.toFixed(6)},projectedFromThreeMarks:predicted.map(round),
     shapeResidualPx:round(distance(predicted,mark.knee)),readBoundPx:round(Math.abs(c)*u.root+Math.abs(a)*u.tip+Math.abs(b)*u.heel+u.knee)};
 }
-function render(root,camera,width,height,path) {
+export function render(root,camera,width,height,path) {
   let rgba;
   const context={createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:p=>{rgba=p.data;}};
   const renderer=makeRasterRenderer({getContext:()=>context});
