@@ -1,5 +1,5 @@
 import * as T from './engine/three.module.min.js';
-import {machines, demonstrations} from './catalog.js';
+import {machines, demonstrations, modelPoster} from './catalog.js';
 import {createViewer} from './viewer.js';
 import {escapeHTML as h} from './archive.js';
 import {orientComparisonCamera} from './scene-link.js';
@@ -66,8 +66,9 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed, de
       viewers.set(year,view);syncing=true;view.select(model,def);syncing=false;
     } catch(error) {
       view?.dispose({models:true});viewers.delete(year);models.delete(year);
-      surface.innerHTML='<img src="./media/'+year+'-overview.webp" alt="Обзорный вид '+h(def.title)+'">';
-      status.textContent=study?'3D одной из опытных версий недоступно. На резервном кадре показана более ранняя модель.':'Для одной из моделей показан резервный кадр.';
+      const poster=modelPoster(year,def.code);
+      surface.innerHTML='<img src="'+poster.src+'" alt="Обзорный кадр '+h(def.title)+' · '+h(poster.code)+'">';
+      status.textContent='3D недоступно. Вместо него показаны подписанные обзорные кадры.';
     } finally {syncing=false;}
   }
   for(const button of dialog.querySelectorAll('[data-dual-view]'))button.onclick=()=>{

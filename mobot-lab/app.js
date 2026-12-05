@@ -1,6 +1,6 @@
 import * as T from './engine/three.module.min.js';
 import {insertIcons,icon} from './icons.js';
-import {machines,demonstrations} from './catalog.js';
+import {modelPoster,machines,demonstrations} from './catalog.js';
 import {inspections} from './inspection.js';
 import {registrations} from './registrations.js';
 import {evidence} from './evidence.js';
@@ -226,7 +226,7 @@ function makeJoints() {
   sync();
 }
 function labelView(live) {
-  const shownCode=live?def.code:(machines[year].posterCode||machines[year].code);
+  const shownCode=live?def.code:modelPoster(year,def.code).code;
   const amount=live?explosion?.amount||0:0;
   $('sceneId').textContent=def.short+' / '+year+' · '+shownCode+(amount?' · разнесено '+amount+'%':'');
   $('renderMode').textContent=live?(amount?'СХЕМА УЗЛОВ':version==='baseline'?'3D-РЕКОНСТРУКЦИЯ':'ОПЫТНАЯ 3D-ВЕРСИЯ'):'ОБЗОРНЫЙ ВИД';
@@ -275,7 +275,8 @@ function setYear(next,{revision}={}) {
   version=getVariant(year,revision??prev?.version).id;def=modelDefinition(year,version);
   pose={...(prev?.pose||def.initial)};tool=prev?.tool||'gripper';
   partId=prev?.partId||inspections[year][0].id;photoIndex=prev?.photoIndex??0;marks=prev?.marks??false;
-  $('poster').src='./media/'+year+'-overview.webp';$('poster').alt='Обзорная базовая реконструкция '+def.title+' · '+(machines[year].posterCode||machines[year].code);
+  const poster=modelPoster(year,def.code);
+  $('poster').src=poster.src;$('poster').alt='Обзорный кадр '+def.title+' · '+poster.code;
   $('poster').hidden=!!viewer?.xr?.active;
   $('modelTitle').textContent=def.title;labelView(false);
   all('[data-year]').forEach(b=>press(b,Number(b.dataset.year)===year));

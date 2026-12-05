@@ -29,7 +29,7 @@ export const machines = {
     passport:'./data/1986-passport.json'
   },
   1987:{
-    title:'Мобот-Ч-ХВ-2',short:'Ч-ХВ-2',code:'v23',posterCode:'v22',ground:.14,side:-1,
+    title:'Мобот-Ч-ХВ-2',short:'Ч-ХВ-2',code:'v23',ground:.14,side:-1,
     create:T=>makeMobot(T,'mobile'),pose:(m,p)=>m.mechanisms.setPose(p),
     initial:demonstrations.gripper.start,
     joints:[['yaw','Поворот опоры',-180,180],['arm','Наклон стрелы',-18,25],['claw','Раскрытие схвата',0,24],['wrist','Наклон головки',55,115],['bucket','Подъём погрузчика',-8,36],['tip','Наклон ковша',-25,25],['track','Прокрутка гусениц',0,100]],
@@ -39,3 +39,11 @@ export const machines = {
     previous:'https://step3dlab.github.io/vr_anapa/mobot-engineering-v22.html'
   }
 };
+
+const posterCodes={1986:['v7','v14-lab'],1987:['v23','v27-lab']};
+// Only label a still with the selected revision when it was rendered from that revision.
+export function modelPoster(year, requestedCode) {
+  const versions=posterCodes[year];
+  const code=versions.includes(requestedCode)?requestedCode:versions[0];
+  return {code,src:'./media/posters/'+year+'-'+code.replace('-lab','')+'.webp'};
+}
