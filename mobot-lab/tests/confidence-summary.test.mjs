@@ -12,7 +12,8 @@ test('Published averages reconcile with each scored matrix row, excluding ungrad
   scores.set(version,all);
  }
  const summary=[...page.matchAll(/data-summary-version="([^"]+)">.*?<\/th><td>([^<]+)<\/td><td>([^<]+)<\/td><td>(\d+) из (\d+)<\/td>/g)];
- assert.equal(summary.length,14);
+ assert.deepEqual(summary.map(row=>row[1]),['v7','v8','v9','v10','v11','v12','v13','v14','v15','v23','v24b','v25','v27','v26','floor']);
+ assert.equal(summary.length,scores.size);
  let base;
  for(const [,version,avg,diff,available,total] of summary){
   const a=scores.get(version), numeric=a.filter(x=>x!==null);
