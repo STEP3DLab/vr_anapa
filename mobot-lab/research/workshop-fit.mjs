@@ -23,6 +23,17 @@ function postEnds(post) {
   }
   return [foot,top].map(group=>group.reduce((sum,p)=>sum.add(p),new T.Vector3()).divideScalar(group.length));
 }
+export function mastProjection(posts,projectPoint,[left,right]) {
+  const points=posts.map(postEnds);
+  const extent=which=>{
+    const xs=points.map(pair=>projectPoint(pair[which])[0]);
+    return [Math.min(...xs),Math.max(...xs)];
+  };
+  const bottom=extent(0),upper=extent(1);
+  return {projected:upper.map(round),upperWidth:round(upper[1]-upper[0]),
+    lowerWidth:round(bottom[1]-bottom[0]),absoluteWidthError:round(Math.abs((upper[1]-upper[0])-(right-left))),
+    centreError:round((upper[0]+upper[1]-left-right)/2)};
+}
 export function workshopFit() {
   const mast={},loader={},tube={},suspension={},aperture={},distalTube={};
   for(const id of ['front-equipment','workshop']){
@@ -44,12 +55,7 @@ export function workshopFit() {
       const chord=Math.max(...ring.map(a=>Math.max(...ring.map(b=>dist(a,b)))));
       const observed=dist(...marks.cameraOpening[key].chord);
       aperture[keyName][key]={projectedChord:round(chord),observedChord:round(observed),error:round(Math.abs(chord-observed))};
-      const points=posts.map(postEnds);
-      const extent=which=>{const x=points.map(pair=>project(key,pair[which])[0]);return [Math.min(...x),Math.max(...x)]};
-      const bottom=extent(0),upper=extent(1),[left,right]=observation.top;
-      mast[keyName][key]={projected:upper.map(round),upperWidth:round(upper[1]-upper[0]),
-        lowerWidth:round(bottom[1]-bottom[0]),absoluteWidthError:round(Math.abs((upper[1]-upper[0])-(right-left))),
-        centreError:round((upper[0]+upper[1]-left-right)/2)};
+      mast[keyName][key]=mastProjection(posts,p=>project(key,p),observation.top);
     }
   }
   for(const id of ['docking','workshop']){

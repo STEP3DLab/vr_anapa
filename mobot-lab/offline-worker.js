@@ -1,7 +1,15 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-05.75-workshop';
+const cacheName=prefix+'2026-12-05.76-profiles';
 const files=[
+  'models/mobot-ch-hv-1986-v18-profile-model.js','models/mobot-engineering-v30-profile-model.js','data/profile-audit.csv',
+  'research/profile-cameras.json','research/profile-cameras.py','research/profile-marks.json',
+  'research/profile-fit.mjs','research/profile-results.json','research/profile-motion.mjs',
+  'research/profile-release.json','research/profile-motion.json','research/profile-plates.py','downloads/mobot-1986-v18.glb',
+  'downloads/mobot-1987-v30.glb','media/posters/1986-v18.webp','media/posters/1987-v30.webp',
+  'media/compare/profile-m02.webp','media/compare/profile-head.webp','media/compare/profile-configuration.webp',
+  'media/compare/profile-f6.webp','media/compare/profile-f9.webp','media/compare/profile-s04.webp',
+  'media/compare/profile-s06.webp',
   'models/archive-exterior.js','models/mobot-ch-hv-1986-v17-workshop-lab-model.js','models/mobot-engineering-v29-workshop-lab-model.js',
   'research/workshop-fit.mjs','research/workshop-marks.json','research/workshop-results.json','research/workshop-pixels.py','research/workshop-pixel-results.json',
   'media/posters/1986-v17.webp','media/posters/1987-v29.webp','media/compare/mast-v16.webp','media/compare/mast-v17.webp','media/compare/loader-v28.webp','media/compare/loader-v29.webp',

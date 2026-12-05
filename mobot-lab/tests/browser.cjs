@@ -1883,6 +1883,7 @@ async function keyboardExport(browser){
     await explodedInspection(browser);
     await integratedVersionsAndCycles(browser);
     await directComparison(browser);
+    await require('./profile-browser.cjs')(browser,base);
     await loaderContactNotice(browser);
     await toolAuditScope(browser);
     await keyboardExport(browser);

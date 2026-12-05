@@ -345,3 +345,11 @@ dialog.contact-dialog{width:min(1080px,calc(100% - 24px))}
   .dual-toolbar button{padding-inline:9px}
   .dual-surface{height:240px}
 }
+
+@media(max-width:720px){
+  .profile-pair .dual-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .profile-pair .dual-heading{padding:8px}
+  .profile-pair .dual-heading h3{font-size:15px;overflow-wrap:anywhere}
+  .profile-pair .dual-surface{height:clamp(130px,42vw,240px)}
+  .profile-pair .dual-card>button{margin:7px;padding:6px;font-size:12px;max-width:calc(100% - 14px);white-space:normal}
+}

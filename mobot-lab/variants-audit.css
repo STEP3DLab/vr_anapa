@@ -56,8 +56,12 @@
 @media(max-width:700px){#variantsMain .va-hood-pair{grid-template-columns:1fr}}
 
 :is(#versions86,#versions87) .va-matrix{min-width:600px}
-:is(#jawMarksEvidence,#archive-equipment,#workshop) figure{margin:0;min-width:0}
-:is(#jawMarksEvidence,#archive-equipment,#workshop) img{display:block;max-width:100%;height:auto;border-radius:8px}
-:is(#jawMarksEvidence,#archive-equipment,#workshop) figcaption{font-size:.88rem;margin-top:6px}
+:is(#jawMarksEvidence,#archive-equipment,#workshop,#profile) figure{margin:0;min-width:0}
+:is(#jawMarksEvidence,#archive-equipment,#workshop,#profile) img{display:block;max-width:100%;height:auto;border-radius:8px}
+:is(#jawMarksEvidence,#archive-equipment,#workshop,#profile) figcaption{font-size:.88rem;margin-top:6px}
 #versions86 .va-scroll{max-width:100%;overflow-x:auto}
 #versions86 .va-scroll:focus-visible{outline:2px solid #153f8a;outline-offset:-2px}
+
+#profile .profile-plates{display:grid;gap:1rem;margin:1rem 0 1.5rem}
+#profile .profile-plates img{background:#eeede8;width:100%}
+#profile .va-scroll{overflow-x:auto}

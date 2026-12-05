@@ -13,7 +13,7 @@ const activeControls=['versionControls','views','motion','hint','keyboardHelp','
 const initial=readScene(params,def,[],[]);
 let tool=year===1987?initial.tool:'gripper';
 const defaultPose=revision=>year===1986?def.initial:
- revision==='workshop'&&tool==='breaker-loader'?workshopLoaderPose:demonstrations[tool].start;
+ ['workshop','profile','profile-docking'].includes(revision)&&tool==='breaker-loader'?workshopLoaderPose:demonstrations[tool].start;
 let pose={...(initial.pose??defaultPose(initial.version))};
 let active,viewer,variant=params.get('version')==='baseline'?'baseline':initial.version==='baseline'?'trial':initial.version,copyAttempt=0,contextPreview;
 const ranges=new Map();
@@ -58,6 +58,8 @@ function paint(key){
  $('cameraCheek').setAttribute('aria-pressed',String(key==='camera-cheek'));
  $('coverRing').setAttribute('aria-pressed',String(key==='cover-ring'));
  $('rimTone').setAttribute('aria-pressed',String(key==='rim-tone'));
+ $('profileVersion').setAttribute('aria-pressed',String(key==='profile'));
+ $('profileDocking').setAttribute('aria-pressed',String(key==='profile-docking'));
  $('workshopVersion').setAttribute('aria-pressed',String(key===workshopVersion));
  $('archiveVersion').setAttribute('aria-pressed',String(key===archiveVersion));
  if(!contextPreview)status.textContent='Открыта '+code+'. Поза и ракурс сохраняются при смене версии.';
@@ -124,6 +126,14 @@ try{
  $('cover').hidden=year!==1986;$('cover').onclick=()=>paint('cover');
  $('coverOnly').hidden=year!==1986;$('coverOnly').onclick=()=>paint('cover-only');
  $('jawMarks').hidden=year!==1986;$('jawMarks').onclick=()=>{paint('jaw-marks');detailKind='grapple';frame('side',{zoom:.84},true)};
+ $('profileVersion').textContent=getVariant(year,'profile').label;
+ $('profileDocking').hidden=year!==1987;
+ for (const [id,key,focus] of [['profileVersion','profile',year===1986?'grapple':'bucket'],['profileDocking','profile-docking','receiver']]){
+  $(id).onclick=()=>{
+   if(year===1987){tool='gripper';$('tool').value=tool;pose={...defaultPose(key)};}
+   paint(key);detailKind=focus;frame('side',{},true);
+  };
+ }
  $('workshopVersion').textContent=getVariant(year,workshopVersion).label;
  $('workshopVersion').onclick=()=>{
   if(year===1987){tool='breaker-loader';$('tool').value=tool;pose={...workshopLoaderPose};}

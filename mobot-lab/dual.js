@@ -10,7 +10,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed, de
   const years=[1986,1987], viewers=new Map(), models=new Map(), poses=new Map();
   let syncing=false, disposed=false, animation=0;
   const title=study?'Две опытные версии рядом':'Два робота рядом';
-  openModal(study?'ОПЫТНЫЕ ВЕРСИИ':'ДВЕ МАШИНЫ', '<h2>'+title+'</h2>'+(study?'<p>У Ч-ХВ видны высокая стойка и бортовой привод погрузчика. У Ч-ХВ-2 молоток закреплён вдоль щеки ковша, грейфер остаётся на стреле.</p>':'')+'<p>Поверните любую модель. При связанных ракурсах вторая повторит направление осмотра.</p>'+
+  openModal(study?'ОПЫТНЫЕ ВЕРСИИ':'ДВЕ МАШИНЫ', '<h2>'+title+'</h2>'+(study==='profile'?'<p>У Ч-ХВ показаны подвес и концевые щёки стрелы. Ч-ХВ-2 представлен с грейфером и ковшом в комплектации перед отправкой. <a href="./variants-audit.html#profile">Рендеры до и после, источники и оценки</a>.</p>':study?'<p>У Ч-ХВ видны высокая стойка и бортовой привод погрузчика. У Ч-ХВ-2 молоток закреплён вдоль щеки ковша, грейфер остаётся на стреле.</p>':'')+'<p>Поверните любую модель. При связанных ракурсах вторая повторит направление осмотра.</p>'+
     '<div class="dual-toolbar"><label><input id="dualSync" type="checkbox" checked> Связать ракурсы</label><div role="group" aria-label="Общий ракурс">'+
     [['iso','Общий'],['side','Сбоку'],['front','Спереди'],['top','Сверху']].map(([key,label])=>'<button class="text-btn" data-dual-view="'+key+'">'+label+'</button>').join('')+'</div></div>'+
     '<p id="dualKeyboard" class="evidence-note">С клавиатуры: Tab выбирает модель, стрелки поворачивают её, + и − меняют масштаб, Home возвращает общий вид.</p>'+
@@ -20,7 +20,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed, de
     '<p class="evidence-note">Каждая машина вписана в своё окно. Размеры на экране не задают общий физический масштаб. Для подробного осмотра выберите машину и откройте её узлы.</p>'+
     '<details class="dual-sharing" id="dualShare"><summary>Ссылка на два робота</summary><div class="transfer"><canvas id="dualQR" aria-label="QR-код для открытия двух роботов"></canvas><div><strong>Обе машины на одном экране</strong><p>Ссылка откроет обе модели в общем ракурсе. QR-код можно считать с другого устройства.</p></div></div>'+
     '<label class="select-title" for="dualURL">Адрес двух моделей</label><input id="dualURL" class="url-field" type="url" readonly><button id="dualCopy" class="modal-action">Скопировать ссылку</button><p id="dualCopyStatus" role="status"></p></details>', title);
-  const dialog=document.getElementById('dialog');dialog.classList.add('dual-dialog');
+  const dialog=document.getElementById('dialog');dialog.classList.add('dual-dialog');dialog.classList.toggle('profile-pair',study==='profile');
   const status=document.getElementById('dualStatus'), motion=document.getElementById('dualMotion');
   const sharing=document.getElementById('dualShare'),shareLink=getLink?.();let sharingReady=false;
   sharing.hidden=!shareLink;
@@ -53,7 +53,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed, de
     const accessibleName=def.title+', '+year+' год';
     let view;
     try {
-      const model=def.create(T), combined=study&&year===1987;
+      const model=def.create(T), combined=study===true&&year===1987;
       if(combined)model.mechanisms.setWorkTool('breaker-loader');
       const pose={...(combined?workshopLoaderPose:def.initial)};
       def.pose(model,pose);poses.set(year,pose);models.set(year,model);
@@ -94,7 +94,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed, de
       if(now-last>50||t===1){
         for(const year of years){
           const def=definitions[year];
-          const path=year===1986?{start:def.initial,end:def.demo}:study?
+          const path=year===1986?{start:def.initial,end:def.demo}:study===true?
             {start:workshopLoaderPose,end:demonstrations.gripper.end}:demonstrations.gripper;
           const pose=Object.fromEntries(Object.entries(path.end).map(([key,value])=>[key,path.start[key]+(value-path.start[key])*mix]));
           def.pose(models.get(year),pose);poses.set(year,pose);viewers.get(year).draw();
@@ -107,7 +107,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed, de
   };
   onModalCleanup(()=>{
     disposed=true;stop();for(const view of viewers.values())view.dispose({models:true});
-    viewers.clear();models.clear();dialog.classList.remove('dual-dialog');
+    viewers.clear();models.clear();dialog.classList.remove('dual-dialog','profile-pair');
     closed?.();
   });
 }

@@ -1,0 +1,63 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+
+async function checkProfilePair(browser,base) {
+  for(const [width,height] of [[1440,900],[390,844]]){
+    const context=await browser.newContext({viewport:{width,height},isMobile:width<500,hasTouch:width<500});
+    const page=await context.newPage(),errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    const open=path=>page.goto(new URL(path,base).href,{waitUntil:'domcontentloaded'});
+    const pair=async()=>{
+      await open('?compare=1&pair=profile');
+      await page.locator('#dual-1987 canvas').waitFor();
+      assert.equal(await page.locator('.dual-card canvas').count(),2);
+      assert.deepEqual(await page.locator('.dual-card .mini').allTextContents(),['1986 · v18-lab','1987 · v30-lab']);
+      const left=await page.locator('#dual-1986').boundingBox(),right=await page.locator('#dual-1987').boundingBox();
+      assert(right.x>=left.x+left.width-1 && Math.abs(left.y-right.y)<25,'two adjacent live surfaces');
+      await page.locator('[data-dual-view="side"]').click();
+      await page.locator('#dualMotion').click();
+      assert.equal(await page.locator('#dualMotion').getAttribute('aria-pressed'),'true');
+      await page.locator('#dualMotion').click();
+      assert(new URL(await page.locator('#dualURL').inputValue()).searchParams.get('pair')==='profile');
+      await page.locator('[data-dual-open="1987"]').click();
+      assert.equal(await page.locator('#versionSelect').inputValue(),'profile');
+    };
+    try{
+      await pair();
+      await page.locator('#offline').click();
+      await page.waitForFunction(()=>document.querySelector('#offlineStatus')?.textContent.includes('сохранены'),{},{timeout:120000});
+      await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+      await context.setOffline(true);
+      await pair();
+      for(const [year,code] of [[1986,'v18'],[1987,'v30']]){
+        await open('?model='+year+'&version=profile');
+        await page.locator('#surface canvas').waitFor();
+        assert.equal(await page.locator('#versionSelect').inputValue(),'profile');
+        const loaded=await page.evaluate(async path=>{
+          const response=await fetch(path);
+          const b=await response.arrayBuffer(),data=new DataView(b),text=new TextDecoder();
+          const json=JSON.parse(text.decode(b.slice(20,20+data.getUint32(12,true))));
+          return [response.status,data.getUint32(0,true),json.scenes[0].extras.reconstruction.code];
+        },'./downloads/mobot-'+year+'-'+code+'.glb');
+        assert.deepEqual(loaded,[200,0x46546c67,code+'-lab']);
+      }
+      await open('variants-audit.html#profile');
+      assert.equal(await page.locator('#profile img').count(),7);
+      for(const figure of await page.locator('#profile figure').all())await figure.scrollIntoViewIfNeeded();
+      await page.waitForFunction(()=>[...document.querySelectorAll('#profile img')].every(i=>i.complete&&i.naturalWidth>0));
+      for(const [suffix,expected] of [['&pair=study',['1986 · v17-lab','1987 · v29-lab']],['',['1986 · v7','1987 · v23']]]){
+        await open('?compare=1'+suffix);await page.locator('#dual-1987 canvas').waitFor();
+        assert.deepEqual(await page.locator('.dual-card .mini').allTextContents(),expected);
+      }
+      assert.deepEqual(errors,[]);
+      console.log(width+'px, online and offline: adjacent v18/v30, camera, motion, both GLBs, audit plates, v17/v29 and v7/v23.');
+    }finally{await context.close()}
+  }
+}
+module.exports=checkProfilePair;
+if(require.main===module)(async()=>{
+  const browser=await chromium.launch({channel:process.env.MOBOT_CHROME_CHANNEL||undefined,
+    args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  try{await checkProfilePair(browser,process.env.MOBOT_LAB_URL||'http://127.0.0.1:4200/mobot-lab/')}
+  finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

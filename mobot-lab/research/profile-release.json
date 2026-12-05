@@ -1,0 +1,93 @@
+{
+  "referenceCommit": "d71e700f5684202f0c1afe419f79750a9a03d4f4",
+  "date": "2026-12-05",
+  "scale": {
+    "contour": 40,
+    "proportions": 30,
+    "details": 30
+  },
+  "grading": "Same equally weighted scored rows as v17/v29. Discrete expert changes to visible components. No millimetre calibration.",
+  "models": {
+    "1986": {
+      "from": "v17",
+      "to": "v18",
+      "scored": 57,
+      "positions": 61,
+      "newlyScored": 0,
+      "sumBefore": 3996,
+      "sumAfter": 4002,
+      "unscored": [
+        "Скрытая передача раскрытия",
+        "Внутренний кабелеукладчик",
+        "Дозиметр семейства ИМД-21 и крепление",
+        "Система освещения и крепления"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1986-v18.glb",
+        "bytes": 2268224,
+        "sha256": "c993757914766152c271e95f5b78c3c5d5b6c316c011d4e3362bd54923af2342",
+        "meshDefinitions": 430,
+        "nodes": 504,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 451,
+        "instancesOriginalAndReopened": 280,
+        "maxWorldBoundsDifferenceBelowSceneUnits": 2.99e-10
+      }
+    },
+    "1987": {
+      "from": "v29",
+      "to": "v30",
+      "scored": 63,
+      "positions": 66,
+      "newlyScored": 0,
+      "sumBefore": 4419,
+      "sumAfter": 4425,
+      "unscored": [
+        "Балансиры",
+        "Внутренний кабелеукладчик",
+        "Дозиметр ИМД-21 и его крепление"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1987-v30.glb",
+        "bytes": 4005220,
+        "sha256": "afa43b7555a6aa0e8ac55a13c22793663b776f766b6246f940b036e8a2001ac9",
+        "meshDefinitions": 513,
+        "nodes": 572,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing",
+          "EXT_materials_bump"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 516,
+        "instancesOriginalAndReopened": 386,
+        "maxWorldBoundsDifferenceBelowSceneUnits": 2.23e-16
+      }
+    }
+  },
+  "comparison": {
+    "pair": "?compare=1&pair=profile",
+    "legacyPairs": [
+      "?compare=1",
+      "?compare=1&pair=study"
+    ],
+    "onlineAndPreparedOfflineViewports": [
+      [
+        1440,
+        900
+      ],
+      [
+        390,
+        844
+      ]
+    ]
+  }
+}
