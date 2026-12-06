@@ -110,5 +110,31 @@
     "duplicates": "J31",
     "sha256": "cec76643727c80ef0c3f65bf23202b6ae858d5d38883d8d5096b3a2cc1c2cefb",
     "independentNewFrames": 0
+  },
+  "displayPhotograph": {
+    "sources": [
+      "https://cpt.srcipt.ru/wp-content/uploads/CPT2021-2022.pdf#page=66",
+      "https://www.bnti.ru/showart.asp?aid=464&lvl=04.03.&p=2",
+      "http://www.bnti.ru/dbtexts/ipks/old/analmat/2/robots3/6.jpg"
+    ],
+    "nativeRasterSizes": [
+      [
+        1185,
+        736
+      ],
+      [
+        338,
+        209
+      ]
+    ],
+    "lumaHashes": [
+      "3b7b48d6f4fc38a0b9f2a4ef6ea10c6948236814cb584784fcb6aea48fe0ee0c",
+      "a17f306380a81fd3e4cd015ee5fb0008af000fe591fc1b9fb9ba3a0675f067df"
+    ],
+    "method": "Full images converted to L, Pillow bicubic resize to 112 by 70, Pearson correlation of all intensities. Same bucket, both tracks and helicopter.",
+    "correlation": 0.985985,
+    "exposures": 1,
+    "addedToCohort": 0,
+    "scope": "Right-hand machine with raised scoop at a display. Date and field equipment not established. Rear pivot obscured; no side-on second pose."
   }
 }
