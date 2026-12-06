@@ -1,7 +1,10 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-06.94-lift-surfaces';
+const cacheName=prefix+'2026-12-06.95-batanov-review';
 const files=[
+  'data/batanov-file-review.csv','media/compare/batanov-raised.webp','research/batanov-raised-marks.json',
+  'research/batanov-raised-check.mjs','research/batanov-raised-results.json','research/batanov-raised-plate.py',
+  'research/batanov-front-marks.json','research/batanov-front-read.py','research/batanov-reprints.py',
   'models/mobot-ch-hv-1986-v26a-relief.js','models/mobot-engineering-v38-tilt.js',
   'data/lift-surfaces-revision.csv','data/lift-surfaces-heel.csv','downloads/mobot-1986-v26a.glb','downloads/mobot-1987-v38.glb',
   'media/posters/1986-v26a.webp','media/posters/1987-v38.webp','media/compare/lift-ribs-m02.webp','media/compare/lift-ribs-f6.webp',

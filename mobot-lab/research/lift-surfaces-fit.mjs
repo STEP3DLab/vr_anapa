@@ -39,8 +39,8 @@ function early(model,frame,at) {
     lowerEndPx:end.map(round),lowerEndErrorPx:round(distance(end,observed.end)),
     intervalErrorPx:round(Math.abs((end[1]-collar[1])-(observed.end[1]-observed.ring[1])))}};
 }
-function later(model,frame,at) {
-  const k=model.mechanisms,ref=marks.housing[frame];
+export function measureTiltHousing(model,ref,at) {
+  const k=model.mechanisms;
   const old=k.bucketLift.children.find(o=>o.name==='Короткий привод наклона у щеки'&&o.position.z<0);
   const field=k.bucketLift.getObjectByName('Наружный корпус привода наклона ковша');
   const group=field??old;
@@ -85,7 +85,7 @@ export function liftSurfaceFit(directory) {
         const screen=part.localToWorld(point).project(camera);
         return [(1+screen.x)*w/2,(1-screen.y)*h/2];
       };
-      (results[def.code]??={})[frame]=year===1986?early(model,frame,at):later(model,frame,at);
+      (results[def.code]??={})[frame]=year===1986?early(model,frame,at):measureTiltHousing(model,marks.housing[frame],at);
       if(directory)render(model.root,camera,2*w,2*h,directory+'/'+def.code+'-'+frame+'.ppm');
     }
   }

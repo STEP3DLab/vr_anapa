@@ -1,0 +1,85 @@
+{
+  "units": "Pixels at 1000 px full image width. Lines pass through the centres of both light front faces. Only the visible bright face is traced.",
+  "model": "1986 v26a-lab",
+  "assumptions": "Equal circular faces, coplanar, the scan line approximates their line of centres. For four collinear edges A,B,C,D the projective cross-ratio gives diameter divided by centre spacing. It does not determine diameter, absolute position, function or material.",
+  "sources": {
+    "C3-3": {
+      "role": "Independent outdoor exposure. SKTB fig. 3.",
+      "sha256": "7eea34fd81b88b246f7b3c79b934303dd569ea3821ccfaf6a43cb5901ae094f5",
+      "line": [
+        [
+          382,
+          451
+        ],
+        [
+          462,
+          456
+        ]
+      ],
+      "xWindows": [
+        [
+          359,
+          371
+        ],
+        [
+          397,
+          402.5
+        ],
+        [
+          437,
+          448
+        ],
+        [
+          475,
+          486
+        ]
+      ],
+      "edgeTolerancePx": 2,
+      "edgesX": [
+        365.95,
+        399.85,
+        441.7,
+        480.85
+      ]
+    },
+    "C3-4": {
+      "role": "Workshop impression of Ovchinnikov fig. 9. This exposure contributed to v16.",
+      "sha256": "d793ad10fee790e89760f7396bef90aaddb4bc2670b241d227527f807fbf7198",
+      "line": [
+        [
+          325,
+          813
+        ],
+        [
+          418.5,
+          836
+        ]
+      ],
+      "xWindows": [
+        [
+          299,
+          310
+        ],
+        [
+          341,
+          351
+        ],
+        [
+          391,
+          401
+        ],
+        [
+          437,
+          447
+        ]
+      ],
+      "edgeTolerancePx": 3,
+      "edgesX": [
+        304.6,
+        346.9,
+        396.55,
+        442.9
+      ]
+    }
+  }
+}

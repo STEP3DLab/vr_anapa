@@ -1,0 +1,161 @@
+{
+  "frame": "P014",
+  "size": [
+    5453,
+    4298
+  ],
+  "sha256": "ce753f9cb81ddb21eee5b2d367bfa14794e068bf4d8f39557b00f2e1e1ee6de6",
+  "units": "Pixels at 1000 px full scan width, from top left. Radial reading tolerances are in this coordinate system.",
+  "chassisMarksSource": "https://github.com/STEP3DLab/vr_anapa/blob/003778a76985e28d09a7c4ed0711dfd7900aae14/research/mobot/1987/night-20261118/batanov-lift-marks.json",
+  "poseSource": "https://github.com/STEP3DLab/vr_anapa/blob/003778a76985e28d09a7c4ed0711dfd7900aae14/research/mobot/1987/night-20261118/batanov-lift-result.json",
+  "chassis": {
+    "S04": [
+      [
+        140.9,
+        612.7
+      ],
+      [
+        667.6,
+        613.6
+      ],
+      [
+        183.7,
+        689.4
+      ],
+      [
+        248.6,
+        692.5
+      ],
+      [
+        317.2,
+        694.7
+      ],
+      [
+        377.8,
+        695.0
+      ],
+      [
+        442.0,
+        695.8
+      ],
+      [
+        505.3,
+        694.6
+      ],
+      [
+        565.4,
+        694.1
+      ]
+    ],
+    "P014": [
+      [
+        195.8,
+        627.0
+      ],
+      [
+        718.3,
+        625.5
+      ],
+      [
+        237.5,
+        706.6
+      ],
+      [
+        301.7,
+        711.1
+      ],
+      [
+        368.0,
+        710.0
+      ],
+      [
+        432.4,
+        710.1
+      ],
+      [
+        494.3,
+        712.1
+      ],
+      [
+        559.2,
+        712.0
+      ],
+      [
+        619.8,
+        710.6
+      ]
+    ]
+  },
+  "pose": {
+    "bucket": 28.715687337058426,
+    "tip": 19.04615442514382
+  },
+  "poseMethod": "Lift difference from the six-bolt pattern, tilt from the direction of the upper cheek rivet relative to the round witness. Both are conditional on side-plane depth and the earlier side registration. Actuator endpoints did not set the camera, pose or v37/v38 geometry on this frame.",
+  "housing": {
+    "rear": [
+      662,
+      514
+    ],
+    "end": [
+      752,
+      461
+    ],
+    "lidX": [
+      645.5,
+      685
+    ],
+    "roofY": 477,
+    "outlet": [
+      707,
+      458
+    ],
+    "readPx": 3,
+    "rearReadPx": 4,
+    "roofReadPx": 4
+  },
+  "housingMethod": "Centres of the exposed rear cap and pale forward stub. Roof read on upper envelope halfway between outer lid edges, outlet at the transition between connector and bent lead. Check the absolute positions separately from projected length.",
+  "flange": {
+    "boltCentres": [
+      [
+        484.55,
+        652.61
+      ],
+      [
+        498.51,
+        659.15
+      ],
+      [
+        499.52,
+        674.4
+      ],
+      [
+        486.83,
+        683.41
+      ],
+      [
+        472.72,
+        676.93
+      ],
+      [
+        471.39,
+        661.45
+      ]
+    ],
+    "readPx": 3
+  },
+  "cheekWitness": {
+    "xy": [
+      804,
+      440
+    ],
+    "readPx": 5,
+    "interpretation": "The exposed round mark is a candidate for a transverse axle. Its identity and depth are provisional."
+  },
+  "lip": {
+    "xy": [
+      945,
+      406
+    ],
+    "readPx": 4
+  }
+}

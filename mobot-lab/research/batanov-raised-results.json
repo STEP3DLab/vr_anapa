@@ -1,0 +1,111 @@
+{
+  "wheelErrorsPx": [
+    3.87,
+    5.58,
+    3.93,
+    2.81,
+    4.07,
+    5.62,
+    5.4
+  ],
+  "wheelRmsPx": 4.58,
+  "models": {
+    "v37-lab": {
+      "housing": {
+        "rearPx": [
+          668.14,
+          466.03
+        ],
+        "rearErrorPx": 48.36,
+        "endPx": [
+          720.56,
+          444.2
+        ],
+        "endErrorPx": 35.65,
+        "lengthPx": 56.79,
+        "observedLengthPx": 104.45,
+        "lengthErrorPx": 47.66,
+        "roofPx": [
+          676.24,
+          445.39
+        ],
+        "roofCentreErrorPx": 33.47,
+        "roofRiseErrorPx": 16.35,
+        "lidWidthErrorPx": 8.55,
+        "outletEndPx": null,
+        "outletEndErrorPx": null
+      },
+      "flange": {
+        "projectedPx": [
+          335.84,
+          588.69
+        ],
+        "errorPx": 169.45
+      },
+      "cheekWitness": {
+        "projectedPx": [
+          795.48,
+          428.16
+        ],
+        "errorPx": 14.59
+      },
+      "lip": {
+        "projectedPx": [
+          959.08,
+          455.74
+        ],
+        "errorPx": 51.7
+      }
+    },
+    "v38-lab": {
+      "housing": {
+        "rearPx": [
+          665.58,
+          471.14
+        ],
+        "rearErrorPx": 43.01,
+        "endPx": [
+          755.17,
+          433.83
+        ],
+        "endErrorPx": 27.36,
+        "lengthPx": 97.05,
+        "observedLengthPx": 104.45,
+        "lengthErrorPx": 7.39,
+        "roofPx": [
+          672.07,
+          437.01
+        ],
+        "roofCentreErrorPx": 40.57,
+        "roofRiseErrorPx": 2.87,
+        "lidWidthErrorPx": 1.94,
+        "outletEndPx": [
+          716.92,
+          427.66
+        ],
+        "outletEndErrorPx": 31.92
+      },
+      "flange": {
+        "projectedPx": [
+          335.84,
+          588.69
+        ],
+        "errorPx": 169.45
+      },
+      "cheekWitness": {
+        "projectedPx": [
+          795.48,
+          428.16
+        ],
+        "errorPx": 14.59
+      },
+      "lip": {
+        "projectedPx": [
+          959.08,
+          455.74
+        ],
+        "errorPx": 51.7
+      }
+    }
+  }
+}
