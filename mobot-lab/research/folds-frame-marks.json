@@ -1,0 +1,16 @@
+{
+  "rasters": "Coordinates from upper left in the study rasters and sources in profile-marks.json. Reading errors in image pixels. Same fixed chassis cameras as v22 and v34.",
+  "ribs": "Keep the jaw face, midpoints and tolerances of photo-details-marks.json. F6 fits the bend spacing. M02 and F9 check it.",
+  "railVector": {
+    "F6": [[234,579],[320,579]], "M02": [[104,250],[156,258]], "F9": [[245,470],[341,489]]
+  },
+  "sleeve": {
+    "M02":{"edgesX":[148,179],"centreY":166,"readPx":3,"role":"Fit across the visible cylindrical lower section between the collar and traverse."},
+    "F6":{"edgesX":[289,335],"centreY":421,"readPx":6,"role":"Independent low-boom exposure. The left edge is soft."},
+    "F9":{"role":"Washed-out and crossed by a guide. No width scored."}
+  },
+  "web": {
+    "S04":{"outer":[[553.7,507.7],[429.8,506],[432.7,444],[545,444.7]],"corner":[534.9,493.7],"caps":[[531,504],[505.7,504],[478.7,503.5],[454,503.3]],"pointReadPx":2,"cornerReadPx":6,"role":"Fit. Pre-dispatch. Outer rear upper corner partly covered, extrapolated from straight edges. Window target is intersection of the straight lower and forward edges before their fillet."},
+    "S06":{"outer":[[376.3,414.8],[486.2,415],[481.3,331.2],[394.3,331.2]],"corner":[393.2,403.7],"caps":[[396,412.3],[418.7,412.3],[441.7,412.3],[463.7,412.3]],"pointReadPx":2,"cornerReadPx":4,"role":"Independent exposure on snow with turret reversed. Other cheek, forward post on image left. Distant edge of the aperture obscured."}
+  }
+}

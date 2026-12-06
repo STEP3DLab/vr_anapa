@@ -63,7 +63,7 @@
 <main class="wrap">
 <section id="lab" aria-labelledby="title" tabindex="-1">
   <div class="intro"><div><p class="overline"><span class="line"></span>ЧЕРНОБЫЛЬСКАЯ АЭС <b>/</b> 1986–1987</p>
-    <h1 id="title">Лаборатория «Мобот»</h1><p class="lead">Две цифровые реконструкции роботов для расчистки кровли ЧАЭС. Выберите машину, изучите её узлы или сравните модель с архивным снимком.</p><div class="intro-links"><a class="major model-entry" href="#lab" data-model-entry hidden><i data-i="box"></i>К 3D-модели</a><button id="compareModels" class="text-btn compare-models" hidden>Два робота рядом</button><a class="text-btn" href="./operations.html">Работа на кровле <span aria-hidden="true">↗</span></a><a class="text-btn" href="./release.html">Показ и проверка версий <span aria-hidden="true">↗</span></a></div></div>
+    <h1 id="title">Лаборатория «Мобот»</h1><p class="lead">Две цифровые реконструкции роботов для расчистки кровли ЧАЭС. Выберите машину, изучите её узлы или сравните модель с архивным снимком.</p><div class="intro-links"><a class="major model-entry" href="#lab" data-model-entry hidden><i data-i="box"></i>К 3D-модели</a><button id="compareModels" class="text-btn compare-models" hidden>Два робота рядом</button><a class="text-btn" href="./operator.html" data-operator-entry>Пост оператора · ПК и VR <span aria-hidden="true">↗</span></a><a class="text-btn" href="./operations.html">Работа на кровле <span aria-hidden="true">↗</span></a><a class="text-btn" href="./release.html">Показ и проверка версий <span aria-hidden="true">↗</span></a></div></div>
     <div class="launch"><button id="share" class="secondary"><i data-i="link"></i><span>Ссылка на вид</span></button><button class="vr secondary" id="vr"><i data-i="vr"></i><span id="vrLabel">Как открыть в VR</span></button></div>
   </div>
   <section class="release-shortcuts" aria-labelledby="latestStudyTitle">
@@ -74,6 +74,7 @@
       <li><a href="./prototypes.html?model=1986&amp;version=front-equipment&amp;focus=equipment">1986 · v16 · приборы у ковша</a></li>
       <li><a href="./prototypes.html?model=1987&amp;version=docking&amp;focus=receiver">1987 · v28 · стыковочная воронка</a></li>
       <li><a href="./?compare=1&amp;pair=boom-lift" id="compareHeel" hidden>Опыт подъёма v21-exp и машина 1987 года рядом</a></li>
+      <li><a href="./?compare=1&amp;pair=folds-frame" id="compareFolds" hidden>v23a и v35 рядом · стенки грейфера и стойки</a> · <a href="./variants-audit.html#folds-frame">Кадры и оценки</a></li>
       <li><a href="./?compare=1&amp;pair=photo-details" id="comparePhotoDetails" hidden>v22 и v34 рядом · рёбра и скос губок</a> · <a href="./variants-audit.html#photo-details">Измерения и сходство</a></li>
       <li><a href="./?compare=1&amp;pair=plate-edges" id="compareEdges" hidden>v20 и v33 рядом · боковины ковша и губки</a> · <a href="./variants-audit.html#plate-edges">Сходство и покрытие</a></li>
       <li><a href="./?compare=1&amp;pair=exterior" id="compareExterior" hidden>v19 и v32 рядом · подвес и режущая кромка</a> · <a href="./variants-audit.html#exterior">Замеры по независимым кадрам</a></li>
@@ -128,6 +129,7 @@
         <div id="panel-drive" role="tabpanel" aria-labelledby="tab-drive" class="tab-body">
           <div class="controls-head"><h3>Механизмы</h3><button id="reset" class="text-btn"><i data-i="reset"></i>Сброс</button></div>
           <div id="toolRow" hidden><label for="tool">Рабочий орган</label><select id="tool"><option value="gripper">Двупалый схват</option><option value="breaker-arm">Молоток на стреле</option><option value="breaker-loader">Молоток на погрузчике</option></select><p id="loaderOnlyScope" class="match-note" hidden>В этой комплектации проверяется только положение относительно условной опоры. Контакты с другими деталями не проверяются.</p></div>
+          <p class="station-entry"><a href="./operator.html" data-operator-entry>В операторскую с двумя телевизорами ↗</a></p>
           <div id="joints"></div><details id="extra"><summary>Другие механизмы <i data-i="down"></i></summary><div id="moreJoints"></div></details>
           <div id="poseNotice" class="pose-notice" hidden></div>
           <button id="inspectContact" class="contact-open secondary" hidden>Осмотреть пересечение</button>

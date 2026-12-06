@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#202e29"><title>Пост оператора · Лаборатория «Мобот»</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml"><link rel="stylesheet" href="./operator.css">
+  <script type="module" src="./operator.js"></script>
+</head>
+<body>
+<header class="mast"><div><a class="brand" href="./"><img src="./mark.svg" alt="">МОБОТ <span>/ Лаборатория</span></a><a class="back" href="./#modelView">К 3D-моделям ↗</a></div></header>
+<main>
+  <section class="heading"><div><h1>Пост оператора</h1><p>Ведите машину по первому экрану, следите за захватом по второму.</p></div>
+  <button id="enterVR" class="vr" disabled><span aria-hidden="true">◉</span> Войти в VR</button></section>
+  <p id="notice" role="status" hidden></p>
+  <div class="workstation">
+    <section class="visual" aria-label="Телевизоры и пульт в операторской">
+      <div class="monitor-head"><span><i></i> <strong id="stationTitle">Ч-ХВ / 1986</strong></span><span>Каналы 01—02</span></div>
+      <div id="stage"><div id="loading" role="status">Подключение камер…</div></div>
+      <nav class="views" aria-label="Вид на пост"><button data-view="desk" aria-pressed="true">Весь пост</button><button data-view="0" aria-pressed="false"><small>01</small> Ходовая камера</button><button data-view="1" aria-pressed="false"><small>02</small> Захват</button></nav>
+    </section>
+    <section class="panel" aria-label="Управление роботом">
+      <div class="model-bar"><label for="year">Машина</label><select id="year"><option value="1986">Ч-ХВ · 1986</option><option value="1987">Ч-ХВ-2 · 1987</option></select></div>
+      <div class="control-block"><h2>Ход машины</h2>
+        <div class="dpad" aria-label="Движение шасси">
+          <button data-command="forward" aria-label="Вперёд" title="Вперёд (W или ↑)">↑</button>
+          <button data-command="left" aria-label="Поворот влево" title="Влево (A или ←)">←</button><span aria-hidden="true">ХОД</span>
+          <button data-command="right" aria-label="Поворот вправо" title="Вправо (D или →)">→</button>
+          <button data-command="reverse" aria-label="Назад" title="Назад (S или ↓)">↓</button>
+        </div>
+      </div>
+      <div class="control-block"><label for="joint" class="h2">Рабочий орган</label><select id="joint"></select>
+        <div class="jog"><button data-command="less" aria-label="Уменьшить положение механизма">−</button><output id="angle" aria-label="Положение механизма">0°</output><button data-command="more" aria-label="Увеличить положение механизма">+</button></div></div>
+      <div class="transport"><button class="stop" data-command="stop">■ &nbsp;Стоп</button><button data-command="reset">↺ &nbsp;Сброс</button></div>
+      <p class="state" id="stateLine" role="status">Готов к управлению</p>
+    </section>
+  </div>
+  <div class="notes"><details><summary>Как управлять</summary>
+    <p>Удерживайте кнопку на столе или на экранном пульте. Отпустите, чтобы остановить движение. Нажмите на телевизор, чтобы развернуть его изображение.</p>
+    <p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> или стрелки — ход и поворот, <kbd>Q</kbd> и <kbd>E</kbd> — выбранный механизм, <kbd>[</kbd> и <kbd>]</kbd> — выбор механизма, <kbd>Пробел</kbd> — стоп.</p>
+    <p>В VR наведите луч любой руки на кнопку и удерживайте курок. Левый стик ведёт машину. Боковая кнопка контроллера ставит стол перед вами на удобной высоте. Кнопка «Выход VR» находится справа на столе.</p>
+    <p id="historicLimit"></p></details>
+    <details><summary>Архивный пост</summary><p>В 1986 году перед оператором стояли два телевизора и отдельный наклонный пульт. В этой учебной сцене машины обоих лет используют один стол. Цвета, назначения кнопок, позиции и поля зрения виртуальных камер выбраны для управления. <a href="https://elib.biblioatom.ru/data/ovchinnikov_roboty-v-chernobyle_2019/jpg/0075.jpg" target="_blank" rel="noopener">«Роботы в Чернобыле», с. 75, рис. 7 ↗</a></p></details>
+    <div class="offline"><button id="offline" disabled>Сохранить без сети</button><span id="offlineStatus" role="status"></span></div></div>
+  <noscript><p>Для управления роботом включите JavaScript. <a href="./release.html#before-after">Открыть виды моделей</a></p></noscript>
+</main>
+</body></html>

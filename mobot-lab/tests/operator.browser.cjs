@@ -1,0 +1,108 @@
+// Run against a served laboratory. MOBOT_LAB_URL ends at mobot-lab/.
+// IWER_PATH may point to the IWER UMD build to exercise virtual Quest controllers.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const base=process.env.MOBOT_LAB_URL||'http://127.0.0.1:4200/mobot-lab/';
+const xrBuild=process.env.IWER_PATH;
+async function observe(page){
+  await page.evaluate(async()=>{
+    const T=await import('./engine/three.module.min.js');
+    const test=window.stationTest={T,feeds:new Map(),frames:0};
+    const previous=T.Scene.prototype.onAfterRender;
+    T.Scene.prototype.onAfterRender=function(renderer,scene,camera,...rest){
+      previous.call(this,renderer,scene,camera,...rest);
+      if(this.name==='Рабочая площадка')test.feeds.set(camera.name,renderer.getRenderTarget());
+      if(this.name==='Пост оператора'){test.room=this;test.camera=camera;test.renderer=renderer;test.frames++}
+    };
+  });
+  await page.locator('[data-view=desk]').click();
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(()=>window.stationTest?.feeds.size===2&&window.stationTest.room);
+}
+async function pixels(page){
+  return page.evaluate(()=>{
+    const t=window.stationTest;
+    return ['Ходовая камера','Камера захвата'].map((name,i)=>{
+      const target=t.feeds.get(name),screen=t.room.getObjectByName(i?'Телевизор захвата':'Ходовой телевизор');
+      if(screen.material.uniforms.feed.value!==target.texture)throw Error('TV is disconnected from its camera');
+      const buffer=new Uint8Array(target.width*target.height*4);
+      t.renderer.readRenderTargetPixels(target,0,0,target.width,target.height,buffer);
+      let hash=2166136261;const values=new Set();
+      for(let n=0;n<buffer.length;n+=28){values.add(buffer[n]);hash=Math.imul(hash^buffer[n],16777619)}
+      if(values.size<12)throw Error('Blank or flat camera feed: '+name);
+      return hash;
+    });
+  });
+}
+async function position(page,id){
+  return page.evaluate(id=>{
+    const t=window.stationTest;let mesh;t.room.traverse(o=>{if(o.userData.action===id)mesh=o});
+    const p=mesh.localToWorld(new t.T.Vector3(0,0,.022)).project(t.camera),box=t.renderer.domElement.getBoundingClientRect();
+    return {x:box.left+(p.x+1)*box.width/2,y:box.top+(1-p.y)*box.height/2};
+  },id);
+}
+async function headset(page){
+  await page.locator('#enterVR[data-supported=true]').click();
+  await page.waitForFunction(()=>window.stationTest.renderer.xr.isPresenting&&window.stationTest.room.children[0].children.some(o=>o.visible&&o.position.y===1.744));
+  // Allow the first headset pose to locate the actual table before pointing.
+  await page.waitForFunction(()=>Math.abs(window.stationTest.room.children[0].position.z)>.25);
+  async function aim(id,hand='right'){
+    await page.evaluate(({id,hand})=>{
+      const t=window.stationTest;let m;t.room.traverse(o=>{if(o.userData.action===id)m=o});
+      const to=m.localToWorld(new t.T.Vector3(0,0,.02)),from=to.clone().add(new t.T.Vector3(.018,.14,.36));
+      const q=new t.T.Quaternion().setFromRotationMatrix(new t.T.Matrix4().lookAt(from,to,new t.T.Vector3(0,1,0)));
+      const ctrl=window.emulatedDevice.controllers[hand];ctrl.position.set(...from.toArray());ctrl.quaternion.set(...q.toArray());
+    },{id,hand});
+    await page.waitForTimeout(170);
+  }
+  const trigger=(value,hand='right')=>page.evaluate(({value,hand})=>window.emulatedDevice.controllers[hand].updateButtonValue('trigger',value),{value,hand});
+  await aim('more');const a=await page.locator('#angle').textContent();await trigger(1);
+  await page.waitForFunction(old=>document.querySelector('#angle').textContent!==old,a);await trigger(0);
+  await aim('next','left');await trigger(1,'left');await page.waitForFunction(()=>document.querySelector('#joint').selectedIndex===1);await trigger(0,'left');
+  await aim('year');await trigger(1);await page.waitForFunction(()=>document.querySelector('#year').value==='1987');await trigger(0);
+  await page.waitForTimeout(160);const before=await pixels(page);
+  await page.evaluate(()=>window.emulatedDevice.controllers.left.updateAxes('thumbstick',0,-.90));
+  await page.waitForFunction(()=>document.querySelector('[data-command=forward]').dataset.held==='true');
+  await page.waitForTimeout(260);await page.evaluate(()=>window.emulatedDevice.controllers.left.updateAxes('thumbstick',0,0));
+  const after=await pixels(page);assert.notDeepEqual(before,after);
+  await aim('exit');await trigger(1);await page.waitForFunction(()=>!window.stationTest.renderer.xr.isPresenting);
+  assert.equal(await page.locator('#enterVR').isEnabled(),true);
+}
+(async()=>{
+  const args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage'];
+  if(process.env.PAGES_SPKI)args.push('--ignore-certificate-errors-spki-list='+process.env.PAGES_SPKI);
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,channel:process.env.MOBOT_CHROME_CHANNEL||undefined,args});
+  try{
+    for(const width of [1280,390]){
+      const mobile=width===390,ctx=await browser.newContext({viewport:{width,height:mobile?844:850},isMobile:mobile,hasTouch:mobile});
+      if(xrBuild&&!mobile)await ctx.addInitScript({content:fs.readFileSync(xrBuild,'utf8')+'\nwindow.emulatedDevice=new IWER.XRDevice(IWER.metaQuest3);window.emulatedDevice.installRuntime({forceInstall:true,polyfillLayers:false});'});
+      const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+      page.on('console',e=>{if(e.type()==='error'&&/shader|GL_INVALID|WebGLProgram/.test(e.text()))errors.push(e.text())});
+      await page.goto(base+'operator.html?model=1986');await page.waitForSelector('#stage canvas');await observe(page);
+      let [course,grip]=await pixels(page);assert.notEqual(course,grip);
+      await page.keyboard.down('KeyE');await page.waitForTimeout(420);await page.keyboard.up('KeyE');await page.waitForTimeout(150);
+      const changed=await pixels(page);assert.equal(course,changed[0]);assert.notEqual(grip,changed[1]);
+      const angle=await page.locator('#angle').textContent();await page.waitForTimeout(180);assert.equal(await page.locator('#angle').textContent(),angle);
+      await page.keyboard.down('KeyW');await page.waitForTimeout(500);await page.keyboard.press('Space');await page.keyboard.up('KeyW');await page.waitForTimeout(160);
+      const driven=await pixels(page);assert.notEqual(driven[0],changed[0]);assert.notEqual(driven[1],changed[1]);
+      const plus=await position(page,'more');
+      if(mobile)await page.touchscreen.tap(plus.x,plus.y);else await page.mouse.click(plus.x,plus.y);
+      await page.waitForFunction(old=>document.querySelector('#angle').textContent!==old,angle);
+      const tv=await position(page,'screen1');await page.mouse.click(tv.x,tv.y);assert.equal(await page.locator('[data-view="1"]').getAttribute('aria-pressed'),'true');
+      await page.locator('[data-view=desk]').click();await page.selectOption('#year','1987');assert.match(await page.locator('#stationTitle').textContent(),/v35/);
+      await page.selectOption('#joint',{label:'Подъём ковша'});const at=await page.locator('#angle').textContent();
+      const button=page.locator('[data-command=more]');if(mobile)await button.tap();else await button.click();
+      assert.notEqual(await page.locator('#angle').textContent(),at);
+      await page.locator('[data-command=reset]').click();await page.selectOption('#year','1986');
+      const size=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);assert(size[0]<=size[1]+1,'horizontal overflow');
+      await page.locator('#offline').click();await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('сохранены'),{},{timeout:150000});
+      await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+      if(xrBuild&&!mobile){await headset(page);console.log('Quest 3 emulation: stereo session, both rays, articulated tool, left stick, machine switch, exit')}
+      await ctx.setOffline(true);await page.goto(base+'operator.html?model=1987');await page.waitForSelector('#stage canvas');await observe(page);
+      const offline=await pixels(page);assert.notEqual(offline[0],offline[1]);await page.selectOption('#year','1986');await page.waitForTimeout(160);await pixels(page);
+      assert.deepEqual(errors,[]);console.log(width,'two live textures, drive and stop, independent jaw image, physical keys, camera selection, both robots, offline');
+      await ctx.close();
+    }
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

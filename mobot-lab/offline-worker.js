@@ -1,7 +1,12 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-06.85-photo-details';
+const cacheName=prefix+'2026-12-06.86-operator-folds';
 const files=[
+  'operator.html','operator.css','operator.js','operator-controls.js','operator-room.js','operator-yard.js','offline-save.js',
+  'models/mobot-ch-hv-1986-v23a-folds.js','models/mobot-engineering-v35-frame.js',
+  'research/folds-frame-marks.json','research/folds-frame-fit.mjs','research/folds-frame-results.json','research/folds-frame-release.json','research/folds-frame-motion.json','data/folds-frame-heel.csv','data/folds-frame-revision.csv',
+  'downloads/mobot-1986-v23a.glb','downloads/mobot-1987-v35.glb','media/posters/1986-v23a.webp','media/posters/1987-v35.webp',
+  'media/compare/folds-frame-f6.webp','media/compare/folds-frame-m02.webp','media/compare/folds-frame-f9.webp','media/compare/folds-frame-s04.webp','media/compare/folds-frame-s06.webp','research/folds-frame-plates.py',
   'research/photo-details-release.json',
   'models/mobot-ch-hv-1986-v22-ribs.js','models/mobot-engineering-v34-jaw-break.js','models/field-hood-mark.js',
   'downloads/mobot-1986-v22.glb','downloads/mobot-1987-v34.glb','data/photo-details-heel.csv',

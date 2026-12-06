@@ -1,0 +1,307 @@
+{
+  "v22-lab": {
+    "F6": {
+      "side": -1,
+      "spanPx": 24.52,
+      "spanErrorPx": 18.48,
+      "centrePx": [
+        144.97,
+        590.43
+      ],
+      "centreErrorPx": 132.41,
+      "railVectorErrorPx": 46.75,
+      "sleeve": {
+        "widthPx": 24.89,
+        "widthErrorPx": 21.11,
+        "centrePx": [
+          257.15,
+          408.38
+        ],
+        "centreErrorPx": 56.28
+      }
+    },
+    "M02": {
+      "side": -1,
+      "spanPx": 14.44,
+      "spanErrorPx": 12.56,
+      "centrePx": [
+        95.4,
+        251.1
+      ],
+      "centreErrorPx": 36.94,
+      "railVectorErrorPx": 14.87,
+      "sleeve": {
+        "widthPx": 14.88,
+        "widthErrorPx": 16.12,
+        "centrePx": [
+          178.97,
+          151.51
+        ],
+        "centreErrorPx": 21.2
+      }
+    },
+    "F9": {
+      "side": 1,
+      "spanPx": 17.81,
+      "spanErrorPx": 29.19,
+      "centrePx": [
+        301.44,
+        381.34
+      ],
+      "centreErrorPx": 120.7,
+      "railVectorErrorPx": 45.26
+    }
+  },
+  "v23a-lab": {
+    "F6": {
+      "side": -1,
+      "spanPx": 42.95,
+      "spanErrorPx": 0.05,
+      "centrePx": [
+        144.97,
+        590.43
+      ],
+      "centreErrorPx": 132.41,
+      "railVectorErrorPx": 46.75,
+      "sleeve": {
+        "widthPx": 48.35,
+        "widthErrorPx": 2.35,
+        "centrePx": [
+          257.15,
+          408.38
+        ],
+        "centreErrorPx": 56.28
+      }
+    },
+    "M02": {
+      "side": -1,
+      "spanPx": 25.36,
+      "spanErrorPx": 1.64,
+      "centrePx": [
+        95.4,
+        251.1
+      ],
+      "centreErrorPx": 36.94,
+      "railVectorErrorPx": 14.87,
+      "sleeve": {
+        "widthPx": 28.9,
+        "widthErrorPx": 2.1,
+        "centrePx": [
+          178.97,
+          151.51
+        ],
+        "centreErrorPx": 21.2
+      }
+    },
+    "F9": {
+      "side": 1,
+      "spanPx": 31.33,
+      "spanErrorPx": 15.67,
+      "centrePx": [
+        301.44,
+        381.34
+      ],
+      "centreErrorPx": 120.7,
+      "railVectorErrorPx": 45.26
+    }
+  },
+  "v34-lab": {
+    "S04": {
+      "side": -1,
+      "cornerOnPlatePx": [
+        541.84,
+        499.2
+      ],
+      "cornerOnChassisPx": [
+        518.5,
+        436.95
+      ],
+      "localErrorXY": [
+        6.94,
+        5.5
+      ],
+      "localErrorPx": 8.86,
+      "globalErrorPx": 59.08,
+      "caps": []
+    },
+    "S06": {
+      "side": 1,
+      "cornerOnPlatePx": [
+        388.15,
+        402.35
+      ],
+      "cornerOnChassisPx": [
+        362.15,
+        364.97
+      ],
+      "localErrorXY": [
+        -5.05,
+        -1.35
+      ],
+      "localErrorPx": 5.23,
+      "globalErrorPx": 49.64,
+      "caps": []
+    }
+  },
+  "v35-lab": {
+    "S04": {
+      "side": -1,
+      "cornerOnPlatePx": [
+        534.78,
+        499.11
+      ],
+      "cornerOnChassisPx": [
+        510.43,
+        436.82
+      ],
+      "localErrorXY": [
+        -0.12,
+        5.41
+      ],
+      "localErrorPx": 5.41,
+      "globalErrorPx": 61.92,
+      "caps": [
+        {
+          "photo": [
+            531,
+            504
+          ],
+          "localErrorPx": 0.6,
+          "globalErrorPx": 64.02
+        },
+        {
+          "photo": [
+            505.7,
+            504
+          ],
+          "localErrorPx": 0.98,
+          "globalErrorPx": 66.23
+        },
+        {
+          "photo": [
+            478.7,
+            503.5
+          ],
+          "localErrorPx": 0.73,
+          "globalErrorPx": 68.06
+        },
+        {
+          "photo": [
+            454,
+            503.3
+          ],
+          "localErrorPx": 0.96,
+          "globalErrorPx": 70.78
+        }
+      ]
+    },
+    "S06": {
+      "side": 1,
+      "cornerOnPlatePx": [
+        394.22,
+        402.35
+      ],
+      "cornerOnChassisPx": [
+        368.83,
+        365.02
+      ],
+      "localErrorXY": [
+        1.02,
+        -1.35
+      ],
+      "localErrorPx": 1.69,
+      "globalErrorPx": 45.71,
+      "caps": [
+        {
+          "photo": [
+            396,
+            412.3
+          ],
+          "localErrorPx": 3.55,
+          "globalErrorPx": 47.05
+        },
+        {
+          "photo": [
+            418.7,
+            412.3
+          ],
+          "localErrorPx": 3.41,
+          "globalErrorPx": 46.03
+        },
+        {
+          "photo": [
+            441.7,
+            412.3
+          ],
+          "localErrorPx": 3.43,
+          "globalErrorPx": 44.67
+        },
+        {
+          "photo": [
+            463.7,
+            412.3
+          ],
+          "localErrorPx": 3.47,
+          "globalErrorPx": 43.48
+        }
+      ]
+    }
+  },
+  "orientationTrial": {
+    "angle": -64,
+    "error": 1.78,
+    "frames": {
+      "F6": {
+        "side": -1,
+        "spanPx": 43.63,
+        "spanErrorPx": 0.63,
+        "centrePx": [
+          276.14,
+          607.58
+        ],
+        "centreErrorPx": 7.13,
+        "railVectorErrorPx": 29.53,
+        "sleeve": {
+          "widthPx": 48.35,
+          "widthErrorPx": 2.35,
+          "centrePx": [
+            257.15,
+            408.38
+          ],
+          "centreErrorPx": 56.28
+        }
+      },
+      "M02": {
+        "side": -1,
+        "spanPx": 26.37,
+        "spanErrorPx": 0.63,
+        "centrePx": [
+          179.88,
+          276.39
+        ],
+        "centreErrorPx": 52.15,
+        "railVectorErrorPx": 11.86,
+        "sleeve": {
+          "widthPx": 28.9,
+          "widthErrorPx": 2.1,
+          "centrePx": [
+            178.97,
+            151.51
+          ],
+          "centreErrorPx": 21.2
+        }
+      },
+      "F9": {
+        "side": 1,
+        "spanPx": 29.86,
+        "spanErrorPx": 17.14,
+        "centrePx": [
+          279.27,
+          373.6
+        ],
+        "centreErrorPx": 128.34,
+        "railVectorErrorPx": 19.82
+      }
+    }
+  }
+}

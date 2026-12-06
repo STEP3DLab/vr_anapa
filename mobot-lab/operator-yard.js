@@ -1,0 +1,172 @@
+import * as T from './engine/three.module.min.js';
+import {createExhibit} from './xr.js';
+import {assessPose} from './pose-check.js';
+
+function concrete(color){return new T.MeshStandardMaterial({color,roughness:.91})}
+function block(parent,material,size,position){
+  const m=new T.Mesh(new T.BoxGeometry(...size),material);m.position.set(...position);parent.add(m);return m;
+}
+const vents=[[-5,-7],[4,-5],[-5,5],[6,4]];
+function yardGeometry(scene) {
+  const floor=concrete(0x9d9c88),joint=concrete(0x656758),wall=concrete(0xc6c5ab),cap=concrete(0x817e69);
+  block(scene,floor,[19,.22,19],[0,-.12,0]);
+  for(let i=-8;i<=8;i+=2){
+    block(scene,joint,[.018,.009,19],[i,-.006,0]);
+    block(scene,joint,[19,.009,.018],[0,-.006,i]);
+  }
+  for(const sign of [-1,1]){
+    block(scene,wall,[19,.74,.28],[0,.36,sign*9.4]);
+    block(scene,cap,[19,.08,.37],[0,.75,sign*9.4]);
+    block(scene,wall,[.27,.72,19],[sign*9.4,.35,0]);
+    block(scene,cap,[.35,.09,19],[sign*9.4,.74,0]);
+  }
+  const dark=concrete(0x48514e),light=concrete(0xc6bda2),stripe=concrete(0x875339);
+  for(const [x,z] of vents){
+    block(scene,dark,[.95,.12,.83],[x,.06,z]);
+    block(scene,light,[.76,1.02,.65],[x,.62,z]);
+    block(scene,dark,[.99,.14,.83],[x,1.19,z]);
+    for(let j=0;j<4;j++)block(scene,dark,[.57,.039,.68],[x,.73+j*.09,z]);
+  }
+  for(const z of [-6,-4,-2,2,4,6])for(const x of [-2.1,2.1]){
+    block(scene,light,[.13,.47,.13],[x,.23,z]);
+    block(scene,stripe,[.135,.13,.135],[x,.29,z]);
+  }
+  const gravel=concrete(0x777c6f),stone=new T.DodecahedronGeometry(.21,0);
+  for(let i=0;i<21;i++){
+    const rock=new T.Mesh(stone,gravel);
+    rock.position.set((i%7-3)*.34,.06,(i<14?-3.3:3.5)+Math.sin(i*3.4)*.4);
+    rock.rotation.set(i*.7,i*1.9,0);rock.scale.set(1,.6+(i%3)*.14,.75);scene.add(rock);
+  }
+  const distant=concrete(0x849092);
+  for(let i=0;i<9;i++){
+    const h=1.1+(i*7%5)*.66;
+    block(scene,distant,[3.4,h,2.5],[(i-4)*4,h/2,-17-(i%3)*1.7]);
+    block(scene,distant,[3.6,h*.8,2.5],[(i-4)*4,h*.4,19+(i%2)]);
+  }
+}
+
+// The laboratory slider advances both belts together. Sample its existing path for each side
+// so an in-place turn moves the two lower runs in opposite directions.
+function differentialTracks(model,year){
+  const sides=year===1986?[-1,1].map(sign=>model.sections['Борт '+sign]):
+    model.parts.tracks.children.filter(node=>node.isGroup&&Math.abs(node.position.z)>.1).sort((a,b)=>a.position.z-b.position.z);
+  const pitch=year===1986?model.sourceProfile().pitch:0;
+  function phase(distance){
+    if(year===1987)model.mechanisms.setTrackPhase(distance);
+    else model.setPose({track:T.MathUtils.euclideanModulo(distance,pitch)/.015});
+  }
+  const wheels=[];
+  phase(0);
+  for(const side of sides)side.traverse(node=>{
+    if(node.isGroup)wheels.push({node,z:side.position.z,zero:node.rotation.z});
+  });
+  phase(.01);
+  const rolling=wheels.map(w=>({...w,rate:(w.node.rotation.z-w.zero)/.01})).filter(w=>Math.abs(w.rate)>.01);
+  phase(0);
+  const saved=sides[0].children.filter(node=>node.isInstancedMesh).map(node=>({node,buffer:node.instanceMatrix.array.slice()}));
+  let previousDistance=NaN,previousHeading=NaN;
+  return (distance,heading)=>{
+    if(distance===previousDistance&&heading===previousHeading)return;
+    previousDistance=distance;previousHeading=heading;
+    const along=z=>(year===1986?distance:-distance)+z*heading;
+    phase(along(sides[0].position.z));
+    if(heading){
+      for(const {node,buffer} of saved)buffer.set(node.instanceMatrix.array);
+      phase(along(sides[1].position.z));
+      for(const {node,buffer} of saved){node.instanceMatrix.array.set(buffer);node.instanceMatrix.needsUpdate=true}
+    }
+    for(const {node,z,zero,rate} of rolling)node.rotation.z=zero+rate*along(z);
+  };
+}
+
+// Use a cheap conservative box first. Refine overlapping boxes with the laboratory's
+// existing field-tool checks before letting a candidate pose reach the monitors.
+function fieldClearance(model,datum){
+  const k=model.mechanisms,temp=new T.Box3();
+  function envelope(group){
+    const meshes=[],box=new T.Box3();
+    group.traverseVisible(o=>{if(o.isMesh){o.geometry.computeBoundingBox();meshes.push(o)}});
+    return ()=>{
+      box.makeEmpty();
+      for(const o of meshes)box.union(temp.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));
+      return box;
+    };
+  }
+  const tool=envelope(k.fingerHead),pan=envelope(k.scoopShell);
+  const others=[envelope(model.meshes.find(o=>o.name.startsWith('Кожух с плоской'))),
+    ...[...k.loaderHousings,...k.loaderScrews].map(item=>envelope(item.o))];
+  return ()=>{
+    const hand=tool(),bucket=pan();
+    if(hand.min.y>=datum&&bucket.min.y>=datum&&!hand.intersectsBox(bucket)&&!others.some(bounds=>hand.intersectsBox(bounds())))return true;
+    return assessPose(model,'gripper').report.status==='clear-in-checked-scope';
+  };
+}
+
+export function createYard(definition,year) {
+  const scene=new T.Scene();scene.name='Рабочая площадка';scene.background=new T.Color(0xb7c9cd);scene.fog=new T.FogExp2(0xb7c9cd,.037);
+  scene.add(new T.HemisphereLight(0xf3f4e7,0x788677,2.35));
+  const sun=new T.DirectionalLight(0xfff1d4,2.35);sun.position.set(5,9,3);scene.add(sun);
+  yardGeometry(scene);
+  const model=definition.create(T),batch=createExhibit(model.root),vehicle=new T.Group(),body=new T.Group();
+  // Camera mounts and the batched display occupy the same model-local coordinate space.
+  body.add(batch.root);vehicle.add(body);scene.add(vehicle);
+  body.rotation.y=year===1986?Math.PI/2:-Math.PI/2;body.position.y=-(model.groundY??definition.ground);
+  const driveCam=new T.PerspectiveCamera(63,4/3,.045,70);
+  const toolCam=new T.PerspectiveCamera(67,4/3,.045,70);
+  driveCam.name='Ходовая камера';toolCam.name='Камера захвата';body.add(driveCam);
+  const sign=year===1986?1:-1;
+  const port=year===1986?model.root.getObjectByName('Торцевая вставка'):null;
+  driveCam.position.copy(port?port.getWorldPosition(new T.Vector3()):new T.Vector3(-.99,.97,-.33));
+  driveCam.position.x+=sign*.085;driveCam.position.y+=.05;
+  driveCam.quaternion.setFromRotationMatrix(new T.Matrix4().lookAt(driveCam.position,
+    driveCam.position.clone().add(new T.Vector3(sign*3,-1.0,0)),new T.Vector3(0,1,0)));
+  const observerFrame=year===1986?model.mechanisms.boom:model.mechanisms.arm;
+  const toolMount=new T.Group();body.add(toolMount);toolMount.add(toolCam);
+  const targetPart=year===1986?model.sections['Ковшевая челюсть 1']:model.mechanisms.fingerHead;
+  const tip=year===1986?model.mechanisms.grab:model.mechanisms.gripper;
+  definition.pose(model,definition.initial);model.root.updateMatrixWorld(true);
+  const target=observerFrame.worldToLocal(targetPart.getWorldPosition(new T.Vector3()));
+  const eye=observerFrame.worldToLocal(tip.getWorldPosition(new T.Vector3())).multiplyScalar(.72);
+  // A fixed training camera looks past the side of the truss onto the working faces.
+  eye.z+=.49;eye.y+=.09;target.y-=year===1986?.11:.16;
+  toolCam.position.copy(eye);
+  toolCam.quaternion.setFromRotationMatrix(new T.Matrix4().lookAt(eye,target,new T.Vector3(0,1,0)));
+  const targets=[0,1].map(()=>new T.WebGLRenderTarget(512,384,{colorSpace:T.SRGBColorSpace,generateMipmaps:false,depthBuffer:true}));
+  const cameras=[driveCam,toolCam],tracks=differentialTracks(model,year);
+  const clear=year===1987?fieldClearance(model,definition.ground):()=>{
+    const {bucketClearance,grappleClearance}=model.auditPose();
+    return Math.min(bucketClearance,grappleClearance)>=-.001;
+  };
+  function setJoints(pose){
+    const {track,...joints}=pose;
+    definition.pose(model,joints);
+  }
+  function sync(state){
+    vehicle.position.set(state.x,0,state.z);vehicle.rotation.y=state.heading;
+    setJoints(state.pose);tracks(state.distance,state.heading);batch.sync();
+    toolMount.matrix.copy(observerFrame.matrixWorld);toolMount.matrixAutoUpdate=false;toolMount.matrixWorldNeedsUpdate=true;
+    scene.updateMatrixWorld(true);
+  }
+  function drawFeeds(renderer){
+    const previous=renderer.getRenderTarget(),xr=renderer.xr.enabled;
+    // Use each onboard camera once, including inside a stereo XR frame. Return to the headset framebuffer afterwards.
+    try {
+      renderer.xr.enabled=false;
+      for(let i=0;i<cameras.length;i++){
+        renderer.setRenderTarget(targets[i]);renderer.render(scene,cameras[i]);
+      }
+    }finally{renderer.setRenderTarget(previous);renderer.xr.enabled=xr}
+  }
+  function allowPose(pose,previous=definition.initial){
+    if(year===1987 && model.mechanisms.auditBucketPose(-T.MathUtils.degToRad(pose.bucket),T.MathUtils.degToRad(pose.tip)).minClearanceScene<-.001)return false;
+    setJoints(pose);
+    if(clear())return true;
+    setJoints(previous);return false;
+  }
+  function allowTravel(x,z,heading){
+    // A padded chassis footprint keeps the invisible body behind the cameras clear of the vents.
+    const c=Math.cos(heading),s=Math.sin(heading);
+    return !vents.some(([vx,vz])=>Math.abs(c*(vx-x)-s*(vz-z))<1.16 && Math.abs(s*(vx-x)+c*(vz-z))<1.88);
+  }
+  return {scene,model,vehicle,cameras,targets,sync,allowPose,allowTravel,drawFeeds};
+}

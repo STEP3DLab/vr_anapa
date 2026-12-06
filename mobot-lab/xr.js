@@ -1,7 +1,7 @@
 // A table-top exhibit with a controller-operated panel in the XR scene.
 import * as T from './engine/three.module.min.js';
 
-function createExhibit(model) {
+export function createExhibit(model) {
   // Each batch shares a material and a vertex layout. Keep the original joint
   // hierarchy as the authority for motion, including the individual track pads.
   const sets=new Map(), root=new T.Group();

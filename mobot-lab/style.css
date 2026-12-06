@@ -353,3 +353,5 @@ dialog.contact-dialog{width:min(1080px,calc(100% - 24px))}
   .profile-pair .dual-surface{height:clamp(130px,42vw,240px)}
   .profile-pair .dual-card>button{margin:7px;padding:6px;font-size:12px;max-width:calc(100% - 14px);white-space:normal}
 }
+
+.station-entry{margin:4px 0 12px;font-size:.85rem}.station-entry a{text-decoration:underline;text-underline-offset:.16em}

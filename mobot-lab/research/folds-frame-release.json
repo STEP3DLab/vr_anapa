@@ -1,0 +1,147 @@
+{
+  "referenceCommit": "74886bf26d2205b945b1713404f54ddb2c1e5022",
+  "scale": [
+    40,
+    30,
+    30
+  ],
+  "models": {
+    "1986": {
+      "from": "v22",
+      "to": "v23a",
+      "positions": 61,
+      "scored": 57,
+      "newlyScored": 0,
+      "originalSum": 3996,
+      "sumBefore": 4005,
+      "sumAfter": 4007,
+      "criteriaBefore": [
+        1819,
+        1282,
+        904
+      ],
+      "criteriaAfter": [
+        1819,
+        1284,
+        904
+      ],
+      "similarityPercentBefore": 70.26,
+      "similarityPercentAfter": 70.3,
+      "coveragePercent": 93.44,
+      "unscored": [
+        "Скрытая передача раскрытия",
+        "Внутренний кабелеукладчик",
+        "Дозиметр семейства ИМД-21 и крепление",
+        "Система освещения и крепления"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1986-v23a.glb",
+        "bytes": 2281116,
+        "sha256": "0a464d8f42e69718c087d3763e0b869809fe177619551a4b142629ff74c72faa",
+        "nodes": 504,
+        "meshDefinitions": 430,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 451,
+        "instancesOriginalAndReopened": 280,
+        "maxWorldBoundsDifferenceBelowSceneUnits": 3e-10
+      }
+    },
+    "1987": {
+      "from": "v34",
+      "to": "v35",
+      "positions": 66,
+      "scored": 63,
+      "newlyScored": 0,
+      "originalSum": 4419,
+      "sumBefore": 4428,
+      "sumAfter": 4429,
+      "criteriaBefore": [
+        1989,
+        1425,
+        1014
+      ],
+      "criteriaAfter": [
+        1989,
+        1425,
+        1015
+      ],
+      "similarityPercentBefore": 70.29,
+      "similarityPercentAfter": 70.3,
+      "coveragePercent": 95.45,
+      "unscored": [
+        "Балансиры",
+        "Внутренний кабелеукладчик",
+        "Дозиметр ИМД-21 и его крепление"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1987-v35.glb",
+        "bytes": 4021112,
+        "sha256": "f7f862a16bc03e5b848013fa8810479644caa62f11be3a92115f233e1e9c0b88",
+        "nodes": 581,
+        "meshDefinitions": 515,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 525,
+        "instancesOriginalAndReopened": 386,
+        "maxWorldBoundsDifferenceBelowSceneUnits": 2.23e-16
+      }
+    }
+  },
+  "comparison": "?compare=1&pair=folds-frame",
+  "audit": "../data/folds-frame-revision.csv",
+  "measurements": "folds-frame-results.json",
+  "motion": "folds-frame-motion.json",
+  "heel": "../data/folds-frame-heel.csv",
+  "operator": "../operator.html",
+  "configuration": "Field gripper only. Snow markings separate. No new independent photographic exposure; S04 and S06 show opposite faces, F6, M02 and F9 are distinct. No points for a camera move, simulator or hidden mechanism.",
+  "operatorChecks": {
+    "reference": "https://elib.biblioatom.ru/data/ovchinnikov_roboty-v-chernobyle_2019/jpg/0075.jpg",
+    "trainingPost": "Two onboard views of the same simulated vehicle. Exhibit colours, camera placement and control assignments are illustrative.",
+    "browserChecks": [
+      "1280 and 390 CSS px in Chromium WebGL2, touch and both cached robots offline",
+      "IWER Meta Quest 3, stereo framebuffer, trigger rays from both hands, left stick, switch robot, exit"
+    ],
+    "physicalHeadsetTested": false,
+    "stressSamples": {
+      "1986": {
+        "proposed": 15,
+        "accepted": 15
+      },
+      "1987": {
+        "proposed": 45,
+        "accepted": 43,
+        "blocked": 2,
+        "blockedPoses": [
+          {
+            "yaw": 0,
+            "arm": 0,
+            "wrist": 100,
+            "claw": 24,
+            "bucket": 22,
+            "tip": 12
+          },
+          {
+            "yaw": 0,
+            "arm": 12,
+            "wrist": 100,
+            "claw": 24,
+            "bucket": 22,
+            "tip": 12
+          }
+        ]
+      }
+    },
+    "scope": "Yaw at -180, -90, 0, 90, 180 degrees. Remaining console joints at lower, middle, upper values together. The 1987 arm was varied independently at -12, 0, 12 degrees. An additional check of the highlighted tool against the bucket, hood and loader cylinders runs before accepting an overlapping pose."
+  }
+}

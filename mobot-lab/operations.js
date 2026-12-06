@@ -109,6 +109,7 @@ function selectStage(index,value=0,{announce=true}={}) {
     const source=data.sources.find(s=>s.id===id),title=source.url?'<a target="_blank" rel="noopener" href="'+h(source.url)+'">'+h(source.title)+'</a>':h(source.title);
     return '<p><strong>'+title+'</strong><br>'+h(source.kind)+(source.date?' · '+h(source.date.split('-').reverse().join('.')):'')+'<br>'+h(source.scope)+'</p>';
   }).join('');
+  $('opsStation').href='./operator.html?model='+year;
   $('opsModelLink').href='./?model='+year;
   applyProgress(value,{save:false});makeLabels();fit();saveURL();
   if(announce)status(item.title+'. Этап '+(stage+1)+' из 6.');
