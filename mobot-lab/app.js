@@ -149,7 +149,7 @@ function moveJoint(key,requested) {
   pose[key]=value;
   apply();
   if(reason){
-    stoppedJoint=key;
+    stoppedJoint={key,reason};
     tell(reason==='плоскость опоры'?'Рабочий орган достиг плоскости опоры модели. Поднимите погрузчик или измените наклон.':'Движение остановлено у соседней детали. Измените положение другого узла или отведите механизм назад.');
   }
   storeView();
@@ -538,7 +538,7 @@ function focusJoint(key,{reveal=false}={}) {
 const getState=()=>{
   const [key,name]=def.joints[joint];
   return {root:model?.root,name:def.title,year,ground:model?.groundY??def.ground,jointName:name,
-    value:Math.round(pose[key]*10)/10+unit(key)+(stoppedJoint===key?' · упор':''),toolName:$('tool').selectedOptions[0]?.textContent||''};
+    value:Math.round(pose[key]*10)/10+unit(key)+(stoppedJoint?.key===key?(stoppedJoint.reason==='плоскость опоры'?' · опора':' · контакт'):''),toolName:$('tool').selectedOptions[0]?.textContent||''};
 };
 const callbacks={
   get:getState,switchModel:()=>selectYear(year===1986?1987:1986),
