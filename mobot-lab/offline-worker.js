@@ -1,6 +1,6 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-06.97-outer-hardware';
+const cacheName=prefix+'2026-12-06.98-outer-hardware';
 const files=[
   'data/outer-hardware-heel.csv','data/outer-hardware-revision.csv','downloads/mobot-1986-v27a.glb',
   'downloads/mobot-1987-v39.glb','media/compare/hardware-f6.webp','media/compare/hardware-m02.webp',
