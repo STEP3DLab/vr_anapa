@@ -56,14 +56,14 @@
 @media(max-width:700px){#variantsMain .va-hood-pair{grid-template-columns:1fr}}
 
 :is(#versions86,#versions87) .va-matrix{min-width:600px}
-:is(#jawMarksEvidence,#archive-equipment,#workshop,#profile,#contour,#exterior) figure{margin:0;min-width:0}
-:is(#jawMarksEvidence,#archive-equipment,#workshop,#profile,#contour,#exterior) img{display:block;max-width:100%;height:auto;border-radius:8px}
-:is(#jawMarksEvidence,#archive-equipment,#workshop,#profile,#contour,#exterior) figcaption{font-size:.88rem;margin-top:6px}
+:is(#jawMarksEvidence,#archive-equipment,#workshop,#profile,#contour,#exterior,#plate-edges) figure{margin:0;min-width:0}
+:is(#jawMarksEvidence,#archive-equipment,#workshop,#profile,#contour,#exterior,#plate-edges) img{display:block;max-width:100%;height:auto;border-radius:8px}
+:is(#jawMarksEvidence,#archive-equipment,#workshop,#profile,#contour,#exterior,#plate-edges) figcaption{font-size:.88rem;margin-top:6px}
 #versions86 .va-scroll{max-width:100%;overflow-x:auto}
 #versions86 .va-scroll:focus-visible{outline:2px solid #153f8a;outline-offset:-2px}
 
-:is(#profile,#contour,#exterior) .profile-plates{display:grid;gap:1rem;margin:1rem 0 1.5rem}
-:is(#profile,#contour,#exterior) .profile-plates img{background:#eeede8;width:100%}
-:is(#profile,#contour,#exterior) .va-scroll{overflow-x:auto}
+:is(#profile,#contour,#exterior,#plate-edges) .profile-plates{display:grid;gap:1rem;margin:1rem 0 1.5rem}
+:is(#profile,#contour,#exterior,#plate-edges) .profile-plates img{background:#eeede8;width:100%}
+:is(#profile,#contour,#exterior,#plate-edges) .va-scroll{overflow-x:auto}
 
-@media(min-width:780px){#exterior .profile-plates{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(min-width:780px){:is(#exterior,#plate-edges) .profile-plates{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}

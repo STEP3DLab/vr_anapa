@@ -73,7 +73,7 @@ function setTool(value) {
 function chooseTool(value) {
   if(!workTools.includes(value)||year!==1987)return;
   stopDemo();setTool(value);
-  pose={...(value==='breaker-loader'&&['workshop','profile','profile-docking','cheek-profile','exterior'].includes(version)?workshopLoaderPose:demonstrations[value].start)};makeCycles();apply();storeView();
+  pose={...(value==='breaker-loader'&&['workshop','profile','profile-docking','cheek-profile','exterior','plate-edges'].includes(version)?workshopLoaderPose:demonstrations[value].start)};makeCycles();apply();storeView();
   if(value==='breaker-loader' && model?.mechanisms.loaderCarriesBucketAndGrab)tell('Молоток установлен вдоль наружной щеки ковша. Грейфер остаётся на стреле, как на стендовом снимке ТАСС.');
   else tell(value==='breaker-loader'?'Молоток установлен на поднятый погрузчик. Форма крепления восстановлена приближённо.':'');
 }
@@ -563,7 +563,8 @@ const studyEditions=new Map([
   [true,{button:'compareStudy',1986:'workshop',1987:'workshop'}],
   ['profile',{button:'compareProfile',1986:'profile',1987:'profile'}],
   ['contour',{button:'compareContour',1986:'profile',1987:'cheek-profile'}],
-  ['exterior',{button:'compareExterior',1986:'exterior',1987:'exterior'}]
+  ['exterior',{button:'compareExterior',1986:'exterior',1987:'exterior'}],
+  ['plate-edges',{button:'compareEdges',1986:'plate-edges',1987:'plate-edges'}]
 ]);
 function compareModels(study=false) {
   const edition=studyEditions.get(study);

@@ -1,7 +1,12 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-05.78-exterior';
+const cacheName=prefix+'2026-12-06.79-plate-edges';
 const files=[
+  'models/mobot-ch-hv-1986-v20-bucket-model.js','models/mobot-engineering-v33-jaw-model.js','data/plate-edges-revision.csv',
+  'research/plate-edges-fit.mjs','research/plate-edges-marks.json','research/plate-edges-results.json','research/plate-edges-motion.json',
+  'research/plate-edges-release.json','research/plate-edges-plates.py','downloads/mobot-1986-v20.glb','downloads/mobot-1987-v33.glb',
+  'media/posters/1986-v20.webp','media/posters/1987-v33.webp','media/compare/plate-edges-f6.webp','media/compare/plate-edges-m02.webp',
+  'media/compare/plate-edges-s04.webp','media/compare/plate-edges-s06.webp','media/compare/plate-edges-controls.webp',
   'models/mobot-ch-hv-1986-v19-mast-model.js','models/mobot-engineering-v32-field-model.js','data/exterior-revision.csv',
   'research/exterior-marks.json','research/exterior-results.json','research/exterior-release.json','research/exterior-motion.json',
   'media/posters/1986-v19.webp','media/posters/1987-v32.webp','media/compare/exterior-f6.webp','media/compare/exterior-f9.webp',

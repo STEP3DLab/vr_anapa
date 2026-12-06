@@ -1,0 +1,413 @@
+{
+  "scope": "Discrete poses; five 1986 surface pairs, active tool/bucket, hood and loader cylinders in 1987, nominal datum. Other pairs and continuous motion are unverified.",
+  "models": {
+    "v20-lab": {
+      "gripper/grapple": {
+        "count": 37,
+        "confirmed": 0,
+        "unresolved": 0,
+        "hits": {},
+        "uncertain": {},
+        "flaggedPoses": {}
+      },
+      "gripper/loader": {
+        "count": 25,
+        "confirmed": 0,
+        "unresolved": 0,
+        "hits": {},
+        "uncertain": {},
+        "flaggedPoses": {}
+      },
+      "gripper/limits": {
+        "count": 31,
+        "confirmed": 0,
+        "unresolved": 0,
+        "hits": {},
+        "uncertain": {},
+        "flaggedPoses": {}
+      }
+    },
+    "v33-lab": {
+      "gripper/gripper": {
+        "count": 37,
+        "confirmed": 0,
+        "unresolved": 0,
+        "hits": {},
+        "uncertain": {},
+        "flaggedPoses": {}
+      },
+      "gripper/loader": {
+        "count": 37,
+        "confirmed": 0,
+        "unresolved": 0,
+        "hits": {},
+        "uncertain": {},
+        "flaggedPoses": {}
+      },
+      "gripper/limits": {
+        "count": 35,
+        "confirmed": 9,
+        "unresolved": 2,
+        "hits": {
+          "bucket": [
+            6,
+            15,
+            28,
+            31,
+            34
+          ],
+          "datum": [
+            13,
+            19,
+            20,
+            21
+          ]
+        },
+        "uncertain": {
+          "bucket": [
+            6
+          ],
+          "loader cylinders": [
+            33
+          ]
+        },
+        "flaggedPoses": {
+          "6": {
+            "yaw": 0,
+            "arm": 25,
+            "wrist": 90,
+            "claw": 7,
+            "bucket": 12,
+            "tip": 3,
+            "track": 0
+          },
+          "13": {
+            "yaw": 0,
+            "arm": 0,
+            "wrist": 90,
+            "claw": 7,
+            "bucket": -8,
+            "tip": 3,
+            "track": 0
+          },
+          "15": {
+            "yaw": 0,
+            "arm": 0,
+            "wrist": 90,
+            "claw": 7,
+            "bucket": 36,
+            "tip": 3,
+            "track": 0
+          },
+          "19": {
+            "yaw": 0,
+            "arm": -18,
+            "claw": 0,
+            "wrist": 55,
+            "bucket": -8,
+            "tip": -25,
+            "track": 0
+          },
+          "20": {
+            "yaw": 90,
+            "arm": -18,
+            "claw": 0,
+            "wrist": 55,
+            "bucket": -8,
+            "tip": -25,
+            "track": 0
+          },
+          "21": {
+            "yaw": -90,
+            "arm": -18,
+            "claw": 0,
+            "wrist": 55,
+            "bucket": -8,
+            "tip": -25,
+            "track": 0
+          },
+          "28": {
+            "yaw": 0,
+            "arm": 14.25,
+            "claw": 18,
+            "wrist": 100,
+            "bucket": 25,
+            "tip": 12.5,
+            "track": 75
+          },
+          "31": {
+            "yaw": 0,
+            "arm": 25,
+            "claw": 24,
+            "wrist": 115,
+            "bucket": 36,
+            "tip": 25,
+            "track": 100
+          },
+          "33": {
+            "yaw": -90,
+            "arm": 25,
+            "claw": 24,
+            "wrist": 115,
+            "bucket": 36,
+            "tip": 25,
+            "track": 100
+          },
+          "34": {
+            "yaw": 0,
+            "arm": 25,
+            "wrist": 55,
+            "claw": 7,
+            "bucket": 36,
+            "tip": 25,
+            "track": 0
+          }
+        }
+      },
+      "breaker-arm/breaker-arm": {
+        "count": 25,
+        "confirmed": 0,
+        "unresolved": 0,
+        "hits": {},
+        "uncertain": {},
+        "flaggedPoses": {}
+      },
+      "breaker-arm/limits": {
+        "count": 35,
+        "confirmed": 9,
+        "unresolved": 1,
+        "hits": {
+          "bucket": [
+            6,
+            15,
+            28,
+            31,
+            34
+          ],
+          "datum": [
+            13,
+            19,
+            20,
+            21
+          ]
+        },
+        "uncertain": {
+          "bucket": [
+            31
+          ]
+        },
+        "flaggedPoses": {
+          "6": {
+            "yaw": 0,
+            "arm": 25,
+            "wrist": 90,
+            "claw": 7,
+            "bucket": 12,
+            "tip": 3,
+            "track": 0
+          },
+          "13": {
+            "yaw": 0,
+            "arm": 0,
+            "wrist": 90,
+            "claw": 7,
+            "bucket": -8,
+            "tip": 3,
+            "track": 0
+          },
+          "15": {
+            "yaw": 0,
+            "arm": 0,
+            "wrist": 90,
+            "claw": 7,
+            "bucket": 36,
+            "tip": 3,
+            "track": 0
+          },
+          "19": {
+            "yaw": 0,
+            "arm": -18,
+            "claw": 0,
+            "wrist": 55,
+            "bucket": -8,
+            "tip": -25,
+            "track": 0
+          },
+          "20": {
+            "yaw": 90,
+            "arm": -18,
+            "claw": 0,
+            "wrist": 55,
+            "bucket": -8,
+            "tip": -25,
+            "track": 0
+          },
+          "21": {
+            "yaw": -90,
+            "arm": -18,
+            "claw": 0,
+            "wrist": 55,
+            "bucket": -8,
+            "tip": -25,
+            "track": 0
+          },
+          "28": {
+            "yaw": 0,
+            "arm": 14.25,
+            "claw": 18,
+            "wrist": 100,
+            "bucket": 25,
+            "tip": 12.5,
+            "track": 75
+          },
+          "31": {
+            "yaw": 0,
+            "arm": 25,
+            "claw": 24,
+            "wrist": 115,
+            "bucket": 36,
+            "tip": 25,
+            "track": 100
+          },
+          "34": {
+            "yaw": 0,
+            "arm": 25,
+            "wrist": 55,
+            "claw": 7,
+            "bucket": 36,
+            "tip": 25,
+            "track": 0
+          }
+        }
+      },
+      "breaker-loader/breaker-loader": {
+        "count": 25,
+        "confirmed": 0,
+        "unresolved": 0,
+        "hits": {},
+        "uncertain": {},
+        "flaggedPoses": {}
+      },
+      "breaker-loader/limits": {
+        "count": 35,
+        "confirmed": 9,
+        "unresolved": 2,
+        "hits": {
+          "bucket": [
+            6,
+            15,
+            28,
+            31,
+            34
+          ],
+          "datum": [
+            13,
+            19,
+            20,
+            21
+          ]
+        },
+        "uncertain": {
+          "bucket": [
+            6
+          ],
+          "loader cylinders": [
+            33
+          ]
+        },
+        "flaggedPoses": {
+          "6": {
+            "yaw": 0,
+            "arm": 25,
+            "wrist": 90,
+            "claw": 7,
+            "bucket": 12,
+            "tip": 3,
+            "track": 0
+          },
+          "13": {
+            "yaw": 0,
+            "arm": 0,
+            "wrist": 90,
+            "claw": 7,
+            "bucket": -8,
+            "tip": 3,
+            "track": 0
+          },
+          "15": {
+            "yaw": 0,
+            "arm": 0,
+            "wrist": 90,
+            "claw": 7,
+            "bucket": 36,
+            "tip": 3,
+            "track": 0
+          },
+          "19": {
+            "yaw": 0,
+            "arm": -18,
+            "claw": 0,
+            "wrist": 55,
+            "bucket": -8,
+            "tip": -25,
+            "track": 0
+          },
+          "20": {
+            "yaw": 90,
+            "arm": -18,
+            "claw": 0,
+            "wrist": 55,
+            "bucket": -8,
+            "tip": -25,
+            "track": 0
+          },
+          "21": {
+            "yaw": -90,
+            "arm": -18,
+            "claw": 0,
+            "wrist": 55,
+            "bucket": -8,
+            "tip": -25,
+            "track": 0
+          },
+          "28": {
+            "yaw": 0,
+            "arm": 14.25,
+            "claw": 18,
+            "wrist": 100,
+            "bucket": 25,
+            "tip": 12.5,
+            "track": 75
+          },
+          "31": {
+            "yaw": 0,
+            "arm": 25,
+            "claw": 24,
+            "wrist": 115,
+            "bucket": 36,
+            "tip": 25,
+            "track": 100
+          },
+          "33": {
+            "yaw": -90,
+            "arm": 25,
+            "claw": 24,
+            "wrist": 115,
+            "bucket": 36,
+            "tip": 25,
+            "track": 100
+          },
+          "34": {
+            "yaw": 0,
+            "arm": 25,
+            "wrist": 55,
+            "claw": 7,
+            "bucket": 36,
+            "tip": 25,
+            "track": 0
+          }
+        }
+      }
+    }
+  }
+}

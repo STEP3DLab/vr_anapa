@@ -74,7 +74,7 @@ const cycles1987={gripper:[gripper,loader(1987,'gripper')],'breaker-arm':[breake
 const workshopBreaker=[breaker('breaker-loader',{...demonstrations['breaker-loader'].start,yaw:90,arm:-14})];
 const cycles1986=[grapple,loader(1986,'gripper')];
 export function cyclesFor(year,tool='gripper',version=null) {
-  if(year===1987&&tool==='breaker-loader'&&['workshop','profile','profile-docking','cheek-profile','exterior'].includes(version))return workshopBreaker;
+  if(year===1987&&tool==='breaker-loader'&&['workshop','profile','profile-docking','cheek-profile','exterior','plate-edges'].includes(version))return workshopBreaker;
   if(year===1987&&tool==='gripper'&&['baseline','jaw-only'].includes(version))return [...cycles1987.gripper,raisedRoute];
   return year===1986?cycles1986:cycles1987[tool]||cycles1987.gripper;
 }

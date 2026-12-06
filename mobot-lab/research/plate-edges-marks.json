@@ -1,0 +1,18 @@
+{
+  "sources": "profile-marks.json, sources and fixedChassis1986. F6 is the crop at 2×. All other local readings below are in native image pixels, origin top left.",
+  "scoop": {
+    "F6": {"role":"Fit on the low, unloaded 1986 bucket. M01, J06 and J19 repeat this exposure.","rearTop":[1060,873],"toe":[1281,1085],"rearFoot":[1081,1070],"knee":[1202,945],"upperSample":[1130,908],"lowerTrim":[[1063,1022],[1263,1072]],"readPx":12},
+    "M02":{"role":"Independent loaded, raised bucket in the hangar. The heel of the side sheet is visible below the dirt.","rearTop":[541,376],"toe":[673,447],"rearFoot":[575,471],"knee":[626,390],"upperSample":[584,382],"lowerTrim":[[557,455],[668,444]],"readPx":5}
+  },
+  "scoopRearRail": {
+    "F6":{"ends":[[1060,873],[1215,776]],"readPx":9},
+    "F9":{"ends":[[34,828],[338,906]],"readPx":10},
+    "origin":"1986 v7 bucket-photo experiment, unchanged identifiable endpoints of the transverse rear rim in the empty-bucket poses"
+  },
+  "rightJawOuterTop":{"S04":[2605,877],"S06":[598,798]},
+  "jaw": {
+    "S04":{"role":"Fit. Outer visible face of the left-hand plate on the pre-dispatch gripper. Both pins and the two limits of the outside bevel are visible.","outerTop":[2089,886],"innerTop":[2254,930],"innerToe":[2255,1121],"lowerPin":[2113,1008],"breakStart":[2089,1023],"breakEnd":[2114,1084],"upperPin":[2114,913],"readPx":5},
+    "S05":{"role":"Independent check. Left visible plate on the frontal-oblique gripper in snow. Top corners agree with the earlier photo 3 registration. Snow borders the lowest points.","outerTop":[934,1518],"innerTop":[1187,1587],"innerToe":[1184,1864],"lowerPin":[965,1722],"breakStart":[939,1725],"breakEnd":[976,1832],"upperPin":[964,1568],"readPx":12},
+    "S06":{"role":"Second independent check. Left bright cheek, reversed boom in snow. The lower inner tip is adjacent to a dark patch.","outerTop":[280,836],"innerTop":[426,851],"innerToe":[445,1010],"lowerPin":[318,947],"breakStart":[306,949],"breakEnd":[338,1004],"upperPin":[304,861],"readPx":9}
+  }
+}

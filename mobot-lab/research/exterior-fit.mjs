@@ -77,7 +77,7 @@ function cheekIndices() {
 }
 // A four-point projectivity accounts for foreshortening in each individual
 // cheek plane. The fifth (blade) point never enters the image registration.
-function homography(from,to){
+export function homography(from,to){
   const a=[];
   for(let i=0;i<4;i++){
     const [x,y]=from[i],[u,v]=to[i];

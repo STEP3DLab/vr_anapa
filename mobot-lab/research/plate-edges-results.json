@@ -1,0 +1,449 @@
+{
+  "units": "Pixels in the stated input raster. Global and in-plane measurements use the same pixel size within each frame.",
+  "m02": {
+    "loader": 16,
+    "tip": 23,
+    "anchorRmsPx": 60.12
+  },
+  "loaderTranslation": {
+    "translationScene": [
+      0.15213,
+      0.00313
+    ],
+    "frames": {
+      "F6": {
+        "original": {
+          "centreErrorPx": 52.8,
+          "endsRmsPx": 61.48
+        },
+        "trial": {
+          "centreErrorPx": 0,
+          "endsRmsPx": 31.5
+        }
+      },
+      "F9": {
+        "original": {
+          "centreErrorPx": 144.23,
+          "endsRmsPx": 149.71
+        },
+        "trial": {
+          "centreErrorPx": 138.46,
+          "endsRmsPx": 144.16
+        }
+      },
+      "M02": {
+        "original": {
+          "centreErrorPx": 51.85,
+          "endsRmsPx": 51.85
+        },
+        "trial": {
+          "centreErrorPx": 77.69,
+          "endsRmsPx": 77.69
+        }
+      }
+    },
+    "adopted": false
+  },
+  "clocking": {
+    "originalDegrees": 57.6,
+    "trialDegrees": 7,
+    "adopted": false,
+    "S04": {
+      "original": {
+        "spanErrorPx": 234.31,
+        "cornersRmsPx": 153.49
+      },
+      "trial": {
+        "angle": 7,
+        "spanErrorPx": 46.76,
+        "cornersRmsPx": 54.76
+      }
+    },
+    "S06": {
+      "original": {
+        "spanErrorPx": 100.82,
+        "cornersRmsPx": 144.06
+      },
+      "trial": {
+        "spanErrorPx": 63.55,
+        "cornersRmsPx": 166.4
+      }
+    }
+  },
+  "models": {
+    "v19-lab": {
+      "F6": {
+        "plane": {
+          "shoulderToEdgePx": 18.59,
+          "upperSampleToRunPx": 20.44,
+          "stripToEdgePx": 14.55,
+          "kneeCentrePx": 12.84
+        },
+        "chassis": {
+          "shoulderToEdgePx": 30.07,
+          "upperSampleToRunPx": 43.08,
+          "stripToEdgePx": 18.96,
+          "kneeCentrePx": 39.56
+        },
+        "chassisCornersPx": [
+          51.1,
+          69.7,
+          83.71
+        ]
+      },
+      "M02": {
+        "plane": {
+          "shoulderToEdgePx": 9.43,
+          "upperSampleToRunPx": 10.75,
+          "stripToEdgePx": 4.54,
+          "kneeCentrePx": 2.78
+        },
+        "chassis": {
+          "shoulderToEdgePx": 22.53,
+          "upperSampleToRunPx": 33.08,
+          "stripToEdgePx": 47.85,
+          "kneeCentrePx": 52.36
+        },
+        "chassisCornersPx": [
+          51.85,
+          65.64,
+          62.02
+        ]
+      }
+    },
+    "v20-lab": {
+      "F6": {
+        "plane": {
+          "shoulderToEdgePx": 1.03,
+          "upperSampleToRunPx": 1.46,
+          "stripToEdgePx": 1.69,
+          "kneeCentrePx": 12.84
+        },
+        "chassis": {
+          "shoulderToEdgePx": 11.27,
+          "upperSampleToRunPx": 10.48,
+          "stripToEdgePx": 30.85,
+          "kneeCentrePx": 39.56
+        },
+        "chassisCornersPx": [
+          51.1,
+          69.7,
+          83.71
+        ]
+      },
+      "M02": {
+        "plane": {
+          "shoulderToEdgePx": 0.97,
+          "upperSampleToRunPx": 2.16,
+          "stripToEdgePx": 2.21,
+          "kneeCentrePx": 2.78
+        },
+        "chassis": {
+          "shoulderToEdgePx": 33.22,
+          "upperSampleToRunPx": 40.21,
+          "stripToEdgePx": 40.69,
+          "kneeCentrePx": 52.36
+        },
+        "chassisCornersPx": [
+          51.85,
+          65.64,
+          62.02
+        ]
+      }
+    },
+    "v32-lab": {
+      "S04": {
+        "plane": {
+          "start": {
+            "xy": [
+              2096.21,
+              996.53
+            ],
+            "errorPx": 27.43
+          },
+          "end": {
+            "xy": [
+              2112.37,
+              1052.02
+            ],
+            "errorPx": 32.03
+          },
+          "upperPin": {
+            "xy": [
+              2107.1,
+              908.14
+            ],
+            "errorPx": 8.44
+          }
+        },
+        "endSensitivityPx": 7.86,
+        "chassis": {
+          "start": {
+            "xy": [
+              2286.57,
+              989.77
+            ],
+            "errorPx": 200.35
+          },
+          "end": {
+            "xy": [
+              2296.83,
+              1047.58
+            ],
+            "errorPx": 186.43
+          },
+          "upperPin": {
+            "xy": [
+              2298.13,
+              891.33
+            ],
+            "errorPx": 185.4
+          }
+        },
+        "matchedSurface": {
+          "side": -1,
+          "z": -0.155
+        }
+      },
+      "S05": {
+        "plane": {
+          "start": {
+            "xy": [
+              934.1,
+              1705.46
+            ],
+            "errorPx": 20.14
+          },
+          "end": {
+            "xy": [
+              958.74,
+              1799.99
+            ],
+            "errorPx": 36.37
+          },
+          "upperPin": {
+            "xy": [
+              965.14,
+              1554.92
+            ],
+            "errorPx": 13.13
+          }
+        },
+        "endSensitivityPx": 19.92,
+        "chassis": null,
+        "matchedSurface": null
+      },
+      "S06": {
+        "plane": {
+          "start": {
+            "xy": [
+              301.09,
+              940.27
+            ],
+            "errorPx": 10.01
+          },
+          "end": {
+            "xy": [
+              322.76,
+              987.64
+            ],
+            "errorPx": 22.35
+          },
+          "upperPin": {
+            "xy": [
+              300.15,
+              854.4
+            ],
+            "errorPx": 7.64
+          }
+        },
+        "endSensitivityPx": 14.1,
+        "chassis": {
+          "start": {
+            "xy": [
+              325.02,
+              796.81
+            ],
+            "errorPx": 153.38
+          },
+          "end": {
+            "xy": [
+              332.5,
+              846.54
+            ],
+            "errorPx": 157.55
+          },
+          "upperPin": {
+            "xy": [
+              334.72,
+              715.74
+            ],
+            "errorPx": 148.47
+          }
+        },
+        "matchedSurface": {
+          "side": 1,
+          "z": 0.155
+        }
+      }
+    },
+    "v33-lab": {
+      "S04": {
+        "plane": {
+          "start": {
+            "xy": [
+              2096.21,
+              996.53
+            ],
+            "errorPx": 27.43
+          },
+          "end": {
+            "xy": [
+              2113.88,
+              1076.98
+            ],
+            "errorPx": 7.02
+          },
+          "upperPin": {
+            "xy": [
+              2107.1,
+              908.14
+            ],
+            "errorPx": 8.44
+          }
+        },
+        "endSensitivityPx": 9.77,
+        "chassis": {
+          "start": {
+            "xy": [
+              2286.57,
+              989.77
+            ],
+            "errorPx": 200.35
+          },
+          "end": {
+            "xy": [
+              2297.05,
+              1076.39
+            ],
+            "errorPx": 183.21
+          },
+          "upperPin": {
+            "xy": [
+              2298.13,
+              891.33
+            ],
+            "errorPx": 185.4
+          }
+        },
+        "matchedSurface": {
+          "side": -1,
+          "z": -0.155
+        }
+      },
+      "S05": {
+        "plane": {
+          "start": {
+            "xy": [
+              934.1,
+              1705.46
+            ],
+            "errorPx": 20.14
+          },
+          "end": {
+            "xy": [
+              958.72,
+              1844.74
+            ],
+            "errorPx": 21.47
+          },
+          "upperPin": {
+            "xy": [
+              965.14,
+              1554.92
+            ],
+            "errorPx": 13.13
+          }
+        },
+        "endSensitivityPx": 25.6,
+        "chassis": null,
+        "matchedSurface": null
+      },
+      "S06": {
+        "plane": {
+          "start": {
+            "xy": [
+              301.09,
+              940.27
+            ],
+            "errorPx": 10.01
+          },
+          "end": {
+            "xy": [
+              327.11,
+              1009.98
+            ],
+            "errorPx": 12.42
+          },
+          "upperPin": {
+            "xy": [
+              300.15,
+              854.4
+            ],
+            "errorPx": 7.64
+          }
+        },
+        "endSensitivityPx": 17.06,
+        "chassis": {
+          "start": {
+            "xy": [
+              325.02,
+              796.81
+            ],
+            "errorPx": 153.38
+          },
+          "end": {
+            "xy": [
+              332.44,
+              870.72
+            ],
+            "errorPx": 133.4
+          },
+          "upperPin": {
+            "xy": [
+              334.72,
+              715.74
+            ],
+            "errorPx": 148.47
+          }
+        },
+        "matchedSurface": {
+          "side": 1,
+          "z": 0.155
+        }
+      }
+    }
+  },
+  "contacts": {
+    "v19-lab": {
+      "count": 31,
+      "hits": [],
+      "unresolved": []
+    },
+    "v20-lab": {
+      "count": 31,
+      "hits": [],
+      "unresolved": []
+    },
+    "v32-lab": {
+      "count": 25,
+      "hits": [],
+      "unresolved": []
+    },
+    "v33-lab": {
+      "count": 25,
+      "hits": [],
+      "unresolved": []
+    }
+  }
+}

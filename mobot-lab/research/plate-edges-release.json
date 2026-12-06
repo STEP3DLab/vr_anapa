@@ -1,0 +1,106 @@
+{
+  "referenceCommit": "c1a7f086aa058e9484dbb0716cec9b053b022519",
+  "models": {
+    "1986": {
+      "from": "v19",
+      "to": "v20",
+      "positions": 61,
+      "scored": 57,
+      "newlyScored": 0,
+      "sumBefore": 4005,
+      "sumAfter": 4005,
+      "originalSum": 3996,
+      "criteriaBefore": [
+        1818,
+        1283,
+        904
+      ],
+      "criteriaAfter": [
+        1819,
+        1282,
+        904
+      ],
+      "unscored": [
+        "Скрытая передача раскрытия",
+        "Внутренний кабелеукладчик",
+        "Дозиметр семейства ИМД-21 и крепление",
+        "Система освещения и крепления"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1986-v20.glb",
+        "bytes": 2280984,
+        "sha256": "6c0cc0361e57ffc724d07f8e7e5a99eb1ed32d674ec46fbe3933e5bd2ce6fa3c",
+        "meshDefinitions": 430,
+        "nodes": 504,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 451,
+        "instancesOriginalAndReopened": 280,
+        "maxWorldBoundsDifferenceBelowSceneUnits": 3e-10
+      },
+      "similarityPercentBefore": 70.26,
+      "similarityPercentAfter": 70.26,
+      "coveragePercent": 93.44
+    },
+    "1987": {
+      "from": "v32",
+      "to": "v33",
+      "positions": 66,
+      "scored": 63,
+      "newlyScored": 0,
+      "sumBefore": 4425,
+      "sumAfter": 4426,
+      "originalSum": 4419,
+      "criteriaBefore": [
+        1987,
+        1425,
+        1013
+      ],
+      "criteriaAfter": [
+        1988,
+        1425,
+        1013
+      ],
+      "unscored": [
+        "Балансиры",
+        "Внутренний кабелеукладчик",
+        "Дозиметр ИМД-21 и его крепление"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1987-v33.glb",
+        "bytes": 4020364,
+        "sha256": "90ce176a8056196237ea1ed45ca7a8eeb647df703d2e431521d5decfb4f0ac13",
+        "meshDefinitions": 517,
+        "nodes": 576,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing",
+          "EXT_materials_bump"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 520,
+        "instancesOriginalAndReopened": 386,
+        "maxWorldBoundsDifferenceBelowSceneUnits": 2.23e-16
+      },
+      "similarityPercentBefore": 70.24,
+      "similarityPercentAfter": 70.25,
+      "coveragePercent": 95.45
+    }
+  },
+  "scale": [
+    40,
+    30,
+    30
+  ],
+  "comparison": "?compare=1&pair=plate-edges",
+  "motion": "plate-edges-motion.json",
+  "measurements": "plate-edges-results.json",
+  "audit": "../data/plate-edges-revision.csv"
+}
