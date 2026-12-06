@@ -664,6 +664,7 @@ async function offlineStartup(browser) {
     assert((await page.goto(base+'?model=1987&version=support-frames#my-folder')).fromServiceWorker());
     await page.getByRole('button',{name:'Скачать файл рычаг.txt'}).waitFor();
     assert.equal(await page.locator('#personalNote').inputValue(),'Сверить рычаг');
+    await page.locator('#poster').waitFor({state:'hidden'});
     assert.equal(await page.locator('#editionCode').textContent(),'v37-lab');
     await page.locator('#modes').scrollIntoViewIfNeeded();
     await page.locator('#modes img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
@@ -673,7 +674,7 @@ async function offlineStartup(browser) {
     })));
     assert(resources.every(([ok,bytes])=>ok&&bytes>1000),'The four published resources should download offline');
   } finally {release(); await page.close();}
-  console.log('At 320px offline save waits for startup, then caches the selected research view');
+  console.log('At 320px the offline copy restores research, the selected 3D edition, personal notes, attachments and project files');
 }
 
 async function offlineUpdate(browser) {
