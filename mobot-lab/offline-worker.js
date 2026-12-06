@@ -1,6 +1,6 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-06.101-drive-physics';
+const cacheName=prefix+'2026-12-06.102-drive-physics';
 const files=[
   'technical-specs.js','motion-guard.js','yard-collision.js','data/technical-specifications.csv',
   'data/joint-marks-revision.csv','downloads/mobot-1986-v28a.glb','downloads/mobot-1987-v40.glb',
@@ -114,20 +114,39 @@ const files=[
 ];
 const assets=new Set(files.map(file=>new URL(file,self.registration.scope).href));
 const entry=new URL('index.html',self.registration.scope).href;
-async function cacheAll() {
+async function addBatch(cache,urls) {
+  const load=()=>cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})));
+  try {await load()} catch {
+    await new Promise(resolve=>setTimeout(resolve,400));
+    await load();
+  }
+}
+async function installCopy() {
+  // This version is inaccessible to clients until activation. Completed batches
+  // survive an interrupted install, while the previous active copy keeps serving.
   const cache=await caches.open(cacheName);
-  await cache.addAll([...assets].map(url=>new Request(url,{cache:'reload'})));
+  const saved=new Set((await cache.keys()).map(request=>request.url));
+  const missing=[...assets].filter(url=>!saved.has(url));
+  for(let offset=0;offset<missing.length;offset+=24){
+    const batch=missing.slice(offset,offset+24);
+    await addBatch(cache,batch);
+    const done=assets.size-missing.length+offset+batch.length;
+    for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true})){
+      client.postMessage({type:'exhibition-cache-progress',done,total:assets.size});
+    }
+  }
 }
 self.addEventListener('message',event=>{
   if(event.data!=='refresh-exhibition'||!event.ports[0])return;
-  event.waitUntil(cacheAll().then(
+  // Refreshing an already active copy must replace all entries atomically.
+  event.waitUntil(caches.open(cacheName).then(cache=>addBatch(cache,[...assets])).then(
     ()=>event.ports[0].postMessage({saved:true}),
     ()=>event.ports[0].postMessage({saved:false})
   ));
 });
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
-    await cacheAll();
+    await installCopy();
     await self.skipWaiting();
   })());
 });

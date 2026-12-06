@@ -373,6 +373,7 @@ function setYear(next,{revision}={}) {
   $('poster').hidden=!!viewer?.xr?.active;
   $('modelTitle').textContent=def.title;labelView(false);
   all('[data-year]').forEach(b=>press(b,Number(b.dataset.year)===year));
+  for(const note of all('[data-motion-scope]'))note.hidden=(note.dataset.motionScope==='swept')!==(version==='joint-marks');
   $('toolRow').hidden=year!==1987;$('poseScope').hidden=false;$('poseScope1986').hidden=year!==1986;$('poseScope1987').hidden=year!==1987;$('poseScope').open=false;$('extra').open=false;$('poseNotice').hidden=true;$('inspectContact').hidden=true;$('contactExample').disabled=!viewer;tell('');
   const key=year+':'+version;
   if(viewer){if(!cache.has(key))cache.set(key,def.create(T));model=cache.get(key)}

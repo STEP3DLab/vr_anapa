@@ -4,6 +4,13 @@ export function setupOffline() {
   const button=$('offline'), out=$('offlineStatus');
   if(!('serviceWorker' in navigator) || !window.isSecureContext){button.hidden=true;return}
   let saving=false;
+  const script=new URL('./offline-worker.js',location.href).href;
+  navigator.serviceWorker.addEventListener?.('message',event=>{
+    const progress=event.data;
+    if(saving&&event.source?.scriptURL===script&&progress?.type==='exhibition-cache-progress'){
+      out.textContent='Сохраняются файлы · '+progress.done+' из '+progress.total;
+    }
+  });
   async function prepare() {
     if(saving)return;
     // Preserve keyboard focus so a failed save can be retried in place.
@@ -29,7 +36,7 @@ export function setupOffline() {
       // Only refresh files explicitly when continuing with the same worker.
       if(worker===previousWorker) await new Promise((resolve,reject)=>{
         const channel=new MessageChannel();
-        const timeout=setTimeout(()=>finish(false),45000);
+        const timeout=setTimeout(()=>finish(false),180000);
         function finish(ok){clearTimeout(timeout);channel.port1.close();if(ok)resolve();else reject(Error('refresh'))}
         channel.port1.onmessage=event=>finish(event.data?.saved===true);
         worker.postMessage('refresh-exhibition',[channel.port2]);
