@@ -1,20 +1,21 @@
 import * as T from './engine/three.module.min.js';
 import {createViewer} from './viewer.js';
 import {cameraStudy,ktpCode} from './models/ktp63-study.js';
+import {mountSlot,mountVersion} from './models/camera-mount-study.js';
 import {exportModel} from './export-model.js';
 import {setupOffline} from './offline-save.js';
 const id=name=>document.getElementById(name);
 const params=new URL(location.href).searchParams;
 const year=params.get('model')==='1987'?1987:1986;
 document.querySelector('[data-year="'+year+'"]').setAttribute('aria-current','page');
-id('subject').textContent=(year===1986?'Ч-ХВ · 1986':'Ч-ХВ-2 · 1987')+' / '+ktpCode(year);
+const subject=year===1986?'Ч-ХВ · 1986':'Ч-ХВ-2 · 1987';
 const names=year===1986?['Верхняя','У ковша']:['На первом борту','На втором борту'];
 id('camera1').textContent=names[0];id('camera2').textContent=names[1];
-if(year===1986)id('after').textContent='КТП-63 и стрела';
 setupOffline();
 try {
-  const pair=[false,true].map(trial=>cameraStudy(T,year,trial,trial && year===1986));
-  let trial=1,slot=0,view='optics',boom=0;
+  const pair=[0,1,2].map(n=>cameraStudy(T,year,n>0,n>0 && year===1986,n===2));
+  const previous=params.get('view')==='boom'||params.get('legacy')==='1';
+  let trial=2,slot=previous?0:mountSlot(year),view='optics',boom=0;
   const boomInput=id('boomAngle');
   const viewer=createViewer(id('surface'),{drawn(){},viewChanged(){},picked(){},
     contextLost(){id('condition').textContent='Потерян графический контекст. Если не восстановится, перезагрузите страницу.';}},{xr:false});
@@ -27,6 +28,14 @@ try {
       const bounds=new T.Box3(point.clone().add(new T.Vector3(-.95,-.13,-.56)),
         point.clone().add(new T.Vector3(.13,1.04,.13)));
       viewer.frame('iso',{direction:[.14,.15,1],bounds});
+    } else if(mode==='mount') {
+      const m=pair[2].mount;
+      const b=new T.Box3().setFromObject(m).union(new T.Box3().setFromObject(pair[2].views[slot]));
+      if(year===1986){
+        const base=pair[2].stations[slot].parent.getObjectByName('Полка под щеками камеры');
+        b.union(new T.Box3().setFromObject(base));
+      }
+      viewer.frame('iso',{direction:year===1986?[-.42,.08,1]:[.32,.06,-1],bounds:b.expandByScalar(.045),zoom:1.12});
     } else {
       item.model.root.updateMatrixWorld(true);
       const forward=year===1986?1:-1;
@@ -41,26 +50,30 @@ try {
   }
   function select(next) {
     const capture=viewer.capture();
-    trial=next;viewer.select(pair[trial].model,pair[trial].definition);
+    trial=next;if(trial && year===1986)pair[trial].model.setPose({boom});viewer.select(pair[trial].model,pair[trial].definition);
     if(capture.view===null) viewer.frame(view==='whole'?'iso':null,capture);
     else frame(view);
     id('before').setAttribute('aria-pressed',String(trial===0));
     id('after').setAttribute('aria-pressed',String(trial===1));
+    id('withMount').setAttribute('aria-pressed',String(trial===2));
+    id('subject').textContent=subject+' / '+(trial===2?mountVersion(year):trial===1?ktpCode(year):pair[0].definition.code);
+    id('export').disabled=!trial;
     boomInput.disabled=trial===0;
     id('boomValue').textContent=(trial?boom:0)+'°';
-    id('condition').textContent=trial
+    id('condition').textContent=trial===2?'Рабочая версия: уточнена видимая опора. Тип установки не подтверждён.':trial===1
       ? (year===1986?'Рабочая версия: КТП-63 и демонстрационный подъём стрелы.':'Рабочая версия с корпусами КТП-63.')
       : 'Исходная модель для сравнения.';
   }
-  id('before').onclick=()=>select(0);id('after').onclick=()=>select(1);
+  id('before').onclick=()=>select(0);id('after').onclick=()=>select(1);id('withMount').onclick=()=>select(2);
+  id('mountView').onclick=()=>{slot=mountSlot(year);frame('mount');};
   for(const key of ['whole','optics','backplate'])id(key).onclick=()=>frame(key);
-  id('camera1').onclick=()=>{slot=0;frame(view==='whole'?'optics':view);};
-  id('camera2').onclick=()=>{slot=1;frame(view==='whole'?'optics':view);};
+  id('camera1').onclick=()=>{slot=0;frame(['whole','mount'].includes(view)?'optics':view);};
+  id('camera2').onclick=()=>{slot=1;frame(['whole','mount'].includes(view)?'optics':view);};
   if(year===1986){
     id('boomControls').hidden=false;id('boomControls').disabled=false;
     id('boomView').onclick=()=>frame('boom');
     boomInput.oninput=()=>{
-      boom=Number(boomInput.value);pair[1].model.setPose({boom});viewer.draw();
+      boom=Number(boomInput.value);pair[trial].model.setPose({boom});viewer.draw();
       id('boomValue').textContent=boom+'°';
     };
   }
@@ -69,17 +82,17 @@ try {
   exportButton.onclick=async()=>{
     exportButton.disabled=true;id('exportState').textContent='Подготовка GLB…';
     try{
-      const code=ktpCode(year)+(year===1986?'-boom':'');
-      const bytes=await exportModel(pair[1].model.root,{year,code,version:'ktp63-study',cameraInstallationVerified:false,...(year===1986?{boomDegrees:boom,historicalDriveVerified:false}:{})});
+      const code=(trial===2?mountVersion(year):ktpCode(year))+(year===1986?'-boom':'');
+      const bytes=await exportModel(pair[trial].model.root,{year,code,version:trial===2?'ktp63-mount-study':'ktp63-study',cameraInstallationVerified:false,...(trial===2?{cameraMountVerified:false}:{}),...(year===1986?{boomDegrees:boom,historicalDriveVerified:false}:{})});
       const url=URL.createObjectURL(new Blob([bytes],{type:'model/gltf-binary'}));
       const a=document.createElement('a');a.href=url;a.download='mobot-'+year+'-'+code+'.glb';a.click();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
       id('exportState').textContent='Модель КТП-63 готова.';
     }catch(e){id('exportState').textContent='Не удалось сформировать GLB.';console.error(e);}
-    finally{exportButton.disabled=false;}
+    finally{exportButton.disabled=!trial;}
   };
-  select(1);frame(year===1986&&params.get('view')==='boom'?'boom':'optics');
-  for(const key of ['whole','optics','backplate','minus','plus','controls','stations','export'])id(key).disabled=false;
+  select(previous?1:2);frame(year===1986&&params.get('view')==='boom'?'boom':previous?'optics':'mount');
+  for(const key of ['whole','optics','backplate','minus','plus','controls','stations','export','mountView'])id(key).disabled=false;
 } catch(e) {
   console.error(e);
   id('condition').textContent='Не удалось запустить 3D-просмотр. Проверьте автономную копию или перезагрузите страницу.';

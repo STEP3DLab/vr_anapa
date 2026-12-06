@@ -1,5 +1,6 @@
 import {modelDefinition} from '../variants.js';
 import {connectBoom} from './boom-continuity.js';
+import {mountSlot,mountVersion,refineVisibleMount} from './camera-mount-study.js';
 
 // The catalogue proportions describe the stock camera, not the attachment or
 // calibrated dimensions on either vehicle. Keep the existing optical direction,
@@ -74,7 +75,7 @@ export function cameraGroups(model,year) {
     .map(name=>model.sections[name]) : model.mechanisms.cameras.children.filter(o=>o.isGroup);
 }
 
-export function cameraStudy(T,year,trial=false,connected=false) {
+export function cameraStudy(T,year,trial=false,connected=false,mountTrial=false) {
   const definition=modelDefinition(year,'archive-audit'),model=definition.create(T);
   const boomJoint=year===1986&&connected?connectBoom(T,model):null;
   const stations=cameraGroups(model,year);
@@ -92,12 +93,14 @@ export function cameraStudy(T,year,trial=false,connected=false) {
       views.push(trial?fit(T,model,group,old,new T.Vector3(-.035,0,0),-1,.34):old[0]);
     }
   }
+  const mount=trial&&mountTrial?refineVisibleMount(T,model,stations[mountSlot(year)],year):null;
   if(trial) {
-    model.root.name=(year===1986?'Мобот-Ч-ХВ':'Мобот-Ч-ХВ-2')+' · '+ktpCode(year);
-    Object.assign(model.root.userData,{version:ktpCode(year),experimental:true,
-      cameraBasis:cameraSource,cameraInstallationVerified:false,physicalScaleKnown:false});
+    const code=mount?mountVersion(year):ktpCode(year);
+    model.root.name=(year===1986?'Мобот-Ч-ХВ':'Мобот-Ч-ХВ-2')+' · '+code;
+    Object.assign(model.root.userData,{version:code,experimental:true,
+      cameraBasis:cameraSource,cameraInstallationVerified:false,physicalScaleKnown:false,...(mount?{cameraMountVerified:false}:{})});
     if(model.meshes)model.meshCount=model.meshes.length;
   }
   model.root.updateMatrixWorld(true);
-  return {model,definition,views,stations,boomJoint};
+  return {model,definition,views,stations,boomJoint,mount};
 }
