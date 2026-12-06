@@ -87,8 +87,11 @@ async function headset(page){
       await page.keyboard.down('KeyW');await page.waitForTimeout(500);await page.keyboard.press('Space');await page.keyboard.up('KeyW');await page.waitForTimeout(160);
       const driven=await pixels(page);assert.notEqual(driven[0],changed[0]);assert.notEqual(driven[1],changed[1]);
       const plus=await position(page,'more');
-      if(mobile)await page.touchscreen.tap(plus.x,plus.y);else await page.mouse.click(plus.x,plus.y);
-      await page.waitForFunction(old=>document.querySelector('#angle').textContent!==old,angle);
+      for(let tap=0;tap<4;tap++){
+        const previous=await page.locator('#angle').textContent();
+        if(mobile)await page.touchscreen.tap(plus.x,plus.y);else await page.mouse.click(plus.x,plus.y);
+        await page.waitForFunction(old=>document.querySelector('#angle').textContent!==old,previous);
+      }
       const tv=await position(page,'screen1');await page.mouse.click(tv.x,tv.y);assert.equal(await page.locator('[data-view="1"]').getAttribute('aria-pressed'),'true');
       await page.locator('[data-view=desk]').click();await page.selectOption('#year','1987');assert.match(await page.locator('#stationTitle').textContent(),/v35/);
       await page.selectOption('#joint',{label:'Подъём ковша'});const at=await page.locator('#angle').textContent();

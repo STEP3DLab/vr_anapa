@@ -81,7 +81,7 @@ function start() {
     if(command==='reset'){yard.sync(state);feedDirty=true;stickArmed=false}
     if(command==='next'||command==='previous'||command==='reset')$('joint').selectedIndex=state.jointIndex;
     // Give a short tap, keyboard activation and a quick trigger pull a visible mechanical step.
-    if(controls.active(command))advance(.065);
+    if(controls.active(command))advance(.08);
     status();
   }
   function release(src){controls.release(src);status()}
