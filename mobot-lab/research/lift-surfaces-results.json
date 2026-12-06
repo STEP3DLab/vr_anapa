@@ -1,0 +1,260 @@
+{
+  "v25a-lab": {
+    "M02": {
+      "pitchReadable": true,
+      "ribs": [
+        {
+          "depictedCount": 37,
+          "spanPx": 203.03,
+          "observedPitchPx": 2.91,
+          "pitchPx": 5.49,
+          "pitchErrorPx": 2.57,
+          "bandCentreSignedYPx": -20.66
+        },
+        {
+          "depictedCount": 37,
+          "spanPx": 183.37,
+          "observedPitchPx": 2.76,
+          "pitchPx": 4.96,
+          "pitchErrorPx": 2.2,
+          "bandCentreSignedYPx": -22.9
+        }
+      ],
+      "hanger": {
+        "collarPx": [
+          174.69,
+          166.54
+        ],
+        "collarCentreErrorPx": 11.65,
+        "lowerEndPx": [
+          172.68,
+          173.62
+        ],
+        "lowerEndErrorPx": 12.78,
+        "intervalErrorPx": 2.93
+      }
+    },
+    "F6": {
+      "pitchReadable": true,
+      "ribs": [
+        {
+          "depictedCount": 37,
+          "spanPx": 338.2,
+          "observedPitchPx": 4.92,
+          "pitchPx": 9.14,
+          "pitchErrorPx": 4.22,
+          "bandCentreSignedYPx": 0.11
+        },
+        {
+          "depictedCount": 37,
+          "spanPx": 359.02,
+          "observedPitchPx": 4.54,
+          "pitchPx": 9.7,
+          "pitchErrorPx": 5.16,
+          "bandCentreSignedYPx": -5.29
+        }
+      ],
+      "hanger": {
+        "collarPx": [
+          255.01,
+          433.46
+        ],
+        "collarCentreErrorPx": 57.01,
+        "lowerEndPx": [
+          254.01,
+          445.26
+        ],
+        "lowerEndErrorPx": 57.52,
+        "intervalErrorPx": 6.2
+      }
+    },
+    "F9": {
+      "pitchReadable": false,
+      "reason": "Opposite view, individual marks unresolved"
+    }
+  },
+  "v26a-lab": {
+    "M02": {
+      "pitchReadable": true,
+      "ribs": [
+        {
+          "depictedCount": 68,
+          "spanPx": 203.03,
+          "observedPitchPx": 2.91,
+          "pitchPx": 2.99,
+          "pitchErrorPx": 0.07,
+          "bandCentreSignedYPx": -20.66
+        },
+        {
+          "depictedCount": 68,
+          "spanPx": 183.37,
+          "observedPitchPx": 2.76,
+          "pitchPx": 2.7,
+          "pitchErrorPx": 0.06,
+          "bandCentreSignedYPx": -22.9
+        }
+      ],
+      "hanger": {
+        "collarPx": [
+          174.69,
+          166.54
+        ],
+        "collarCentreErrorPx": 11.65,
+        "lowerEndPx": [
+          172.68,
+          173.62
+        ],
+        "lowerEndErrorPx": 12.78,
+        "intervalErrorPx": 2.93
+      }
+    },
+    "F6": {
+      "pitchReadable": true,
+      "ribs": [
+        {
+          "depictedCount": 68,
+          "spanPx": 338.2,
+          "observedPitchPx": 4.92,
+          "pitchPx": 4.97,
+          "pitchErrorPx": 0.05,
+          "bandCentreSignedYPx": 0.11
+        },
+        {
+          "depictedCount": 68,
+          "spanPx": 359.02,
+          "observedPitchPx": 4.54,
+          "pitchPx": 5.28,
+          "pitchErrorPx": 0.74,
+          "bandCentreSignedYPx": -5.29
+        }
+      ],
+      "hanger": {
+        "collarPx": [
+          255.01,
+          433.46
+        ],
+        "collarCentreErrorPx": 57.01,
+        "lowerEndPx": [
+          254.01,
+          445.26
+        ],
+        "lowerEndErrorPx": 57.52,
+        "intervalErrorPx": 6.2
+      }
+    },
+    "F9": {
+      "pitchReadable": false,
+      "reason": "Opposite view, individual marks unresolved"
+    }
+  },
+  "v37-lab": {
+    "S04": {
+      "rearPx": [
+        640.81,
+        552.93
+      ],
+      "rearErrorPx": 8.68,
+      "endPx": [
+        698.4,
+        548.59
+      ],
+      "endErrorPx": 42.96,
+      "lengthPx": 57.76,
+      "observedLengthPx": 98.66,
+      "lengthErrorPx": 40.9,
+      "roofPx": [
+        649.71,
+        535.6
+      ],
+      "roofCentreErrorPx": 8.46,
+      "roofRiseErrorPx": 14.67,
+      "lidWidthErrorPx": 11.92,
+      "outletEndPx": null,
+      "outletEndErrorPx": null
+    }
+  },
+  "v38-lab": {
+    "S04": {
+      "rearPx": [
+        638.2,
+        558.06
+      ],
+      "rearErrorPx": 6.5,
+      "endPx": [
+        736.64,
+        550.65
+      ],
+      "endErrorPx": 8.8,
+      "lengthPx": 98.71,
+      "observedLengthPx": 98.66,
+      "lengthErrorPx": 0.06,
+      "roofPx": [
+        650.9,
+        527.38
+      ],
+      "roofCentreErrorPx": 4.4,
+      "roofRiseErrorPx": 1.32,
+      "lidWidthErrorPx": 1.55,
+      "outletEndPx": [
+        701.76,
+        532.83
+      ],
+      "outletEndErrorPx": 6.85
+    }
+  },
+  "v37-snow": {
+    "S06": {
+      "rearPx": [
+        577.57,
+        504.28
+      ],
+      "rearErrorPx": 32.29,
+      "endPx": [
+        625.11,
+        510.51
+      ],
+      "endErrorPx": 41.23,
+      "lengthPx": 47.95,
+      "observedLengthPx": 98.02,
+      "lengthErrorPx": 50.07,
+      "roofPx": [
+        584.92,
+        492.36
+      ],
+      "roofCentreErrorPx": 14.97,
+      "roofRiseErrorPx": 16.08,
+      "lidWidthErrorPx": 11.58,
+      "outletEndPx": null,
+      "outletEndErrorPx": null
+    }
+  },
+  "v38-snow": {
+    "S06": {
+      "rearPx": [
+        576.34,
+        506.27
+      ],
+      "rearErrorPx": 29.96,
+      "endPx": [
+        657.59,
+        516.92
+      ],
+      "endErrorPx": 17.14,
+      "lengthPx": 81.95,
+      "observedLengthPx": 98.02,
+      "lengthErrorPx": 16.07,
+      "roofPx": [
+        589.81,
+        484.1
+      ],
+      "roofCentreErrorPx": 24.51,
+      "roofRiseErrorPx": 5.83,
+      "lidWidthErrorPx": 0.54,
+      "outletEndPx": [
+        632.64,
+        496.44
+      ],
+      "outletEndErrorPx": 20.53
+    }
+  }
+}

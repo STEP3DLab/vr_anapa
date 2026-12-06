@@ -65,7 +65,7 @@ function start() {
     $('stationTitle').textContent=state.definition.short+' / '+year+' · '+state.definition.code;
     $('historicLimit').textContent=year===1986?'У Ч-ХВ можно поворачивать стойку и работать грейфером и ковшом. Положение верхней стрелы зафиксировано. Две архивные позы доступны в лаборатории, промежуточный ход привода пока неизвестен.':'У Ч-ХВ-2 отдельно управляются стрела, головка, захват, подъём рычагов и наклон ковша. Ход в тренажёре ограничен, точные углы и оси погрузчика по снимкам неизвестны.';
     const url=new URL(location.href);url.searchParams.set('model',year);history.replaceState(null,'',url);
-    document.querySelector('.back').href='./?model='+year+'&version=support-frames#modelView';
+    document.querySelector('.back').href='./?model='+year+'&version=lift-surfaces#modelView';
     yard.sync(state);feedDirty=true;status();
   }
   function advance(dt){

@@ -41,6 +41,9 @@ import {makeMobotV36} from './models/mobot-engineering-v36-journal.js';
 import {makeMobot1986V25a} from './models/mobot-ch-hv-1986-v25a-yoke.js';
 import {makeMobotV37} from './models/mobot-engineering-v37-carrier.js';
 
+import {makeMobot1986V26a} from './models/mobot-ch-hv-1986-v26a-relief.js';
+import {makeMobotV38} from './models/mobot-engineering-v38-tilt.js';
+
 // One registry for the accepted exhibits and the dated research candidates.
 // An experimental shape is always a separate choice, never a silent promotion.
 export const variants = {
@@ -64,6 +67,7 @@ export const variants = {
     {id:'folds-frame',code:'v23a-lab',label:'v23a-lab · стенки грейфера и подвес',description:'Плоская часть листа между двумя сгибами стала выше. Наружная втулка под поясом подвеса сверена с ангарным кадром. Две позы верхней стрелы доступны по снимкам.',create:makeMobot1986V23a},
     {id:'outer-faces',code:'v24-lab',label:'v24-lab · задняя крышка ходовой',description:'Правый задний диск, обечайка и слабая отметка в центре сверены в ангаре и на рис. 6. Две позы верхней стрелы доступны по фотографиям.',create:makeMobot1986V24},
     {id:'support-frames',code:'v25a-lab',label:'v25a-lab · диски катков и петля стрелы',description:'Диаметр наружных дисков правого борта и ширина петли у оголовка сверены в ангаре и на рис. 6. На рис. 9 верх петли смещён. При переносе позы стрела принимает ближайшее из двух положений по снимкам.',create:makeMobot1986V25a},
+    {id:'lift-surfaces',code:'v26a-lab',rating:{sum:4010,scored:57,total:61},label:'v26a-lab · рельеф над поясами стрелы',description:'Шаг рёбер двух наружных полос сверён в ангаре и на рис. 6. Стрела доступна в положениях, снятых в архиве.',create:makeMobot1986V26a},
     {id:'yoke-trial',code:'v25a-exp',label:'v25a-exp · опыт с опорой камеры',description:'Положение цапфы относительно полки уточнено по ангарному снимку. В поднятой позе расхождение торца камеры увеличилось. Опыт показан отдельно.',create:T=>makeMobot1986V25a(T,{yokeTrial:true})}
   ],
   1987: [
@@ -86,6 +90,8 @@ export const variants = {
     {id:'faces-snow',code:'v36-snow',label:'v36-snow · цапфа на зимнем кадре',description:'Наружный торец цапфы, маркировка и тёмные середины катков на видимом борту. Отверстия во фланцах и дальний борт требуют отдельных снимков.',create:T=>makeMobotV36(T,{snow:true})},
     {id:'support-frames',code:'v37-lab',label:'v37-lab · профиль рычага и полки стойки',description:'Перед отправкой. Уточнены выступ передней части ближнего рычага погрузчика и длина обеих опорных полок. Положение задней оси подъёма условно.',create:makeMobotV37},
     {id:'supports-snow',code:'v37-snow',label:'v37-snow · рычаг на зимнем кадре',description:'Зимнее исполнение с отдельной маркировкой корпуса и катков. На фото № 4 перегиб рычага угловатее, чем на модели.',create:T=>makeMobotV37(T,{snow:true})},
+    {id:'lift-surfaces',code:'v38-lab',rating:{sum:4432,scored:63,total:66},label:'v38-lab · привод наклона ковша',description:'Исполнение перед отправкой. У наружного привода ковша уточнены длина гильзы, верхняя крышка и видимый отрезок провода. Положение осей приблизительно.',create:makeMobotV38},
+    {id:'lift-surfaces-snow',code:'v38-snow',label:'v38-snow · привод на зимнем кадре',description:'Зимняя комплектация по снимку СКТБ № 4. Короткий видимый отрезок провода уходит за корпус привода.',create:T=>makeMobotV38(T,{snow:true})},
     {id:'profile-docking',code:'v30-docking-lab',label:'v30 · оснастка со стыковочной воронкой',description:'Отдельное исполнение на S12 и S26. Ковш и посадка воронки унаследованы от v29.',create:T=>makeMobotV30Lab(T,{docking:true})}
   ]
 };
@@ -96,6 +102,6 @@ export function getVariant(year,id='baseline') {
 
 export function modelDefinition(year,id) {
   const revision=getVariant(year,id);
-  const initial=['snow-details','frame-snow','faces-snow','supports-snow'].includes(revision.id)?{...machines[year].initial,yaw:180,arm:-1,claw:4,bucket:0,tip:0}:machines[year].initial;
+  const initial=['snow-details','frame-snow','faces-snow','supports-snow','lift-surfaces-snow'].includes(revision.id)?{...machines[year].initial,yaw:180,arm:-1,claw:4,bucket:0,tip:0}:machines[year].initial;
   return {...machines[year],initial,code:revision.code,create:revision.create,revision};
 }

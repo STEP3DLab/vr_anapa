@@ -1,7 +1,13 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-06.93-home-workspace';
+const cacheName=prefix+'2026-12-06.94-lift-surfaces';
 const files=[
+  'models/mobot-ch-hv-1986-v26a-relief.js','models/mobot-engineering-v38-tilt.js',
+  'data/lift-surfaces-revision.csv','data/lift-surfaces-heel.csv','downloads/mobot-1986-v26a.glb','downloads/mobot-1987-v38.glb',
+  'media/posters/1986-v26a.webp','media/posters/1987-v38.webp','media/compare/lift-ribs-m02.webp','media/compare/lift-ribs-f6.webp',
+  'media/compare/lift-neck-f6.webp','media/compare/lift-housing-s04.webp','media/compare/lift-housing-s06.webp',
+  'research/lift-rib-read.py','research/lift-surfaces-fit.mjs','research/lift-surfaces-marks.json','research/lift-surfaces-results.json','research/lift-surfaces-motion.json',
+  'research/lift-surfaces-clearance.mjs','research/lift-surfaces-clearance.json','research/lift-surfaces-plates.py','research/lift-surfaces-release.json',
   'home.css','agent-workspace.js','media/modes/operator.webp','media/modes/roof.webp',
   'research/support-frames-clearance.json','research/support-frames-clearance.mjs',
   'models/mobot-ch-hv-1986-v25a-yoke.js','models/mobot-engineering-v37-carrier.js','data/support-frames-revision.csv',

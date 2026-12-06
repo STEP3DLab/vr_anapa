@@ -1,0 +1,924 @@
+{
+  "units": "Uncalibrated scene coordinates. Fixed end radius and pin centre are checked independently of boom pose.",
+  "scope": "Near tilt actuator, carrier plate, spring guides and removable bucket. Pin and its own rear mounting are intended contacts. Surface pairs are tested at each 5 degrees of relative tilt. Lifting the parent rigidly rotates all of those parts together. In addition, test both endpoint stations and ground gap against the datum over the working and stress grid.",
+  "versions": {
+    "v37-lab": {
+      "poses": 88,
+      "minExposedRod": 0.181584,
+      "maxExposedRod": 0.201354,
+      "maxFrontEyeError": 0,
+      "minCaseToDatum": 0.277218,
+      "relativeTilts": {
+        "0": {
+          "carrier": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/3/Наружная петля привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "/ExtrudeGeometry"
+              ]
+            ],
+            "unresolved": [
+              [
+                "Короткий привод наклона у щеки/0/Прямоугольная тыльная крышка привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/1/Светлая наружная гильза привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/2/Кольцевая накладка гильзы",
+                "/ExtrudeGeometry"
+              ]
+            ]
+          },
+          "bucket": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "Съёмный ковш/21/Наружный конец оси ковша"
+              ]
+            ],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "5": {
+          "carrier": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/3/Наружная петля привода",
+                "/ExtrudeGeometry"
+              ]
+            ],
+            "unresolved": [
+              [
+                "Короткий привод наклона у щеки/0/Прямоугольная тыльная крышка привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/1/Светлая наружная гильза привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/2/Кольцевая накладка гильзы",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "/ExtrudeGeometry"
+              ]
+            ]
+          },
+          "bucket": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "Съёмный ковш/21/Наружный конец оси ковша"
+              ]
+            ],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "10": {
+          "carrier": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/3/Наружная петля привода",
+                "/ExtrudeGeometry"
+              ]
+            ],
+            "unresolved": [
+              [
+                "Короткий привод наклона у щеки/0/Прямоугольная тыльная крышка привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/1/Светлая наружная гильза привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/2/Кольцевая накладка гильзы",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "/ExtrudeGeometry"
+              ]
+            ]
+          },
+          "bucket": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "Съёмный ковш/21/Наружный конец оси ковша"
+              ]
+            ],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "15": {
+          "carrier": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/3/Наружная петля привода",
+                "/ExtrudeGeometry"
+              ]
+            ],
+            "unresolved": [
+              [
+                "Короткий привод наклона у щеки/0/Прямоугольная тыльная крышка привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/1/Светлая наружная гильза привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/2/Кольцевая накладка гильзы",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "/ExtrudeGeometry"
+              ]
+            ]
+          },
+          "bucket": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "Съёмный ковш/21/Наружный конец оси ковша"
+              ]
+            ],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "20": {
+          "carrier": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/3/Наружная петля привода",
+                "/ExtrudeGeometry"
+              ]
+            ],
+            "unresolved": [
+              [
+                "Короткий привод наклона у щеки/0/Прямоугольная тыльная крышка привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/1/Светлая наружная гильза привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/2/Кольцевая накладка гильзы",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "/ExtrudeGeometry"
+              ]
+            ]
+          },
+          "bucket": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "Съёмный ковш/21/Наружный конец оси ковша"
+              ]
+            ],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "25": {
+          "carrier": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/3/Наружная петля привода",
+                "/ExtrudeGeometry"
+              ]
+            ],
+            "unresolved": [
+              [
+                "Короткий привод наклона у щеки/0/Прямоугольная тыльная крышка привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/1/Светлая наружная гильза привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/2/Кольцевая накладка гильзы",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "/ExtrudeGeometry"
+              ]
+            ]
+          },
+          "bucket": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "Съёмный ковш/21/Наружный конец оси ковша"
+              ]
+            ],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "-25": {
+          "carrier": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/3/Наружная петля привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "/ExtrudeGeometry"
+              ]
+            ],
+            "unresolved": [
+              [
+                "Короткий привод наклона у щеки/0/Прямоугольная тыльная крышка привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/1/Светлая наружная гильза привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/2/Кольцевая накладка гильзы",
+                "/ExtrudeGeometry"
+              ]
+            ]
+          },
+          "bucket": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "Съёмный ковш/21/Наружный конец оси ковша"
+              ]
+            ],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "-20": {
+          "carrier": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/3/Наружная петля привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "/ExtrudeGeometry"
+              ]
+            ],
+            "unresolved": [
+              [
+                "Короткий привод наклона у щеки/0/Прямоугольная тыльная крышка привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/1/Светлая наружная гильза привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/2/Кольцевая накладка гильзы",
+                "/ExtrudeGeometry"
+              ]
+            ]
+          },
+          "bucket": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "Съёмный ковш/21/Наружный конец оси ковша"
+              ]
+            ],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "-15": {
+          "carrier": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/3/Наружная петля привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "/ExtrudeGeometry"
+              ]
+            ],
+            "unresolved": [
+              [
+                "Короткий привод наклона у щеки/0/Прямоугольная тыльная крышка привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/1/Светлая наружная гильза привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/2/Кольцевая накладка гильзы",
+                "/ExtrudeGeometry"
+              ]
+            ]
+          },
+          "bucket": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "Съёмный ковш/21/Наружный конец оси ковша"
+              ]
+            ],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "-10": {
+          "carrier": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/3/Наружная петля привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "/ExtrudeGeometry"
+              ]
+            ],
+            "unresolved": [
+              [
+                "Короткий привод наклона у щеки/0/Прямоугольная тыльная крышка привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/1/Светлая наружная гильза привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/2/Кольцевая накладка гильзы",
+                "/ExtrudeGeometry"
+              ]
+            ]
+          },
+          "bucket": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "Съёмный ковш/21/Наружный конец оси ковша"
+              ]
+            ],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "-5": {
+          "carrier": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/3/Наружная петля привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "/ExtrudeGeometry"
+              ]
+            ],
+            "unresolved": [
+              [
+                "Короткий привод наклона у щеки/0/Прямоугольная тыльная крышка привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/1/Светлая наружная гильза привода",
+                "/ExtrudeGeometry"
+              ],
+              [
+                "Короткий привод наклона у щеки/2/Кольцевая накладка гильзы",
+                "/ExtrudeGeometry"
+              ]
+            ]
+          },
+          "bucket": {
+            "hits": [
+              [
+                "Короткий привод наклона у щеки/4/Шток короткого привода наклона",
+                "Съёмный ковш/21/Наружный конец оси ковша"
+              ]
+            ],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        }
+      }
+    },
+    "v38-lab": {
+      "poses": 88,
+      "minExposedRod": 0.064584,
+      "maxExposedRod": 0.084354,
+      "maxFrontEyeError": 0,
+      "minCaseToDatum": 0.23888,
+      "relativeTilts": {
+        "0": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "5": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "10": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "15": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "20": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "25": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "-25": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "-20": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "-15": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "-10": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "-5": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        }
+      }
+    },
+    "v38-snow": {
+      "poses": 88,
+      "minExposedRod": 0.064584,
+      "maxExposedRod": 0.084354,
+      "maxFrontEyeError": 0,
+      "minCaseToDatum": 0.23888,
+      "relativeTilts": {
+        "0": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "5": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "10": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "15": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "20": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "25": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "-25": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "-20": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "-15": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "-10": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        },
+        "-5": {
+          "carrier": {
+            "hits": [],
+            "unresolved": []
+          },
+          "bucket": {
+            "hits": [],
+            "unresolved": []
+          },
+          "spring": {
+            "hits": [],
+            "unresolved": []
+          },
+          "guide": {
+            "hits": [],
+            "unresolved": []
+          }
+        }
+      }
+    }
+  }
+}
