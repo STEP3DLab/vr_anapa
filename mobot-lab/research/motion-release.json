@@ -1,0 +1,54 @@
+{
+  "scope": "Isolated motion studies. Historical releases v26a and v38 retain their geometry and scores. No new scored rows. Original v7 and v23 untouched.",
+  "criteria": {
+    "outline": 40,
+    "proportions": 30,
+    "details": 30
+  },
+  "models": {
+    "1986": {
+      "ratedVersion": "v26a",
+      "beforeAndAfterSameAssessedRows": {
+        "totalPoints": 4010,
+        "mean": 70.35,
+        "scored": 57,
+        "positions": 61,
+        "newlyScored": 0
+      },
+      "experimentalSnapshot": {
+        "file": "downloads/mobot-1986-v26a-mast-trial-F9.glb",
+        "station": "F9",
+        "bytes": 2366476,
+        "sha256": "d1f9391dcdbfad538573e8734a65e1c086feb37f51a8e944b2da4a86c78d9965",
+        "validator": "Khronos glTF Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "reopenedIn": "Three.js GLTFLoader r180 + Chromium WebGL2",
+        "visibleMeshes": 451,
+        "instances": 280
+      }
+    },
+    "1987": {
+      "ratedVersion": "v38",
+      "beforeAndAfterSameAssessedRows": {
+        "totalPoints": 4432,
+        "mean": 70.35,
+        "scored": 63,
+        "positions": 66,
+        "newlyScored": 0
+      },
+      "experimentalSnapshot": {
+        "file": "downloads/mobot-1987-v38-two-axis-trial-100.glb",
+        "station": 100,
+        "bytes": 3571260,
+        "sha256": "d0ca7de5100fad07e4af0e7c7ef266a3474975a331ad1ac7a0f4f60d2d55ae5e",
+        "validator": "Khronos glTF Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "reopenedIn": "Three.js GLTFLoader r180 + Chromium WebGL2",
+        "visibleMeshes": 499,
+        "instances": 386
+      }
+    }
+  }
+}

@@ -1,0 +1,518 @@
+{
+  "orthographic": {
+    "unusedWheelIndices": [
+      2,
+      4,
+      5
+    ],
+    "unusedWheelErrorsPx": [
+      18.48,
+      9.17,
+      5.56
+    ],
+    "wheelRmsPx": 12.33,
+    "fitRmsPx": 3.35,
+    "endpoints": {
+      "v38": {
+        "near": {
+          "startPx": [
+            647.9,
+            726.76
+          ],
+          "endPx": [
+            644.46,
+            572.6
+          ],
+          "nearestIndex": 0,
+          "nearestXY": [
+            647.9,
+            726.76
+          ],
+          "minErrorPx": 144.3
+        },
+        "far": {
+          "startPx": [
+            1089.77,
+            751.33
+          ],
+          "endPx": [
+            1086.33,
+            597.17
+          ],
+          "nearestIndex": 13,
+          "nearestXY": [
+            1090.86,
+            731.17
+          ],
+          "minErrorPx": 254.11
+        }
+      },
+      "trial": {
+        "near": {
+          "startPx": [
+            645.28,
+            688.11
+          ],
+          "endPx": [
+            628.64,
+            579.25
+          ],
+          "nearestIndex": 0,
+          "nearestXY": [
+            645.28,
+            688.11
+          ],
+          "minErrorPx": 174.47
+        },
+        "far": {
+          "startPx": [
+            1087.15,
+            712.68
+          ],
+          "endPx": [
+            1070.5,
+            603.82
+          ],
+          "nearestIndex": 12,
+          "nearestXY": [
+            1086.16,
+            699.26
+          ],
+          "minErrorPx": 250.02
+        }
+      }
+    },
+    "independentPose": {
+      "v38": {
+        "liftAndRelativeDegrees": [
+          -4.99,
+          5.9
+        ],
+        "marks": {
+          "nearTop": {
+            "projectedPx": [
+              516.76,
+              585.9
+            ],
+            "errorPx": 7.43
+          },
+          "upperRear": {
+            "projectedPx": [
+              393.66,
+              673.13
+            ],
+            "errorPx": 47.07
+          },
+          "farTop": {
+            "projectedPx": [
+              956.36,
+              610.35
+            ],
+            "errorPx": 174.91
+          },
+          "nearLip": {
+            "projectedPx": [
+              649.5,
+              682.63
+            ],
+            "errorPx": 181.33
+          },
+          "farLip": {
+            "projectedPx": [
+              1091.37,
+              707.2
+            ],
+            "errorPx": 254.69
+          }
+        }
+      },
+      "trial": {
+        "liftAndRelativeDegrees": [
+          -8.09,
+          24.6
+        ],
+        "marks": {
+          "nearTop": {
+            "projectedPx": [
+              514.02,
+              579.14
+            ],
+            "errorPx": 0.14
+          },
+          "upperRear": {
+            "projectedPx": [
+              389.16,
+              676.78
+            ],
+            "errorPx": 41.7
+          },
+          "farTop": {
+            "projectedPx": [
+              953.62,
+              603.58
+            ],
+            "errorPx": 169.15
+          },
+          "nearLip": {
+            "projectedPx": [
+              641.82,
+              688.91
+            ],
+            "errorPx": 172.02
+          },
+          "farLip": {
+            "projectedPx": [
+              1083.69,
+              713.48
+            ],
+            "errorPx": 246.77
+          }
+        }
+      }
+    }
+  },
+  "focal1500": {
+    "unusedWheelIndices": [
+      2,
+      4,
+      5
+    ],
+    "unusedWheelErrorsPx": [
+      12.68,
+      4.91,
+      3.37
+    ],
+    "wheelRmsPx": 8.09,
+    "fitRmsPx": 0.46,
+    "endpoints": {
+      "v38": {
+        "near": {
+          "startPx": [
+            736.29,
+            701.97
+          ],
+          "endPx": [
+            689.43,
+            493.18
+          ],
+          "nearestIndex": 0,
+          "nearestXY": [
+            736.29,
+            701.97
+          ],
+          "minErrorPx": 225.85
+        },
+        "far": {
+          "startPx": [
+            1034.74,
+            591.5
+          ],
+          "endPx": [
+            1000.26,
+            444.97
+          ],
+          "nearestIndex": 0,
+          "nearestXY": [
+            1034.74,
+            591.5
+          ],
+          "minErrorPx": 235.82
+        }
+      },
+      "trial": {
+        "near": {
+          "startPx": [
+            721.4,
+            649.58
+          ],
+          "endPx": [
+            664.4,
+            506.22
+          ],
+          "nearestIndex": 0,
+          "nearestXY": [
+            721.4,
+            649.58
+          ],
+          "minErrorPx": 250.72
+        },
+        "far": {
+          "startPx": [
+            1023.57,
+            554.89
+          ],
+          "endPx": [
+            979.6,
+            454.65
+          ],
+          "nearestIndex": 0,
+          "nearestXY": [
+            1023.57,
+            554.89
+          ],
+          "minErrorPx": 249.13
+        }
+      }
+    },
+    "independentPose": {
+      "v38": {
+        "liftAndRelativeDegrees": [
+          -1.57,
+          10.38
+        ],
+        "marks": {
+          "nearTop": {
+            "projectedPx": [
+              512.73,
+              574.77
+            ],
+            "errorPx": 4.42
+          },
+          "upperRear": {
+            "projectedPx": [
+              366.26,
+              695.41
+            ],
+            "errorPx": 18.78
+          },
+          "farTop": {
+            "projectedPx": [
+              849.3,
+              507.72
+            ],
+            "errorPx": 45.29
+          },
+          "nearLip": {
+            "projectedPx": [
+              736.24,
+              719.31
+            ],
+            "errorPx": 215.81
+          },
+          "farLip": {
+            "projectedPx": [
+              1034.42,
+              603.8
+            ],
+            "errorPx": 229.08
+          }
+        }
+      },
+      "trial": {
+        "liftAndRelativeDegrees": [
+          -2.8,
+          24.97
+        ],
+        "marks": {
+          "nearTop": {
+            "projectedPx": [
+              513.32,
+              572.02
+            ],
+            "errorPx": 7.01
+          },
+          "upperRear": {
+            "projectedPx": [
+              368.25,
+              698.29
+            ],
+            "errorPx": 21.83
+          },
+          "farTop": {
+            "projectedPx": [
+              849.86,
+              505.7
+            ],
+            "errorPx": 46.46
+          },
+          "nearLip": {
+            "projectedPx": [
+              734.18,
+              723.1
+            ],
+            "errorPx": 212.02
+          },
+          "farLip": {
+            "projectedPx": [
+              1032.69,
+              606.57
+            ],
+            "errorPx": 226.19
+          }
+        }
+      }
+    }
+  },
+  "focal2800": {
+    "unusedWheelIndices": [
+      2,
+      4,
+      5
+    ],
+    "unusedWheelErrorsPx": [
+      14.77,
+      6.49,
+      2.08
+    ],
+    "wheelRmsPx": 9.39,
+    "fitRmsPx": 1.24,
+    "endpoints": {
+      "v38": {
+        "near": {
+          "startPx": [
+            691.07,
+            712.85
+          ],
+          "endPx": [
+            665.56,
+            530.48
+          ],
+          "nearestIndex": 0,
+          "nearestXY": [
+            691.07,
+            712.85
+          ],
+          "minErrorPx": 184.13
+        },
+        "far": {
+          "startPx": [
+            1076.35,
+            658.87
+          ],
+          "endPx": [
+            1053.26,
+            504.92
+          ],
+          "nearestIndex": 0,
+          "nearestXY": [
+            1076.35,
+            658.87
+          ],
+          "minErrorPx": 247.03
+        }
+      },
+      "trial": {
+        "near": {
+          "startPx": [
+            682.27,
+            667.07
+          ],
+          "endPx": [
+            645.36,
+            540.13
+          ],
+          "nearestIndex": 0,
+          "nearestXY": [
+            682.27,
+            667.07
+          ],
+          "minErrorPx": 212.51
+        },
+        "far": {
+          "startPx": [
+            1068.28,
+            620.28
+          ],
+          "endPx": [
+            1033.96,
+            513.24
+          ],
+          "nearestIndex": 0,
+          "nearestXY": [
+            1068.28,
+            620.28
+          ],
+          "minErrorPx": 251.86
+        }
+      }
+    },
+    "independentPose": {
+      "v38": {
+        "liftAndRelativeDegrees": [
+          -2.84,
+          9.73
+        ],
+        "marks": {
+          "nearTop": {
+            "projectedPx": [
+              514.13,
+              579.41
+            ],
+            "errorPx": 0.43
+          },
+          "upperRear": {
+            "projectedPx": [
+              377.31,
+              684.73
+            ],
+            "errorPx": 28.5
+          },
+          "farTop": {
+            "projectedPx": [
+              905.81,
+              547.85
+            ],
+            "errorPx": 103.36
+          },
+          "nearLip": {
+            "projectedPx": [
+              689.54,
+              706.59
+            ],
+            "errorPx": 187.35
+          },
+          "farLip": {
+            "projectedPx": [
+              1074.93,
+              653.6
+            ],
+            "errorPx": 247.02
+          }
+        }
+      },
+      "trial": {
+        "liftAndRelativeDegrees": [
+          -4.78,
+          26.16
+        ],
+        "marks": {
+          "nearTop": {
+            "projectedPx": [
+              513.76,
+              575.3
+            ],
+            "errorPx": 3.71
+          },
+          "upperRear": {
+            "projectedPx": [
+              376.63,
+              687.85
+            ],
+            "errorPx": 27.63
+          },
+          "farTop": {
+            "projectedPx": [
+              905.48,
+              544.35
+            ],
+            "errorPx": 102.18
+          },
+          "nearLip": {
+            "projectedPx": [
+              684.87,
+              712.69
+            ],
+            "errorPx": 179.75
+          },
+          "farLip": {
+            "projectedPx": [
+              1070.47,
+              658.83
+            ],
+            "errorPx": 241.35
+          }
+        }
+      }
+    }
+  }
+}

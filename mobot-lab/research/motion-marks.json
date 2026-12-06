@@ -1,0 +1,318 @@
+{
+  "units": "Full image width 1000 pixels, origin top left. XY model units have no verified metric scale.",
+  "sources": {
+    "S04": "https://sktbpr.ru/sites/default/files/foto_album/2.jpg",
+    "P014": "Batanov inventory P014, raised bucket indoors; different positions of cheeks and rockers. SHA and wheel points in batanov-raised-marks.json."
+  },
+  "cameraS04": [
+    [
+      415.34731706938055,
+      734.8361799214202
+    ],
+    [
+      64.54731706938044,
+      729.2361799214202
+    ],
+    [
+      412.77875615258455,
+      390.0828224248132
+    ],
+    [
+      453.3473170693806,
+      659.8361799214202
+    ]
+  ],
+  "wheelFitIndices": [
+    0,
+    1,
+    3,
+    7
+  ],
+  "carrier": {
+    "fit": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "marks": [
+      [
+        415.5,
+        638.3,
+        466.4,
+        656.3
+      ],
+      [
+        443.2,
+        632.9,
+        491.9,
+        643.6
+      ],
+      [
+        674.9,
+        582.7,
+        698.3,
+        525.1
+      ],
+      [
+        744.4,
+        562.0,
+        759.2,
+        483.7
+      ],
+      [
+        440.7,
+        643.3,
+        492.4,
+        654.3
+      ],
+      [
+        766.3,
+        560.1,
+        777.9,
+        473.4
+      ]
+    ],
+    "method": "Distinct texture patches on the near black rocker, from grayscale SIFT matches on native scans, inspected for repeated features. Coordinates S04 x/y then P014 x/y.",
+    "outlineS04": [
+      [
+        407,
+        635
+      ],
+      [
+        466,
+        622
+      ],
+      [
+        511,
+        609
+      ],
+      [
+        542,
+        593
+      ],
+      [
+        556,
+        578
+      ],
+      [
+        585,
+        565
+      ],
+      [
+        600,
+        565
+      ],
+      [
+        635,
+        575
+      ],
+      [
+        660,
+        578
+      ],
+      [
+        704,
+        572
+      ],
+      [
+        752,
+        560
+      ],
+      [
+        770,
+        550
+      ],
+      [
+        778,
+        555
+      ],
+      [
+        778,
+        565
+      ],
+      [
+        744,
+        577
+      ],
+      [
+        680,
+        591
+      ],
+      [
+        630,
+        608
+      ],
+      [
+        588,
+        626
+      ],
+      [
+        560,
+        630
+      ],
+      [
+        500,
+        650
+      ],
+      [
+        465,
+        664
+      ],
+      [
+        440,
+        675
+      ],
+      [
+        415,
+        675
+      ],
+      [
+        402,
+        659
+      ]
+    ]
+  },
+  "cheek": {
+    "fit": [
+      0,
+      2,
+      3
+    ],
+    "marks": [
+      [
+        837.77,
+        466.92,
+        845.83,
+        372.08
+      ],
+      [
+        849.19,
+        462.45,
+        856.95,
+        366.97
+      ],
+      [
+        862.43,
+        529.95,
+        874.32,
+        439.1
+      ],
+      [
+        874.0,
+        525.28,
+        885.62,
+        433.67
+      ],
+      [
+        878.97,
+        523.06,
+        890.55,
+        431.23
+      ],
+      [
+        889.73,
+        517.46,
+        901.24,
+        424.99
+      ]
+    ],
+    "method": "Dark rivet centres on near bucket sheet, from local intensity centroids; last rivet is faint."
+  },
+  "z": {
+    "carrier": -0.875,
+    "cheek": -0.78,
+    "case": -0.9035
+  },
+  "flange": {
+    "S04": [
+      [
+        434.7,
+        639.17
+      ],
+      [
+        445.87,
+        648.85
+      ],
+      [
+        442.42,
+        662.72
+      ],
+      [
+        427.83,
+        667.45
+      ],
+      [
+        416.39,
+        657.78
+      ],
+      [
+        419.64,
+        643.58
+      ]
+    ],
+    "P014": [
+      [
+        484.55,
+        652.61
+      ],
+      [
+        498.51,
+        659.15
+      ],
+      [
+        499.52,
+        674.4
+      ],
+      [
+        486.83,
+        683.41
+      ],
+      [
+        472.72,
+        676.93
+      ],
+      [
+        471.39,
+        661.45
+      ]
+    ]
+  },
+  "stationsS04": {
+    "lip": [
+      938,
+      501
+    ],
+    "lowerRear": [
+      246.5,
+      617
+    ],
+    "lowerEye": [
+      409.1,
+      599.7
+    ],
+    "upperRear": [
+      644,
+      561
+    ],
+    "upperEye": [
+      769,
+      538
+    ]
+  },
+  "stationsP014": {
+    "lip": [
+      945,
+      406
+    ],
+    "lowerRear": [
+      299.6,
+      630.2
+    ],
+    "lowerEye": [
+      452.6,
+      618.7
+    ]
+  },
+  "limits": "Four-wheel affine registration is local to the near side. Six bolts and visible circular cheek witness did not locate either pole. Outer eye of the upper drive is obscured. Far side, depths and hidden pins are conditional."
+}

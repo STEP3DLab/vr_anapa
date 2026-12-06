@@ -1,0 +1,97 @@
+{
+  "source": "P031, Batanov inventory. Different outdoor exposure on snow, front oblique, open manipulator grapple, dark bucket interior. Same loader family, identity of the particular chassis and hidden linkage not established.",
+  "sha256": "e8d8a9f28777c362ed7b7f92212b1f28470ad1b1dda5e8f2b4bd0014ceaae4a0",
+  "size": [
+    4252,
+    4463
+  ],
+  "units": "Pixels at 1000 px full width. Snow obscures lower wheels. Refer to exposed centre/rim, centre uncertainty about 8 to 15 px. The blade was excluded from all cameras.",
+  "wheelOrder": [
+    "rear terminal",
+    "front terminal",
+    "road 1",
+    "road 2",
+    "road 3",
+    "road 4",
+    "road 5",
+    "road 6",
+    "road 7"
+  ],
+  "points": [
+    [
+      55,
+      749
+    ],
+    [
+      437,
+      808
+    ],
+    [
+      79,
+      816
+    ],
+    [
+      120,
+      836
+    ],
+    [
+      166,
+      840
+    ],
+    [
+      209,
+      854
+    ],
+    null,
+    null,
+    [
+      349,
+      884
+    ]
+  ],
+  "fitIndices": [
+    0,
+    1,
+    3,
+    8
+  ],
+  "wheelZ": [
+    -0.735,
+    -0.735,
+    -0.753,
+    -0.753,
+    -0.753,
+    -0.753,
+    -0.753,
+    -0.753,
+    -0.753
+  ],
+  "nearLip": [
+    556,
+    838
+  ],
+  "lipReadPx": 8,
+  "farLip": [
+    837,
+    720
+  ],
+  "farLipReadPx": 12,
+  "method": "Test only whether either photographed indoor endpoint or any interpolation reaches the independent winter cutting edge. Both versions use the same four fixed wheel centres. No pose fitted to lip, boom or bucket. The nearest point of each interval is a lower bound on error, not a registered working pose.",
+  "freeze": "S04/P014 marks 6575ad9d2f413cddebb4d6f971c43d05831807e42f35f4f11808b112aae3899f; fit fef1a08f3218a953b8a63a84cdc27f15c2297e270e11818e706de76898e8dff7.",
+  "upperRear": [
+    349,
+    688
+  ],
+  "upperRearReadPx": 10,
+  "nearTop": [
+    514,
+    579
+  ],
+  "nearTopReadPx": 8,
+  "farTop": [
+    806,
+    521
+  ],
+  "farTopReadPx": 10,
+  "poseControl": "Secondary whole-pose test. Adjust only the two rotation angles to the centre of the rear end of the near tilt casing and the rear upper corner of the near sheet. Test both cutting corners and the far rear roof corner withheld. Angles are diagnostic extrapolations."
+}

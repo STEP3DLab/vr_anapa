@@ -69,3 +69,5 @@
 :is(#folds-frame,#outer-faces,#support-frames,#lift-surfaces) .va-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px}
 :is(#folds-frame,#outer-faces,#support-frames,#lift-surfaces) figure{margin:0}:is(#folds-frame,#outer-faces,#support-frames,#lift-surfaces) img{display:block;max-width:100%;height:auto;border-radius:7px}
 :is(#folds-frame,#outer-faces,#support-frames,#lift-surfaces) figcaption{margin:5px 0 14px;font-size:.83rem}
+
+#motion-study figure{margin:1rem 0}#motion-study figure img{display:block;width:min(100%,920px);height:auto;border-radius:7px}#motion-study figcaption{max-width:900px;margin-top:.5em}

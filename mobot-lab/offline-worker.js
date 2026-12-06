@@ -1,7 +1,12 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-06.95-batanov-review';
+const cacheName=prefix+'2026-12-06.96-motion-study';
 const files=[
+  'motion-study.html','motion-study-ui.js','motion-study.css','models/loader-stations.js','models/motion-study.js',
+  'research/motion-release.json','research/motion-marks.json','research/motion-fit.py','research/motion-fit.json','research/motion-check.mjs','research/motion-check.json',
+  'research/motion-winter-marks.json','research/motion-winter.py','research/motion-winter.json','research/motion-contacts.mjs','research/motion-contacts.json',
+  'research/motion-plates.py','data/motion-revision.csv','media/compare/motion-1986.webp','media/compare/motion-1987.webp',
+  'downloads/mobot-1986-v26a-mast-trial-F9.glb','downloads/mobot-1987-v38-two-axis-trial-100.glb',
   'data/batanov-file-review.csv','media/compare/batanov-raised.webp','research/batanov-raised-marks.json',
   'research/batanov-raised-check.mjs','research/batanov-raised-results.json','research/batanov-raised-plate.py',
   'research/batanov-front-marks.json','research/batanov-front-read.py','research/batanov-reprints.py',

@@ -5,6 +5,7 @@ import {registrations} from '../registrations.js';
 import {modelDefinition} from '../variants.js';
 import {cameraFor, render} from './profile-fit.mjs';
 import {measureTiltHousing} from './lift-surfaces-fit.mjs';
+import {wearEdgeMidpoint} from '../models/loader-stations.js';
 
 const marks = JSON.parse(readFileSync(new URL('batanov-raised-marks.json', import.meta.url)));
 const round = x => Number(x.toFixed(2));
@@ -48,11 +49,9 @@ export function raisedBucketCheck(renderDirectory) {
     const axle = k.scoopShell.children.find(o => o.name === 'Наружный конец оси ковша' &&
       o.position.z < 0);
     const nearFace = node => at(node, new T.Vector3(0, -node.geometry.parameters.height/2, 0));
-    k.blade.geometry.computeBoundingBox();
-    const edge = k.blade.geometry.boundingBox.min;
     result.models[edition.code] = {housing: measureTiltHousing(model, marks.housing, at),
       flange: measured(nearFace(flange), centre), cheekWitness: measured(nearFace(axle), marks.cheekWitness.xy),
-      lip: measured(at(k.blade, new T.Vector3(edge.x, 0, edge.z)), marks.lip.xy)};
+      lip: measured(at(k.blade, wearEdgeMidpoint(T,k.blade,k.scoopShell)), marks.lip.xy)};
     if (renderDirectory) render(model.root, camera, 2000, 1512, `${renderDirectory}/${edition.code}-P014.ppm`);
   }
   return result;
