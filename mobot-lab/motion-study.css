@@ -192,3 +192,12 @@ input[type=range] {
   vertical-align:middle;
   margin-right:.35em;
 }
+
+#boomControls:not([hidden]){
+  margin:.8rem 0 0;
+  border:1px solid #627f9f;
+  border-radius:.65rem;
+  padding:.55rem .8rem;
+}
+#boomControls label{display:flex;justify-content:space-between;margin-top:.4rem;gap:1rem}
+#boomAngle{display:block;width:100%;height:32px;accent-color:#c9e7ff;margin:.2rem 0 0}

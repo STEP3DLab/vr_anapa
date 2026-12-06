@@ -1,4 +1,5 @@
 import {modelDefinition} from '../variants.js';
+import {connectBoom} from './boom-continuity.js';
 
 // The catalogue proportions describe the stock camera, not the attachment or
 // calibrated dimensions on either vehicle. Keep the existing optical direction,
@@ -73,8 +74,9 @@ export function cameraGroups(model,year) {
     .map(name=>model.sections[name]) : model.mechanisms.cameras.children.filter(o=>o.isGroup);
 }
 
-export function cameraStudy(T,year,trial=false) {
+export function cameraStudy(T,year,trial=false,connected=false) {
   const definition=modelDefinition(year,'archive-audit'),model=definition.create(T);
+  const boomJoint=year===1986&&connected?connectBoom(T,model):null;
   const stations=cameraGroups(model,year);
   const views=[];
   if(year===1986) {
@@ -97,5 +99,5 @@ export function cameraStudy(T,year,trial=false) {
     if(model.meshes)model.meshCount=model.meshes.length;
   }
   model.root.updateMatrixWorld(true);
-  return {model,definition,views,stations};
+  return {model,definition,views,stations,boomJoint};
 }

@@ -4,22 +4,30 @@ import {cameraStudy,ktpCode} from './models/ktp63-study.js';
 import {exportModel} from './export-model.js';
 import {setupOffline} from './offline-save.js';
 const id=name=>document.getElementById(name);
-const year=new URL(location.href).searchParams.get('model')==='1987'?1987:1986;
+const params=new URL(location.href).searchParams;
+const year=params.get('model')==='1987'?1987:1986;
 document.querySelector('[data-year="'+year+'"]').setAttribute('aria-current','page');
 id('subject').textContent=(year===1986?'Ч-ХВ · 1986':'Ч-ХВ-2 · 1987')+' / '+ktpCode(year);
 const names=year===1986?['Верхняя','У ковша']:['На первом борту','На втором борту'];
 id('camera1').textContent=names[0];id('camera2').textContent=names[1];
+if(year===1986)id('after').textContent='КТП-63 и стрела';
 setupOffline();
 try {
-  const pair=[false,true].map(trial=>cameraStudy(T,year,trial));
-  let trial=1,slot=0,view='optics';
+  const pair=[false,true].map(trial=>cameraStudy(T,year,trial,trial && year===1986));
+  let trial=1,slot=0,view='optics',boom=0;
+  const boomInput=id('boomAngle');
   const viewer=createViewer(id('surface'),{drawn(){},viewChanged(){},picked(){},
     contextLost(){id('condition').textContent='Потерян графический контекст. Если не восстановится, перезагрузите страницу.';}},{xr:false});
   function frame(mode) {
     view=mode;
     const item=pair[trial],anchor=item.stations[slot];
     if(mode==='whole') viewer.frame('iso');
-    else {
+    else if(mode==='boom' && year===1986) {
+      const point=pair[1].boomJoint.lower.getWorldPosition(new T.Vector3());
+      const bounds=new T.Box3(point.clone().add(new T.Vector3(-.95,-.13,-.56)),
+        point.clone().add(new T.Vector3(.13,1.04,.13)));
+      viewer.frame('iso',{direction:[.14,.15,1],bounds});
+    } else {
       item.model.root.updateMatrixWorld(true);
       const forward=year===1986?1:-1;
       const angle=(mode==='optics'?forward:-forward);
@@ -38,19 +46,31 @@ try {
     else frame(view);
     id('before').setAttribute('aria-pressed',String(trial===0));
     id('after').setAttribute('aria-pressed',String(trial===1));
-    id('condition').textContent=trial?'Рабочая версия с корпусами КТП-63.':'Исходные корпуса для сравнения.';
+    boomInput.disabled=trial===0;
+    id('boomValue').textContent=(trial?boom:0)+'°';
+    id('condition').textContent=trial
+      ? (year===1986?'Рабочая версия: КТП-63 и демонстрационный подъём стрелы.':'Рабочая версия с корпусами КТП-63.')
+      : 'Исходная модель для сравнения.';
   }
   id('before').onclick=()=>select(0);id('after').onclick=()=>select(1);
   for(const key of ['whole','optics','backplate'])id(key).onclick=()=>frame(key);
   id('camera1').onclick=()=>{slot=0;frame(view==='whole'?'optics':view);};
   id('camera2').onclick=()=>{slot=1;frame(view==='whole'?'optics':view);};
+  if(year===1986){
+    id('boomControls').hidden=false;id('boomControls').disabled=false;
+    id('boomView').onclick=()=>frame('boom');
+    boomInput.oninput=()=>{
+      boom=Number(boomInput.value);pair[1].model.setPose({boom});viewer.draw();
+      id('boomValue').textContent=boom+'°';
+    };
+  }
   id('minus').onclick=()=>viewer.zoom(1/1.15);id('plus').onclick=()=>viewer.zoom(1.15);
   const exportButton=id('export');
   exportButton.onclick=async()=>{
     exportButton.disabled=true;id('exportState').textContent='Подготовка GLB…';
     try{
-      const code=ktpCode(year);
-      const bytes=await exportModel(pair[1].model.root,{year,code,version:'ktp63-study',cameraInstallationVerified:false});
+      const code=ktpCode(year)+(year===1986?'-boom':'');
+      const bytes=await exportModel(pair[1].model.root,{year,code,version:'ktp63-study',cameraInstallationVerified:false,...(year===1986?{boomDegrees:boom,historicalDriveVerified:false}:{})});
       const url=URL.createObjectURL(new Blob([bytes],{type:'model/gltf-binary'}));
       const a=document.createElement('a');a.href=url;a.download='mobot-'+year+'-'+code+'.glb';a.click();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
@@ -58,7 +78,7 @@ try {
     }catch(e){id('exportState').textContent='Не удалось сформировать GLB.';console.error(e);}
     finally{exportButton.disabled=false;}
   };
-  select(1);frame('optics');
+  select(1);frame(year===1986&&params.get('view')==='boom'?'boom':'optics');
   for(const key of ['whole','optics','backplate','minus','plus','controls','stations','export'])id(key).disabled=false;
 } catch(e) {
   console.error(e);

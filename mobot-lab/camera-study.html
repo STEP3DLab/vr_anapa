@@ -15,6 +15,12 @@
     <section class="stage" aria-label="Трёхмерная модель">
       <div id="surface"></div>
       <div class="views"><div><button id="whole" disabled>Вся машина</button><button id="optics" disabled>Спереди</button><button id="backplate" disabled>Сзади</button></div><div><button id="minus" aria-label="Отдалить" disabled>−</button><button id="plus" aria-label="Приблизить" disabled>+</button></div></div>
+      <fieldset id="boomControls" hidden disabled>
+        <legend>Стрела · Ч-ХВ 1986</legend>
+        <div class="seg"><button id="boomView">Узел крупно</button></div>
+        <label for="boomAngle">Подъём стрелы <output id="boomValue" for="boomAngle">0°</output></label>
+        <input id="boomAngle" type="range" min="0" max="32" step="1" value="0">
+      </fieldset>
       <p id="hint">Перетащите модель для поворота. Два пальца меняют масштаб.</p>
     </section>
     <section class="settings">
@@ -33,6 +39,7 @@
   <section id="sources" class="settings">
     <h2>Источники и допущения</h2>
     <p>Кожух, тёмный козырёк, утопленный объектив и задняя крышка с разъёмом уточнены по облику КТП-63. Направление и места крепления камер, опоры, проводка и фары оставлены из v29a и v41. Заводские пропорции корпуса служат ориентиром; это не обмер установленной камеры и не монтажный чертёж.</p>
+    <p>Для Ч-ХВ 1986 сделан отдельный демонстрационный вариант узла: жёсткая стрела вращается вокруг оси, свободно проходя между частями стойки, серьга тянет шток, а оба конца привода остаются на пальцах. Это гипотеза для анимации, не подтверждённое устройство оригинала. GLB сохраняет выбранное положение без анимации. Ч-ХВ-2 1987 не менялся.</p>
     <p>Исторические оценки не менялись: 70,40/100 для v29a и 70,41/100 для v41. За допущение о камерах баллы не начислялись.</p>
     <ul><li><a href="https://djvu.online/file/2uCrhtVjICTP6">Номенклатурный справочник 1984 года, с. 66</a></li>
     <li><a href="https://ridero.ru/books/roboty_chernobylya/freeText/">Михаил Буков, «Роботы Чернобыля»</a></li>
