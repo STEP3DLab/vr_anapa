@@ -26,5 +26,19 @@
       <a id="review" href="./variants-audit.html#motion-study">Результаты проверки</a><button class="download" id="export" disabled>Скачать текущую позу · GLB</button>
       <output id="exportState" role="status"></output></section>
   </div>
+  <section id="suspension-pose" class="settings" hidden>
+    <h2>Подвес Ч-ХВ: достаточно ли поправить позу?</h2>
+    <p><strong>Нет, не в проверенной модели.</strong> На трёх кадрах меняли только разворот стойки и подъём стрелы. Ни одна проверенная поза v29a не совместила одновременно палец подвеса, верхнюю траверсу и нижнюю поперечину. Геометрию не меняли.</p>
+    <dl>
+      <dt><strong>Рис. 6 · низкая стрела</strong></dt>
+      <dd>Даже лучший компромисс, при котором палец ещё совпадает в пределах чтения кадра, оставляет траверсу в 18,0 пикселя от отметки (допуск чтения 7).</dd>
+      <dt><strong>Рис. 3 · ангар</strong></dt>
+      <dd>Траверса уже совпадает в исходной позе. Переподбор позы не совмещает палец; ошибка не меньше 20,9 пикселя при допуске чтения 5.</dd>
+      <dt><strong>Рис. 9 · поднятая стрела</strong></dt>
+      <dd>Палец частично скрыт. Даже при расширении расчётного диапазона до 44° лучшая поза по пальцу оставляет около 90 пикселей до траверсы.</dd>
+    </dl>
+    <p>Перебор: разворот от −180° до 180°, подъём от 0° до 32°, шаг 0,5°. Отдельная проверка от −12° до 44° тоже не дала совпадения. Камеры зафиксированы по шасси; погрешность чтения отметок не включает все ошибки перспективы. Это не доказательство конкретной формы подвеса и не замер рабочего диапазона машины.</p>
+    <p><a href="../mobot-assets/archive/1986-fig6.png">Рис. 6</a> · <a href="https://storage.arsenal-otechestva.ru/images/articles/2026/04/chern/image005.jpg">Рис. 3</a> · <a href="../mobot-assets/archive/1986-fig9.png">Рис. 9</a> · <a href="./research/suspension-pose-separation.json">Вычисленные ошибки</a> · <a href="./research/suspension-pose-separation.mjs">Исходный расчёт</a></p>
+  </section>
   <div class="save"><button type="button" id="offline" disabled>Сохранить без сети</button> <output id="offlineStatus" role="status"></output></div>
 </main><script type="module" src="./motion-study-ui.js"></script></body></html>

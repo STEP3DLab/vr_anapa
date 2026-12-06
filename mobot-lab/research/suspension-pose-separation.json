@@ -1,0 +1,104 @@
+{
+  "F6": {
+    "baseline": {
+      "yaw": 33.88,
+      "lift": 0,
+      "pivot": 4.48,
+      "traverse": 40.89,
+      "crossbar": -12.6
+    },
+    "pinFit": {
+      "yaw": 34,
+      "lift": 0.5,
+      "pivot": 0.24,
+      "traverse": 39.39,
+      "crossbar": -17.01
+    },
+    "bestWithPinInReadingBand": {
+      "yaw": 39.5,
+      "lift": 0.5,
+      "pivot": 22.53,
+      "traverse": 18.03,
+      "crossbar": -10.15
+    },
+    "compatiblePinPoses": 135,
+    "compatibleAll": 0,
+    "widePinFit": {
+      "yaw": 34,
+      "lift": 0.5,
+      "pivot": 0.24,
+      "traverse": 39.39,
+      "crossbar": -17.01
+    },
+    "wideCompatibleAll": 0,
+    "readingBandsPx": {
+      "pin": 23,
+      "top": 7,
+      "crossbar": 8
+    }
+  },
+  "M02": {
+    "baseline": {
+      "yaw": 41,
+      "lift": 0,
+      "pivot": 43.76,
+      "traverse": 0.14,
+      "crossbar": -2.18
+    },
+    "pinFit": {
+      "yaw": 28,
+      "lift": 0,
+      "pivot": 20.87,
+      "traverse": 37.22,
+      "crossbar": -16.84
+    },
+    "bestWithPinInReadingBand": null,
+    "compatiblePinPoses": 0,
+    "compatibleAll": 0,
+    "widePinFit": {
+      "yaw": 27.5,
+      "lift": -3.5,
+      "pivot": 0.47,
+      "traverse": 43.94,
+      "crossbar": 1.28
+    },
+    "wideCompatibleAll": 0,
+    "readingBandsPx": {
+      "pin": 5,
+      "top": 4,
+      "crossbar": 5
+    }
+  },
+  "F9": {
+    "baseline": {
+      "yaw": 110.86,
+      "lift": 32,
+      "pivot": 58.72,
+      "traverse": 55.89,
+      "crossbar": -98.79
+    },
+    "pinFit": {
+      "yaw": 120.5,
+      "lift": 32,
+      "pivot": 51.06,
+      "traverse": 64.75,
+      "crossbar": -101.48
+    },
+    "bestWithPinInReadingBand": null,
+    "compatiblePinPoses": 0,
+    "compatibleAll": 0,
+    "widePinFit": {
+      "yaw": 142.5,
+      "lift": 39.5,
+      "pivot": 22.87,
+      "traverse": 90.27,
+      "crossbar": -132.24
+    },
+    "wideCompatibleAll": 0,
+    "readingBandsPx": {
+      "pin": 33,
+      "top": 8,
+      "crossbar": 12
+    }
+  }
+}
