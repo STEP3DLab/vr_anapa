@@ -122,13 +122,16 @@ export function createYard(definition,year) {
     driveCam.position.clone().add(new T.Vector3(sign*3,-1.0,0)),new T.Vector3(0,1,0)));
   const observerFrame=year===1986?model.mechanisms.boom:model.mechanisms.arm;
   const toolMount=new T.Group();body.add(toolMount);toolMount.add(toolCam);
-  const targetPart=year===1986?model.sections['Ковшевая челюсть 1']:model.mechanisms.fingerHead;
+  const jaws=year===1986?[-1,1].map(sign=>model.sections['Ковшевая челюсть '+sign]):
+    model.mechanisms.fingers.map(finger=>finger.group);
   const tip=year===1986?model.mechanisms.grab:model.mechanisms.gripper;
   definition.pose(model,definition.initial);model.root.updateMatrixWorld(true);
-  const target=observerFrame.worldToLocal(targetPart.getWorldPosition(new T.Vector3()));
+  const jawBounds=new T.Box3();
+  for(const jaw of jaws)jaw.traverseVisible(part=>{if(part.isMesh)jawBounds.expandByObject(part,true)});
+  const target=observerFrame.worldToLocal(jawBounds.getCenter(new T.Vector3()));
   const eye=observerFrame.worldToLocal(tip.getWorldPosition(new T.Vector3())).multiplyScalar(.72);
   // A fixed training camera looks past the side of the truss onto the working faces.
-  eye.z+=.49;eye.y+=.09;target.y-=year===1986?.11:.16;
+  eye.z+=year===1986?.49:.76;eye.y+=.09;
   toolCam.position.copy(eye);
   toolCam.quaternion.setFromRotationMatrix(new T.Matrix4().lookAt(eye,target,new T.Vector3(0,1,0)));
   const targets=[0,1].map(()=>new T.WebGLRenderTarget(512,384,{colorSpace:T.SRGBColorSpace,generateMipmaps:false,depthBuffer:true}));

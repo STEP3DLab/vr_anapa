@@ -41,6 +41,24 @@ test('Onboard cameras follow the actual vehicle and tool frame; course stays fix
     const dir=y.cameras[0].getWorldDirection(new T.Vector3());assert(dir.z<-.8&&dir.y<0);
   }
 });
+test('Both physical jaw centres stay on the working television at closed, intermediate and open settings',()=>{
+  for(const year of [1986,1987]){
+    const {state}=createOperatorState(year),yard=createYard(state.definition,year);
+    const frame=yard.vehicle.children[0],cam=yard.cameras[1],model=yard.model;
+    const jaws=year===1986?[-1,1].map(sign=>model.sections['Ковшевая челюсть '+sign]):model.mechanisms.fingers.map(f=>f.group);
+    for(const fraction of [0,.5,1]){
+      state.pose[year===1986?'grab':'claw']=fraction*(year===1986?32:24);
+      if(year===1987){state.pose.arm=24*fraction-12;state.pose.wrist=70+30*fraction}
+      yard.sync(state);
+      for(const jaw of jaws){
+        const bounds=new T.Box3();jaw.traverseVisible(o=>{if(o.isMesh)bounds.expandByObject(o,true)});
+        const centre=frame.localToWorld(bounds.getCenter(new T.Vector3())).project(cam);
+        assert(Math.abs(centre.x)<.78&&Math.abs(centre.y)<.78&&centre.z>=-1&&centre.z<=1,
+          year+' centre of working jaw outside the usable screen at '+fraction+': '+centre.toArray());
+      }
+    }
+  }
+});
 test('Fold and sleeve sizes improve in independent views; unresolved global offsets remain in the score ledger',()=>{
   const bytes=file=>readFileSync(new URL('../'+file,import.meta.url));
   const evidence=foldsFrameFit(),release=JSON.parse(bytes('research/folds-frame-release.json'));
