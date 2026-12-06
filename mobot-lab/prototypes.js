@@ -1,6 +1,6 @@
 import * as T from './engine/three.module.min.js';
 import {machines,demonstrations,workshopLoaderPose} from './catalog.js';
-import {readScene,sceneURL} from './scene-link.js';
+import {readScene,sceneURL,photographedBoomPose} from './scene-link.js';
 import {createViewer} from './viewer.js';
 import {getVariant} from './variants.js';
 import {rearRightCover} from './models/mobot-ch-hv-1986-v9-cover-lab-model.js';
@@ -13,12 +13,12 @@ const activeControls=['versionControls','views','motion','hint','keyboardHelp','
 const initial=readScene(params,def,[],[]);
 let tool=year===1987?initial.tool:'gripper';
 const defaultPose=revision=>year===1986?def.initial:
- ['workshop','profile','profile-docking','cheek-profile','exterior','plate-edges','photo-details','snow-details','folds-frame','frame-snow','outer-faces','faces-snow'].includes(revision)&&tool==='breaker-loader'?workshopLoaderPose:demonstrations[tool].start;
+ ['workshop','profile','profile-docking','cheek-profile','exterior','plate-edges','photo-details','snow-details','folds-frame','frame-snow','outer-faces','faces-snow','support-frames','supports-snow'].includes(revision)&&tool==='breaker-loader'?workshopLoaderPose:demonstrations[tool].start;
 let pose={...(initial.pose??defaultPose(initial.version))};
 let active,viewer,variant=params.get('version')==='baseline'?'baseline':initial.version==='baseline'?'trial':initial.version,copyAttempt=0,contextPreview;
 const ranges=new Map();
 const jointStep=key=>year===1987&&variant==='bucket'&&['bucket','tip'].includes(key) ? .25 : 1;
-const syncRanges=()=>{for(const [key,[input,value]] of ranges){input.disabled=key==='boom' && ['photo-details','folds-frame','outer-faces'].includes(variant);input.step=jointStep(key);input.value=pose[key];value.value=input.value}};
+const syncRanges=()=>{for(const [key,[input,value]] of ranges){input.disabled=key==='boom' && ['photo-details','folds-frame','outer-faces','support-frames','yoke-trial'].includes(variant);input.step=jointStep(key);input.value=pose[key];value.value=input.value}};
 const make=key=>{
  if(!models.has(key))models.set(key,getVariant(year,key).create(T));
  return models.get(key);
@@ -47,7 +47,8 @@ const followJaw=()=>{const view=viewer.capture();if(view.detail&&detailNode())fr
 const apply=()=>{if(year===1987)active.mechanisms.setWorkTool(tool);def.pose(active,pose);viewer?.draw()};
 function paint(key){
  const view=viewer&&active?viewer.capture():null;
- variant=key;active=make(key);syncRanges();apply();viewer.select(active,def);syncToolViews();
+ const previousBoom=pose.boom;
+ variant=key;active=make(key);pose=photographedBoomPose(year,variant,pose);syncRanges();apply();viewer.select(active,def);syncToolViews();
  if(view)frame(view.view||null,view,view.detail);
  const revision=getVariant(year,key),code=revision.code;
  surface.dataset.variant=code;
@@ -59,6 +60,7 @@ function paint(key){
  $('cameraCheek').setAttribute('aria-pressed',String(key==='camera-cheek'));
  $('coverRing').setAttribute('aria-pressed',String(key==='cover-ring'));
  $('rimTone').setAttribute('aria-pressed',String(key==='rim-tone'));
+ $('supportsVersion').setAttribute('aria-pressed',String(key==='support-frames'));
  $('facesVersion').setAttribute('aria-pressed',String(key==='outer-faces'));
  $('foldsVersion').setAttribute('aria-pressed',String(key==='folds-frame'));
  $('detailsVersion').setAttribute('aria-pressed',String(key==='photo-details'));
@@ -69,7 +71,7 @@ function paint(key){
  $('profileDocking').setAttribute('aria-pressed',String(key==='profile-docking'));
  $('workshopVersion').setAttribute('aria-pressed',String(key===workshopVersion));
  $('archiveVersion').setAttribute('aria-pressed',String(key===archiveVersion));
- if(!contextPreview)status.textContent='Открыта '+code+'. Поза и ракурс сохраняются при смене версии.';
+ if(!contextPreview)status.textContent='Открыта '+code+'. '+(year===1986&&previousBoom!==pose.boom?'Стрела в положении по снимку ('+pose.boom+'°). Ракурс сохранён.':'Поза и ракурс сохраняются при смене версии.');
 }
 const selectYear=document.querySelector('[data-year="'+year+'"]');selectYear.setAttribute('aria-current','page');
 $('openInLab').onclick=()=>{$('openInLab').href=sceneURL(new URL('./',location.href),{year,def,version:variant,mode:'drive',pose,tool,camera:viewer?.capture()})};
@@ -116,7 +118,7 @@ try{
  }
  syncRanges();
  function reset(next){
-  pose={...next};syncRanges();apply()
+  pose=photographedBoomPose(year,variant,{...next});syncRanges();apply()
  }
  $('toolLabel').hidden=year!==1987;
  $('tool').value=tool;
@@ -134,6 +136,7 @@ try{
  $('cover').hidden=year!==1986;$('cover').onclick=()=>paint('cover');
  $('coverOnly').hidden=year!==1986;$('coverOnly').onclick=()=>paint('cover-only');
  $('jawMarks').hidden=year!==1986;$('jawMarks').onclick=()=>{paint('jaw-marks');detailKind='grapple';frame('side',{zoom:.84},true)};
+ $('supportsVersion').textContent=getVariant(year,'support-frames').label;
  $('facesVersion').textContent=getVariant(year,'outer-faces').label;
  $('foldsVersion').textContent=getVariant(year,'folds-frame').label;
  $('detailsVersion').textContent=getVariant(year,'photo-details').label;
@@ -142,7 +145,7 @@ try{
  $('profileVersion').textContent=getVariant(year,'profile').label;
  $('cheekVersion').hidden=year!==1987;
  $('profileDocking').hidden=year!==1987;
- for (const [id,key,focus] of [['facesVersion','outer-faces',year===1986?'cover':'bucket'],['foldsVersion','folds-frame',year===1986?'grapple':'turret'],['detailsVersion','photo-details',year===1986?'grapple':'jaw'],['edgesVersion','plate-edges',year===1986?'bucket':'jaw'],['exteriorVersion','exterior',year===1986?'grapple':'bucket'],['cheekVersion','cheek-profile','bucket'],['profileVersion','profile',year===1986?'grapple':'bucket'],['profileDocking','profile-docking','receiver']]){
+ for (const [id,key,focus] of [['supportsVersion','support-frames',year===1986?'rim':'loader'],['facesVersion','outer-faces',year===1986?'cover':'bucket'],['foldsVersion','folds-frame',year===1986?'grapple':'turret'],['detailsVersion','photo-details',year===1986?'grapple':'jaw'],['edgesVersion','plate-edges',year===1986?'bucket':'jaw'],['exteriorVersion','exterior',year===1986?'grapple':'bucket'],['cheekVersion','cheek-profile','bucket'],['profileVersion','profile',year===1986?'grapple':'bucket'],['profileDocking','profile-docking','receiver']]){
   $(id).onclick=()=>{
    if(year===1987){tool='gripper';$('tool').value=tool;pose={...defaultPose(key)};}
    paint(key);detailKind=focus;frame('side',{},true);

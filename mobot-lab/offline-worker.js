@@ -1,7 +1,16 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-06.89-three-screens';
+const cacheName=prefix+'2026-12-06.90-support-frames';
 const files=[
+  'research/support-frames-clearance.json','research/support-frames-clearance.mjs',
+  'models/mobot-ch-hv-1986-v25a-yoke.js','models/mobot-engineering-v37-carrier.js','data/support-frames-revision.csv',
+  'data/support-frames-heel.csv','downloads/mobot-1986-v25a.glb','downloads/mobot-1987-v37.glb',
+  'media/posters/1986-v25a.webp','media/posters/1987-v37.webp','research/support-frames-fit.mjs',
+  'research/support-frames-marks.json','research/support-frames-motion.json','research/support-frames-plates.py',
+  'research/support-frames-release.json','research/support-frames-results.json','media/compare/support-carrier-s04.webp',
+  'media/compare/support-carrier-s06.webp','media/compare/support-trial-f6.webp','media/compare/support-trial-f9.webp',
+  'media/compare/support-trial-m02.webp','media/compare/support-wheels-f6.webp','media/compare/support-wheels-m02.webp',
+  'media/compare/support-wire-f6.webp','media/compare/support-wire-f9.webp','media/compare/support-wire-m02.webp',
   'models/mobot-ch-hv-1986-v24-cover.js','models/mobot-engineering-v36-journal.js','data/outer-faces-revision.csv',
   'data/outer-faces-heel.csv','downloads/mobot-1986-v24.glb','downloads/mobot-1987-v36.glb',
   'media/posters/1986-v24.webp','media/posters/1987-v36.webp','research/outer-faces-fit.mjs',

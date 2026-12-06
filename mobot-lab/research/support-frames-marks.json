@@ -1,0 +1,235 @@
+{
+  "coordinates": "Source rasters, origin at upper left, pixels. CameraFor uses the unchanged chassis registration for each exposure. Frame definitions, sizes, original URLs and hashes are in profile-marks.json. No physical scale is inferred.",
+  "sources": {
+    "M02": "Batanov and Lositsky, fig. 3, loaded front bucket in the hangar. https://arsenal-otechestva.ru/article/2375-chernobylskaya-krysha",
+    "F6": "Ovchinnikov, Batanov and Mingaleev, fig. 6, low boom. M01/J06/J19 are reproductions of this exposure. https://elib.biblioatom.ru/data/ovchinnikov_roboty-v-chernobyle_2019/jpg/0074.jpg",
+    "F9": "Same publication, fig. 9, raised boom from the opposite side. M04 is another crop of this exposure. https://elib.biblioatom.ru/data/ovchinnikov_roboty-v-chernobyle_2019/jpg/0075.jpg",
+    "S04": "SKTB album photograph 2 before dispatch, bare near side of hood. http://sktbpr.ru/sites/default/files/foto_album/2.jpg",
+    "S06": "SKTB photograph 4, snow, reversed manipulator, near external loader plate and opposite lower turret web. http://sktbpr.ru/sites/default/files/foto_album/4.jpg",
+    "S05": "Independent frontal winter view. The forward rail below the actuator is legible. Its rear pivot is masked. http://sktbpr.ru/sites/default/files/foto_album/3.jpg",
+    "S08": "Photograph 6, right-hand winter robot only. The lower front rail remains visible beneath the actuator, with snow masking most of the crank. http://sktbpr.ru/sites/default/files/foto_album/6.jpg",
+    "P08": "SKTB technical account fig. 8 and Reznik & Moiseenko (Alma Mater 6, 2025 p. 70 fig. 2), the same exposure. The scoop is seen from the other side, with a different hanging grapple. The print resolves the external carrier opening but does not give a second lift height. https://doi.org/10.20339/am.06-25.068"
+  },
+  "cradle": {
+    "M02": {
+      "role": "Fit: exposed side trunnion centre relative to its shelf above the cylindrical foot. Pose-dependent barrel attitude is outside this measurement.",
+      "cap": [
+        415,
+        66
+      ],
+      "foot": [
+        444,
+        151
+      ],
+      "readPx": 5
+    },
+    "F6": {
+      "role": "Independent control: same exposed fork, different chassis and camera attitude, lower boom.",
+      "cap": [
+        640,
+        123
+      ],
+      "foot": [
+        711,
+        289
+      ],
+      "mouth": [
+        814,
+        242
+      ],
+      "readPx": 9
+    },
+    "F9": {
+      "role": "The trunnion is obscured. The dark mouth and foot provide an independent, attitude-sensitive global check. No cap reading or score for this view.",
+      "mouth": [
+        744,
+        403
+      ],
+      "foot": [
+        706,
+        453
+      ],
+      "readPx": 15
+    }
+  },
+  "cable": {
+    "method": "Measure branch-centre separation at 32% of the vertical distance from the crown to the boom pin in each raster and projection. Only the exposed free run is compared. End routing and slack are unknown.",
+    "F6": {
+      "role": "Fit. The dark and pale branches are individually visible across the upper free run.",
+      "crown": [
+        287,
+        201
+      ],
+      "pinY": 260,
+      "rowY": 220,
+      "branchesX": [
+        274.5,
+        299.5
+      ],
+      "edgeReadPx": 4
+    },
+    "M02": {
+      "role": "Independent hanging tool in the hangar. Both sides of the cable are light against the dark background.",
+      "crown": [
+        160,
+        17
+      ],
+      "pinY": 69,
+      "rowY": 34,
+      "branchesX": [
+        149.5,
+        172
+      ],
+      "edgeReadPx": 2
+    },
+    "F9": {
+      "role": "Independent raised boom. Point on the occluded boom pin has a 33 px reading allowance; width and global crown are reported separately.",
+      "crown": [
+        267,
+        24
+      ],
+      "pinY": 80,
+      "rowY": 42,
+      "branchesX": [
+        246.5,
+        299
+      ],
+      "edgeReadPx": 5
+    }
+  },
+  "loader": {
+    "method": "Image y of the exposed upper edge of the near carrier at fixed chassis-registered x stations. Lower rear axis remains unmeasured. S04 rounded rise and S06 shorter angular shoulder are not treated as identical details. The carrier boundary is taken from the full triangle silhouette of the isolated mesh at each station, including bevels and side walls.",
+    "S04": {
+      "role": "Fit, pre-dispatch with raised bucket.",
+      "points": [
+        [
+          480,
+          612
+        ],
+        [
+          520,
+          599
+        ],
+        [
+          560,
+          571
+        ],
+        [
+          585,
+          565
+        ],
+        [
+          650,
+          575
+        ],
+        [
+          710,
+          568
+        ]
+      ],
+      "readPx": 4,
+      "trunnion": [
+        776,
+        555
+      ]
+    },
+    "S06": {
+      "role": "Independent winter control, lowered shovel. The more angular high point is visible above the rail. Stations behind the actuator are excluded at both revisions.",
+      "points": [
+        [
+          420,
+          526
+        ],
+        [
+          458,
+          530
+        ],
+        [
+          485,
+          516
+        ],
+        [
+          519,
+          521
+        ]
+      ],
+      "readPx": 5,
+      "trunnion": [
+        674,
+        557
+      ]
+    }
+  },
+  "feet": {
+    "method": "Near lower shelf, from left to right end. Reversal of turret on S06 exposes the other shelf. Pairs come from the outer-bottom points of folds-frame-marks.json. No adjustment to the turret axis, boom angle or foot elevation.",
+    "S04": {
+      "role": "Fit",
+      "ends": [
+        [
+          429.8,
+          506
+        ],
+        [
+          553.7,
+          507.7
+        ]
+      ],
+      "readPx": 3
+    },
+    "S06": {
+      "role": "Independent control",
+      "ends": [
+        [
+          376.3,
+          414.8
+        ],
+        [
+          486.2,
+          415
+        ]
+      ],
+      "readPx": 3
+    }
+  },
+  "roadFaces": {
+    "method": "Height of exposed outer lip of two right lower wheels, ordered from the rear starting at index 0. Centre is the mid-point of its top and bottom readings. Lower edges behind the foreground cable in F6 have a wider allowance. F9 shows the other wheels and is not used to copy the change across the chassis.",
+    "M02": {
+      "role": "Fit wheel 1. Wheel 3 was held out at the same exposure.",
+      "edges": [
+        {
+          "index": 1,
+          "x": 183,
+          "top": 463,
+          "bottom": 501,
+          "readPx": 2
+        },
+        {
+          "index": 3,
+          "x": 268,
+          "top": 484.5,
+          "bottom": 525.8,
+          "readPx": 3
+        }
+      ]
+    },
+    "F6": {
+      "role": "Independent check, including the lower arc where readable. Index 1 is partly crossed by a cable; index 3 has a soft lower boundary.",
+      "edges": [
+        {
+          "index": 1,
+          "x": 410,
+          "top": 900,
+          "bottom": 967,
+          "readPx": 5
+        },
+        {
+          "index": 3,
+          "x": 552,
+          "top": 921,
+          "bottom": 994,
+          "readPx": 6
+        }
+      ]
+    }
+  }
+}

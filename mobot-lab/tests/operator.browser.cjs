@@ -100,7 +100,7 @@ async function headset(page){
         assert.equal(await page.locator(`[data-view="${channel}"]`).getAttribute('aria-pressed'),'true');
         await page.locator('[data-view=desk]').click();
       }
-      await page.locator('[data-view=desk]').click();await page.selectOption('#year','1987');assert.match(await page.locator('#stationTitle').textContent(),/v36/);
+      await page.locator('[data-view=desk]').click();await page.selectOption('#year','1987');assert.match(await page.locator('#stationTitle').textContent(),/v37/);
       await page.selectOption('#joint',{label:'Подъём ковша'});const at=await page.locator('#angle').textContent();
       const priorLift=await pixels(page);const button=page.locator('[data-command=more]');if(mobile)await button.tap();else await button.click();
       assert.notEqual(await page.locator('#angle').textContent(),at);

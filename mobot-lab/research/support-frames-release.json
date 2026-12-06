@@ -1,0 +1,141 @@
+{
+  "referenceCommit": "9be8bb100c43776628b1d697d26bccdbf201a034",
+  "scale": [
+    40,
+    30,
+    30
+  ],
+  "models": {
+    "1986": {
+      "from": "v24",
+      "to": "v25a",
+      "positions": 61,
+      "scored": 57,
+      "newlyScored": 0,
+      "originalSum": 3996,
+      "sumBefore": 4008,
+      "sumAfter": 4009,
+      "criteriaBefore": [
+        1819,
+        1285,
+        904
+      ],
+      "criteriaAfter": [
+        1819,
+        1286,
+        904
+      ],
+      "similarityPercentBefore": 70.32,
+      "similarityPercentAfter": 70.33,
+      "coveragePercent": 93.44,
+      "unscored": [
+        "Скрытая передача раскрытия",
+        "Внутренний кабелеукладчик",
+        "Дозиметр семейства ИМД-21 и крепление",
+        "Система освещения и крепления"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1986-v25a.glb",
+        "bytes": 2325788,
+        "sha256": "cd31117224002cc2cd38ce9ae7abfd919eeff37ba3312b49c0c7447cc279c660",
+        "nodes": 504,
+        "meshDefinitions": 437,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 451,
+        "instancesOriginalAndReopened": 280,
+        "maxWorldBoundsDifferenceBelowSceneUnits": 3e-10
+      }
+    },
+    "1987": {
+      "from": "v36",
+      "to": "v37",
+      "positions": 66,
+      "scored": 63,
+      "newlyScored": 0,
+      "originalSum": 4419,
+      "sumBefore": 4429,
+      "sumAfter": 4431,
+      "criteriaBefore": [
+        1989,
+        1425,
+        1015
+      ],
+      "criteriaAfter": [
+        1990,
+        1426,
+        1015
+      ],
+      "similarityPercentBefore": 70.3,
+      "similarityPercentAfter": 70.33,
+      "coveragePercent": 95.45,
+      "unscored": [
+        "Балансиры",
+        "Внутренний кабелеукладчик",
+        "Дозиметр ИМД-21 и его крепление"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1987-v37.glb",
+        "bytes": 4038868,
+        "sha256": "4833ef9eca83a921983c1df62702cb3a597a25485737868a4f398ddfd0db5300",
+        "nodes": 581,
+        "meshDefinitions": 515,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 525,
+        "instancesOriginalAndReopened": 386,
+        "maxWorldBoundsDifferenceBelowSceneUnits": 2.23e-16
+      }
+    }
+  },
+  "comparison": "?compare=1&pair=support-frames",
+  "audit": "../data/support-frames-revision.csv",
+  "measurements": "support-frames-results.json",
+  "marks": "support-frames-marks.json",
+  "motion": "support-frames-motion.json",
+  "heel": "../data/support-frames-heel.csv",
+  "carrierContacts": "support-frames-clearance.json",
+  "operator": "../operator.html",
+  "trial": "?model=1986&version=yoke-trial",
+  "configuration": "Trial camera fork is excluded from v25a-lab and the score. The snow carrier uses winter running gear. Both breaker installations keep v36 geometry. The scale of the mechanism is unknown.",
+  "operatorChecks": {
+    "entryPoint": "../operator.html",
+    "driverVersions": [
+      "v25a-lab",
+      "v37-lab"
+    ],
+    "viewportsPx": [
+      390,
+      1280
+    ],
+    "offline": true,
+    "webxr": "IWER Quest 3 emulation with two controllers in Chromium WebGL2",
+    "hardwareHeadsetTested": false,
+    "feeds": [
+      "course",
+      "gripper",
+      "fixed external overview"
+    ],
+    "overviewWorstAbsoluteNDC": {
+      "1986": [
+        0.811792,
+        0.800162
+      ],
+      "1987": [
+        0.689448,
+        0.80353
+      ]
+    },
+    "overviewSweep": "432 combinations per machine: 9 chassis positions, 4 headings, 4 turret angles and 3 joint settings."
+  }
+}
