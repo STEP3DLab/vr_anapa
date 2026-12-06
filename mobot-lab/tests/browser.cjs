@@ -551,10 +551,10 @@ async function consolidatedSceneTransitions(browser) {
       assert(await page.locator('[data-year="'+year+'"]').evaluate(el=>el===document.activeElement),'Materials must focus the selected model button');
       const passport=page.locator('[data-research-passport="'+year+'"]');
       await passport.click();
-      const download=dialog.locator('a[download]');
-      assert.equal(await download.count(),1);
-      assert.equal(await download.getAttribute('href'),'./data/'+year+'-passport.json');
-      assert.notEqual(await download.getAttribute('download'),null);
+      const downloads=dialog.locator('a[download]');
+      assert.deepEqual((await downloads.evaluateAll(links=>links.map(a=>a.getAttribute('href')))).sort(),
+        ['./data/'+year+'-passport.json','./data/technical-specifications.csv']);
+      assert((await dialog.locator('.technical-specs').innerText()).includes(year===1986?'450 кг':'570 кг'));
       await dialog.press('Escape');assert(await passport.evaluate(el=>el===document.activeElement));
     }
     const archives=page.locator('#researchContent .download-grid a.download-card');
