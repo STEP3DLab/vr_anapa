@@ -220,6 +220,7 @@ function makeJoints() {
   $('joints').replaceChildren();$('moreJoints').replaceChildren();
   def.joints.forEach(([key,name,min,max],i)=>{
     const el=document.createElement('div');el.className='joint';
+    if(key==='boom' && ['plate-edges','heel-trial'].includes(version))name='Стрела · условный угол';
     el.innerHTML='<div class="joint-line"><label for="j-'+key+'">'+name+'</label><output id="o-'+key+'" class="range-value" for="j-'+key+'"></output></div>'+
       '<input type="range" id="j-'+key+'" min="'+min+'" max="'+max+'" step="'+(version==='bucket'&&['bucket','tip'].includes(key)?'.25':'1')+'">';
     const input=el.querySelector('input');input.disabled=!viewer||!canUse(key);
@@ -263,6 +264,15 @@ function showVersion() {
   selector.replaceChildren(...variants[year].map(item=>new Option(item.label,item.id)));
   selector.value=version;selector.disabled=!viewer||mode==='photo';
   $('versionNote').textContent=mode==='photo'?'Фотосверка привязана к базовой '+machines[year].code+'. Опытную версию можно выбрать в режиме «Пульт» или «Узлы».':def.revision.description;
+  if(year===1986 && mode!=='photo' && ['plate-edges','heel-trial'].includes(version)){
+    const note=$('versionNote'), link=document.createElement('a');
+    note.append(version==='plate-edges'?' При подъёме пояса стрелы пересекают стойку. ':' ');
+    link.href='./variants-audit.html#boom-lift';link.textContent='Что видно на архивных снимках';note.append(link);
+    if(version==='plate-edges'){
+      const trial=document.createElement('a');trial.href='./?model=1986&version=heel-trial';
+      trial.textContent='Проверить зазор в v21-exp';note.append(' · ',trial);
+    }
+  }
   $('versionRow').hidden=false;$('versionRow').dataset.experimental=String(version!=='baseline');
 }
 function setYear(next,{revision}={}) {

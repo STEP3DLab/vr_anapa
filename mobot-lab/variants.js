@@ -27,6 +27,8 @@ import {makeMobotV32Lab} from './models/mobot-engineering-v32-field-model.js';
 import {makeMobot1986V20Lab} from './models/mobot-ch-hv-1986-v20-bucket-model.js';
 import {makeMobotV33Lab} from './models/mobot-engineering-v33-jaw-model.js';
 
+import {makeHeelTrial} from './models/mobot-ch-hv-1986-heel-trial.js';
+
 // One registry for the accepted exhibits and the dated research candidates.
 // An experimental shape is always a separate choice, never a silent promotion.
 export const variants = {
@@ -44,7 +46,8 @@ export const variants = {
     {id:'workshop',code:'v17-lab',label:'v17-lab · катки и погрузчик',description:'По фотографии испытания с грунтом уточнены катки, наружные рычаги и подъёмные приводы. На стреле видны ребристые элементы и петля кабеля, на кожухе — знак и верхняя проушина.',create:makeMobot1986V17Lab},
     {id:'profile',code:'v18-lab',label:'v18-lab · подвес и оголовок',description:'Подвес, концевые щёки стрелы и задняя проушина по рис. 6, 9 и ангарному кадру. Геометрия верхней опоры остаётся приближённой.',create:makeMobot1986V18Lab},
     {id:'exterior',code:'v19-lab',label:'v19-lab · стойка и рамка грейфера',description:'Кромка верхней плиты стойки, подвес и траверса грейфера, проушина кожуха. Положение стойки на поднятой стреле остаётся приблизительным.',create:makeMobot1986V19Lab},
-    {id:'plate-edges',code:'v20-lab',label:'v20-lab · боковины ковша',description:'Прямой участок от задней стенки до перегиба и наклон нижней окантовки проверены на опущенном и нагруженном ковшах.',create:makeMobot1986V20Lab}
+    {id:'plate-edges',code:'v20-lab',label:'v20-lab · боковины ковша',description:'Прямой участок от задней стенки до перегиба и наклон нижней окантовки проверены на опущенном и нагруженном ковшах.',create:makeMobot1986V20Lab},
+    {id:'heel-trial',code:'v21-exp',label:'v21-exp · опыт зазора пяты',description:'Исследование стыка стрелы со стойкой. Зазор и внутренняя раскосовка условны. Ползунок показывает испытание цифровой сборки.',create:makeHeelTrial}
   ],
   1987: [
     {id:'baseline',code:'v23',label:'v23 · базовая',description:'Принятая исследовательская модель. Устройство приводов и профиль траков восстановлены приближённо.',create:machines[1987].create},
