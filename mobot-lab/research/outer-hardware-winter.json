@@ -1,0 +1,668 @@
+{
+  "orthographic": {
+    "wheelOnly": {
+      "unusedWheelIndices": [
+        2,
+        4,
+        5
+      ],
+      "wheelErrorsPx": [
+        18.48,
+        9.17,
+        5.56
+      ],
+      "wheelRmsPx": 12.33,
+      "hoodBaseErrorPx": 17.95,
+      "innerEdgeSignedYPx": -1.08,
+      "heldOuterEdgeSignedYPx": -17.82,
+      "heldEmblemErrorPx": 17.8,
+      "independentPose": {
+        "v38": {
+          "liftAndRelativeDegrees": [
+            -4.99,
+            5.9
+          ],
+          "marks": {
+            "nearTop": {
+              "projectedPx": [
+                516.76,
+                585.9
+              ],
+              "errorPx": 7.43
+            },
+            "upperRear": {
+              "projectedPx": [
+                393.66,
+                673.13
+              ],
+              "errorPx": 47.07
+            },
+            "farTop": {
+              "projectedPx": [
+                956.36,
+                610.35
+              ],
+              "errorPx": 174.91
+            },
+            "nearLip": {
+              "projectedPx": [
+                649.5,
+                682.63
+              ],
+              "errorPx": 181.33
+            },
+            "farLip": {
+              "projectedPx": [
+                1091.37,
+                707.2
+              ],
+              "errorPx": 254.69
+            }
+          }
+        },
+        "trial": {
+          "liftAndRelativeDegrees": [
+            -8.09,
+            24.6
+          ],
+          "marks": {
+            "nearTop": {
+              "projectedPx": [
+                514.02,
+                579.14
+              ],
+              "errorPx": 0.14
+            },
+            "upperRear": {
+              "projectedPx": [
+                389.16,
+                676.78
+              ],
+              "errorPx": 41.7
+            },
+            "farTop": {
+              "projectedPx": [
+                953.62,
+                603.58
+              ],
+              "errorPx": 169.15
+            },
+            "nearLip": {
+              "projectedPx": [
+                641.82,
+                688.91
+              ],
+              "errorPx": 172.02
+            },
+            "farLip": {
+              "projectedPx": [
+                1083.69,
+                713.48
+              ],
+              "errorPx": 246.77
+            }
+          }
+        }
+      }
+    },
+    "fixedReferences": {
+      "unusedWheelIndices": [
+        2,
+        4,
+        5
+      ],
+      "wheelErrorsPx": [
+        16.82,
+        9.42,
+        7.41
+      ],
+      "wheelRmsPx": 11.92,
+      "hoodBaseErrorPx": 4.62,
+      "innerEdgeSignedYPx": 3.75,
+      "heldOuterEdgeSignedYPx": -6.83,
+      "heldEmblemErrorPx": 4.17,
+      "independentPose": {
+        "v38": {
+          "liftAndRelativeDegrees": [
+            -7.53,
+            20.94
+          ],
+          "marks": {
+            "nearTop": {
+              "projectedPx": [
+                514.25,
+                583.06
+              ],
+              "errorPx": 4.07
+            },
+            "upperRear": {
+              "projectedPx": [
+                389.14,
+                675.51
+              ],
+              "errorPx": 42.04
+            },
+            "farTop": {
+              "projectedPx": [
+                891.73,
+                560.05
+              ],
+              "errorPx": 94.2
+            },
+            "nearLip": {
+              "projectedPx": [
+                634.85,
+                711.2
+              ],
+              "errorPx": 149.32
+            },
+            "farLip": {
+              "projectedPx": [
+                1014.28,
+                688.06
+              ],
+              "errorPx": 180.14
+            }
+          }
+        },
+        "trial": {
+          "liftAndRelativeDegrees": [
+            -12.6,
+            47.46
+          ],
+          "marks": {
+            "nearTop": {
+              "projectedPx": [
+                514.44,
+                577.72
+              ],
+              "errorPx": 1.35
+            },
+            "upperRear": {
+              "projectedPx": [
+                379.63,
+                677.98
+              ],
+              "errorPx": 32.23
+            },
+            "farTop": {
+              "projectedPx": [
+                891.93,
+                554.71
+              ],
+              "errorPx": 92.3
+            },
+            "nearLip": {
+              "projectedPx": [
+                618.7,
+                731.19
+              ],
+              "errorPx": 123.86
+            },
+            "farLip": {
+              "projectedPx": [
+                998.13,
+                708.05
+              ],
+              "errorPx": 161.58
+            }
+          }
+        }
+      }
+    },
+    "edgeAndHoodReadingSensitivityPx": {
+      "nearFarMin": [
+        85.08,
+        123.57
+      ],
+      "nearFarMax": [
+        162.62,
+        189.7
+      ]
+    }
+  },
+  "focal1500": {
+    "wheelOnly": {
+      "unusedWheelIndices": [
+        2,
+        4,
+        5
+      ],
+      "wheelErrorsPx": [
+        12.68,
+        4.91,
+        3.37
+      ],
+      "wheelRmsPx": 8.09,
+      "hoodBaseErrorPx": 6.89,
+      "innerEdgeSignedYPx": -11.69,
+      "heldOuterEdgeSignedYPx": -8.91,
+      "heldEmblemErrorPx": 26.5,
+      "independentPose": {
+        "v38": {
+          "liftAndRelativeDegrees": [
+            -1.57,
+            10.38
+          ],
+          "marks": {
+            "nearTop": {
+              "projectedPx": [
+                512.73,
+                574.77
+              ],
+              "errorPx": 4.42
+            },
+            "upperRear": {
+              "projectedPx": [
+                366.26,
+                695.41
+              ],
+              "errorPx": 18.78
+            },
+            "farTop": {
+              "projectedPx": [
+                849.3,
+                507.72
+              ],
+              "errorPx": 45.29
+            },
+            "nearLip": {
+              "projectedPx": [
+                736.24,
+                719.31
+              ],
+              "errorPx": 215.81
+            },
+            "farLip": {
+              "projectedPx": [
+                1034.42,
+                603.8
+              ],
+              "errorPx": 229.08
+            }
+          }
+        },
+        "trial": {
+          "liftAndRelativeDegrees": [
+            -2.8,
+            24.97
+          ],
+          "marks": {
+            "nearTop": {
+              "projectedPx": [
+                513.32,
+                572.02
+              ],
+              "errorPx": 7.01
+            },
+            "upperRear": {
+              "projectedPx": [
+                368.25,
+                698.29
+              ],
+              "errorPx": 21.83
+            },
+            "farTop": {
+              "projectedPx": [
+                849.86,
+                505.7
+              ],
+              "errorPx": 46.46
+            },
+            "nearLip": {
+              "projectedPx": [
+                734.18,
+                723.1
+              ],
+              "errorPx": 212.02
+            },
+            "farLip": {
+              "projectedPx": [
+                1032.69,
+                606.57
+              ],
+              "errorPx": 226.19
+            }
+          }
+        }
+      }
+    },
+    "fixedReferences": {
+      "unusedWheelIndices": [
+        2,
+        4,
+        5
+      ],
+      "wheelErrorsPx": [
+        12.9,
+        5.13,
+        3.94
+      ],
+      "wheelRmsPx": 8.33,
+      "hoodBaseErrorPx": 0.72,
+      "innerEdgeSignedYPx": -1.98,
+      "heldOuterEdgeSignedYPx": -5.5,
+      "heldEmblemErrorPx": 18.88,
+      "independentPose": {
+        "v38": {
+          "liftAndRelativeDegrees": [
+            -3.25,
+            6.52
+          ],
+          "marks": {
+            "nearTop": {
+              "projectedPx": [
+                513.3,
+                577.29
+              ],
+              "errorPx": 1.84
+            },
+            "upperRear": {
+              "projectedPx": [
+                378.35,
+                688.27
+              ],
+              "errorPx": 29.35
+            },
+            "farTop": {
+              "projectedPx": [
+                806.02,
+                539.08
+              ],
+              "errorPx": 18.08
+            },
+            "nearLip": {
+              "projectedPx": [
+                727.41,
+                686.6
+              ],
+              "errorPx": 228.7
+            },
+            "farLip": {
+              "projectedPx": [
+                981.63,
+                614.18
+              ],
+              "errorPx": 179.21
+            }
+          }
+        },
+        "trial": {
+          "liftAndRelativeDegrees": [
+            -5.23,
+            23.97
+          ],
+          "marks": {
+            "nearTop": {
+              "projectedPx": [
+                513.02,
+                572.87
+              ],
+              "errorPx": 6.21
+            },
+            "upperRear": {
+              "projectedPx": [
+                377.22,
+                692.37
+              ],
+              "errorPx": 28.56
+            },
+            "farTop": {
+              "projectedPx": [
+                805.82,
+                535.83
+              ],
+              "errorPx": 14.83
+            },
+            "nearLip": {
+              "projectedPx": [
+                721.23,
+                697.43
+              ],
+              "errorPx": 216.93
+            },
+            "farLip": {
+              "projectedPx": [
+                976.64,
+                622.08
+              ],
+              "errorPx": 170.55
+            }
+          }
+        }
+      }
+    },
+    "edgeAndHoodReadingSensitivityPx": {
+      "nearFarMin": [
+        192.2,
+        125.79
+      ],
+      "nearFarMax": [
+        240.45,
+        216.56
+      ]
+    }
+  },
+  "focal2800": {
+    "wheelOnly": {
+      "unusedWheelIndices": [
+        2,
+        4,
+        5
+      ],
+      "wheelErrorsPx": [
+        14.77,
+        6.49,
+        2.08
+      ],
+      "wheelRmsPx": 9.39,
+      "hoodBaseErrorPx": 11.13,
+      "innerEdgeSignedYPx": -7.55,
+      "heldOuterEdgeSignedYPx": -13.13,
+      "heldEmblemErrorPx": 17.62,
+      "independentPose": {
+        "v38": {
+          "liftAndRelativeDegrees": [
+            -2.84,
+            9.73
+          ],
+          "marks": {
+            "nearTop": {
+              "projectedPx": [
+                514.13,
+                579.41
+              ],
+              "errorPx": 0.43
+            },
+            "upperRear": {
+              "projectedPx": [
+                377.31,
+                684.73
+              ],
+              "errorPx": 28.5
+            },
+            "farTop": {
+              "projectedPx": [
+                905.81,
+                547.85
+              ],
+              "errorPx": 103.36
+            },
+            "nearLip": {
+              "projectedPx": [
+                689.54,
+                706.59
+              ],
+              "errorPx": 187.35
+            },
+            "farLip": {
+              "projectedPx": [
+                1074.93,
+                653.6
+              ],
+              "errorPx": 247.02
+            }
+          }
+        },
+        "trial": {
+          "liftAndRelativeDegrees": [
+            -4.78,
+            26.16
+          ],
+          "marks": {
+            "nearTop": {
+              "projectedPx": [
+                513.76,
+                575.3
+              ],
+              "errorPx": 3.71
+            },
+            "upperRear": {
+              "projectedPx": [
+                376.63,
+                687.85
+              ],
+              "errorPx": 27.63
+            },
+            "farTop": {
+              "projectedPx": [
+                905.48,
+                544.35
+              ],
+              "errorPx": 102.18
+            },
+            "nearLip": {
+              "projectedPx": [
+                684.87,
+                712.69
+              ],
+              "errorPx": 179.75
+            },
+            "farLip": {
+              "projectedPx": [
+                1070.47,
+                658.83
+              ],
+              "errorPx": 241.35
+            }
+          }
+        }
+      }
+    },
+    "fixedReferences": {
+      "unusedWheelIndices": [
+        2,
+        4,
+        5
+      ],
+      "wheelErrorsPx": [
+        15.07,
+        6.0,
+        1.2
+      ],
+      "wheelRmsPx": 9.39,
+      "hoodBaseErrorPx": 2.21,
+      "innerEdgeSignedYPx": 0.63,
+      "heldOuterEdgeSignedYPx": -6.74,
+      "heldEmblemErrorPx": 12.69,
+      "independentPose": {
+        "v38": {
+          "liftAndRelativeDegrees": [
+            -4.61,
+            11.98
+          ],
+          "marks": {
+            "nearTop": {
+              "projectedPx": [
+                514.22,
+                579.82
+              ],
+              "errorPx": 0.85
+            },
+            "upperRear": {
+              "projectedPx": [
+                382.67,
+                682.67
+              ],
+              "errorPx": 34.09
+            },
+            "farTop": {
+              "projectedPx": [
+                857.72,
+                549.76
+              ],
+              "errorPx": 59.17
+            },
+            "nearLip": {
+              "projectedPx": [
+                683.34,
+                700.04
+              ],
+              "errorPx": 187.75
+            },
+            "farLip": {
+              "projectedPx": [
+                1017.28,
+                650.34
+              ],
+              "errorPx": 193.26
+            }
+          }
+        },
+        "trial": {
+          "liftAndRelativeDegrees": [
+            -7.54,
+            31.81
+          ],
+          "marks": {
+            "nearTop": {
+              "projectedPx": [
+                514.04,
+                574.93
+              ],
+              "errorPx": 4.07
+            },
+            "upperRear": {
+              "projectedPx": [
+                378.7,
+                686.3
+              ],
+              "errorPx": 29.75
+            },
+            "farTop": {
+              "projectedPx": [
+                857.57,
+                545.58
+              ],
+              "errorPx": 57.13
+            },
+            "nearLip": {
+              "projectedPx": [
+                674.65,
+                713.14
+              ],
+              "errorPx": 172.25
+            },
+            "farLip": {
+              "projectedPx": [
+                1009.12,
+                661.58
+              ],
+              "errorPx": 181.77
+            }
+          }
+        }
+      }
+    },
+    "edgeAndHoodReadingSensitivityPx": {
+      "nearFarMin": [
+        138.65,
+        141.58
+      ],
+      "nearFarMax": [
+        203.64,
+        221.48
+      ]
+    }
+  }
+}

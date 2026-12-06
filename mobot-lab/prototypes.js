@@ -13,12 +13,12 @@ const activeControls=['versionControls','views','motion','hint','keyboardHelp','
 const initial=readScene(params,def,[],[]);
 let tool=year===1987?initial.tool:'gripper';
 const defaultPose=revision=>year===1986?def.initial:
- ['workshop','profile','profile-docking','cheek-profile','exterior','plate-edges','photo-details','snow-details','folds-frame','frame-snow','outer-faces','faces-snow','support-frames','supports-snow','lift-surfaces','lift-surfaces-snow'].includes(revision)&&tool==='breaker-loader'?workshopLoaderPose:demonstrations[tool].start;
+ ['workshop','profile','profile-docking','cheek-profile','exterior','plate-edges','photo-details','snow-details','folds-frame','frame-snow','outer-faces','faces-snow','support-frames','supports-snow','lift-surfaces','outer-hardware','lift-surfaces-snow'].includes(revision)&&tool==='breaker-loader'?workshopLoaderPose:demonstrations[tool].start;
 let pose={...(initial.pose??defaultPose(initial.version))};
 let active,viewer,variant=params.get('version')==='baseline'?'baseline':initial.version==='baseline'?'trial':initial.version,copyAttempt=0,contextPreview;
 const ranges=new Map();
 const jointStep=key=>year===1987&&variant==='bucket'&&['bucket','tip'].includes(key) ? .25 : 1;
-const syncRanges=()=>{for(const [key,[input,value]] of ranges){input.disabled=key==='boom' && ['photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','yoke-trial'].includes(variant);input.step=jointStep(key);input.value=pose[key];value.value=input.value}};
+const syncRanges=()=>{for(const [key,[input,value]] of ranges){input.disabled=key==='boom' && ['photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','yoke-trial'].includes(variant);input.step=jointStep(key);input.value=pose[key];value.value=input.value}};
 const make=key=>{
  if(!models.has(key))models.set(key,getVariant(year,key).create(T));
  return models.get(key);
@@ -31,11 +31,11 @@ function syncToolViews(){
  jaw.hidden=!jawNode();$('bucketView').hidden=!bucketNode();
 }
 const details=year===1986?{
- boom:()=>active.mechanisms.boom, cover:()=>rearRightCover(active), bucket:()=>active.mechanisms.scoop, grapple:()=>active.mechanisms.grab,
+ casing:()=>active.root.getObjectByName('Наружный ступенчатый корпус за стойкой'), boom:()=>active.mechanisms.boom, cover:()=>rearRightCover(active), bucket:()=>active.mechanisms.scoop, grapple:()=>active.mechanisms.grab,
  rim:()=>active.sections['Борт 1'], camera:()=>active.sections['Верхний цилиндрический корпус камеры'],
  hood:()=>active.root.getObjectByName('Арочный кожух'), mast:()=>active.sections['Высокая решётчатая стойка'], equipment:()=>active.sections['Оборудование на конце у ковша']
 }:{
- drive:()=>active.mechanisms.bucketLift.getObjectByName('Наружный корпус привода наклона ковша'),
+ shoe:()=>active.parts.tracks.getObjectByName('Закруглённые наружные торцы поперечных рёбер'), drive:()=>active.mechanisms.bucketLift.getObjectByName('Наружный корпус привода наклона ковша'),
  turret:()=>active.parts.turret.getObjectByName('Трапециевидная щека стойки со сквозным окном')||active.parts.turret,
  jaw:jawNode, bucket:bucketNode, loader:()=>active.mechanisms.bucketLift, receiver:()=>active.parts.turret.getObjectByName('Стыковочная воронка с опорами')
 };
@@ -61,7 +61,8 @@ function paint(key){
  $('cameraCheek').setAttribute('aria-pressed',String(key==='camera-cheek'));
  $('coverRing').setAttribute('aria-pressed',String(key==='cover-ring'));
  $('rimTone').setAttribute('aria-pressed',String(key==='rim-tone'));
- $('liftVersion').setAttribute('aria-pressed',String(key==='lift-surfaces'));
+ $('hardwareVersion').setAttribute('aria-pressed',String(key==='outer-hardware'));
+  $('liftVersion').setAttribute('aria-pressed',String(key==='lift-surfaces'));
  $('supportsVersion').setAttribute('aria-pressed',String(key==='support-frames'));
  $('facesVersion').setAttribute('aria-pressed',String(key==='outer-faces'));
  $('foldsVersion').setAttribute('aria-pressed',String(key==='folds-frame'));
@@ -138,6 +139,7 @@ try{
  $('cover').hidden=year!==1986;$('cover').onclick=()=>paint('cover');
  $('coverOnly').hidden=year!==1986;$('coverOnly').onclick=()=>paint('cover-only');
  $('jawMarks').hidden=year!==1986;$('jawMarks').onclick=()=>{paint('jaw-marks');detailKind='grapple';frame('side',{zoom:.84},true)};
+ $('hardwareVersion').textContent=getVariant(year,'outer-hardware').label;
  $('liftVersion').textContent=getVariant(year,'lift-surfaces').label;
  $('supportsVersion').textContent=getVariant(year,'support-frames').label;
  $('facesVersion').textContent=getVariant(year,'outer-faces').label;
@@ -148,7 +150,7 @@ try{
  $('profileVersion').textContent=getVariant(year,'profile').label;
  $('cheekVersion').hidden=year!==1987;
  $('profileDocking').hidden=year!==1987;
- for (const [id,key,focus] of [['liftVersion','lift-surfaces',year===1986?'boom':'drive'],['supportsVersion','support-frames',year===1986?'rim':'loader'],['facesVersion','outer-faces',year===1986?'cover':'bucket'],['foldsVersion','folds-frame',year===1986?'grapple':'turret'],['detailsVersion','photo-details',year===1986?'grapple':'jaw'],['edgesVersion','plate-edges',year===1986?'bucket':'jaw'],['exteriorVersion','exterior',year===1986?'grapple':'bucket'],['cheekVersion','cheek-profile','bucket'],['profileVersion','profile',year===1986?'grapple':'bucket'],['profileDocking','profile-docking','receiver']]){
+ for (const [id,key,focus] of [['hardwareVersion','outer-hardware',year===1986?'casing':'shoe'],['liftVersion','lift-surfaces',year===1986?'boom':'drive'],['supportsVersion','support-frames',year===1986?'rim':'loader'],['facesVersion','outer-faces',year===1986?'cover':'bucket'],['foldsVersion','folds-frame',year===1986?'grapple':'turret'],['detailsVersion','photo-details',year===1986?'grapple':'jaw'],['edgesVersion','plate-edges',year===1986?'bucket':'jaw'],['exteriorVersion','exterior',year===1986?'grapple':'bucket'],['cheekVersion','cheek-profile','bucket'],['profileVersion','profile',year===1986?'grapple':'bucket'],['profileDocking','profile-docking','receiver']]){
   $(id).onclick=()=>{
    if(year===1987){tool='gripper';$('tool').value=tool;pose={...defaultPose(key)};}
    paint(key);detailKind=focus;frame('side',{},true);

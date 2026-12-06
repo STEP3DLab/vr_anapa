@@ -1,0 +1,233 @@
+{
+  "units": "Scene coordinates without metric calibration. Local envelope checks only.",
+  "crane": [
+    {
+      "boom": 0,
+      "shown": true,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 1,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 2,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 3,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 4,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 5,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 6,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 7,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 8,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 9,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 10,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 11,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 12,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 13,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 14,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 15,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 16,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 17,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 18,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 19,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 20,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 21,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 22,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 23,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 24,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 25,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 26,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 27,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 28,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 29,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 30,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 31,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 32,
+      "shown": false,
+      "surfaceHits": 0,
+      "unresolved": 0
+    }
+  ],
+  "belt": [
+    {
+      "tool": "gripper",
+      "shown": true,
+      "steps": 33,
+      "minAboveDatum": 0.00046,
+      "minTransverseGapToNearCarrier": 0.0285
+    },
+    {
+      "tool": "breaker-arm",
+      "shown": false,
+      "steps": 33,
+      "minAboveDatum": 0.00046,
+      "minTransverseGapToNearCarrier": 0.0195
+    },
+    {
+      "tool": "breaker-loader",
+      "shown": false,
+      "steps": 33,
+      "minAboveDatum": 0.00046,
+      "minTransverseGapToNearCarrier": 0.0195
+    },
+    {
+      "tool": "gripper",
+      "shown": true,
+      "steps": 33,
+      "minAboveDatum": 0.00046,
+      "minTransverseGapToNearCarrier": 0.0285
+    }
+  ]
+}

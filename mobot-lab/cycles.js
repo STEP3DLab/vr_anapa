@@ -74,8 +74,8 @@ const cycles1987={gripper:[gripper,loader(1987,'gripper')],'breaker-arm':[breake
 const workshopBreaker=[breaker('breaker-loader',{...demonstrations['breaker-loader'].start,yaw:90,arm:-14})];
 const cycles1986=[grapple,loader(1986,'gripper')];
 export function cyclesFor(year,tool='gripper',version=null) {
-  if(year===1986 && ['photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','yoke-trial'].includes(version))return [cycles1986[1]];
-  if(year===1987&&tool==='breaker-loader'&&['workshop','profile','profile-docking','cheek-profile','exterior','plate-edges','photo-details','snow-details','folds-frame','frame-snow','outer-faces','faces-snow','support-frames','supports-snow','lift-surfaces','lift-surfaces-snow'].includes(version))return workshopBreaker;
+  if(year===1986 && ['photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','yoke-trial'].includes(version))return [cycles1986[1]];
+  if(year===1987&&tool==='breaker-loader'&&['workshop','profile','profile-docking','cheek-profile','exterior','plate-edges','photo-details','snow-details','folds-frame','frame-snow','outer-faces','faces-snow','support-frames','supports-snow','lift-surfaces','outer-hardware','lift-surfaces-snow'].includes(version))return workshopBreaker;
   if(year===1987&&tool==='gripper'&&['baseline','jaw-only'].includes(version))return [...cycles1987.gripper,raisedRoute];
   return year===1986?cycles1986:cycles1987[tool]||cycles1987.gripper;
 }

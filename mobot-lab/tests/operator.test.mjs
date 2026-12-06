@@ -15,8 +15,8 @@ test('Keyboard, touch and controller holds have independent release, stop and bo
   c.press('stop','stop');const stopped=JSON.stringify(s);c.advance(.1);assert.equal(JSON.stringify(s),stopped);
   c.press('new','forward');for(let i=0;i<90;i++)c.advance(.12);assert.equal(s.z,-travelLimit);
   c.press('button','more');c.selectYear(1987);assert(!c.active('more')&&!c.active('forward'));
-  assert.equal(s.definition.code,'v38-lab');c.chooseJoint(4);c.press('touch','more');c.advance(.1);
-  assert(s.pose.arm<0);c.selectYear(1986);assert.equal(s.z,-travelLimit);assert.equal(s.definition.code,'v26a-lab');
+  assert.equal(s.definition.code,'v39-lab');c.chooseJoint(4);c.press('touch','more');c.advance(.1);
+  assert(s.pose.arm<0);c.selectYear(1986);assert.equal(s.z,-travelLimit);assert.equal(s.definition.code,'v27a-lab');
   assert(!s.joints.some(([key])=>key==='boom'));c.press('reset','reset');assert.equal(s.z,0);assert.equal(s.pose.grab,0);
 });
 test('Onboard cameras follow the actual vehicle and tool frame; course stays fixed to the chassis',()=>{

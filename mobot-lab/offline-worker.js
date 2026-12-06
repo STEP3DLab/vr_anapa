@@ -1,7 +1,15 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-06.96-motion-study';
+const cacheName=prefix+'2026-12-06.97-outer-hardware';
 const files=[
+  'data/outer-hardware-heel.csv','data/outer-hardware-revision.csv','downloads/mobot-1986-v27a.glb',
+  'downloads/mobot-1987-v39.glb','media/compare/hardware-f6.webp','media/compare/hardware-m02.webp',
+  'media/compare/hardware-p014.webp','media/compare/hardware-p031.webp','media/compare/hardware-s04.webp','media/posters/1986-v27a.webp',
+  'media/posters/1987-v39.webp','models/mobot-ch-hv-1986-v27a-mast.js','models/mobot-engineering-v39-shoes.js',
+  'research/outer-hardware-clearance.json','research/outer-hardware-clearance.mjs','research/outer-hardware-fit.mjs',
+  'research/outer-hardware-marks.json','research/outer-hardware-motion.json','research/outer-hardware-pixels.json',
+  'research/outer-hardware-pixels.py','research/outer-hardware-plates.py','research/outer-hardware-release.json',
+  'research/outer-hardware-results.json','research/outer-hardware-winter.json','research/outer-hardware-winter.py',
   'motion-study.html','motion-study-ui.js','motion-study.css','models/loader-stations.js','models/motion-study.js',
   'research/motion-release.json','research/motion-marks.json','research/motion-fit.py','research/motion-fit.json','research/motion-check.mjs','research/motion-check.json',
   'research/motion-winter-marks.json','research/motion-winter.py','research/motion-winter.json','research/motion-contacts.mjs','research/motion-contacts.json',

@@ -11,6 +11,8 @@ document.querySelector('[data-year="'+year+'"]').setAttribute('aria-current','pa
 const loader=year===1987, edition=modelDefinition(year,'lift-surfaces');
 const label=loader?'Ковш Ч-ХВ-2':'Стрела и подвес Ч-ХВ';
 get('subject').textContent=label;
+get('newStudyLink').href='./variants-audit.html#'+(loader?'winter-p031':'mast-casing');
+get('newStudyLink').textContent=loader?'Где проходит нож ковша на зимнем кадре':'Что видно за стойкой на двух снимках';
 get('before').textContent=loader?'До · v38':'До · v26a';
 get('after').textContent=loader?'Опыт · две оси':'Опыт · наклон стойки';
 get('travelLabel').hidden=get('travel').hidden=!loader;

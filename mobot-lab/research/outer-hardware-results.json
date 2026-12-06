@@ -1,0 +1,219 @@
+{
+  "v26a-lab": {
+    "M02": {
+      "present": false
+    },
+    "F6": {
+      "present": false
+    },
+    "F9": {
+      "shown": false
+    }
+  },
+  "v27a-lab": {
+    "M02": {
+      "present": true,
+      "top": {
+        "xy": [
+          528,
+          231
+        ],
+        "errorPx": 0
+      },
+      "cuff": {
+        "xy": [
+          512.01,
+          316.99
+        ],
+        "errorPx": 0.01
+      },
+      "stem": {
+        "xy": [
+          507.74,
+          339.97
+        ],
+        "errorPx": 0.26
+      },
+      "bodyLengthPx": 87.46,
+      "observedBodyLengthPx": 87.48,
+      "diameterPx": 19.01,
+      "observedDiameterPx": 19
+    },
+    "F6": {
+      "present": true,
+      "top": {
+        "xy": [
+          905.61,
+          434.05
+        ],
+        "errorPx": 22.14
+      },
+      "cuff": {
+        "xy": [
+          908.47,
+          575.07
+        ],
+        "errorPx": 16.7
+      },
+      "stem": {
+        "xy": [
+          909.23,
+          612.75
+        ],
+        "errorPx": 12.34
+      },
+      "bodyLengthPx": 141.05,
+      "observedBodyLengthPx": 145.01,
+      "diameterPx": 30.69,
+      "observedDiameterPx": 32
+    },
+    "F9": {
+      "shown": false
+    }
+  },
+  "v38-lab": {
+    "S04": {
+      "roundedEnds": false,
+      "widthPx": 3.67,
+      "observedMedianPx": 4.28,
+      "widthErrorPx": 0.6,
+      "projectedPitchPx": 20.4,
+      "observedPitchPx": 20.6,
+      "intervals": [
+        {
+          "x": 240.93,
+          "widthPx": 4.25,
+          "observedYPx": 575.3,
+          "signedYPx": 8.32
+        },
+        {
+          "x": 261.85,
+          "widthPx": 4.3,
+          "observedYPx": 575.3,
+          "signedYPx": 8.93
+        },
+        {
+          "x": 282,
+          "widthPx": 4.4,
+          "observedYPx": 576.5,
+          "signedYPx": 8.32
+        },
+        {
+          "x": 302.73,
+          "widthPx": 3.65,
+          "observedYPx": 576.7,
+          "signedYPx": 8.73
+        }
+      ]
+    },
+    "P014": {
+      "roundedEnds": false,
+      "widthPx": 3.65,
+      "observedMedianPx": 4.55,
+      "widthErrorPx": 0.9,
+      "projectedPitchPx": 20.29,
+      "observedPitchPx": 20.18,
+      "intervals": [
+        {
+          "x": 230.78,
+          "widthPx": 4.55,
+          "observedYPx": 581,
+          "signedYPx": 13.05
+        },
+        {
+          "x": 251.13,
+          "widthPx": 4.75,
+          "observedYPx": 581.7,
+          "signedYPx": 12.89
+        },
+        {
+          "x": 271.48,
+          "widthPx": 3.95,
+          "observedYPx": 582.6,
+          "signedYPx": 12.53
+        },
+        {
+          "x": 291.33,
+          "widthPx": 4.55,
+          "observedYPx": 583.5,
+          "signedYPx": 12.16
+        }
+      ]
+    }
+  },
+  "v39-lab": {
+    "S04": {
+      "roundedEnds": true,
+      "widthPx": 4.35,
+      "observedMedianPx": 4.28,
+      "widthErrorPx": 0.07,
+      "projectedPitchPx": 20.4,
+      "observedPitchPx": 20.6,
+      "intervals": [
+        {
+          "x": 240.93,
+          "widthPx": 4.25,
+          "observedYPx": 575.3,
+          "signedYPx": 8.32
+        },
+        {
+          "x": 261.85,
+          "widthPx": 4.3,
+          "observedYPx": 575.3,
+          "signedYPx": 8.93
+        },
+        {
+          "x": 282,
+          "widthPx": 4.4,
+          "observedYPx": 576.5,
+          "signedYPx": 8.32
+        },
+        {
+          "x": 302.73,
+          "widthPx": 3.65,
+          "observedYPx": 576.7,
+          "signedYPx": 8.73
+        }
+      ]
+    },
+    "hoodMarkWorld": [
+      0.48999999463558197,
+      0.7682250142097473,
+      -0.6540000000101048
+    ],
+    "P014": {
+      "roundedEnds": true,
+      "widthPx": 4.33,
+      "observedMedianPx": 4.55,
+      "widthErrorPx": 0.22,
+      "projectedPitchPx": 20.29,
+      "observedPitchPx": 20.18,
+      "intervals": [
+        {
+          "x": 230.78,
+          "widthPx": 4.55,
+          "observedYPx": 581,
+          "signedYPx": 13.05
+        },
+        {
+          "x": 251.13,
+          "widthPx": 4.75,
+          "observedYPx": 581.7,
+          "signedYPx": 12.89
+        },
+        {
+          "x": 271.48,
+          "widthPx": 3.95,
+          "observedYPx": 582.6,
+          "signedYPx": 12.53
+        },
+        {
+          "x": 291.33,
+          "widthPx": 4.55,
+          "observedYPx": 583.5,
+          "signedYPx": 12.16
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "units": "Pixels from top left. M02 800 × 581, F6 1456 × 1140. S04 and P014 scaled to 1000 px full frame width. No metric calibration.",
+  "sources": {
+    "M02": "https://arsenal-otechestva.ru/article/2375-chernobylskaya-krysha",
+    "F6": "https://elib.biblioatom.ru/data/ovchinnikov_roboty-v-chernobyle_2019/jpg/0074.jpg",
+    "F6print": "https://tass.ru/interviews/27220349",
+    "S04": "https://sktbpr.ru/sites/default/files/foto_album/2.jpg",
+    "P014": "https://github.com/STEP3DLab/vr_anapa/blob/main/mobot-lab/data/batanov-file-review.csv",
+    "P031": "Batanov index P031, distinct front oblique winter exposure. SHA and original dimensions in motion-winter-marks.json.",
+    "P016": "Batanov P016, rear oblique, open equipment bay. Separate exposure; fixed undercarriage only. Text inventory as for P014. SHA and threshold checks in outer-hardware-pixels.json.",
+    "P015": "Batanov index P015. Typed specification headed Мобот-Ч-2, development 1986, introduction 1987. Specifies electromechanical drives for the complex and 1200 N for the bucket-blade. No axis drawing or per-actuator stroke. Text inventory as for P014."
+  },
+  "casing": {
+    "fit": "M02; choose middle depth plane of turret as an explicit approximation. Whole shell appears only on the two low-boom exposures; raised position unknown. F6 reserved until after fitting. The sharper TASS reprint is registered to F6 by the affine map in lift-surfaces-marks.json and is the same exposure.",
+    "M02": {
+      "top": [
+        528,
+        231
+      ],
+      "cuff": [
+        512,
+        317
+      ],
+      "stem": [
+        508,
+        340
+      ],
+      "diameterPx": 19,
+      "readPx": 3
+    },
+    "F6": {
+      "top": [
+        915,
+        414
+      ],
+      "cuff": [
+        913,
+        559
+      ],
+      "stem": [
+        913,
+        601
+      ],
+      "diameterPx": 32,
+      "readPx": 5
+    }
+  },
+  "ends": {
+    "method": "Horizontal half-contrast chord near the middle of the bright end. Median of four stations. Pose and phase of individual shoes are not identified. Predicted width, absolute outer edge height at the same screen abscissa, and projected pitch are reported separately. S04 is the only size fit. P014 is a separate exposure with raised bucket and reversed boom. Its image transform uses the pre-existing four fixed wheel centres.",
+    "S04": {
+      "bands": [
+        [
+          238.8,
+          243.05,
+          575.3
+        ],
+        [
+          259.7,
+          264,
+          575.3
+        ],
+        [
+          279.8,
+          284.2,
+          576.5
+        ],
+        [
+          300.9,
+          304.55,
+          576.7
+        ]
+      ],
+      "readPx": 1
+    },
+    "P014": {
+      "bands": [
+        [
+          228.5,
+          233.05,
+          581
+        ],
+        [
+          248.75,
+          253.5,
+          581.7
+        ],
+        [
+          269.5,
+          273.45,
+          582.6
+        ],
+        [
+          289.05,
+          293.6,
+          583.5
+        ]
+      ],
+      "readPx": 1
+    },
+    "holdout": "The first long tongue worsened S04 and P014 and was discarded. The final candidate preserves the previous rib centre and depth. Its shape was frozen before the additional P016 check. Six separate tips were read on P016 against the dark space below the outer shoe edge. Only the rounded projection is confirmed there. Absolute width and axle locations are not measured from P016."
+  },
+  "winter": {
+    "hoodBase": {
+      "pixel": [
+        59,
+        673
+      ],
+      "world": [
+        0.804,
+        0.687,
+        -0.653
+      ],
+      "readPx": 7
+    },
+    "innerTrack": {
+      "x": 150,
+      "y": 696,
+      "readPx": 8
+    },
+    "holdOuterTrack": {
+      "x": 180,
+      "y": 730,
+      "readPx": 5
+    },
+    "holdEmblem": {
+      "pixel": [
+        143,
+        656
+      ],
+      "readPx": 6
+    },
+    "trackLine": {
+      "ends": [
+        [
+          -0.76636,
+          0.571325
+        ],
+        [
+          0.733662,
+          0.591772
+        ]
+      ],
+      "heightOffset": 0.022,
+      "innerZ": -0.475,
+      "outerZ": -0.785
+    },
+    "method": "Fit four fixed wheel centres, the rear lower corner of the near hood sheet and the ordinate of the inner upper track edge. Withhold three other wheels, the centre of the two-tone hood marking, the outer upper track edge, and both corners of the bucket lip. The dark boundary and the chassis-to-hood build are approximate."
+  }
+}
