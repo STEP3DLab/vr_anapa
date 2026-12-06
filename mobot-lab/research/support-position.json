@@ -1,0 +1,89 @@
+{
+  "mast": {
+    "translationScene": -0.284951,
+    "frames": {
+      "F9": {
+        "before": {
+          "signedX": -63.49,
+          "widthError": 13.32,
+          "noseError": 58.72
+        },
+        "after": {
+          "signedX": 0,
+          "widthError": 13.32,
+          "noseError": 107.29
+        }
+      },
+      "F6": {
+        "before": {
+          "signedX": -1.17,
+          "widthError": 5.16,
+          "noseError": 4.48
+        },
+        "after": {
+          "signedX": -99.51,
+          "widthError": 5.16,
+          "noseError": 100.11
+        }
+      }
+    }
+  },
+  "loader": {
+    "translationScene": -0.000022,
+    "frames": {
+      "S04": {
+        "before": {
+          "signedX": -0.01,
+          "signedY": -0.06,
+          "bearingError": 0.06
+        },
+        "after": {
+          "signedX": 0,
+          "signedY": -0.06,
+          "bearingError": 0.06
+        }
+      },
+      "S06": {
+        "before": {
+          "signedX": 14.21,
+          "signedY": -29.89,
+          "bearingError": 33.09
+        },
+        "after": {
+          "signedX": 14.22,
+          "signedY": -29.89,
+          "bearingError": 33.1
+        }
+      }
+    }
+  },
+  "loaderReverse": {
+    "translationScene": 0.048943,
+    "frames": {
+      "S06": {
+        "before": {
+          "signedX": 14.21,
+          "signedY": -29.89,
+          "bearingError": 33.09
+        },
+        "after": {
+          "signedX": 0,
+          "signedY": -30.01,
+          "bearingError": 30.01
+        }
+      },
+      "S04": {
+        "before": {
+          "signedX": -0.01,
+          "signedY": -0.06,
+          "bearingError": 0.06
+        },
+        "after": {
+          "signedX": -17.18,
+          "signedY": -0.33,
+          "bearingError": 17.18
+        }
+      }
+    }
+  }
+}

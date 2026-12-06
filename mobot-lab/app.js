@@ -273,6 +273,20 @@ function showVersion() {
       trial.textContent='Проверить зазор в v21-exp';note.append(' · ',trial);
     }
   }
+  const frameChoices=$('archivePoseChoices');
+  frameChoices.replaceChildren();
+  frameChoices.hidden=mode!=='drive'||!viewer||!['plate-edges','heel-trial'].includes(version);
+  if(!frameChoices.hidden){
+    const frames=year===1986
+      ? [['1986-fig6','Рис. 6 · над кожухом'],['1986-fig9','Рис. 9 · стрела поднята']]
+      : [['1987-before-dispatch','СКТБ № 2 · перед отправкой'],['1987-snow-side','СКТБ № 4 · на снегу']];
+    for(const [key,label] of frames){
+      const button=document.createElement('button');
+      button.type='button';button.className='text-btn';button.textContent=label;
+      button.onclick=()=>{applyPhoto(registrations[key]);tell('Поза и направление камеры по снимку. Углы модели приблизительны.');};
+      frameChoices.append(button);
+    }
+  }
   $('versionRow').hidden=false;$('versionRow').dataset.experimental=String(version!=='baseline');
 }
 function setYear(next,{revision}={}) {
@@ -391,8 +405,7 @@ function partsPanel() {
   });
   showPart(partId);
 }
-function applyPhoto() {
-  const reg=registrations[photoKey(photo())];
+function applyPhoto(reg=registrations[photoKey(photo())]) {
   if(!reg||!model)return;
   markManualPose();if(year===1987)setTool(reg.tool);
   pose={...def.initial,...reg.pose};apply();

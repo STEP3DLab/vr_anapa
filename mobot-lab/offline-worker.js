@@ -1,7 +1,9 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-06.82-heel-trial';
+const cacheName=prefix+'2026-12-06.83-support-position';
 const files=[
+  'media/compare/support-position.webp','data/support-position.csv','research/support-position.mjs','research/support-position.json',
+  'research/nose-loop.mjs','research/nose-loop.json','research/wheel-stations.py',
   'models/mobot-ch-hv-1986-heel-trial.js','downloads/mobot-1986-v21-exp.glb','media/compare/heel-trial.webp','research/heel-contact.mjs','data/heel-contact.csv',
   'models/mobot-ch-hv-1986-v20-bucket-model.js','models/mobot-engineering-v33-jaw-model.js','data/plate-edges-revision.csv',
   'research/plate-edges-fit.mjs','research/plate-edges-marks.json','research/plate-edges-results.json','research/plate-edges-motion.json',
