@@ -314,3 +314,9 @@
 @media (max-width: 350px) and (min-height: 650px) {
   .mobot-home #workbench:not(:fullscreen):not(.full-window) .stage { height: clamp(270px,43dvh,306px); }
 }
+
+.technical-specs{display:grid;grid-template-columns:minmax(7.5rem,1fr) minmax(0,1.3fr);line-height:1.45}
+.technical-specs dt,.technical-specs dd{margin:0;padding:.5rem 0;border-bottom:1px solid #cfdae5}
+.technical-specs dd{font-weight:600;padding-left:.75rem}
+.technical-specs sup{font-size:.67em;color:#576a7c}
+.technical-sources{padding-left:1.6rem;line-height:1.5}

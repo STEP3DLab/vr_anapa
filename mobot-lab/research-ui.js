@@ -1,3 +1,4 @@
+import {specificationsHTML} from './technical-specs.js';
 import {research,projectVersions} from './research.js';
 import {escapeHTML as h} from './archive.js';
 
@@ -6,7 +7,7 @@ const list=items=>'<ul>'+items.map(item=>'<li>'+h(item)+'</li>').join('')+'</ul>
 
 export function researchPassport(year) {
   const data=research[year];
-  return '<h3>Что включено в модель</h3>'+list(data.changes)+
+  return '<h3>Технические характеристики · '+year+'</h3>'+specificationsHTML(year)+'<h3>Что включено в модель</h3>'+list(data.changes)+
     '<h3>Что ещё требует подтверждения</h3>'+list(data.openQuestions)+
     '<div class="source-links"><a href="'+h(data.passport)+'" download>Скачать подробный паспорт · JSON · '+h(data.version)+'</a></div>';
 }

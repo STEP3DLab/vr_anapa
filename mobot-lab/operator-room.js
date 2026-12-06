@@ -133,12 +133,15 @@ export function createRoom(textures) {
   key('year','1986 / 1987',.450,.116,.346,.079,'quiet');
   key('stop','СТОП',.446,-.006,.344,.096,'stop');
   key('reset','Сброс',.359,-.123,.150,.071,'quiet');key('exit','Выход VR',.543,-.123,.183,.071,'quiet');
+  key('rate','Ход ×1',.095,-.157,.14,.060,'quiet');
   const readout=label(desk,.56,.055,-.245,-.207,.012,{ink:'#d9e5b3',paper:'#20362d',weight:'600'});
-  function update(state,active,hover){
+  function update(state,active,hover,contact){
     const [key,title]=state.joints[state.jointIndex];
     jointLabel(title);labels.year('Сменить  ·  '+state.year);labels.exit(guide.visible?'Выход VR':'Весь пост');
     const value=Math.round(state.pose[key]);
-    readout(state.limit||title+'   '+value+'°');
+    labels.rate('Ход ×'+state.rate);
+    const speed=(Math.abs(state.speed)*60).toFixed(1).replace('.',',');
+    readout(contact?'Упор · '+contact:state.limit||speed+' м/мин   ·   '+title+'   '+value+'°');
     for(const b of controls){
       const id=b.userData.action,down=active(id);
       b.position.z=down?.004:.010;

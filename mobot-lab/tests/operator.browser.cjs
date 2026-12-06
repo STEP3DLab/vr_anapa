@@ -68,6 +68,7 @@ async function headset(page){
   await page.waitForFunction(()=>document.querySelector('[data-command=forward]').dataset.held==='true');
   await page.waitForTimeout(260);await page.evaluate(()=>window.emulatedDevice.controllers.left.updateAxes('thumbstick',0,0));
   const after=await pixels(page);assert.notDeepEqual(before,after);
+  await aim('rate');await trigger(1);await page.waitForFunction(()=>document.querySelector('#rate').getAttribute('aria-pressed')==='true');await trigger(0);
   await aim('exit');await trigger(1);await page.waitForFunction(()=>!window.stationTest.renderer.xr.isPresenting);
   assert.equal(await page.locator('#enterVR').isEnabled(),true);
 }
@@ -103,14 +104,24 @@ async function headset(page){
       await page.locator('[data-view=desk]').click();await page.selectOption('#year','1987');assert.match(await page.locator('#stationTitle').textContent(),/v40/);
       await page.selectOption('#joint',{label:'Подъём ковша'});const at=await page.locator('#angle').textContent();
       const priorLift=await pixels(page);const button=page.locator('[data-command=more]');if(mobile)await button.tap();else await button.click();
-      assert.notEqual(await page.locator('#angle').textContent(),at);
+      await page.waitForFunction(old=>document.querySelector('#angle').textContent!==old,at);
       await page.waitForTimeout(200);const raised=await pixels(page);assert.notEqual(raised[2],priorLift[2]);
       await page.locator('[data-command=reset]').click();await page.selectOption('#year','1986');
+      assert.match(await page.locator('#specsBody').textContent(),/450 кг/);
+      await page.locator('#rate').click();assert.equal(await page.locator('#rate').getAttribute('aria-pressed'),'true');
+      await page.keyboard.down('KeyW');await page.waitForFunction(()=>document.querySelector('#stateLine').textContent.includes('камень'));
+      assert.match(await page.locator('#speed').textContent(),/^0,0/);await page.keyboard.up('KeyW');
+      await page.keyboard.down('KeyS');await page.waitForFunction(()=>!document.querySelector('#speed').textContent.startsWith('0,0'));
+      await page.keyboard.press('Space');await page.keyboard.up('KeyS');await page.locator('#rate').click();await page.locator('[data-command=reset]').click();
       const size=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);assert(size[0]<=size[1]+1,'horizontal overflow');
       await page.locator('#offline').click();await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('сохранены'),{},{timeout:150000});
       await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
       if(xrBuild&&!mobile){await headset(page);console.log('Quest 3 emulation: stereo session, both rays, articulated tool, left stick, machine switch, exit')}
-      await ctx.setOffline(true);await page.goto(base+'operator.html?model=1987');await page.waitForSelector('#stage canvas');await observe(page);
+      await ctx.setOffline(true);await page.goto(base+'operator.html?model=1987#specs');await page.waitForSelector('#stage canvas');
+      await page.waitForFunction(()=>document.querySelector('#specs').open);
+      await page.reload();await page.waitForSelector('#stage canvas');assert(await page.locator('#specs').evaluate(el=>el.open));assert.match(await page.locator('#specsBody').innerText(),/570 кг/);
+      assert(await page.evaluate(async()=>(await (await fetch('./data/technical-specifications.csv')).text()).includes('1200 Н')));
+      await observe(page);
       const offline=await pixels(page);assert.equal(new Set(offline).size,3);await page.selectOption('#year','1986');await page.waitForTimeout(160);await pixels(page);
       assert.deepEqual(errors,[]);console.log(width,'three live textures, drive and stop, independent jaw image, physical keys, camera selection, both robots, offline');
       await ctx.close();

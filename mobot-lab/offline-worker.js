@@ -1,7 +1,8 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-06.99-joint-marks';
+const cacheName=prefix+'2026-12-06.100-drive-physics';
 const files=[
+  'technical-specs.js','motion-guard.js','yard-collision.js','data/technical-specifications.csv',
   'data/joint-marks-revision.csv','downloads/mobot-1986-v28a.glb','downloads/mobot-1987-v40.glb',
   'media/compare/joint-marks-f6.webp','media/compare/joint-marks-m02.webp','media/compare/joint-marks-p014.webp',
   'media/compare/joint-marks-s04.webp','media/posters/1986-v28a.webp','media/posters/1987-v40.webp',

@@ -2,10 +2,18 @@ import * as T from './engine/three.module.min.js';
 import {createOperatorState,keyCommands} from './operator-controls.js';
 import {createRoom} from './operator-room.js';
 import {createYard} from './operator-yard.js';
+import {specificationsHTML} from './technical-specs.js';
 import {setupOffline} from './offline-save.js';
 
 const $=id=>document.getElementById(id);
 setupOffline();
+function showSpecs(year){
+  $('specsYear').textContent='· '+year;
+  $('specsBody').innerHTML=specificationsHTML(year);
+}
+showSpecs(new URLSearchParams(location.search).get('model')==='1987'?1987:1986);
+function openSpecs(){if(location.hash==='#specs')$('specs').open=true}
+openSpecs();window.addEventListener('hashchange',openSpecs);
 function announce(text){$('notice').hidden=!text;$('notice').textContent=text}
 
 function start() {
@@ -26,8 +34,8 @@ function start() {
   const camera=new T.PerspectiveCamera(41,1,.03,45);
   const ray=new T.Raycaster(),handDirection=new T.Vector3(),handOrigin=new T.Vector3(),pointer=new T.Vector2();
   const hover=new Map(),handObjects=[];
-  let session=null,entering=false,needsSeat=false,dirty=true,feedDirty=true,focused='desk',last=0,lastFeed=-Infinity;
-  let suspended=false,stickArmed=false,elapsed=0;
+  let session=null,entering=false,needsSeat=false,dirty=true,feedDirty=true,focused='desk',lastFeed=-Infinity;
+  let suspended=false,stickArmed=false,lastInputTime=performance.now(),tapTimer=0;
 
   function resize(){
     if(session)return;
@@ -44,10 +52,16 @@ function start() {
     if($('angle').textContent!==angle)$('angle').textContent=angle;
     const active=['forward','reverse','left','right','more','less'].filter(controls.active);
     const names={forward:'Ход вперёд',reverse:'Задний ход',left:'Поворот влево',right:'Поворот вправо',more:'Движение механизма',less:'Движение механизма'};
-    const message=state.limit||names[active[0]]||'Готов к управлению';
+    const contact=state.limit==='Препятствие'?yard.travelContact:state.limit==='Граница рабочей позы'?yard.poseContact:'';
+    const message=contact?'Упор · '+contact:state.limit||names[active[0]]||(controls.moving()?'Торможение':'Готов к управлению');
+    const speed=(Math.abs(state.speed)*60).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})+' м/мин';
+    if($('speed').value!==speed)$('speed').value=speed;
+    if($('rate').textContent!=='Темп ×'+state.rate){
+      $('rate').textContent='Темп ×'+state.rate;$('rate').setAttribute('aria-pressed',String(state.rate===4));
+    }
     if($('stateLine').textContent!==message)$('stateLine').textContent=message;
     for(const b of document.querySelectorAll('[data-command]'))b.dataset.held=String(controls.active(b.dataset.command));
-    room.update(state,controls.active,new Set(hover.values()));dirty=true;
+    room.update(state,controls.active,new Set(hover.values()),contact);dirty=true;
   }
   function setView(view){
     focused=view;room.focus(view);
@@ -56,48 +70,61 @@ function start() {
   }
   function setJoint(index){controls.chooseJoint(index);$('joint').selectedIndex=state.jointIndex;status()}
   function stop(){
-    controls.stop();stickArmed=false;hover.clear();last=0;elapsed=0;status();
+    clearTimeout(tapTimer);controls.stop();stickArmed=false;hover.clear();lastInputTime=performance.now();status();
   }
   function switchYear(year){
-    stop();controls.selectYear(year);yard=getYard();room.setYear(year);room.bindTextures(yard.targets);setView('desk');
-    $('year').value=year;$('joint').replaceChildren(...state.joints.map(([,title])=>new Option(title)));
+    stop();controls.selectYear(year);yard=getYard();room.setYear(year);setView('desk');
+    showSpecs(year);$('year').value=year;$('joint').replaceChildren(...state.joints.map(([,title])=>new Option(title)));
     $('joint').selectedIndex=state.jointIndex;
     $('stationTitle').textContent=state.definition.short+' / '+year+' · '+state.definition.code;
-    $('historicLimit').textContent=year===1986?'У Ч-ХВ можно поворачивать стойку и работать грейфером и ковшом. Положение верхней стрелы зафиксировано. Две архивные позы доступны в лаборатории, промежуточный ход привода пока неизвестен.':'У Ч-ХВ-2 отдельно управляются стрела, головка, захват, подъём рычагов и наклон ковша. Ход в тренажёре ограничен, точные углы и оси погрузчика по снимкам неизвестны.';
+    $('historicLimit').textContent=year===1986?'У Ч-ХВ можно поворачивать стойку и работать грейфером и ковшом. Верхняя стрела показана в положении архивного снимка. Для восстановления её подъёма нужен боковой ряд кадров одной машины с видимыми концами привода и шарниром у стойки.':'У Ч-ХВ-2 отдельно управляются стрела, головка, захват, подъём рычагов и наклон ковша. Для проверки обеих осей погрузчика нужен боковой чертёж или два кадра с одного борта, в нижней и поднятой позах, с видимыми пальцами рычага и ковша.';
     const url=new URL(location.href);url.searchParams.set('model',year);history.replaceState(null,'',url);
     document.querySelector('.back').href='./?model='+year+'&version=joint-marks#modelView';
-    yard.sync(state);feedDirty=true;status();
+    // Bind the new feeds only after all three have been painted. In a headset
+    // or a cold offline load the next animation frame can be late.
+    yard.sync(state);yard.drawFeeds(renderer);room.bindTextures(yard.targets);
+    lastFeed=performance.now();feedDirty=false;status();
   }
   function advance(dt){
     if(controls.advance(dt,yard.allowPose,yard.allowTravel)){feedDirty=true;status()}
+  }
+  function tickInput(){
+    const now=performance.now(),dt=(now-lastInputTime)/1000;lastInputTime=now;
+    if(!suspended&&dt>0)advance(dt);
   }
   function press(src,command){
     if(!command||suspended)return;
     if(command==='year'){switchYear(state.year===1986?1987:1986);return}
     if(command==='exit'){if(session)session.end().catch(()=>announce('Не удалось завершить VR-сеанс.'));else setView('desk');return}
     if(command==='desk'||command.startsWith('screen')){setView(command==='desk'?'desk':command.slice(-1));return}
-    if(command==='stop')stickArmed=false;
+    if(command==='stop'||command==='rate'){stickArmed=false;clearTimeout(tapTimer)}
+    tickInput();
     controls.press(src,command);
     if(command==='reset'){yard.sync(state);feedDirty=true;stickArmed=false}
     if(command==='next'||command==='previous'||command==='reset')$('joint').selectedIndex=state.jointIndex;
-    // Give a short tap, keyboard activation and a quick trigger pull a visible mechanical step.
-    if(controls.active(command))advance(.08);
     status();
   }
-  function release(src){controls.release(src);status()}
+  function release(src,allowJog=true){tickInput();controls.release(src,allowJog);status()}
   document.querySelectorAll('[data-command]').forEach(b=>{
     b.addEventListener('pointerdown',e=>{
       if(e.button!==0)return;
       b.setPointerCapture(e.pointerId);press('p'+e.pointerId,b.dataset.command);
     });
-    for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,e=>release('p'+e.pointerId));
-    b.addEventListener('click',e=>{if(e.detail===0){press('accessible',b.dataset.command);release('accessible')}});
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,e=>release('p'+e.pointerId,type==='pointerup'));
+    b.addEventListener('click',e=>{if(e.detail===0){
+      clearTimeout(tapTimer);release('accessible');press('accessible',b.dataset.command);
+      tapTimer=setTimeout(()=>release('accessible'),160);
+    }});
   });
   document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
   $('year').onchange=e=>switchYear(Number(e.target.value));
   $('joint').onchange=e=>setJoint(e.target.selectedIndex);
   window.addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,select,textarea,[contenteditable=true]'))return;
+    if(e.ctrlKey||e.altKey||e.metaKey)return;
+    if(keyCommands[e.code]==='stop'&&(controls.moving()||['forward','reverse','left','right','more','less'].some(controls.active))){
+      e.preventDefault();if(!e.repeat)press('k'+e.code,'stop');return;
+    }
+    if(e.target.closest?.('input,select,textarea,[contenteditable=true]'))return;
     if(e.code==='Space'&&e.target.closest?.('button,a,summary')&&!['forward','reverse','left','right','more','less'].some(controls.active))return;
     const id=keyCommands[e.code];if(!id)return;e.preventDefault();if(!e.repeat)press('k'+e.code,id);
   });
@@ -120,7 +147,7 @@ function start() {
     const id=fromMouse(e);
     if(id){canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true});press('p'+e.pointerId,id)}
   });
-  for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>release('p'+e.pointerId));
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>release('p'+e.pointerId,type==='pointerup'));
   function handHit(hand){
     hand.getWorldPosition(handOrigin);hand.getWorldDirection(handDirection).negate();
     ray.set(handOrigin,handDirection);return room.hit(ray);
@@ -134,7 +161,7 @@ function start() {
     hand.addEventListener('selectstart',()=>{if(session)press(source,handHit(hand)?.object.userData.action)});
     hand.addEventListener('selectend',()=>release(source));
     hand.addEventListener('squeezestart',()=>{if(session){stop();needsSeat=true}});
-    hand.addEventListener('disconnected',()=>{hover.delete(source);release(source);controls.release('stick-x');controls.release('stick-y');stickArmed=false});
+    hand.addEventListener('disconnected',()=>{hover.delete(source);release(source,false);controls.release('stick-x');controls.release('stick-y');stickArmed=false});
   }
   function seat(frame){
     const pose=frame?.getViewerPose(renderer.xr.getReferenceSpace());
@@ -153,14 +180,14 @@ function start() {
     controls.release('stick-x');controls.release('stick-y');
     if(Math.abs(x)<.22&&Math.abs(y)<.22)stickArmed=true;
     if(!stickArmed)return;
-    if(Math.abs(x)>.28)controls.press('stick-x',x<0?'left':'right');
-    if(Math.abs(y)>.28)controls.press('stick-y',y<0?'forward':'reverse');
+    if(Math.abs(x)>.28)controls.press('stick-x',x<0?'left':'right',(Math.abs(x)-.28)/.72);
+    if(Math.abs(y)>.28)controls.press('stick-y',y<0?'forward':'reverse',(Math.abs(y)-.28)/.72);
     if(wasMoving&&!['left','right','forward','reverse'].some(controls.active))status();
   }
   function ended(){
     room.guide.visible=false;stop();session=null;suspended=false;room.station.position.set(0,0,0);room.station.rotation.set(0,0,0);
     room.station.updateMatrixWorld(true);renderer.xr.enabled=false;$('enterVR').disabled=false;
-    setView('desk');resize();last=0;feedDirty=true;
+    setView('desk');resize();lastInputTime=performance.now();feedDirty=true;
   }
   $('enterVR').onclick=async()=>{
     if(entering||session)return;
@@ -187,7 +214,7 @@ function start() {
   checkVR();navigator.xr?.addEventListener('devicechange',checkVR);
   renderer.setAnimationLoop((now,frame)=>{
     if(document.hidden&&!session)return;
-    const dt=last?Math.max(0,(now-last)/1000):0;last=now;
+
     if(session&&frame){
       if(needsSeat)seat(frame);
       if(!suspended)stick();
@@ -196,10 +223,7 @@ function start() {
         beam.scale.z=hit?.distance??1.9;spot.visible=!!hit;spot.position.z=-beam.scale.z;
       }
     }
-    if(!suspended){
-      elapsed+=Math.min(dt,.12);
-      if(elapsed>=1/30){advance(elapsed);elapsed=0}
-    }
+    tickInput();
     if(feedDirty&&now-lastFeed>=50){yard.sync(state);yard.drawFeeds(renderer);lastFeed=now;feedDirty=false;dirty=true}
     if(dirty||frame){renderer.render(room.scene,camera);dirty=false}
   });

@@ -29,7 +29,12 @@ async function homeWorkspace(browser, base) {
       await tip.press('End');
       assert.equal(await tip.inputValue(), '7');
       await lift.press('End');
-      assert.equal(await lift.inputValue(), '36');
+      const stopped=Number(await lift.inputValue());
+      assert(stopped>7&&stopped<36,'head blocks the raised bucket in front of the machine');
+      assert.match(await page.locator('#status').innerText(),/соседней детали/);
+      await page.locator('#j-yaw').press('Home');
+      await lift.press('End');
+      assert.equal(await lift.inputValue(),'36','the loader reaches the top once the head is swung clear');
       await page.locator('#versionSelect').selectOption('support-frames');
       assert.equal(await page.locator('#editionCode').innerText(), 'v37-lab');
       assert.match(await page.locator('#sceneId').innerText(), /1987 · v37-lab/);

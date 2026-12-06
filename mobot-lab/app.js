@@ -13,6 +13,7 @@ import {createExplosion} from './explosion.js';
 import {openDual} from './dual.js';
 import {researchPassport,setupResearch} from './research-ui.js';
 import {assessPose,assess1986Pose} from './pose-check.js';
+import {createMechanicalGuard,limitManualJoint} from './motion-guard.js';
 import {variants,getVariant,modelDefinition} from './variants.js';
 import {cyclesFor,sampleCycle,phaseProgress} from './cycles.js';
 import {exportSnapshot,encodeSnapshot} from './export-model.js';
@@ -33,7 +34,7 @@ let model,def,pose,tool='gripper',joint=0,viewer=null,mode='drive',version='base
 let partId,photoIndex=0,marks=false,demoId=0,ready=false,auditTimer=0;
 let isolation=null,isolated=false,explosion=null;
 let dual=false,dualStudy=false,contactOpen=false,photoOverlay=null;
-let stoppedJoint=null;
+let stoppedJoint=null,manualGuard=null;
 let cycle,cycleTime=0,cycleManual=true,cyclePhase=-1;
 const cycleEnvelopes=new Map();
 const archive=createArchive({openModal,closeModal,compare:compareFromGallery,overlay:openPhotoOverlay});
@@ -73,7 +74,7 @@ function setTool(value) {
   else select.removeAttribute('aria-describedby');
   const claw=$('j-claw');if(claw)claw.disabled=!viewer||!canUse('claw');
   if(!canUse(def.joints[joint][0])) joint=0;
-  if(changed)makeCycles();
+  if(changed){manualGuard=null;makeCycles()}
 }
 function chooseTool(value) {
   if(!workTools.includes(value)||year!==1987)return;
@@ -86,7 +87,7 @@ function sync() {
   for(const [key,,min,max] of def.joints) {
     const input=$('j-'+key);if(!input)continue;
     const fine=version==='bucket'&&['bucket','tip'].includes(key);
-    const value=fine?Math.round(pose[key]*4)/4:Math.round(pose[key]),formatted=value+unit(key);
+    const value=version==='joint-marks'&&key!=='track'?Math.round(pose[key]*100)/100:fine?Math.round(pose[key]*4)/4:Math.round(pose[key]),formatted=value+unit(key);
     input.value=String(value);input.style.setProperty('--pct',((value-min)/(max-min)*100)+'%');
     $('o-'+key).value=formatted;input.setAttribute('aria-valuetext',formatted);
   }
@@ -136,13 +137,20 @@ function apply() {
 }
 function moveJoint(key,requested) {
   markManualPose();
-  const limit=model?.mechanisms.bucketGround;
-  const value=limit && (key==='bucket'||key==='tip') ? limit.limit(pose,key,requested) : requested;
+  let value=requested,reason='';
+  if(model&&version==='joint-marks'&&(mode==='drive'||viewer?.xr?.active)&&key!=='track'){
+    if(manualGuard?.model!==model||manualGuard.tool!==tool)
+      manualGuard={model,tool,guard:createMechanicalGuard(model,year,tool,model.groundY??def.ground)};
+    ({value,reason}=limitManualJoint(def,model,manualGuard.guard,pose,key,requested));
+  }else if(model?.mechanisms.bucketGround&&(key==='bucket'||key==='tip')){
+    value=model.mechanisms.bucketGround.limit(pose,key,requested);
+    if(value!==requested)reason='плоскость опоры';
+  }
   pose[key]=value;
   apply();
-  if(Math.abs(value-requested)>1e-7){
+  if(reason){
     stoppedJoint=key;
-    tell('Ковш достиг плоскости опоры модели. Для продолжения поднимите погрузчик или измените наклон.');
+    tell(reason==='плоскость опоры'?'Рабочий орган достиг плоскости опоры модели. Поднимите погрузчик или измените наклон.':'Движение остановлено у соседней детали. Измените положение другого узла или отведите механизм назад.');
   }
   storeView();
 }
@@ -243,7 +251,7 @@ function makeJoints() {
     if(key==='boom' && ['plate-edges','heel-trial','photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','yoke-trial'].includes(version))name='Стрела · условный угол';
     if(key==='boom' && ['photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','yoke-trial'].includes(version))name='Положение стрелы по снимку';
     el.innerHTML='<div class="joint-line"><label for="j-'+key+'">'+name+'</label><output id="o-'+key+'" class="range-value" for="j-'+key+'"></output></div>'+
-      '<input type="range" id="j-'+key+'" min="'+min+'" max="'+max+'" step="'+(version==='bucket'&&['bucket','tip'].includes(key)?'.25':'1')+'">';
+      '<input type="range" id="j-'+key+'" min="'+min+'" max="'+max+'" step="'+(version==='joint-marks'&&key!=='track'?'.5':version==='bucket'&&['bucket','tip'].includes(key)?'.25':'1')+'">';
     const input=el.querySelector('input');input.disabled=!viewer||!canUse(key);
     input.oninput=()=>{joint=i;moveJoint(key,Number(input.value))};
     const primary=model?.mechanisms.bucketGround ? ['yaw','bucket','tip'].includes(key) : i<3;
@@ -530,7 +538,7 @@ function focusJoint(key,{reveal=false}={}) {
 const getState=()=>{
   const [key,name]=def.joints[joint];
   return {root:model?.root,name:def.title,year,ground:model?.groundY??def.ground,jointName:name,
-    value:Math.round(pose[key])+unit(key)+(stoppedJoint===key?' · опора':''),toolName:$('tool').selectedOptions[0]?.textContent||''};
+    value:Math.round(pose[key]*10)/10+unit(key)+(stoppedJoint===key?' · упор':''),toolName:$('tool').selectedOptions[0]?.textContent||''};
 };
 const callbacks={
   get:getState,switchModel:()=>selectYear(year===1986?1987:1986),
