@@ -9,14 +9,14 @@
 <body>
 <header class="mast"><div><a class="brand" href="./"><img src="./mark.svg" alt="">МОБОТ <span>/ Лаборатория</span></a><a class="back" href="./#modelView">К 3D-моделям ↗</a></div></header>
 <main>
-  <section class="heading"><div><h1>Пост оператора</h1><p>Ведите машину по первому экрану, следите за захватом по второму.</p></div>
+  <section class="heading"><div><h1>Пост оператора</h1><p>Ведите машину по левому экрану. В центре виден захват, справа — вся машина и ковш.</p></div>
   <button id="enterVR" class="vr" disabled><span aria-hidden="true">◉</span> Войти в VR</button></section>
   <p id="notice" role="status" hidden></p>
   <div class="workstation">
     <section class="visual" aria-label="Телевизоры и пульт в операторской">
-      <div class="monitor-head"><span><i></i> <strong id="stationTitle">Ч-ХВ / 1986</strong></span><span>Каналы 01—02</span></div>
+      <div class="monitor-head"><span><i></i> <strong id="stationTitle">Ч-ХВ / 1986</strong></span><span>Каналы 01—03</span></div>
       <div id="stage"><div id="loading" role="status">Подключение камер…</div></div>
-      <nav class="views" aria-label="Вид на пост"><button data-view="desk" aria-pressed="true">Весь пост</button><button data-view="0" aria-pressed="false"><small>01</small> Ходовая камера</button><button data-view="1" aria-pressed="false"><small>02</small> Захват</button></nav>
+      <nav class="views" aria-label="Вид на пост"><button data-view="desk" aria-pressed="true">Весь пост</button><button data-view="0" aria-pressed="false"><small>01</small> Ходовая камера</button><button data-view="1" aria-pressed="false"><small>02</small> Захват</button><button data-view="2" aria-pressed="false"><small>03</small> Общий вид</button></nav>
     </section>
     <section class="panel" aria-label="Управление роботом">
       <div class="model-bar"><label for="year">Машина</label><select id="year"><option value="1986">Ч-ХВ · 1986</option><option value="1987">Ч-ХВ-2 · 1987</option></select></div>
@@ -39,7 +39,8 @@
     <p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> или стрелки — ход и поворот, <kbd>Q</kbd> и <kbd>E</kbd> — выбранный механизм, <kbd>[</kbd> и <kbd>]</kbd> — выбор механизма, <kbd>Пробел</kbd> — стоп.</p>
     <p>В VR наведите луч любой руки на кнопку и удерживайте курок. Левый стик ведёт машину. Боковая кнопка контроллера ставит стол перед вами на удобной высоте. Кнопка «Выход VR» находится справа на столе.</p>
     <p id="historicLimit"></p></details>
-    <details><summary>Архивный пост</summary><p>В 1986 году перед оператором стояли два телевизора и отдельный наклонный пульт. В этой учебной сцене машины обоих лет используют один стол. Цвета, назначения кнопок, позиции и поля зрения виртуальных камер выбраны для управления. <a href="https://elib.biblioatom.ru/data/ovchinnikov_roboty-v-chernobyle_2019/jpg/0075.jpg" target="_blank" rel="noopener">«Роботы в Чернобыле», с. 75, рис. 7 ↗</a></p></details>
+    <details><summary>Архивный пост</summary><p>Три телевизора видны на общем снимке поста Ч-ХВ и на отдельном кадре рабочего места Ч-ХВ-2. На втором снимке крайние экраны развёрнуты к оператору. <a href="http://sktbpr.ru/sites/default/files/chernobyl/04.png" target="_blank" rel="noopener">СКТБ, рис. 4 ↗</a> · <a href="http://sktbpr.ru/sites/default/files/foto_album/19.jpg" target="_blank" rel="noopener">Фотоальбом СКТБ, № 19 ↗</a></p>
+    <p>Справа в тренажёре работает обзорная камера на краю площадки. Этот ракурс помогает увидеть наклон ковша и движение рычагов. Положение камер, распределение сигналов по экранам, цвета и раскладка кнопок условны.</p></details>
     <div class="offline"><button id="offline" disabled>Сохранить без сети</button><span id="offlineStatus" role="status"></span></div></div>
   <noscript><p>Для управления роботом включите JavaScript. <a href="./release.html#before-after">Открыть виды моделей</a></p></noscript>
 </main>

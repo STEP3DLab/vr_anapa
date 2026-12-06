@@ -15,7 +15,7 @@ function start() {
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
   const canvas=renderer.domElement,stage=$('stage');
-  canvas.tabIndex=0;canvas.setAttribute('role','group');canvas.setAttribute('aria-label','Пост с двумя работающими телевизорами и кнопками');
+  canvas.tabIndex=0;canvas.setAttribute('role','group');canvas.setAttribute('aria-label','Пост с тремя работающими телевизорами и кнопками');
   stage.append(canvas);
   const yards=new Map();
   function getYard(){
@@ -33,9 +33,9 @@ function start() {
     if(session)return;
     const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
     renderer.setSize(w,h,false);camera.aspect=w/h;
-    const z=1.13+Math.max(0,1.56-camera.aspect)*.86;
+    const z=1.30+Math.max(0,1.56-camera.aspect)*1.28;
     camera.position.set(.145,1.65,z);
-    camera.lookAt(0,1.12,-.66);camera.updateProjectionMatrix();camera.updateMatrixWorld();dirty=true;
+    camera.lookAt(0,focused==='desk'?1.12:1.31,-.66);camera.updateProjectionMatrix();camera.updateMatrixWorld();dirty=true;
   }
   new ResizeObserver(resize).observe(stage);
   function status(){
@@ -52,20 +52,20 @@ function start() {
   function setView(view){
     focused=view;room.focus(view);
     for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
-    dirty=true;
+    resize();dirty=true;
   }
   function setJoint(index){controls.chooseJoint(index);$('joint').selectedIndex=state.jointIndex;status()}
   function stop(){
     controls.stop();stickArmed=false;hover.clear();last=0;elapsed=0;status();
   }
   function switchYear(year){
-    stop();controls.selectYear(year);yard=getYard();room.bindTextures(yard.targets);setView('desk');
+    stop();controls.selectYear(year);yard=getYard();room.setYear(year);room.bindTextures(yard.targets);setView('desk');
     $('year').value=year;$('joint').replaceChildren(...state.joints.map(([,title])=>new Option(title)));
     $('joint').selectedIndex=state.jointIndex;
     $('stationTitle').textContent=state.definition.short+' / '+year+' · '+state.definition.code;
     $('historicLimit').textContent=year===1986?'У Ч-ХВ можно поворачивать стойку и работать грейфером и ковшом. Положение верхней стрелы зафиксировано. Две архивные позы доступны в лаборатории, промежуточный ход привода пока неизвестен.':'У Ч-ХВ-2 отдельно управляются стрела, головка, захват, подъём рычагов и наклон ковша. Ход в тренажёре ограничен, точные углы и оси погрузчика по снимкам неизвестны.';
     const url=new URL(location.href);url.searchParams.set('model',year);history.replaceState(null,'',url);
-    document.querySelector('.back').href='./?model='+year+'&version=folds-frame#modelView';
+    document.querySelector('.back').href='./?model='+year+'&version=outer-faces#modelView';
     yard.sync(state);feedDirty=true;status();
   }
   function advance(dt){

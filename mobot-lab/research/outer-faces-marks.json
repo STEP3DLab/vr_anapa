@@ -1,0 +1,92 @@
+{
+  "coordinateSystem": "Upper-left origin, image pixels at the sizes in profile-marks.json. Camera, pose, crop and zoom are fixed within each before/after pair. Coordinates are not physical dimensions.",
+  "1986": {
+    "M02": {
+      "role": "Fit. Near rear wheel in the loaded-bucket hangar photograph. Disc extrema from cover-ring-evidence.json. Use its major span with a 2 px allowance on each rim. Keep the cover circular.",
+      "bounds": [
+        109.5,
+        365.9,
+        149.45,
+        412.5
+      ],
+      "edgeReadPx": 2,
+      "centreMark": [
+        129,
+        392
+      ],
+      "centreReadPx": 3
+    },
+    "F6": {
+      "role": "Independent check. Low unloaded boom and bucket, same exposed face. F6, M01, J06 and J19 are one exposure. Lateral edges softened by halftone.",
+      "bounds": [
+        257,
+        762,
+        323,
+        848
+      ],
+      "edgeReadPx": 4,
+      "centreMark": [
+        287,
+        805
+      ],
+      "centreReadPx": 5
+    },
+    "F9": {
+      "role": "Opposite rear disc, partly cut by the publication crop. Keep the earlier surface on this side; no numeric edge or finish claim."
+    }
+  },
+  "1987": {
+    "S04": {
+      "role": "Fit. Outboard lower end of the bucket carrier, under the near cheek before dispatch. Read the bottom arc relative to the registered centre. The smaller bright circle higher on the side sheet is a different feature.",
+      "centre": [
+        776,
+        555
+      ],
+      "arcBottomY": 568,
+      "centreReadPx": 5,
+      "edgeReadPx": 3
+    },
+    "S06": {
+      "role": "Independent control. Snow, reversed boom, lowered empty scoop. The same side of the loader remains visible. Rear lift axis is screened by the track.",
+      "centre": [
+        674,
+        557
+      ],
+      "arcBottomY": 569,
+      "centreReadPx": 6,
+      "edgeReadPx": 4
+    }
+  },
+  "operator": {
+    "1986General": "http://sktbpr.ru/sites/default/files/chernobyl/04.png",
+    "1987General": "http://sktbpr.ru/sites/default/files/foto_album/19.jpg",
+    "1987SecondPost": "http://sktbpr.ru/sites/default/files/foto_album/20.jpg",
+    "duplicateGroups": [
+      [
+        "SKTB album 18 (S29)",
+        "Ovchinnikov et al., p. 75 fig. 7 (J07)",
+        "C01"
+      ],
+      [
+        "SKTB album 20 (S31)",
+        "Batanov/Lositsky fig. 10 (A10)"
+      ]
+    ],
+    "reading": "P04 and S30 are distinct exposures showing the three-receiver layout. S29 shows only two screens in its crop and its year is disputed. S31 shows two operators at separate desks. No camera assignment is recoverable from these views.",
+    "contemporaryAccount": "https://tert.nla.am/archive/NLA%20TERT/kommunist1934/1987/145_ocr.pdf#page=1",
+    "scope": "I. Ivanov, TASS, Robot v opasnoy zone, Kommunist no. 145 (1987). The report mentions three monitors and two cameras but does not identify the particular chassis, cable routing, screen assignment or lift axis dimensions."
+  },
+  "winterRoadWheels": {
+    "fit": {
+      "S06": "SKTB album no. 4, near road wheels 4 and 5. Dark central discs inside stepped outer rims; snow partly masks the outer faces."
+    },
+    "holdout": {
+      "S05": "SKTB album no. 3. Frontal-oblique view of the same finish on the exposed near rear road wheel. Upper arc of the flange is clear."
+    },
+    "sources": [
+      "http://sktbpr.ru/sites/default/files/foto_album/4.jpg",
+      "http://sktbpr.ru/sites/default/files/foto_album/3.jpg"
+    ],
+    "dispatch": "SKTB album no. 2 shows pale centres. The unphotographed far faces and the count, type and depth of recesses remain unresolved. Winter display has no separate score."
+  }
+}

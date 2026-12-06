@@ -1,0 +1,118 @@
+{
+  "v23a-lab": {
+    "M02": {
+      "edition": "v23a-lab",
+      "centrePx": [
+        130.15,
+        397.96
+      ],
+      "centreErrorPx": 8.78,
+      "widthPx": 57,
+      "heightPx": 57.58,
+      "widthErrorPx": 17.05,
+      "heightErrorPx": 10.98,
+      "centralMarkErrorPx": 6.07
+    },
+    "F6": {
+      "edition": "v23a-lab",
+      "centrePx": [
+        298,
+        819.18
+      ],
+      "centreErrorPx": 16.28,
+      "widthPx": 90.28,
+      "heightPx": 92.74,
+      "widthErrorPx": 24.28,
+      "heightErrorPx": 6.74,
+      "centralMarkErrorPx": 17.9
+    },
+    "F9": {
+      "edition": "v23a-lab",
+      "oppositeFaceUnchanged": true
+    }
+  },
+  "v24-lab": {
+    "M02": {
+      "edition": "v24-lab",
+      "centrePx": [
+        130.15,
+        397.96
+      ],
+      "centreErrorPx": 8.78,
+      "widthPx": 48.45,
+      "heightPx": 48.94,
+      "widthErrorPx": 8.5,
+      "heightErrorPx": 2.34,
+      "centralMarkErrorPx": 6.07
+    },
+    "F6": {
+      "edition": "v24-lab",
+      "centrePx": [
+        298,
+        819.18
+      ],
+      "centreErrorPx": 16.28,
+      "widthPx": 76.74,
+      "heightPx": 78.83,
+      "widthErrorPx": 10.74,
+      "heightErrorPx": 7.17,
+      "centralMarkErrorPx": 17.9
+    },
+    "F9": {
+      "edition": "v24-lab",
+      "oppositeFaceUnchanged": true
+    }
+  },
+  "v35-lab": {
+    "S04": {
+      "edition": "v35-lab",
+      "centrePx": [
+        775.99,
+        554.94
+      ],
+      "centreErrorPx": 0.06,
+      "lowerRadiusPx": 20,
+      "radiusErrorPx": 7,
+      "bottomYPx": 574.94,
+      "absoluteBottomErrorPx": 6.94
+    },
+    "S06": {
+      "edition": "v35-snow",
+      "centrePx": [
+        688.21,
+        527.11
+      ],
+      "centreErrorPx": 33.09,
+      "lowerRadiusPx": 16.79,
+      "radiusErrorPx": 4.79,
+      "bottomYPx": 543.91,
+      "absoluteBottomErrorPx": 25.09
+    }
+  },
+  "v36-lab": {
+    "S04": {
+      "edition": "v36-lab",
+      "centrePx": [
+        775.99,
+        554.94
+      ],
+      "centreErrorPx": 0.06,
+      "lowerRadiusPx": 13.1,
+      "radiusErrorPx": 0.1,
+      "bottomYPx": 568.04,
+      "absoluteBottomErrorPx": 0.04
+    },
+    "S06": {
+      "edition": "v36-snow",
+      "centrePx": [
+        688.21,
+        527.11
+      ],
+      "centreErrorPx": 33.09,
+      "lowerRadiusPx": 11,
+      "radiusErrorPx": 1,
+      "bottomYPx": 538.12,
+      "absoluteBottomErrorPx": 30.88
+    }
+  }
+}

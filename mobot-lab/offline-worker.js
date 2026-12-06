@@ -1,7 +1,14 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-06.88-operator-jog';
+const cacheName=prefix+'2026-12-06.89-three-screens';
 const files=[
+  'models/mobot-ch-hv-1986-v24-cover.js','models/mobot-engineering-v36-journal.js','data/outer-faces-revision.csv',
+  'data/outer-faces-heel.csv','downloads/mobot-1986-v24.glb','downloads/mobot-1987-v36.glb',
+  'media/posters/1986-v24.webp','media/posters/1987-v36.webp','research/outer-faces-fit.mjs',
+  'research/outer-faces-marks.json','research/outer-faces-motion.json','research/outer-faces-plates.py',
+  'research/outer-faces-release.json','research/outer-faces-results.json','media/compare/outer-faces-f6.webp',
+  'media/compare/outer-faces-m02.webp','media/compare/outer-faces-s04.webp','media/compare/outer-faces-s06-winter.webp',
+  'media/compare/outer-faces-s06.webp',
   'operator.html','operator.css','operator.js','operator-controls.js','operator-room.js','operator-yard.js','offline-save.js',
   'models/mobot-ch-hv-1986-v23a-folds.js','models/mobot-engineering-v35-frame.js',
   'research/folds-frame-marks.json','research/folds-frame-fit.mjs','research/folds-frame-results.json','research/folds-frame-release.json','research/folds-frame-motion.json','data/folds-frame-heel.csv','data/folds-frame-revision.csv',

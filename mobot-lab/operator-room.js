@@ -60,9 +60,18 @@ export function createRoom(textures) {
   for(const x of [-2.8,2.8])box(station,[.09,2.4,7],[x,2.32,0],plaster);
   box(station,[9,.13,9],[0,3.5,-.7],plaster);
   box(station,[5.7,.035,.03],[0,1.14,-2.19],metal);
-  // The two sets and operator's desk are on separate supports in fig. 7.
-  box(station,[2.14,.065,.70],[0,1.01,-1.03],walnut);
-  for(const x of [-.94,.94])for(const z of [-1.28,-.78])box(station,[.044,.99,.044],[x,.50,z],metal);
+  // SKTB fig. 4 and album no. 19 show three upright receivers on separate supports.
+  const televisionTables = [];
+  for (let i=0; i<3; i++) {
+    const stand = new T.Group(); station.add(stand); televisionTables.push(stand);
+    box(stand,[.76,.040,.54],[0,1.025,0],walnut);
+    for (const x of [-.29,.29]) {
+      for (const direction of [-1,1]) {
+        const leg=box(stand,[.023,1.10,.023],[x,.51,0],metal);
+        leg.rotation.x=direction*.41;
+      }
+    }
+  }
   box(station,[1.85,.074,.76],[0,.73,-.28],walnut);
   for(const x of [-.8,.8])for(const z of [-.55,.02])box(station,[.044,.70,.044],[x,.35,z],metal);
   const cableMaterial=new T.MeshStandardMaterial({color:0x302f26,roughness:.88});
@@ -76,22 +85,26 @@ export function createRoom(textures) {
   }
   const screens=[],controls=[];
   textures.forEach((texture,i)=>{
-    const tv=new T.Group();tv.position.set(i?.465:-.465,1.363,-1.0);tv.rotation.y=i?-.095:.095;station.add(tv);
-    face(tv,.889,.627,.042,.42,0,0,-.26,enamel);
-    face(tv,.70,.523,.045,.028,-.064,.022,.16,bezel);
-    const screen=glass(texture);screen.position.set(-.064,.024,.190);screen.name=i?'Телевизор захвата':'Ходовой телевизор';screen.userData.action='screen'+i;tv.add(screen);screens.push(screen);
-    const led=new T.Mesh(new T.SphereGeometry(.007,10,8),new T.MeshBasicMaterial({color:0xb6d68b}));
-    led.position.set(.34,-.228,.165);tv.add(led);
-    for(let j=0;j<10;j++)box(tv,[.015,.003,.12],[-.23+j*.052,.314,-.068],metal);
-    for(const y of [.145,.050]){
-      const k=new T.Mesh(new T.CylinderGeometry(.033,.033,.030,22),black);
-      k.rotation.x=Math.PI/2;k.position.set(.343,y,.175);tv.add(k);
-      const tick=box(tv,[.006,.029,.005],[.343,y+.010,.192],enamel);tick.rotation.z=-.46;
-    }
-    for(let j=0;j<7;j++)box(tv,[.094,.006,.005],[.34,-.050-j*.021,.162],bezel);
-    for(const x of [-.31,.31])box(tv,[.09,.025,.25],[x,-.321,0],black);
-    label(tv,.294,.037,-.06,-.268,.164,{ink:'#233630',paper:'#b7b7a0'})(i?'02  /  ЗАХВАТ':'01  /  ХОД');
+    const tv=new T.Group();tv.position.y=1.322;tv.scale.setScalar(.85);televisionTables[i].add(tv);
+    face(tv,.812,.619,.027,.41,0,0,-.25,enamel);
+    face(tv,.825,.619,.031,.031,0,0,.16,bezel);
+    const screen=glass(texture);screen.position.set(0,.008,.194);
+    screen.name=['Ходовой телевизор','Телевизор захвата','Обзорный телевизор'][i];
+    screen.userData.action='screen'+i;tv.add(screen);screens.push(screen);
+    for(let j=0;j<8;j++)box(tv,[.007,.06,.13],[.408,.14-j*.04,-.108],metal);
+    for(const x of [-.24,.24])box(tv,[.04,.035,.024],[x,.322,-.105],black);
+    box(tv,[.51,.022,.024],[0,.344,-.105],black);
+    for(const x of [-.29,.29])box(tv,[.08,.025,.25],[x,-.319,0],black);
+    label(tv,.33,.03,0,-.268,.193)(['01  /  ХОД','02  /  ЗАХВАТ','03  /  ОБЗОР'][i]);
   });
+  function setYear(year) {
+    const winter=year===1987;
+    televisionTables.forEach((stand,i)=>{
+      const side=i-1;
+      stand.position.set(side*(winter?.746:.758),0,-1.11+(winter?.145:.048)*Math.abs(side));
+      stand.rotation.y=-side*(winter?.30:.10);
+    });
+  }
   const guide=new T.Group();guide.position.set(0,1.744,-1.05);station.add(guide);guide.visible=false;
   label(guide,1.40,.054,0,0,0)('Курок — кнопка   ·   Левый стик — ход   ·   Боковая — стол к себе');
   const desk=new T.Group();desk.position.set(0,.87,-.276);desk.rotation.x=-1.10;station.add(desk);
@@ -141,5 +154,5 @@ export function createRoom(textures) {
   }
   const pickable=[...controls,...screens];
   function hit(ray){return ray.intersectObjects(enlarged.visible?[...controls,enlarged]:pickable,false)[0]??null}
-  return {scene,station,guide,screens,controls,update,bindTextures,focus,hit};
+  return {scene,station,guide,screens,controls,update,bindTextures,focus,hit,setYear};
 }

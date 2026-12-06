@@ -134,8 +134,12 @@ export function createYard(definition,year) {
   eye.z+=year===1986?.49:.76;eye.y+=.09;
   toolCam.position.copy(eye);
   toolCam.quaternion.setFromRotationMatrix(new T.Matrix4().lookAt(eye,target,new T.Vector3(0,1,0)));
-  const targets=[0,1].map(()=>new T.WebGLRenderTarget(512,384,{colorSpace:T.SRGBColorSpace,generateMipmaps:false,depthBuffer:true}));
-  const cameras=[driveCam,toolCam],tracks=differentialTracks(model,year);
+  const overviewCam=new T.PerspectiveCamera(36,4/3,.05,80);
+  overviewCam.name='Камера общего вида';overviewCam.position.set(13,5.3,4);scene.add(overviewCam);
+  const overviewTarget=new T.Vector3();
+  const cameras=[driveCam,toolCam,overviewCam];
+  const targets=cameras.map(()=>new T.WebGLRenderTarget(512,384,{colorSpace:T.SRGBColorSpace,generateMipmaps:false,depthBuffer:true}));
+  const tracks=differentialTracks(model,year);
   const clear=year===1987?fieldClearance(model,definition.ground):()=>{
     const {bucketClearance,grappleClearance}=model.auditPose();
     return Math.min(bucketClearance,grappleClearance)>=-.001;
@@ -148,11 +152,18 @@ export function createYard(definition,year) {
     vehicle.position.set(state.x,0,state.z);vehicle.rotation.y=state.heading;
     setJoints(state.pose);tracks(state.distance,state.heading);batch.sync();
     toolMount.matrix.copy(observerFrame.matrixWorld);toolMount.matrixAutoUpdate=false;toolMount.matrixWorldNeedsUpdate=true;
+    // A fixed observation point with a tracking lens keeps the complete mechanism in sight across the yard.
+    overviewTarget.set(state.x,1.08,state.z);
+    overviewCam.lookAt(overviewTarget);
+    // Allow for the boom and cutting edge extending towards the lens at the near end of the yard.
+    const nearestBodyDistance=overviewCam.position.distanceTo(overviewTarget)-2.75;
+    overviewCam.fov=T.MathUtils.radToDeg(2*Math.atan(1.85/nearestBodyDistance));
+    overviewCam.updateProjectionMatrix();
     scene.updateMatrixWorld(true);
   }
   function drawFeeds(renderer){
     const previous=renderer.getRenderTarget(),xr=renderer.xr.enabled;
-    // Use each onboard camera once, including inside a stereo XR frame. Return to the headset framebuffer afterwards.
+    // Draw each feed once per update, including in stereo. Then restore the headset framebuffer.
     try {
       renderer.xr.enabled=false;
       for(let i=0;i<cameras.length;i++){

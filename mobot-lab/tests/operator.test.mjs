@@ -15,8 +15,8 @@ test('Keyboard, touch and controller holds have independent release, stop and bo
   c.press('stop','stop');const stopped=JSON.stringify(s);c.advance(.1);assert.equal(JSON.stringify(s),stopped);
   c.press('new','forward');for(let i=0;i<90;i++)c.advance(.12);assert.equal(s.z,-travelLimit);
   c.press('button','more');c.selectYear(1987);assert(!c.active('more')&&!c.active('forward'));
-  assert.equal(s.definition.code,'v35-lab');c.chooseJoint(4);c.press('touch','more');c.advance(.1);
-  assert(s.pose.arm<0);c.selectYear(1986);assert.equal(s.z,-travelLimit);assert.equal(s.definition.code,'v23a-lab');
+  assert.equal(s.definition.code,'v36-lab');c.chooseJoint(4);c.press('touch','more');c.advance(.1);
+  assert(s.pose.arm<0);c.selectYear(1986);assert.equal(s.z,-travelLimit);assert.equal(s.definition.code,'v24-lab');
   assert(!s.joints.some(([key])=>key==='boom'));c.press('reset','reset');assert.equal(s.z,0);assert.equal(s.pose.grab,0);
 });
 test('Onboard cameras follow the actual vehicle and tool frame; course stays fixed to the chassis',()=>{
@@ -25,7 +25,7 @@ test('Onboard cameras follow the actual vehicle and tool frame; course stays fix
     const at=()=>y.cameras.map(camera=>camera.getWorldPosition(new T.Vector3()));
     const before=at();s.pose.yaw=65;y.sync(s);const turned=at();
     assert(before[0].distanceTo(turned[0])<1e-8);assert(before[1].distanceTo(turned[1])>.35);
-    s.z-=2;y.sync(s);const driven=at();
+    s.z-=2;y.sync(s);const driven=at();assert.equal(before[2].distanceTo(driven[2]),0);
     for(let i=0;i<2;i++)assert(Math.abs(turned[i].z-driven[i].z-2)<1e-8);
     assert(!y.allowTravel(4,-5,0));assert(y.allowTravel(0,0,0));
     const sides=year===1986?[-1,1].map(sign=>y.model.sections['Борт '+sign]):
@@ -55,6 +55,28 @@ test('Both physical jaw centres stay on the working television at closed, interm
         const centre=frame.localToWorld(bounds.getCenter(new T.Vector3())).project(cam);
         assert(Math.abs(centre.x)<.78&&Math.abs(centre.y)<.78&&centre.z>=-1&&centre.z<=1,
           year+' centre of working jaw outside the usable screen at '+fraction+': '+centre.toArray());
+      }
+    }
+  }
+});
+test('The overview keeps the bucket and grab inside the CRT at the centre and nearest end of the yard',()=>{
+  for(const year of [1986,1987]){
+    const {state}=createOperatorState(year),yard=createYard(state.definition,year);
+    const {mechanisms}=yard.model,body=yard.vehicle.children[0],camera=yard.cameras[2];
+    const parts=year===1986?[mechanisms.scoop,mechanisms.grab]:[mechanisms.scoopShell,mechanisms.fingerHead];
+    for(const distance of [0,travelLimit])for(const heading of [Math.PI/2,-Math.PI/2]){
+      Object.assign(state,{x:distance,z:distance,heading});
+      for(const fraction of [0,.5,1]){
+        for(const [key,,min,max] of state.joints)if(key!=='yaw')state.pose[key]=min+(max-min)*fraction;
+        yard.sync(state);
+        for(const part of parts){
+          const bounds=new T.Box3();
+          part.traverseVisible(o=>{if(o.isMesh)bounds.expandByObject(o,true)});
+          for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){
+            const point=body.localToWorld(new T.Vector3(x,y,z)).project(camera);
+            assert(Math.max(Math.abs(point.x),Math.abs(point.y))<.94,year+' working tool cropped at '+distance);
+          }
+        }
       }
     }
   }

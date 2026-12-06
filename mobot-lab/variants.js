@@ -35,6 +35,9 @@ import {makeMobotV34Lab} from './models/mobot-engineering-v34-jaw-break.js';
 import {makeMobot1986V23a} from './models/mobot-ch-hv-1986-v23a-folds.js';
 import {makeMobotV35} from './models/mobot-engineering-v35-frame.js';
 
+import {makeMobot1986V24} from './models/mobot-ch-hv-1986-v24-cover.js';
+import {makeMobotV36} from './models/mobot-engineering-v36-journal.js';
+
 // One registry for the accepted exhibits and the dated research candidates.
 // An experimental shape is always a separate choice, never a silent promotion.
 export const variants = {
@@ -55,7 +58,8 @@ export const variants = {
     {id:'plate-edges',code:'v20-lab',label:'v20-lab · боковины ковша',description:'Прямой участок от задней стенки до перегиба и наклон нижней окантовки проверены на опущенном и нагруженном ковшах.',create:makeMobot1986V20Lab},
     {id:'heel-trial',code:'v21-exp',label:'v21-exp · опыт зазора пяты',description:'Исследование стыка стрелы со стойкой. Зазор и внутренняя раскосовка условны. Ползунок показывает испытание цифровой сборки.',create:makeHeelTrial},
     {id:'photo-details',code:'v22-lab',label:'v22-lab · рёбра грейфера',description:'Два поперечных ребра расположены на сгибах наружного листа. Верхняя стрела показана в двух положениях по фотографиям. Выберите снимок над пультом.',create:makeMobot1986V22Lab},
-    {id:'folds-frame',code:'v23a-lab',label:'v23a-lab · стенки грейфера и подвес',description:'Плоская часть листа между двумя сгибами стала выше. Наружная втулка под поясом подвеса сверена с ангарным кадром. Две позы верхней стрелы доступны по снимкам.',create:makeMobot1986V23a}
+    {id:'folds-frame',code:'v23a-lab',label:'v23a-lab · стенки грейфера и подвес',description:'Плоская часть листа между двумя сгибами стала выше. Наружная втулка под поясом подвеса сверена с ангарным кадром. Две позы верхней стрелы доступны по снимкам.',create:makeMobot1986V23a},
+    {id:'outer-faces',code:'v24-lab',label:'v24-lab · задняя крышка ходовой',description:'Правый задний диск, обечайка и слабая отметка в центре сверены в ангаре и на рис. 6. Две позы верхней стрелы доступны по фотографиям.',create:makeMobot1986V24}
   ],
   1987: [
     {id:'baseline',code:'v23',label:'v23 · базовая',description:'Принятая исследовательская модель. Устройство приводов и профиль траков восстановлены приближённо.',create:machines[1987].create},
@@ -73,6 +77,8 @@ export const variants = {
     {id:'snow-details',code:'v34-snow',label:'v34-snow · зимняя маркировка',description:'По снимкам СКТБ № 3 и 4 показан отдельный светлый знак на видимом борту. Диски катков зимой отличались, их форма в этом варианте приблизительна. Отдельная численная оценка не присвоена.',create:T=>makeMobotV34Lab(T,{snow:true})},
     {id:'folds-frame',code:'v35-lab',label:'v35-lab · окно и полка стойки',description:'Исполнение перед отправкой. На боковой полке видны четыре головки, у передней стенки окна закруглён нижний угол. Боковые виды до отправки и на снегу показывают противоположные щёки.',create:makeMobotV35},
     {id:'frame-snow',code:'v35-snow',label:'v35-snow · стойка на зимнем кадре',description:'Полевой схват, опора и зимние знаки на видимом борту. Оснащение стенда выбирается отдельно.',create:T=>makeMobotV35(T,{snow:true})},
+    {id:'outer-faces',code:'v36-lab',label:'v36-lab · торец цапфы ковша',description:'Перед отправкой. Видимый наружный торец у нижнего края боковины уточнён по двум положениям ковша. Ось остаётся на месте.',create:makeMobotV36},
+    {id:'faces-snow',code:'v36-snow',label:'v36-snow · цапфа на зимнем кадре',description:'Наружный торец цапфы, маркировка и тёмные середины катков на видимом борту. Отверстия во фланцах и дальний борт требуют отдельных снимков.',create:T=>makeMobotV36(T,{snow:true})},
     {id:'profile-docking',code:'v30-docking-lab',label:'v30 · оснастка со стыковочной воронкой',description:'Отдельное исполнение на S12 и S26. Ковш и посадка воронки унаследованы от v29.',create:T=>makeMobotV30Lab(T,{docking:true})}
   ]
 };
@@ -83,6 +89,6 @@ export function getVariant(year,id='baseline') {
 
 export function modelDefinition(year,id) {
   const revision=getVariant(year,id);
-  const initial=['snow-details','frame-snow'].includes(revision.id)?{...machines[year].initial,yaw:180,arm:-1,claw:4,bucket:0,tip:0}:machines[year].initial;
+  const initial=['snow-details','frame-snow','faces-snow'].includes(revision.id)?{...machines[year].initial,yaw:180,arm:-1,claw:4,bucket:0,tip:0}:machines[year].initial;
   return {...machines[year],initial,code:revision.code,create:revision.create,revision};
 }

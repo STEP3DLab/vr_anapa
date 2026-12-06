@@ -67,6 +67,6 @@
 :is(#profile,#contour,#exterior,#plate-edges) .va-scroll{overflow-x:auto}
 
 @media(min-width:780px){:is(#exterior,#plate-edges) .profile-plates{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
-#folds-frame .va-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px}
-#folds-frame figure{margin:0}#folds-frame img{display:block;max-width:100%;height:auto;border-radius:7px}
-#folds-frame figcaption{margin:5px 0 14px;font-size:.83rem}
+:is(#folds-frame,#outer-faces) .va-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px}
+:is(#folds-frame,#outer-faces) figure{margin:0}:is(#folds-frame,#outer-faces) img{display:block;max-width:100%;height:auto;border-radius:7px}
+:is(#folds-frame,#outer-faces) figcaption{margin:5px 0 14px;font-size:.83rem}

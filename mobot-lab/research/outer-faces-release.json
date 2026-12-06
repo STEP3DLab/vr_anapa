@@ -1,0 +1,162 @@
+{
+  "referenceCommit": "be7701eb31c9a659d83d4b7e91ecd89a2f1790b3",
+  "scale": [
+    40,
+    30,
+    30
+  ],
+  "models": {
+    "1986": {
+      "from": "v23a",
+      "to": "v24",
+      "positions": 61,
+      "scored": 57,
+      "newlyScored": 0,
+      "originalSum": 3996,
+      "sumBefore": 4007,
+      "sumAfter": 4008,
+      "criteriaBefore": [
+        1819,
+        1284,
+        904
+      ],
+      "criteriaAfter": [
+        1819,
+        1285,
+        904
+      ],
+      "similarityPercentBefore": 70.3,
+      "similarityPercentAfter": 70.32,
+      "coveragePercent": 93.44,
+      "unscored": [
+        "Скрытая передача раскрытия",
+        "Внутренний кабелеукладчик",
+        "Дозиметр семейства ИМД-21 и крепление",
+        "Система освещения и крепления"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1986-v24.glb",
+        "bytes": 2281288,
+        "sha256": "4b18d7f8eca87e914be8f9acd449c728587b28f25d732f523f8381046616da2f",
+        "nodes": 504,
+        "meshDefinitions": 430,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 451,
+        "instancesOriginalAndReopened": 280,
+        "maxWorldBoundsDifferenceBelowSceneUnits": 3e-10
+      }
+    },
+    "1987": {
+      "from": "v35",
+      "to": "v36",
+      "positions": 66,
+      "scored": 63,
+      "newlyScored": 0,
+      "originalSum": 4419,
+      "sumBefore": 4429,
+      "sumAfter": 4429,
+      "criteriaBefore": [
+        1989,
+        1425,
+        1015
+      ],
+      "criteriaAfter": [
+        1989,
+        1425,
+        1015
+      ],
+      "similarityPercentBefore": 70.3,
+      "similarityPercentAfter": 70.3,
+      "coveragePercent": 95.45,
+      "unscored": [
+        "Балансиры",
+        "Внутренний кабелеукладчик",
+        "Дозиметр ИМД-21 и его крепление"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1987-v36.glb",
+        "bytes": 4022220,
+        "sha256": "59976d50fb7c872988b43c9901aaa650261cadf1454491d092c1b92cbf2b2846",
+        "nodes": 581,
+        "meshDefinitions": 515,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 525,
+        "instancesOriginalAndReopened": 386,
+        "maxWorldBoundsDifferenceBelowSceneUnits": 2.23e-16
+      }
+    }
+  },
+  "comparison": "?compare=1&pair=outer-faces",
+  "audit": "../data/outer-faces-revision.csv",
+  "measurements": "outer-faces-results.json",
+  "marks": "outer-faces-marks.json",
+  "motion": "outer-faces-motion.json",
+  "heel": "../data/outer-faces-heel.csv",
+  "operator": "../operator.html",
+  "configuration": "Independent field views kept by year. Snow finish separate. No points for the station, the opposite wheel face or the unobserved rise path.",
+  "operatorChecks": {
+    "screens": [
+      "chassis course",
+      "working jaws",
+      "fixed external training viewpoint with tracking lens"
+    ],
+    "archives": [
+      "SKTB P04",
+      "SKTB S30"
+    ],
+    "wholeVehicleFraming": {
+      "yardCoordinatesTested": [
+        -7,
+        0,
+        7
+      ],
+      "chassisHeadingsDeg": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "turretYawDeg": [
+        -180,
+        -90,
+        0,
+        90
+      ],
+      "jointFractions": [
+        0,
+        0.5,
+        1
+      ],
+      "method": "Project all eight bounding-box corners of every visible mesh and instance in the same model and pose as the display. Absolute normalised screen coordinates of 1 denote the CRT edge.",
+      "maximumAbsNormalisedXY": {
+        "1986": [
+          0.812,
+          0.801
+        ],
+        "1987": [
+          0.69,
+          0.804
+        ]
+      }
+    },
+    "desktopAndTouchWidthsPx": [
+      1280,
+      390
+    ],
+    "vrRuntime": "IWER / emulated Meta Quest 3",
+    "physicalHeadsetTested": false,
+    "physicalPhoneTested": false
+  }
+}
