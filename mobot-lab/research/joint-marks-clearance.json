@@ -1,0 +1,279 @@
+{
+  "units": "Scene units, no metric calibration. The 33 boom angles also test the unshown envelope. The manual limit covers the rigid bucket and any tool carried on its cheek, at the UI step of one degree.",
+  "crane": [
+    {
+      "boom": 0,
+      "shown": true,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 1,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 2,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 3,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 4,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 5,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 6,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 7,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 8,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 9,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 10,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 11,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 12,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 13,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 14,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 15,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 16,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 17,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 18,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 19,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 20,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 21,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 22,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 23,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 24,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 25,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 26,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 27,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 28,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 29,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 30,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 31,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    },
+    {
+      "boom": 32,
+      "shown": false,
+      "hits": 0,
+      "unresolved": 0
+    }
+  ],
+  "connections": [
+    {
+      "pair": "stem/tang",
+      "status": "confirmed"
+    },
+    {
+      "pair": "tang/strap",
+      "status": "confirmed"
+    },
+    {
+      "pair": "strap/end",
+      "status": "confirmed"
+    }
+  ],
+  "loader": [
+    {
+      "tool": "gripper",
+      "poses": 30,
+      "unconstrainedBelowDatum": 6,
+      "maxVertexDifference": 4.441e-16,
+      "maxAxialHeadToCapGap": 0,
+      "lastReachable": {
+        "bucket": -6,
+        "tip": 7
+      },
+      "groundGapAtStop": 0.006689,
+      "followingWholeDegreeGap": -0.000535,
+      "retreatBucket": 36,
+      "recoveryFromBelowDatum": 36
+    },
+    {
+      "tool": "breaker-arm",
+      "poses": 30,
+      "unconstrainedBelowDatum": 7,
+      "maxVertexDifference": 4.441e-16,
+      "maxAxialHeadToCapGap": 0.0005,
+      "lastReachable": {
+        "bucket": -2,
+        "tip": 5
+      },
+      "groundGapAtStop": 0.007732,
+      "followingWholeDegreeGap": -0.002842,
+      "retreatBucket": 36,
+      "recoveryFromBelowDatum": 36
+    },
+    {
+      "tool": "breaker-loader",
+      "poses": 30,
+      "unconstrainedBelowDatum": 8,
+      "maxVertexDifference": 4.441e-16,
+      "maxAxialHeadToCapGap": 0.0005,
+      "lastReachable": {
+        "bucket": -2,
+        "tip": 5
+      },
+      "groundGapAtStop": 0.006766,
+      "followingWholeDegreeGap": -0.00835,
+      "retreatBucket": 36,
+      "recoveryFromBelowDatum": 36
+    },
+    {
+      "tool": "gripper",
+      "poses": 30,
+      "unconstrainedBelowDatum": 6,
+      "maxVertexDifference": 4.441e-16,
+      "maxAxialHeadToCapGap": 0,
+      "lastReachable": {
+        "bucket": -6,
+        "tip": 7
+      },
+      "groundGapAtStop": 0.006689,
+      "followingWholeDegreeGap": -0.000535,
+      "retreatBucket": 36,
+      "recoveryFromBelowDatum": 36
+    }
+  ]
+}

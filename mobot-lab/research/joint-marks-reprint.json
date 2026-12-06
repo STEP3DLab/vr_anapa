@@ -1,0 +1,28 @@
+{
+  "source": "Ефимов С. В., Попов Н. И., Применение робототехники в локализации последствий ЧС. Воронеж, 21 декабря 2012 года, рис. 1, PDF с. 184.",
+  "url": "https://basicedu.uodiyala.edu.iq/uploads/work%202018/science%20dept/%D8%A8%D8%AD%D9%88%D8%AB%20%D8%A7%D9%84%D8%AA%D8%AF%D8%B1%D9%8A%D8%B3%D9%8A%D9%86/%D8%A8%D8%AD%D9%88%D8%AB%20%D8%AF.%20%D9%88%D8%B5%D9%81%D9%8A/6.pdf#page=184",
+  "figureSize": [
+    600,
+    250
+  ],
+  "figureLumaSha256": "1f72a26456f06907a63ff2661e88a2cc54145f81ee345ea2fc67087809862c6a",
+  "units": "Pixels in each comparison print, long side at most 720. Projective match requiring texture across the image.",
+  "matches": {
+    "M03": {
+      "url": "https://chornobyl.in.ua/wp-content/uploads/2025/03/article-89_10.jpg",
+      "sha256": "69207ead94bb3e7beb515973a3d086ad1251ad266ff5096c49f03e4de814104d",
+      "inliers": 437,
+      "medianPx": 0.05,
+      "fractionOfFigureSpanned": 0.867
+    },
+    "J31": {
+      "url": "https://www.ispnpp.kiev.ua/wp-content/uploads/2017/mono/30-rokiv-avarii.pdf#page=186",
+      "sha256": "cec76643727c80ef0c3f65bf23202b6ae858d5d38883d8d5096b3a2cc1c2cefb",
+      "inliers": 398,
+      "medianPx": 0.068,
+      "fractionOfFigureSpanned": 0.835
+    }
+  },
+  "additionalIndependentExposures": 0,
+  "attribution": "The caption discusses the first machine; the mast and front equipment in the shared exposure remain catalogued as configuration unresolved."
+}

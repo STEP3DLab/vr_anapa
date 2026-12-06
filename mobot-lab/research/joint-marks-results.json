@@ -1,0 +1,254 @@
+{
+  "v27a-lab": {
+    "M02": {
+      "present": false
+    },
+    "F6": {
+      "present": false
+    },
+    "F9": {
+      "shown": false
+    }
+  },
+  "v28a-lab": {
+    "M02": {
+      "present": true,
+      "end": {
+        "xy": [
+          502.34,
+          357.13
+        ],
+        "errorPx": 0.37
+      },
+      "overlap": {
+        "xy": [
+          460.62,
+          338.83
+        ],
+        "errorPx": 0.42
+      },
+      "spanPx": 45.56,
+      "observedSpanPx": 44.78,
+      "spanErrorPx": 0.78
+    },
+    "F6": {
+      "present": true,
+      "end": {
+        "xy": [
+          905.6,
+          641.55
+        ],
+        "errorPx": 10.65
+      },
+      "overlap": {
+        "xy": [
+          825.47,
+          624.48
+        ],
+        "errorPx": 16.27
+      },
+      "spanPx": 81.93,
+      "observedSpanPx": 80.08,
+      "spanErrorPx": 1.85
+    },
+    "F9": {
+      "shown": false
+    }
+  },
+  "v39-lab": {
+    "S04": {
+      "centrePx": [
+        427.44,
+        656.36
+      ],
+      "observedCentrePx": [
+        431.14,
+        653.26
+      ],
+      "centreErrorPx": 4.83,
+      "radiusPx": 16.35,
+      "observedRadiusPx": 14.95,
+      "relativeRmsPx": 5.11,
+      "absoluteRmsPx": 7.03,
+      "pointsPx": [
+        [
+          435.59,
+          642.46
+        ],
+        [
+          443.93,
+          656.63
+        ],
+        [
+          435.78,
+          670.53
+        ],
+        [
+          419.3,
+          670.26
+        ],
+        [
+          410.96,
+          656.09
+        ],
+        [
+          419.1,
+          642.19
+        ]
+      ]
+    },
+    "P014": {
+      "centrePx": [
+        496.02,
+        628.42
+      ],
+      "observedCentrePx": [
+        485.59,
+        667.99
+      ],
+      "centreErrorPx": 40.92,
+      "radiusPx": 16.78,
+      "observedRadiusPx": 15.53,
+      "relativeRmsPx": 5.52,
+      "absoluteRmsPx": 41.29,
+      "pointsPx": [
+        [
+          499.87,
+          611.85
+        ],
+        [
+          511.75,
+          624
+        ],
+        [
+          507.9,
+          640.57
+        ],
+        [
+          492.17,
+          644.99
+        ],
+        [
+          480.29,
+          632.84
+        ],
+        [
+          484.15,
+          616.27
+        ]
+      ]
+    }
+  },
+  "v40-lab": {
+    "S04": {
+      "centrePx": [
+        427.44,
+        656.36
+      ],
+      "observedCentrePx": [
+        431.14,
+        653.26
+      ],
+      "centreErrorPx": 4.83,
+      "radiusPx": 14.94,
+      "observedRadiusPx": 14.95,
+      "relativeRmsPx": 0.51,
+      "absoluteRmsPx": 4.85,
+      "pointsPx": [
+        [
+          430.47,
+          641.93
+        ],
+        [
+          441.74,
+          652.01
+        ],
+        [
+          438.71,
+          666.45
+        ],
+        [
+          424.42,
+          670.79
+        ],
+        [
+          413.15,
+          660.71
+        ],
+        [
+          416.17,
+          646.27
+        ]
+      ]
+    },
+    "P014": {
+      "centrePx": [
+        496.02,
+        628.42
+      ],
+      "observedCentrePx": [
+        485.59,
+        667.99
+      ],
+      "centreErrorPx": 40.92,
+      "radiusPx": 15.34,
+      "observedRadiusPx": 15.53,
+      "relativeRmsPx": 0.65,
+      "absoluteRmsPx": 40.93,
+      "pointsPx": [
+        [
+          494.86,
+          612.75
+        ],
+        [
+          508.38,
+          619.89
+        ],
+        [
+          509.54,
+          635.55
+        ],
+        [
+          497.18,
+          644.09
+        ],
+        [
+          483.67,
+          636.95
+        ],
+        [
+          482.51,
+          621.29
+        ]
+      ]
+    }
+  },
+  "upperStayTrial": {
+    "fit": "M02",
+    "control": "F6",
+    "projectedPx": [
+      887.67,
+      540.61
+    ],
+    "errorPx": 37.16,
+    "local": [
+      0.289896,
+      0.566344,
+      0
+    ]
+  },
+  "capCentreTrial": {
+    "fit": "S04",
+    "control": "P014",
+    "projectedPx": [
+      498.66,
+      624.18
+    ],
+    "errorPx": 45.72,
+    "local": [
+      -0.368282,
+      -0.303236,
+      -0.878
+    ]
+  }
+}

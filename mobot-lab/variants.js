@@ -47,6 +47,9 @@ import {makeMobotV38} from './models/mobot-engineering-v38-tilt.js';
 import {makeMobot1986V27a} from './models/mobot-ch-hv-1986-v27a-mast.js';
 import {makeMobotV39} from './models/mobot-engineering-v39-shoes.js';
 
+import {makeMobot1986V28a} from './models/mobot-ch-hv-1986-v28a-link.js';
+import {makeMobotV40} from './models/mobot-engineering-v40-flange.js';
+
 // One registry for the accepted exhibits and the dated research candidates.
 // An experimental shape is always a separate choice, never a silent promotion.
 export const variants = {
@@ -72,6 +75,7 @@ export const variants = {
     {id:'support-frames',code:'v25a-lab',label:'v25a-lab · диски катков и петля стрелы',description:'Диаметр наружных дисков правого борта и ширина петли у оголовка сверены в ангаре и на рис. 6. На рис. 9 верх петли смещён. При переносе позы стрела принимает ближайшее из двух положений по снимкам.',create:makeMobot1986V25a},
     {id:'lift-surfaces',code:'v26a-lab',rating:{sum:4010,scored:57,total:61},label:'v26a-lab · рельеф над поясами стрелы',description:'Шаг рёбер двух наружных полос сверён в ангаре и на рис. 6. Стрела доступна в положениях, снятых в архиве.',create:makeMobot1986V26a},
     {id:'outer-hardware',code:'v27a-lab',rating:{sum:4010,scored:57,total:61},label:'v27a-lab · корпус за стойкой',description:'При опущенной стреле за стойкой видны гильза, обойма и тонкий стержень. Два отдельных снимка подтверждают наружную форму. Назначение и поперечное положение ещё исследуются.',create:makeMobot1986V27a},
+    {id:'joint-marks',code:'v28a-lab',rating:{sum:4011,scored:57,total:61},label:'v28a-lab · нижняя планка за стойкой',description:'В двух положениях с низкой стрелой видны планка и круглый торец под гильзой. Скрытый шарнир и ход стрелы остаются открытыми вопросами.',create:makeMobot1986V28a},
     {id:'yoke-trial',code:'v25a-exp',label:'v25a-exp · опыт с опорой камеры',description:'Положение цапфы относительно полки уточнено по ангарному снимку. В поднятой позе расхождение торца камеры увеличилось. Опыт показан отдельно.',create:T=>makeMobot1986V25a(T,{yokeTrial:true})}
   ],
   1987: [
@@ -96,6 +100,7 @@ export const variants = {
     {id:'supports-snow',code:'v37-snow',label:'v37-snow · рычаг на зимнем кадре',description:'Зимнее исполнение с отдельной маркировкой корпуса и катков. На фото № 4 перегиб рычага угловатее, чем на модели.',create:T=>makeMobotV37(T,{snow:true})},
     {id:'lift-surfaces',code:'v38-lab',rating:{sum:4432,scored:63,total:66},label:'v38-lab · привод наклона ковша',description:'Исполнение перед отправкой. У наружного привода ковша уточнены длина гильзы, верхняя крышка и видимый отрезок провода. Положение осей приблизительно.',create:makeMobotV38},
     {id:'outer-hardware',code:'v39-lab',rating:{sum:4433,scored:63,total:66},label:'v39-lab · наружные торцы траков',description:'На ближней гусенице видны светлые закруглённые концы поперечных рёбер. Форма проверена в двух разных положениях машины в помещении.',create:makeMobotV39},
+    {id:'joint-marks',code:'v40-lab',rating:{sum:4433,scored:63,total:66},label:'v40-lab · отметки бокового рычага',description:'Шесть видимых отметок сверены по двум положениям ковша. На поднятом рычаге вся группа ещё смещена относительно катков.',create:makeMobotV40},
     {id:'lift-surfaces-snow',code:'v38-snow',label:'v38-snow · привод на зимнем кадре',description:'Зимняя комплектация по снимку СКТБ № 4. Короткий видимый отрезок провода уходит за корпус привода.',create:T=>makeMobotV38(T,{snow:true})},
     {id:'profile-docking',code:'v30-docking-lab',label:'v30 · оснастка со стыковочной воронкой',description:'Отдельное исполнение на S12 и S26. Ковш и посадка воронки унаследованы от v29.',create:T=>makeMobotV30Lab(T,{docking:true})}
   ]

@@ -66,8 +66,8 @@
 :is(#profile,#contour,#exterior,#plate-edges) .profile-plates img{background:#eeede8;width:100%}
 
 @media(min-width:780px){:is(#exterior,#plate-edges) .profile-plates{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
-:is(#folds-frame,#outer-faces,#support-frames,#lift-surfaces,#outer-hardware) .va-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px}
-:is(#folds-frame,#outer-faces,#support-frames,#lift-surfaces,#outer-hardware) figure{margin:0}:is(#folds-frame,#outer-faces,#support-frames,#lift-surfaces,#outer-hardware) img{display:block;max-width:100%;height:auto;border-radius:7px}
-:is(#folds-frame,#outer-faces,#support-frames,#lift-surfaces,#outer-hardware) figcaption{margin:5px 0 14px;font-size:.83rem}
+:is(#folds-frame,#outer-faces,#support-frames,#lift-surfaces,#outer-hardware,#joint-marks) .va-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px}
+:is(#folds-frame,#outer-faces,#support-frames,#lift-surfaces,#outer-hardware,#joint-marks) figure{margin:0}:is(#folds-frame,#outer-faces,#support-frames,#lift-surfaces,#outer-hardware,#joint-marks) img{display:block;max-width:100%;height:auto;border-radius:7px}
+:is(#folds-frame,#outer-faces,#support-frames,#lift-surfaces,#outer-hardware,#joint-marks) figcaption{margin:5px 0 14px;font-size:.83rem}
 
 #motion-study figure{margin:1rem 0}#motion-study figure img{display:block;width:min(100%,920px);height:auto;border-radius:7px}#motion-study figcaption{max-width:900px;margin-top:.5em}

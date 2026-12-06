@@ -1,7 +1,7 @@
-const validVersion=(year,id)=>id==='trial'||(year===1986&&['cover','cover-only','rim-tone','cover-ring','camera-cheek','hood-silhouette','jaw-marks','front-equipment','heel-trial','workshop','profile','exterior','plate-edges','photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','yoke-trial'].includes(id))||(year===1987&&['jaw','bucket','jaw-only','docking','workshop','profile','profile-docking','cheek-profile','exterior','plate-edges','photo-details','snow-details','folds-frame','frame-snow','outer-faces','faces-snow','support-frames','supports-snow','lift-surfaces','outer-hardware','lift-surfaces-snow'].includes(id));
+const validVersion=(year,id)=>id==='trial'||(year===1986&&['cover','cover-only','rim-tone','cover-ring','camera-cheek','hood-silhouette','jaw-marks','front-equipment','heel-trial','workshop','profile','exterior','plate-edges','photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','yoke-trial'].includes(id))||(year===1987&&['jaw','bucket','jaw-only','docking','workshop','profile','profile-docking','cheek-profile','exterior','plate-edges','photo-details','snow-details','folds-frame','frame-snow','outer-faces','faces-snow','support-frames','supports-snow','lift-surfaces','outer-hardware','joint-marks','lift-surfaces-snow'].includes(id));
 // A shared scene can carry a pose from a legacy build with a freely moving boom.
 export function photographedBoomPose(year, version, pose) {
-  if (year !== 1986 || !['support-frames','lift-surfaces','outer-hardware','yoke-trial'].includes(version) ||
+  if (year !== 1986 || !['support-frames','lift-surfaces','outer-hardware','joint-marks','yoke-trial'].includes(version) ||
       !pose || pose.boom === 0 || pose.boom === 32) return pose;
   return {...pose, boom:pose.boom >= 16 ? 32 : 0};
 }
@@ -59,14 +59,14 @@ export function readScene(params, def, photos, parts) {
   }):null;
   const cycle = mode==='drive' && cycleIds.includes(params.get('cycle')) ? params.get('cycle') : null;
   const dual=params.get('compare')==='1'||params.get('dual')==='1';
-  const dualStudy=params.get('compare')==='1' && (['profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware'].includes(params.get('pair')) ? params.get('pair') : params.get('pair')==='study');
+  const dualStudy=params.get('compare')==='1' && (['profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks'].includes(params.get('pair')) ? params.get('pair') : params.get('pair')==='study');
   return {cycle,explosion,version,photoOverlay,dual,dualStudy,contact:year===1987&&mode==='drive'&&params.get('contact')==='loader',mode,photo,part,pose,tool:tools.includes(params.get('tool')) ? params.get('tool') : 'gripper',camera,marks:params.get('marks')==='1',isolated:mode==='parts'&&params.get('isolate')==='1'};
 }
 
 // The normal and experimental pairs use distinct, shareable addresses.
 export function comparisonURL(base, study=false) {
   const url=new URL(base);url.search='';url.hash='';url.searchParams.set('compare','1');
-  if(study===true||['profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware'].includes(study))url.searchParams.set('pair',study===true?'study':study);
+  if(study===true||['profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks'].includes(study))url.searchParams.set('pair',study===true?'study':study);
   return url.href;
 }
 
@@ -82,7 +82,7 @@ export function sceneURL(base, {year,def,version='baseline',mode,photo,part,pose
   const url = new URL(base); url.search = ''; url.hash = '';
   const p = url.searchParams; p.set('model',year);
   if(validVersion(year,version))p.set('version',version);
-  if (dual === true) {p.set('compare','1');if(dualStudy===true||['profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware'].includes(dualStudy))p.set('pair',dualStudy===true?'study':dualStudy);}
+  if (dual === true) {p.set('compare','1');if(dualStudy===true||['profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks'].includes(dualStudy))p.set('pair',dualStudy===true?'study':dualStudy);}
   if (contact===true&&year===1987&&mode==='drive'&&!dual) p.set('contact','loader');
   if (mode !== 'drive') p.set('mode',mode);
   if (mode==='drive'&&!dual&&!contact&&cycleIds.includes(cycle)) p.set('cycle',cycle);

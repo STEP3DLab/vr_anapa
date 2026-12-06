@@ -1,0 +1,140 @@
+{
+  "referenceCommit": "b6335d87c41efbb48a29f0874a1fa616bc8310d6",
+  "scale": [
+    40,
+    30,
+    30
+  ],
+  "models": {
+    "1986": {
+      "from": "v27a",
+      "to": "v28a",
+      "positions": 61,
+      "scored": 57,
+      "newlyScored": 0,
+      "originalSum": 3996,
+      "sumBefore": 4010,
+      "sumAfter": 4011,
+      "criteriaBefore": [
+        1819,
+        1286,
+        905
+      ],
+      "criteriaAfter": [
+        1819,
+        1286,
+        906
+      ],
+      "similarityPercentBefore": 70.35,
+      "similarityPercentAfter": 70.37,
+      "coveragePercent": 93.44,
+      "unscored": [
+        "Скрытая передача раскрытия",
+        "Внутренний кабелеукладчик",
+        "Дозиметр семейства ИМД-21 и крепление",
+        "Система освещения и крепления"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1986-v28a.glb",
+        "bytes": 2404228,
+        "sha256": "88f5fdc459433c051eabb4efaf5c48e19b4727cce84dd0a6f7265d59409d53df",
+        "nodes": 511,
+        "meshDefinitions": 442,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 456,
+        "instancesOriginalAndReopened": 280,
+        "maxWorldBoundsDifferenceSceneUnits": 2.98023217215615e-10
+      }
+    },
+    "1987": {
+      "from": "v39",
+      "to": "v40",
+      "positions": 66,
+      "scored": 63,
+      "newlyScored": 0,
+      "originalSum": 4419,
+      "sumBefore": 4433,
+      "sumAfter": 4433,
+      "criteriaBefore": [
+        1990,
+        1427,
+        1016
+      ],
+      "criteriaAfter": [
+        1990,
+        1427,
+        1016
+      ],
+      "similarityPercentBefore": 70.37,
+      "similarityPercentAfter": 70.37,
+      "coveragePercent": 95.45,
+      "unscored": [
+        "Балансиры",
+        "Внутренний кабелеукладчик",
+        "Дозиметр ИМД-21 и его крепление"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1987-v40.glb",
+        "bytes": 4092076,
+        "sha256": "7584873ba6321bbc42c6d6df88482a772baf895eb195039f1fe59c5ecd8fcbc8",
+        "nodes": 584,
+        "meshDefinitions": 518,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 528,
+        "instancesOriginalAndReopened": 453,
+        "maxWorldBoundsDifferenceSceneUnits": 2.220446049250313e-16
+      }
+    }
+  },
+  "comparison": "?compare=1&pair=joint-marks",
+  "audit": "../data/joint-marks-revision.csv",
+  "measurements": "joint-marks-results.json",
+  "marks": "joint-marks-input.json",
+  "sourceReprint": "joint-marks-reprint.json",
+  "motion": "joint-marks-motion.json",
+  "clearance": "joint-marks-clearance.json",
+  "operator": "../operator.html",
+  "configuration": "Low-boom envelope on Ch-KhV. Near-side pattern on the indoor Ch-KhV-2 with grapple. Raised centre remains misplaced. Direct diagnostic poses can show contacts. The viewer ground limit describes the model only.",
+  "verification": {
+    "unitTests": {
+      "passed": 183,
+      "failed": 0
+    },
+    "pairedViewer": {
+      "viewportWidthsCSSpx": [
+        390,
+        1440
+      ],
+      "online": true,
+      "offlineAfterSaving": true,
+      "previousEditionsAndBaselineLinks": true
+    },
+    "operatorStation": {
+      "viewportWidthsCSSpx": [
+        390,
+        1280
+      ],
+      "threeLiveCameras": true,
+      "bothMachinesOffline": true
+    },
+    "vr": {
+      "device": "Meta Quest 3 (IWER emulation in Chromium)",
+      "operator": "two rays, change machine, change tool articulation and drive from the control station",
+      "viewer": "v40 trigger stopped at −6° and returned to −2° at 3° bucket tilt",
+      "physicalHeadsetTested": false
+    },
+    "motionScope": "The absolute raised cap-centre error is 40.92 px. The manual limit checks the support plane of the model; the true travel and the other collision pairs remain separate checks."
+  }
+}

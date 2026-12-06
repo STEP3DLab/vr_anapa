@@ -1,0 +1,23 @@
+{
+  "sources": {
+    "M02": "https://arsenal-otechestva.ru/article/2375-chernobylskaya-krysha",
+    "F6": "https://elib.biblioatom.ru/data/ovchinnikov_roboty-v-chernobyle_2019/jpg/0074.jpg",
+    "F6print": "https://tass.ru/interviews/27220349",
+    "S04": "https://sktbpr.ru/sites/default/files/foto_album/2.jpg",
+    "P014": "https://github.com/STEP3DLab/vr_anapa/blob/main/mobot-lab/data/batanov-file-review.csv",
+    "SKTB": "https://sktbpr.ru/node/23"
+  },
+  "strap": {
+    "method": "The outer end face and the point where the visible strap disappears at the inner overlap. M02 alone sets the outline in the plane inherited from v27a. F6 is a separate exposure; the sharp TASS reprint registered to the F6 raster is the same exposure. Fixed cameras in profile-cameras.json. F9 is the raised position and does not resolve the link.",
+    "M02": {"size":[800,581],"end":[502,357],"overlap":[461,339],"readPx":[3,4],"candidateStay":[505,294],"stayReadPx":6},
+    "F6": {"size":[1456,1140],"end":[914,635],"overlap":[837,613],"readPx":[5,7],"candidateStay":[894,504],"stayReadPx":9},
+    "limits": "The overlap is a visible edge, not the centre of an identified bearing. The transverse plane, rear face, internal pin and role in the drive are unresolved."
+  },
+  "flange": {
+    "method": "Six near-side mark centres from motion-marks.json. Small angular and radial changes fitted around their centroid on S04 only. P014 checks the same visible rocker with the bucket raised and the upper boom reversed. Registration uses four fixed wheels. The pose difference is inferred from carrier texture and cheek rivets without using the six mark centres. The reference S04 registration is unchanged.",
+    "readPx":2,
+    "limits": "Means and RMS distances in pixels at 1000 px full frame width. The six positions can be assigned cyclically without identifying an individual bolt. The dark cap centre, rear-axis location, far side, winter and hammer configurations are distinct questions."
+  },
+  "crops": {"M02":[430,266,112,110],"F6":[765,480,199,201],"S04":[372,592,116,114],"P014":[424,582,142,139]},
+  "p014RenderInS04Coordinates":[345,550,215,180]
+}

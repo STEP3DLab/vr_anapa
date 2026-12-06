@@ -1,7 +1,15 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-06.98-outer-hardware';
+const cacheName=prefix+'2026-12-06.99-joint-marks';
 const files=[
+  'data/joint-marks-revision.csv','downloads/mobot-1986-v28a.glb','downloads/mobot-1987-v40.glb',
+  'media/compare/joint-marks-f6.webp','media/compare/joint-marks-m02.webp','media/compare/joint-marks-p014.webp',
+  'media/compare/joint-marks-s04.webp','media/posters/1986-v28a.webp','media/posters/1987-v40.webp',
+  'models/bucket-ground.js','models/mobot-ch-hv-1986-v28a-link.js','models/mobot-engineering-v40-flange.js',
+  'research/joint-marks-clearance.json','research/joint-marks-clearance.mjs','research/joint-marks-fit.mjs',
+  'research/joint-marks-input.json','research/joint-marks-motion.json','research/joint-marks-plates.py',
+  'research/joint-marks-release.json','research/joint-marks-reprint.json','research/joint-marks-reprint.py',
+  'research/joint-marks-results.json',
   'data/outer-hardware-heel.csv','data/outer-hardware-revision.csv','downloads/mobot-1986-v27a.glb',
   'downloads/mobot-1987-v39.glb','media/compare/hardware-f6.webp','media/compare/hardware-m02.webp',
   'media/compare/hardware-p014.webp','media/compare/hardware-p031.webp','media/compare/hardware-s04.webp','media/posters/1986-v27a.webp',

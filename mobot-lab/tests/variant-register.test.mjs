@@ -4,12 +4,12 @@ import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const file=p=>new URL('../'+p,import.meta.url),get=p=>readFileSync(file(p),'utf8');
-test('All 127 items and 2408 applicable version-ratings are visible and downloadable offline',()=>{
+test('All 127 items and 2535 applicable version-ratings are visible and downloadable offline',()=>{
  const page=get('variants-audit.html');
  assert.equal([...page.matchAll(/class="va-part"/g)].length,127);
  const td=[...page.matchAll(/data-version="([^"]+)" data-score="([^"]+)"/g)];
- assert.equal(td.length,2408);
- assert.equal(td.filter(r=>r[2]==='н/о').length,140);
+ assert.equal(td.length,2535);
+ assert.equal(td.filter(r=>r[2]==='н/о').length,147);
  assert(td.every(r=>r[2]==='н/о'||(/^\d+$/.test(r[2])&&+r[2]<=100)));
  assert.equal(get('data/variant-rating.csv').trimEnd().split(/\r?\n/).length,128);
  for(const file of ['variants-audit.html','variants-audit.css','data/variant-rating.csv','research/variant-register-evidence.json']) assert(get('offline-worker.js').includes("'"+file+"'"));
