@@ -1,3 +1,4 @@
+import {installExhibitHeadlights,createLightDisplay} from './models/exhibit-headlights.js';
 import * as T from './engine/three.module.min.js';
 import {createExhibit} from './xr.js';
 import {createMechanicalGuard} from './motion-guard.js';
@@ -90,10 +91,21 @@ function differentialTracks(model,year){
 
 export function createYard(definition,year) {
   const scene=new T.Scene();scene.name='Рабочая площадка';scene.background=new T.Color(0xb7c9cd);scene.fog=new T.FogExp2(0xb7c9cd,.037);
-  scene.add(new T.HemisphereLight(0xf3f4e7,0x788677,2.35));
+  const sky=new T.HemisphereLight(0xf3f4e7,0x788677,2.35);scene.add(sky);
   const sun=new T.DirectionalLight(0xfff1d4,2.35);sun.position.set(5,9,3);scene.add(sun);
   const solids=yardGeometry(scene);
-  const model=definition.create(T),batch=createExhibit(model.root),vehicle=new T.Group(),body=new T.Group();
+  const model=definition.create(T),kit=installExhibitHeadlights(T,model,year,definition.revision.id);
+  const lights=createLightDisplay(T,scene,{pools:true});
+  const batch=createExhibit(model.root),vehicle=new T.Group(),body=new T.Group();
+  const sourceMounts=kit.lamps.map(lamp=>{
+    const node=new T.Group(),front=new T.Object3D();front.position.z=.005;node.add(front);body.add(node);
+    return {source:lamp.node,node,front,direction:new T.Vector3(0,0,1)};
+  });
+  let lightsOn=false;
+  function headlights(on){
+    lightsOn=!!on;lights.set(lightsOn);kit.set(lightsOn);
+    sky.intensity=lightsOn?.92:2.35;sun.intensity=lightsOn?.85:2.35;
+  }
   // Camera mounts and the batched display occupy the same model-local coordinate space.
   body.add(batch.root);vehicle.add(body);scene.add(vehicle);
   body.rotation.y=year===1986?Math.PI/2:-Math.PI/2;body.position.y=-(model.groundY??definition.ground);
@@ -146,6 +158,14 @@ export function createYard(definition,year) {
     const nearestBodyDistance=overviewCam.position.distanceTo(overviewTarget)-2.75;
     overviewCam.fov=T.MathUtils.radToDeg(2*Math.atan(1.85/nearestBodyDistance));
     overviewCam.updateProjectionMatrix();
+    if(lightsOn){
+      const inv=new T.Matrix4().copy(model.root.matrixWorld).invert();
+      for(const {node,source} of sourceMounts){
+        node.matrix.multiplyMatrices(inv,source.matrixWorld);
+        node.matrixAutoUpdate=false;node.matrixWorldNeedsUpdate=true;
+      }
+      lights.update(sourceMounts,0);
+    }
     scene.updateMatrixWorld(true);
   }
   function drawFeeds(renderer){
@@ -174,6 +194,6 @@ export function createYard(definition,year) {
     travelContact=hit=from?collision.travel(shape,from,{x,z,heading}):collision.at(shape,x,z,heading);
     return !hit;
   }
-  return {scene,model,vehicle,cameras,targets,sync,allowPose,allowTravel,drawFeeds,get contact(){return hit},
+  return {scene,model,vehicle,cameras,targets,sync,headlights,allowPose,allowTravel,drawFeeds,get contact(){return hit},
     get travelContact(){return travelContact},get poseContact(){return poseContact}};
 }

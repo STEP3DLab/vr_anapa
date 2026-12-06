@@ -19,7 +19,7 @@ function announce(text){$('notice').hidden=!text;$('notice').textContent=text}
 function start() {
   const params=new URLSearchParams(location.search);
   const controls=createOperatorState(params.get('model')==='1987'?1987:1986);
-  const state=controls.state;
+  const state=controls.state,headlightsByYear=new Map();
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
   const canvas=renderer.domElement,stage=$('stage');
@@ -63,6 +63,17 @@ function start() {
     for(const b of document.querySelectorAll('[data-command]'))b.dataset.held=String(controls.active(b.dataset.command));
     room.update(state,controls.active,new Set(hover.values()),contact);dirty=true;
   }
+  function syncHeadlights(){
+    const on=headlightsByYear.get(state.year)===true;
+    state.headlights=on;yard.headlights(on);
+    $('operatorHeadlights').setAttribute('aria-pressed',String(on));
+    $('operatorHeadlights').textContent=on?'Фары включены':'Включить фары';
+  }
+  function toggleOperatorHeadlights(){
+    headlightsByYear.set(state.year,headlightsByYear.get(state.year)!==true);
+    syncHeadlights();feedDirty=true;status();
+  }
+  $('operatorHeadlights').onclick=toggleOperatorHeadlights;
   function setView(view){
     focused=view;room.focus(view);
     for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
@@ -82,7 +93,7 @@ function start() {
     document.querySelector('.back').href='./?model='+year+'&version=archive-audit#modelView';
     // Bind the new feeds only after all three have been painted. In a headset
     // or a cold offline load the next animation frame can be late.
-    yard.sync(state);yard.drawFeeds(renderer);room.bindTextures(yard.targets);
+    syncHeadlights();yard.sync(state);yard.drawFeeds(renderer);room.bindTextures(yard.targets);
     lastFeed=performance.now();feedDirty=false;status();
   }
   function advance(dt){
@@ -94,6 +105,7 @@ function start() {
   }
   function press(src,command){
     if(!command||suspended)return;
+    if(command==='headlights'){toggleOperatorHeadlights();return}
     if(command==='year'){switchYear(state.year===1986?1987:1986);return}
     if(command==='exit'){if(session)session.end().catch(()=>announce('Не удалось завершить VR-сеанс.'));else setView('desk');return}
     if(command==='desk'||command.startsWith('screen')){setView(command==='desk'?'desk':command.slice(-1));return}

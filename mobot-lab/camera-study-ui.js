@@ -1,3 +1,4 @@
+import {installExhibitHeadlights} from './models/exhibit-headlights.js';
 import * as T from './engine/three.module.min.js';
 import {createViewer} from './viewer.js';
 import {cameraStudy,ktpCode} from './models/ktp63-study.js';
@@ -16,6 +17,7 @@ setupOffline();
 setupCameraEvidence(params);
 try {
   const pair=[0,1,2].map(n=>cameraStudy(T,year,n>0,n>0 && year===1986,n===2));
+  for(const {model} of pair)installExhibitHeadlights(T,model,year);
   const previous=params.get('view')==='boom'||params.get('legacy')==='1';
   let trial=2,slot=previous?0:mountSlot(year),view='optics',boom=0;
   let photo=year===1987&&params.get('pose')==='photo';
@@ -92,6 +94,12 @@ try {
       slot=mountSlot(year);frame('mount');
     };
   }
+  let light=false;
+  id('cameraLights').onclick=()=>{
+    light=!light;viewer.headlights(light);
+    id('cameraLights').setAttribute('aria-pressed',String(light));
+    id('cameraLights').textContent=light?'Фары включены':'Включить фары';
+  };
   id('minus').onclick=()=>viewer.zoom(1/1.15);id('plus').onclick=()=>viewer.zoom(1.15);
   const exportButton=id('export');
   exportButton.onclick=async()=>{
@@ -108,7 +116,7 @@ try {
     finally{exportButton.disabled=!trial;}
   };
   select(previous?1:2);frame(year===1986&&params.get('view')==='boom'?'boom':previous?'optics':'mount');
-  for(const key of ['whole','optics','backplate','minus','plus','controls','stations','export','mountView'])id(key).disabled=false;
+  for(const key of ['whole','optics','backplate','minus','plus','controls','stations','export','mountView','cameraLights'])id(key).disabled=false;
 } catch(e) {
   console.error(e);
   id('condition').textContent='Не удалось запустить 3D-просмотр. Проверьте автономную копию или перезагрузите страницу.';

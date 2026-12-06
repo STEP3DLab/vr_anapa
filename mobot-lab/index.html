@@ -124,6 +124,10 @@
         </div>
         <div id="panel-drive" role="tabpanel" aria-labelledby="tab-drive" class="tab-body">
           <div class="controls-head"><h3>Механизмы</h3><button id="reset" class="text-btn"><i data-i="reset"></i>Сброс</button></div>
+          <div class="headlight-control">
+            <button id="labHeadlights" class="secondary" type="button" aria-pressed="false" aria-describedby="labHeadlightNote" disabled><span>Включить фары</span></button>
+            <p class="match-note" id="labHeadlightNote">Свет и его дальность показаны условно.</p>
+          </div>
           <div id="toolRow" hidden><label for="tool">Рабочий орган</label><select id="tool"><option value="gripper">Двупалый схват</option><option value="breaker-arm">Молоток на стреле</option><option value="breaker-loader">Молоток на погрузчике</option></select><p id="loaderOnlyScope" class="match-note" hidden>В этой комплектации проверяется только положение относительно условной опоры. Контакты с другими деталями не проверяются.</p></div>
           <div id="joints"></div><details id="extra"><summary>Другие механизмы <i data-i="down"></i></summary><div id="moreJoints"></div></details>
           <div id="poseNotice" class="pose-notice" hidden></div>

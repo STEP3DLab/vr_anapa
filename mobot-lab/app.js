@@ -1,3 +1,4 @@
+import {installExhibitHeadlights,exhibitHeadlights} from './models/exhibit-headlights.js';
 import * as T from './engine/three.module.min.js';
 import {insertIcons,icon} from './icons.js';
 import {modelPoster,machines,demonstrations,workshopLoaderPose} from './catalog.js';
@@ -356,6 +357,19 @@ function pairedPhotoRevision(current, snow) {
   const pair = [['lift-surfaces','lift-surfaces-snow'],['support-frames','supports-snow'],['outer-faces','faces-snow'],['folds-frame','frame-snow'],['photo-details','snow-details']].find(versions => versions.includes(current));
   return pair[Number(snow)];
 }
+let headlightsOn=false;
+function syncHeadlightControl(){
+  const button=$('labHeadlights');
+  button.disabled=!model||!exhibitHeadlights(model.root)?.lamps.length;
+  button.setAttribute('aria-pressed',String(headlightsOn));
+  const text=button.querySelector('span');
+  text.textContent=headlightsOn?'Фары включены':'Включить фары';
+  const note=$('labHeadlightNote');
+  if(!viewer){note.textContent='Для включения нужен 3D-просмотр.';return;}
+  note.textContent=viewer.mode==='cpu'?'В режиме без WebGL видно свечение стёкол.':'Свет и его дальность показаны условно.';
+  viewer.headlights(headlightsOn);
+}
+$('labHeadlights').onclick=()=>{headlightsOn=!headlightsOn;syncHeadlightControl();};
 function setYear(next,{revision}={}) {
   stopDemo();clearTimeout(auditTimer);
   const wasExploded=explosion?.active;
@@ -377,11 +391,19 @@ function setYear(next,{revision}={}) {
   for(const note of all('[data-motion-scope]'))note.hidden=(note.dataset.motionScope==='swept')!==(hasMotionGuard(version));
   $('toolRow').hidden=year!==1987;$('poseScope').hidden=false;$('poseScope1986').hidden=year!==1986;$('poseScope1987').hidden=year!==1987;$('poseScope').open=false;$('extra').open=false;$('poseNotice').hidden=true;$('inspectContact').hidden=true;$('contactExample').disabled=!viewer;tell('');
   const key=year+':'+version;
-  if(viewer){if(!cache.has(key))cache.set(key,def.create(T));model=cache.get(key)}
+  if(viewer){
+    if(!cache.has(key)){
+      const interactive=def.create(T);
+      installExhibitHeadlights(T,interactive,year,version);
+      cache.set(key,interactive);
+    }
+    model=cache.get(key);
+  }
   else model=null;
   isolation=model?createIsolation(model.root):null;
   makeJoints();makeCycles(prev?.cycle);showVersion();if(year===1987)setTool(tool);
   if(model){def.pose(model,pose);viewer.select(model,def)}
+  syncHeadlightControl();
   explosion=model?createExplosion(model,inspections[year],def):null;syncExplosionUI();
   return prev?.camera;
 }
@@ -632,7 +654,7 @@ exportButton.onclick=async()=>{
   // Native disabled drops keyboard focus during the asynchronous export.
   // The guard above blocks repeats while aria-disabled keeps focus intact.
   stopDemo();exporting=true;exportButton.setAttribute('aria-disabled','true');
-  const metadata={year,code:def.code,version,tool,pose:{...pose},isolated,part:isolated?partId:null,explosion:explosion?.amount||0,sceneURL:link()};
+  const metadata={year,code:def.code,version,tool,exhibitLight:headlightsOn,pose:{...pose},isolated,part:isolated?partId:null,explosion:explosion?.amount||0,sceneURL:link()};
   tell('Готовится GLB: '+def.title+' · '+def.code+(isolated?' · выбранный узел':'')+'…');
   try {
     const data=await encodeSnapshot(exportSnapshot(model.root,metadata));

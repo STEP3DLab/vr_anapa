@@ -1,6 +1,7 @@
 import * as T from './engine/three.module.min.js';
 import {OrbitControls} from './engine/controls/OrbitControls.js';
 import {makeRasterRenderer} from './engine/orthographic-raster.js';
+import {createLightDisplay,exhibitHeadlights} from './models/exhibit-headlights.js';
 import {createXR} from './xr.js';
 
 export function createViewer(surface, callbacks, options = {}) {
@@ -19,6 +20,7 @@ export function createViewer(surface, callbacks, options = {}) {
   controls.enablePan=false;controls.minZoom=.4;controls.maxZoom=5;
   controls.maxPolarAngle=Math.PI/2;controls.rotateSpeed=.75;
   const deck=new T.Group();scene.add(deck);
+  let headlightView=null, headlightsOn=false;
   if(gl){
     gl.setPixelRatio(Math.min(devicePixelRatio,1.65));gl.setClearColor(0x172019,0);
     gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.16;
@@ -64,6 +66,7 @@ export function createViewer(surface, callbacks, options = {}) {
     frameId = requestAnimationFrame(() => {
       frameId = 0;
       if (disposed || contextLost || xr?.active || !current) return;
+      if(headlightsOn&&headlightView) headlightView.update(exhibitHeadlights(current.root)?.lamps,(current.groundY??definition.ground)-.009);
       if (gl) gl.render(scene, camera);
       else raster.render(current.root, camera);
       callbacks.drawn();
@@ -217,9 +220,15 @@ export function createViewer(surface, callbacks, options = {}) {
     return [(markerPoint.x+1)*50,(1-markerPoint.y)*50];
   }
   return {xr, mode:gl?'gpu':'cpu', capture, project, frame, zoom,
+    headlights(on) {
+      headlightsOn=!!on;
+      if(gl&&on&&!headlightView)headlightView=createLightDisplay(T,scene,{pools:true,beam:true});
+      headlightView?.set(headlightsOn);exhibitHeadlights(current?.root)?.set(headlightsOn);draw();
+    },
     select(model, def) {
       if (current) scene.remove(current.root);
       current = model; definition = def; targetNode = null;fittingBounds=null;
+      exhibitHeadlights(model.root)?.set(headlightsOn);
       scene.add(model.root); deck.position.y = (model.groundY ?? def.ground)-.009;
       selectedView = 'iso';
       if (xr?.active) { switchedInXR=true; xr.modelChanged(); }
@@ -227,6 +236,7 @@ export function createViewer(surface, callbacks, options = {}) {
     },
     draw() { if (xr?.active) xr.poseChanged(); else draw(); },
     dispose({models=false}={}) {
+      headlightView?.dispose();
       disposed=true; cancelAnimationFrame(frameId); resizeObserver.disconnect(); controls.dispose();
       const geometries=new Set(), materials=new Set(), textures=new Set();
       for (const root of [deck,...(models&&current?[current.root]:[])]) root.traverse(o=>{
