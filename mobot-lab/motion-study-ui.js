@@ -1,3 +1,4 @@
+import {createScoopFaceStudy} from './models/scoop-face-study.js';
 import * as T from './engine/three.module.min.js';
 import {createViewer} from './viewer.js';
 import {modelDefinition} from './variants.js';
@@ -6,10 +7,11 @@ import {exportModel} from './export-model.js';
 import {setupOffline} from './offline-save.js';
 
 const get=id=>document.getElementById(id);
-const year=new URL(location.href).searchParams.get('model')==='1986'?1986:1987;
+const params=new URL(location.href).searchParams;
+const year=params.get('model')==='1986'?1986:1987;
 document.querySelector('[data-year="'+year+'"]').setAttribute('aria-current','page');
 const loader=year===1987, edition=modelDefinition(year,'lift-surfaces');
-get('suspension-pose').hidden=loader;
+get('suspension-pose').hidden=loader;get('scoop-photo-note').hidden=!loader;get('scoopFaceControls').hidden=!loader;
 const label=loader?'Ковш Ч-ХВ-2':'Стрела и подвес Ч-ХВ';
 get('subject').textContent=label;
 get('newStudyLink').href='./variants-audit.html#'+(loader?'winter-p031':'mast-casing');
@@ -27,9 +29,23 @@ const read=async name=>{
 async function start(){
   const [data,marks,results]=await Promise.all(['motion-fit','motion-marks','motion-check'].map(read));
   const pair=[false,true].map(trial=>loader?loaderStudy(T,data,marks,trial):craneStudy(T,trial?results.crane.angleDegrees:0));
-  let active=1, station=loader?0:'F6';
+  let active=params.get('face')==='photo'&&loader?0:1, station=loader?0:'F6';
+  const faces=loader?pair.map(({model})=>createScoopFaceStudy(T,model)):[];
+  let faceOn=loader&&params.get('face')==='photo';
   const viewer=createViewer(get('surface'),{drawn(){},viewChanged(){},picked(){},ended(){},
     contextLost(){get('condition').textContent='Графический контекст потерян. Перезагрузите страницу.';}});
+  function faceView(){
+    const {cheek}=faces[active], bounds=new T.Box3().setFromObject(cheek);
+    bounds.expandByScalar(.13);
+    const direction=new T.Vector3(-.14,.09,-1).applyQuaternion(cheek.getWorldQuaternion(new T.Quaternion())).toArray();
+    viewer.frame('iso',{bounds,direction,zoom:1.22});
+  }
+  function applyFace(){
+    for(const face of faces)face.set(faceOn);
+    get('scoopFace').setAttribute('aria-pressed',String(faceOn));
+    if(faceOn)faceView();else viewer.draw();
+  }
+  if(loader){get('scoopFaceControls').disabled=false;get('scoopFace').onclick=()=>{faceOn=!faceOn;applyFace();};}
   function pose(){
     if(loader)station=Number(get('travel').value);
     pair[active].pose(loader?station/100:station);
@@ -48,7 +64,7 @@ async function start(){
     viewer.select(pair[index].model,edition);
     if(view)viewer.frame(view.view,view);
     get('before').setAttribute('aria-pressed',String(index===0));get('after').setAttribute('aria-pressed',String(index===1));
-    pose();
+    pose();if(faceOn)faceView();
   }
   const stops=loader?[[0,'СКТБ № 2'],[50,'Середина'],[100,'Стр. 14']]:[['F6','Рис. 6'],['M02','Ангар'],['F9','Рис. 9']];
   for(const [value,name] of stops){
@@ -65,13 +81,13 @@ async function start(){
     const snapshotStation=station;
     try{
       const bytes=await exportModel(pair[active].model.root,{year,code,version:active?'motion-study':'lift-surfaces',
-        studyPose:snapshotStation,sourceFrames:loader?'S04 / P014':'F6 / M02 / F9',physicalTravelVerified:false});
+        studyPose:snapshotStation,scoopFacePhoto:faceOn,sourceFrames:loader?'S04 / P014':'F6 / M02 / F9',physicalTravelVerified:false});
       const url=URL.createObjectURL(new Blob([bytes],{type:'model/gltf-binary'}));
       const a=document.createElement('a');a.href=url;a.download='mobot-'+year+'-'+code+'-'+snapshotStation+'.glb';a.click();
       setTimeout(()=>URL.revokeObjectURL(url),30000);get('exportState').textContent='Снимок позы готов.';
     }catch{get('exportState').textContent='Не удалось сформировать GLB.';}finally{save.disabled=false;}
   };
-  select(active,false);get('poses').disabled=save.disabled=false;
+  select(active,false);if(loader)applyFace();get('poses').disabled=save.disabled=false;
 }
 setupOffline();
 start().catch(e=>{get('condition').textContent='Стенд не загрузился. Проверьте автономную копию или соединение.';console.error(e);});

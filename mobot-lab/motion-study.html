@@ -21,6 +21,10 @@
       <fieldset><legend>Геометрия</legend><div class="seg"><button id="before" aria-pressed="false">До</button><button id="after" aria-pressed="true">Опыт</button></div></fieldset>
       <fieldset id="poses" disabled><legend>Положение</legend><div id="stops" class="seg"></div>
       <label id="travelLabel" hidden for="travel">Между двумя съёмками <output id="value">0%</output></label><input type="range" id="travel" min="0" max="100" step="1" value="0" hidden></fieldset>
+      <fieldset id="scoopFaceControls" hidden disabled><legend>Боковина ковша · 1987</legend>
+        <button id="scoopFace" type="button" aria-pressed="false" aria-describedby="scoopFaceNote">Детали видимой щеки</button>
+        <p id="scoopFaceNote">Тон и отметки по кадру перед отправкой. Контур и оси не меняются.</p>
+      </fieldset>
       <p id="condition" aria-live="polite">Загружаем модель…</p>
       <p id="keyboardHelp">Переключайте кнопки клавишей Tab. Стрелки меняют положение ползунка.</p>
       <a id="review" href="./variants-audit.html#motion-study">Результаты проверки</a><button class="download" id="export" disabled>Скачать текущую позу · GLB</button>
@@ -39,6 +43,11 @@
     </dl>
     <p>Перебор: разворот от −180° до 180°, подъём от 0° до 32°, шаг 0,5°. Отдельная проверка от −12° до 44° тоже не дала совпадения. Камеры зафиксированы по шасси; погрешность чтения отметок не включает все ошибки перспективы. Это не доказательство конкретной формы подвеса и не замер рабочего диапазона машины.</p>
     <p><a href="../mobot-assets/archive/1986-fig6.png">Рис. 6</a> · <a href="https://storage.arsenal-otechestva.ru/images/articles/2026/04/chern/image005.jpg">Рис. 3</a> · <a href="../mobot-assets/archive/1986-fig9.png">Рис. 9</a> · <a href="./research/suspension-pose-separation.json">Вычисленные ошибки</a> · <a href="./research/suspension-pose-separation.mjs">Исходный расчёт</a></p>
+  </section>
+  <section id="scoop-photo-note" class="settings" hidden>
+    <h2>Что видно на ближней щеке ковша</h2>
+    <p>На <a href="./media/observations/1987-before-dispatch.jpg">кадре СКТБ № 2</a> различимы светлая наружная поверхность, тёмные округлые отметки и участки тонкой линии рядом с краями. Они перенесены только на ближнюю щеку как отдельный вариант показа. Назначение отметок, точный цвет и поверхность дальней щеки не установлены.</p>
+    <p>На <a href="./media/observations/1987-snow-side.jpg">снежном кадре</a> низ боковины скрыт. Он не подтверждает повторение отметок. Новая детализация не меняет профиль, размеры, положение осей или архивную оценку.</p>
   </section>
   <div class="save"><button type="button" id="offline" disabled>Сохранить без сети</button> <output id="offlineStatus" role="status"></output></div>
 </main><script type="module" src="./motion-study-ui.js"></script></body></html>
