@@ -32,7 +32,7 @@ export function createOperatorState(year=1986) {
     if(!jointLists[value])throw new RangeError('Неизвестная машина');
     halt();
     if(state.year)saved.set(state.year,{pose:{...state.pose},x:state.x,z:state.z,heading:state.heading,distance:state.distance,jointIndex:state.jointIndex,rate:state.rate});
-    const definition=modelDefinition(value,'joint-marks');
+    const definition=modelDefinition(value,'archive-audit');
     Object.assign(state,{year:value,definition,joints:jointLists[value],x:0,z:0,heading:0,distance:0,jointIndex:0,rate:1,
       pose:{...definition.initial},limit:''},saved.get(value));
   }

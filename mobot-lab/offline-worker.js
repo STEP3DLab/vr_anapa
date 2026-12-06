@@ -1,7 +1,17 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-06.102-drive-physics';
+const cacheName=prefix+'2026-12-06.103-archive-audit';
 const files=[
+  'data/archive-audit-revision.csv','downloads/mobot-1986-v29a.glb',
+  'downloads/mobot-1987-v41.glb','models/mobot-ch-hv-1986-v29a-sleeve.js',
+  'models/mobot-engineering-v41-wheel-faces.js','media/posters/1986-v29a.webp',
+  'media/posters/1987-v41.webp','media/compare/archive-audit-f6.webp',
+  'media/compare/archive-audit-f9.webp','media/compare/archive-audit-m02.webp',
+  'media/compare/archive-audit-p014.webp','media/compare/archive-audit-s04.webp',
+  'research/archive-audit-fit.mjs','research/archive-audit-marks.json',
+  'research/archive-audit-motion.json','research/archive-audit-pixels.json',
+  'research/archive-audit-pixels.py','research/archive-audit-plates.py',
+  'research/archive-audit-release.json','research/archive-audit-results.json',
   'technical-specs.js','motion-guard.js','yard-collision.js','data/technical-specifications.csv',
   'data/joint-marks-revision.csv','downloads/mobot-1986-v28a.glb','downloads/mobot-1987-v40.glb',
   'media/compare/joint-marks-f6.webp','media/compare/joint-marks-m02.webp','media/compare/joint-marks-p014.webp',

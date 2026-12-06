@@ -79,7 +79,7 @@ function start() {
     $('stationTitle').textContent=state.definition.short+' / '+year+' · '+state.definition.code;
     $('historicLimit').textContent=year===1986?'У Ч-ХВ можно поворачивать стойку и работать грейфером и ковшом. Верхняя стрела показана в положении архивного снимка. Для восстановления её подъёма нужен боковой ряд кадров одной машины с видимыми концами привода и шарниром у стойки.':'У Ч-ХВ-2 отдельно управляются стрела, головка, захват, подъём рычагов и наклон ковша. Для проверки обеих осей погрузчика нужен боковой чертёж или два кадра с одного борта, в нижней и поднятой позах, с видимыми пальцами рычага и ковша.';
     const url=new URL(location.href);url.searchParams.set('model',year);history.replaceState(null,'',url);
-    document.querySelector('.back').href='./?model='+year+'&version=joint-marks#modelView';
+    document.querySelector('.back').href='./?model='+year+'&version=archive-audit#modelView';
     // Bind the new feeds only after all three have been painted. In a headset
     // or a cold offline load the next animation frame can be late.
     yard.sync(state);yard.drawFeeds(renderer);room.bindTextures(yard.targets);

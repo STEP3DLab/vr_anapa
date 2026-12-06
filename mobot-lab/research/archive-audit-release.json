@@ -1,0 +1,209 @@
+{
+  "referenceCommit": "a7ccb365a761875d55a1bb72510ea0606e25d436",
+  "scale": [
+    40,
+    30,
+    30
+  ],
+  "models": {
+    "1986": {
+      "from": "v28a",
+      "to": "v29a",
+      "positions": 61,
+      "scored": 57,
+      "newlyScored": 0,
+      "originalSum": 3996,
+      "sumBefore": 4011,
+      "sumAfter": 4013,
+      "criteriaBefore": [
+        1819,
+        1286,
+        906
+      ],
+      "criteriaAfter": [
+        1819,
+        1287,
+        907
+      ],
+      "similarityPercentBefore": 70.37,
+      "similarityPercentAfter": 70.4,
+      "coveragePercent": 93.44,
+      "unscored": [
+        "Скрытая передача раскрытия",
+        "Внутренний кабелеукладчик",
+        "Дозиметр семейства ИМД-21 и крепление",
+        "Система освещения и крепления"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1986-v29a.glb",
+        "bytes": 2413280,
+        "sha256": "4bb403b5c7e785784e1068eee359f95d9fc9cd33bdf9a68a6687e2ac7ce38e37",
+        "nodes": 512,
+        "meshDefinitions": 443,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 457,
+        "instancesOriginalAndReopened": 280,
+        "maxWorldBoundsDifferenceSceneUnits": 2.98023217215615e-10
+      },
+      "groups": [
+        {
+          "name": "Ходовая",
+          "positions": 12,
+          "scored": 12,
+          "sumBefore": 882,
+          "sumAfter": 882
+        },
+        {
+          "name": "Рама и кожух",
+          "positions": 7,
+          "scored": 7,
+          "sumBefore": 498,
+          "sumAfter": 498
+        },
+        {
+          "name": "Стойка и стрела",
+          "positions": 11,
+          "scored": 11,
+          "sumBefore": 800,
+          "sumAfter": 800
+        },
+        {
+          "name": "Грейфер",
+          "positions": 12,
+          "scored": 11,
+          "sumBefore": 734,
+          "sumAfter": 736
+        },
+        {
+          "name": "Погрузчик",
+          "positions": 8,
+          "scored": 8,
+          "sumBefore": 550,
+          "sumAfter": 550
+        },
+        {
+          "name": "Наружное оснащение",
+          "positions": 11,
+          "scored": 8,
+          "sumBefore": 547,
+          "sumAfter": 547
+        }
+      ]
+    },
+    "1987": {
+      "from": "v40",
+      "to": "v41",
+      "positions": 66,
+      "scored": 63,
+      "newlyScored": 0,
+      "originalSum": 4419,
+      "sumBefore": 4433,
+      "sumAfter": 4436,
+      "criteriaBefore": [
+        1990,
+        1427,
+        1016
+      ],
+      "criteriaAfter": [
+        1990,
+        1428,
+        1018
+      ],
+      "similarityPercentBefore": 70.37,
+      "similarityPercentAfter": 70.41,
+      "coveragePercent": 95.45,
+      "unscored": [
+        "Балансиры",
+        "Внутренний кабелеукладчик",
+        "Дозиметр ИМД-21 и его крепление"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1987-v41.glb",
+        "bytes": 4054076,
+        "sha256": "f454ac854312affb8594c252d1f8e0b798cce42055220ae5a78592a4cc70f8af",
+        "nodes": 572,
+        "meshDefinitions": 506,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 516,
+        "instancesOriginalAndReopened": 411,
+        "maxWorldBoundsDifferenceSceneUnits": 2.220446049250313e-16
+      },
+      "groups": [
+        {
+          "name": "Ходовая",
+          "positions": 12,
+          "scored": 11,
+          "sumBefore": 806,
+          "sumAfter": 809
+        },
+        {
+          "name": "Рама и кожух",
+          "positions": 7,
+          "scored": 7,
+          "sumBefore": 487,
+          "sumAfter": 487
+        },
+        {
+          "name": "Поворотная опора и стрела",
+          "positions": 15,
+          "scored": 15,
+          "sumBefore": 1039,
+          "sumAfter": 1039
+        },
+        {
+          "name": "Схват",
+          "positions": 9,
+          "scored": 9,
+          "sumBefore": 650,
+          "sumAfter": 650
+        },
+        {
+          "name": "Погрузчик и ковш",
+          "positions": 10,
+          "scored": 10,
+          "sumBefore": 707,
+          "sumAfter": 707
+        },
+        {
+          "name": "Отбойный молоток",
+          "positions": 5,
+          "scored": 5,
+          "sumBefore": 353,
+          "sumAfter": 353
+        },
+        {
+          "name": "Оснащение и неподтверждённые узлы",
+          "positions": 8,
+          "scored": 6,
+          "sumBefore": 391,
+          "sumAfter": 391
+        }
+      ]
+    }
+  },
+  "comparison": "?compare=1&pair=archive-audit",
+  "audit": "../data/archive-audit-revision.csv",
+  "measurements": "archive-audit-results.json",
+  "observations": "archive-audit-pixels.json",
+  "marks": "archive-audit-marks.json",
+  "motion": "archive-audit-motion.json",
+  "operator": "../operator.html",
+  "archiveInventory": {
+    "files": 96,
+    "sha256Matched": 96,
+    "privateSourceImagesPublished": 0
+  },
+  "configuration": "1986 exposed sleeve and grapple frame checked in three independently photographed poses. 1987 exposed wheel faces of the indoor dispatch machine only. The opposite side, the winter and the hammer fixtures have separate evidence."
+}

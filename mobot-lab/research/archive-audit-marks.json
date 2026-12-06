@@ -1,0 +1,28 @@
+{
+  "coordinates": "Pixels from the upper left. F6, F9 and M02 use the original rasters in profile-marks.json. The indoor wheel views use a full-frame width of 1000 px. Each series keeps its unchanged chassis camera. P014 is mapped using the unchanged front axle centre and lower wheel centres 1, 4 and 7. The rear cover centre and all measured diameters are excluded from the fit.",
+  "sources": {
+    "M02": "https://arsenal-otechestva.ru/article/2375-chernobylskaya-krysha",
+    "F6": "https://elib.biblioatom.ru/data/ovchinnikov_roboty-v-chernobyle_2019/jpg/0074.jpg",
+    "F9": "https://elib.biblioatom.ru/data/ovchinnikov_roboty-v-chernobyle_2019/jpg/0075.jpg",
+    "S04": "https://sktbpr.ru/sites/default/files/foto_album/2.jpg",
+    "P014": "../data/batanov-file-review.csv"
+  },
+  "sleeve": {
+    "M02": {"role":"fit, loaded bucket in the hangar", "x":160,"halfWidth":4,"windows":[[170,177],[179,186]],"readingPx":3},
+    "F6": {"role":"independent low boom, upright in profile", "x":305,"halfWidth":4,"windows":[[431,445],[447,457]],"readingPx":6},
+    "F9": {"role":"independent raised boom, opposite side, overexposed", "x":268,"halfWidth":2,"windows":[[308,319],[325,336]],"readingPx":6}
+  },
+  "wheels": {
+    "S04": {"role":"fit, before dispatch, near side", "rear":[141,613],"front":[667,614],"lower":[[184,688],[249,692],[316,695],[376,695],[441,696],[505,695],[566,693]],"readingPx":2},
+    "P014": {"role":"independent indoor exposure, raised bucket and reversed boom", "rear":[196,627],"front":[718,625],"lower":[[238,707],[302,711],[368,710],[433,710],[494,712],[559,712],[619,710]],"readingPx":2}
+  },
+  "p014WheelRegistration": {"coordinates":"batanov-raised-marks.json#chassis","fitIndices":[1,2,5,8],"fitNames":["front terminal axle","first lower axle","fourth lower axle","seventh lower axle"],"heldOutIndices":[0,3,4,6,7],"primaryHoldout":"rear terminal centre, index 0"},
+  "duplicates": "M01, J06, J19 and the TASS print reproduce F6. M04 repeats F9. P014 differs from S04 in bucket height and turret orientation. Winter, hammer, and stripped chassis are outside the wheel-face comparison.",
+  "sourceSha256": {
+    "M02":"93901197609ce204657706bee0db3d93855c994675c7d5b665445a0a83fbe553",
+    "F6":"b6261760cc748a1f419ff56d491e921a86177937169b50249553135003bb0396",
+    "F9":"4e999c594c71045eaf007c0b78e4b98fea7c38fd62fea849a1a7ba4cdcf23458",
+    "S04":"c78dbd5cbcb71cbd08ef9c1e13f9798cfe02baacd5af323e7512b0d6ec62385f",
+    "P014":"ce753f9cb81ddb21eee5b2d367bfa14794e068bf4d8f39557b00f2e1e1ee6de6"
+  }
+}

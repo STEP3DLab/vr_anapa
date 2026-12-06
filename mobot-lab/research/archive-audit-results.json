@@ -1,0 +1,159 @@
+{
+  "v28a-lab": {
+    "M02": {
+      "modelledRims": 1,
+      "upperEdgeY": 168.95,
+      "upperYErrorPx": -4.05,
+      "centreXErrorPx": 10.83,
+      "traversePx": [
+        172.03,
+        175.9
+      ],
+      "crossbarY": 241.79,
+      "crossbarYErrorPx": -13.21,
+      "traverseErrorPx": 11.51,
+      "intervalPx": null
+    },
+    "F6": {
+      "modelledRims": 1,
+      "upperEdgeY": 438.23,
+      "upperYErrorPx": 0.23,
+      "centreXErrorPx": -57.17,
+      "traversePx": [
+        253.68,
+        449.07
+      ],
+      "crossbarY": 559,
+      "crossbarYErrorPx": -31,
+      "traverseErrorPx": 43.21,
+      "intervalPx": null
+    },
+    "F9": {
+      "modelledRims": 1,
+      "upperEdgeY": 265.43,
+      "upperYErrorPx": -48.57,
+      "centreXErrorPx": null,
+      "traversePx": [
+        245.51,
+        275.03
+      ],
+      "crossbarY": 359.13,
+      "crossbarYErrorPx": -112.87,
+      "traverseErrorPx": 70.02,
+      "intervalPx": null
+    }
+  },
+  "v29a-lab": {
+    "M02": {
+      "modelledRims": 2,
+      "upperEdgeY": 168.95,
+      "upperYErrorPx": -4.05,
+      "centreXErrorPx": 10.83,
+      "traversePx": [
+        168.89,
+        186.92
+      ],
+      "crossbarY": 252.82,
+      "crossbarYErrorPx": -2.18,
+      "traverseErrorPx": 0.14,
+      "intervalPx": 9.98,
+      "lowerEdgeY": 178.93,
+      "lowerYErrorPx": -4.07,
+      "intervalErrorPx": 0.02
+    },
+    "F6": {
+      "modelledRims": 2,
+      "upperEdgeY": 438.23,
+      "upperYErrorPx": 0.23,
+      "centreXErrorPx": -57.17,
+      "traversePx": [
+        252.11,
+        467.47
+      ],
+      "crossbarY": 577.4,
+      "crossbarYErrorPx": -12.6,
+      "traverseErrorPx": 40.89,
+      "intervalPx": 16.6,
+      "lowerEdgeY": 454.82,
+      "lowerYErrorPx": 1.82,
+      "intervalErrorPx": 1.6
+    },
+    "F9": {
+      "modelledRims": 2,
+      "upperEdgeY": 265.43,
+      "upperYErrorPx": -48.57,
+      "centreXErrorPx": null,
+      "traversePx": [
+        243.27,
+        289.11
+      ],
+      "crossbarY": 373.21,
+      "crossbarYErrorPx": -98.79,
+      "traverseErrorPx": 55.89,
+      "intervalPx": 12.8,
+      "lowerEdgeY": 278.23,
+      "lowerYErrorPx": -51.77,
+      "intervalErrorPx": 3.2
+    }
+  },
+  "v40-lab": {
+    "S04": {
+      "lightRearCap": false,
+      "diameterPx": null,
+      "diameterErrorPx": null,
+      "centrePx": [
+        129.59,
+        625.9
+      ],
+      "centreErrorPx": 17.22,
+      "roadRimCount": 7,
+      "roadRimSRGB": "c4c9c4",
+      "rearDiscSRGB": "8e9795",
+      "rearCapSRGB": null
+    },
+    "P014": {
+      "lightRearCap": false,
+      "diameterPx": null,
+      "diameterErrorPx": null,
+      "centrePx": [
+        180.35,
+        639.75
+      ],
+      "centreErrorPx": 20.19,
+      "roadRimCount": 7,
+      "roadRimSRGB": "c4c9c4",
+      "rearDiscSRGB": "8e9795",
+      "rearCapSRGB": null
+    }
+  },
+  "v41-lab": {
+    "S04": {
+      "lightRearCap": true,
+      "diameterPx": 24.89,
+      "diameterErrorPx": 0.71,
+      "centrePx": [
+        129.44,
+        626.2
+      ],
+      "centreErrorPx": 17.55,
+      "roadRimCount": 7,
+      "roadRimSRGB": "252d2d",
+      "rearDiscSRGB": "252d2d",
+      "rearCapSRGB": "b0b8b5"
+    },
+    "P014": {
+      "lightRearCap": true,
+      "diameterPx": 24.92,
+      "diameterErrorPx": 0.38,
+      "centrePx": [
+        180.21,
+        640.06
+      ],
+      "centreErrorPx": 20.49,
+      "roadRimCount": 7,
+      "roadRimSRGB": "252d2d",
+      "rearDiscSRGB": "252d2d",
+      "rearCapSRGB": "b0b8b5"
+    }
+  }
+}
