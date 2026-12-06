@@ -2,7 +2,7 @@ import * as T from './engine/three.module.min.js';
 import {insertIcons,icon} from './icons.js';
 import {modelPoster,machines,demonstrations,workshopLoaderPose} from './catalog.js';
 import {inspections} from './inspection.js';
-import {registrations} from './registrations.js';
+import {registrations,loadedScoop1986} from './registrations.js';
 import {evidence} from './evidence.js';
 import {createViewer} from './viewer.js';
 import {photoKey,readScene,sceneURL,comparisonURL,normalizePhotoOverlay,tools as workTools} from './scene-link.js';
@@ -39,7 +39,11 @@ const archive=createArchive({openModal,closeModal,compare:compareFromGallery,ove
 const part=()=>inspections[year].find(p=>p.id===partId);
 const photo=()=>evidence[year].photos[photoIndex];
 const unit=k=>k==='track'?'%':'°';
-const canUse=k=>year!==1987||k!=='claw'||tool==='gripper'||(tool==='breaker-loader'&&!!model?.mechanisms.loaderCarriesBucketAndGrab);
+function canUse(key) {
+  if(year===1986 && version==='photo-details' && key==='boom')return false;
+  return year!==1987 || key!=='claw' || tool==='gripper' ||
+    (tool==='breaker-loader' && !!model?.mechanisms.loaderCarriesBucketAndGrab);
+}
 
 function link(base=canonical,showDual=dual) {
   return sceneURL(base,{year,def,version,mode,photo:photo(),part:partId,pose,tool,camera:viewer?.capture(),marks,isolated,explosion:explosion?.amount||0,dual:showDual,dualStudy,contact:contactOpen,photoOverlay,cycle:cycle?.id});
@@ -73,7 +77,7 @@ function setTool(value) {
 function chooseTool(value) {
   if(!workTools.includes(value)||year!==1987)return;
   stopDemo();setTool(value);
-  pose={...(value==='breaker-loader'&&['workshop','profile','profile-docking','cheek-profile','exterior','plate-edges'].includes(version)?workshopLoaderPose:demonstrations[value].start)};makeCycles();apply();storeView();
+  pose={...(value==='breaker-loader'&&['workshop','profile','profile-docking','cheek-profile','exterior','plate-edges','photo-details','snow-details'].includes(version)?workshopLoaderPose:demonstrations[value].start)};makeCycles();apply();storeView();
   if(value==='breaker-loader' && model?.mechanisms.loaderCarriesBucketAndGrab)tell('Молоток установлен вдоль наружной щеки ковша. Грейфер остаётся на стреле, как на стендовом снимке ТАСС.');
   else tell(value==='breaker-loader'?'Молоток установлен на поднятый погрузчик. Форма крепления восстановлена приближённо.':'');
 }
@@ -220,7 +224,8 @@ function makeJoints() {
   $('joints').replaceChildren();$('moreJoints').replaceChildren();
   def.joints.forEach(([key,name,min,max],i)=>{
     const el=document.createElement('div');el.className='joint';
-    if(key==='boom' && ['plate-edges','heel-trial'].includes(version))name='Стрела · условный угол';
+    if(key==='boom' && ['plate-edges','heel-trial','photo-details'].includes(version))name='Стрела · условный угол';
+    if(key==='boom' && version==='photo-details')name='Положение стрелы по снимку';
     el.innerHTML='<div class="joint-line"><label for="j-'+key+'">'+name+'</label><output id="o-'+key+'" class="range-value" for="j-'+key+'"></output></div>'+
       '<input type="range" id="j-'+key+'" min="'+min+'" max="'+max+'" step="'+(version==='bucket'&&['bucket','tip'].includes(key)?'.25':'1')+'">';
     const input=el.querySelector('input');input.disabled=!viewer||!canUse(key);
@@ -264,26 +269,38 @@ function showVersion() {
   selector.replaceChildren(...variants[year].map(item=>new Option(item.label,item.id)));
   selector.value=version;selector.disabled=!viewer||mode==='photo';
   $('versionNote').textContent=mode==='photo'?'Фотосверка привязана к базовой '+machines[year].code+'. Опытную версию можно выбрать в режиме «Пульт» или «Узлы».':def.revision.description;
-  if(year===1986 && mode!=='photo' && ['plate-edges','heel-trial'].includes(version)){
+  if(year===1986 && mode!=='photo' && ['plate-edges','heel-trial','photo-details'].includes(version)){
     const note=$('versionNote'), link=document.createElement('a');
-    note.append(version==='plate-edges'?' При подъёме пояса стрелы пересекают стойку. ':' ');
+    note.append(version!=='heel-trial'?' При подъёме пояса стрелы пересекают стойку. ':' ');
     link.href='./variants-audit.html#boom-lift';link.textContent='Что видно на архивных снимках';note.append(link);
-    if(version==='plate-edges'){
+    if(version!=='heel-trial'){
       const trial=document.createElement('a');trial.href='./?model=1986&version=heel-trial';
       trial.textContent='Проверить зазор в v21-exp';note.append(' · ',trial);
     }
   }
+  if(mode!=='photo' && ['plate-edges','heel-trial'].includes(version)){
+    const current=document.createElement('a');
+    current.href='./?model='+year+'&version=photo-details';
+    current.textContent=year===1986?'Открыть v22 и три архивные позы':'Открыть v34 и зимний вид';
+    $('versionNote').append(' · ',current);
+  }
   const frameChoices=$('archivePoseChoices');
   frameChoices.replaceChildren();
-  frameChoices.hidden=mode!=='drive'||!viewer||!['plate-edges','heel-trial'].includes(version);
+  frameChoices.hidden=mode!=='drive'||!viewer||!['plate-edges','heel-trial','photo-details','snow-details'].includes(version);
   if(!frameChoices.hidden){
     const frames=year===1986
       ? [['1986-fig6','Рис. 6 · над кожухом'],['1986-fig9','Рис. 9 · стрела поднята']]
       : [['1987-before-dispatch','СКТБ № 2 · перед отправкой'],['1987-snow-side','СКТБ № 4 · на снегу']];
+    if(year===1986 && version==='photo-details')frames.push(['M02','Рис. 3 · поднят ковш с грунтом']);
     for(const [key,label] of frames){
       const button=document.createElement('button');
       button.type='button';button.className='text-btn';button.textContent=label;
-      button.onclick=()=>{applyPhoto(registrations[key]);tell('Поза и направление камеры по снимку. Углы модели приблизительны.');};
+      button.onclick=()=>{
+        if(year===1987 && ['photo-details','snow-details'].includes(version))
+          selectVersion(key==='1987-snow-side'?'snow-details':'photo-details');
+        applyPhoto(key==='M02'?loadedScoop1986:registrations[key]);
+        tell('Поза и направление камеры по снимку. Углы модели приблизительны.');
+      };
       frameChoices.append(button);
     }
   }
@@ -474,7 +491,7 @@ const getState=()=>{
 const callbacks={
   get:getState,switchModel:()=>selectYear(year===1986?1987:1986),
   nextJoint(){do{joint=(joint+1)%def.joints.length}while(!canUse(def.joints[joint][0]))},
-  change(dir){markManualPose();const [key,,min,max]=def.joints[joint];pose[key]=T.MathUtils.clamp(Math.round(pose[key]+dir*Math.max(1,(max-min)/12)),min,max);apply();storeView()},
+  change(dir){const [key,,min,max]=def.joints[joint];if(!canUse(key))return;markManualPose();pose[key]=T.MathUtils.clamp(Math.round(pose[key]+dir*Math.max(1,(max-min)/12)),min,max);apply();storeView()},
   nextTool(){chooseTool(workTools[(workTools.indexOf(tool)+1)%workTools.length])},
   reset,ended(){if(mode==='photo')photoPanel();tell('Просмотр в VR завершён.');storeView()},
   viewChanged(view){all('[data-view]').forEach(b=>press(b,b.dataset.view===view));storeView()},
@@ -588,6 +605,7 @@ const studyEditions=new Map([
   ['contour',{button:'compareContour',1986:'profile',1987:'cheek-profile'}],
   ['exterior',{button:'compareExterior',1986:'exterior',1987:'exterior'}],
   ['boom-lift',{button:'compareHeel',1986:'heel-trial',1987:'plate-edges'}],
+  ['photo-details',{button:'comparePhotoDetails',1986:'photo-details',1987:'photo-details'}],
   ['plate-edges',{button:'compareEdges',1986:'plate-edges',1987:'plate-edges'}]
 ]);
 function compareModels(study=false) {

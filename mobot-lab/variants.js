@@ -29,6 +29,9 @@ import {makeMobotV33Lab} from './models/mobot-engineering-v33-jaw-model.js';
 
 import {makeHeelTrial} from './models/mobot-ch-hv-1986-heel-trial.js';
 
+import {makeMobot1986V22Lab} from './models/mobot-ch-hv-1986-v22-ribs.js';
+import {makeMobotV34Lab} from './models/mobot-engineering-v34-jaw-break.js';
+
 // One registry for the accepted exhibits and the dated research candidates.
 // An experimental shape is always a separate choice, never a silent promotion.
 export const variants = {
@@ -47,7 +50,8 @@ export const variants = {
     {id:'profile',code:'v18-lab',label:'v18-lab · подвес и оголовок',description:'Подвес, концевые щёки стрелы и задняя проушина по рис. 6, 9 и ангарному кадру. Геометрия верхней опоры остаётся приближённой.',create:makeMobot1986V18Lab},
     {id:'exterior',code:'v19-lab',label:'v19-lab · стойка и рамка грейфера',description:'Кромка верхней плиты стойки, подвес и траверса грейфера, проушина кожуха. Положение стойки на поднятой стреле остаётся приблизительным.',create:makeMobot1986V19Lab},
     {id:'plate-edges',code:'v20-lab',label:'v20-lab · боковины ковша',description:'Прямой участок от задней стенки до перегиба и наклон нижней окантовки проверены на опущенном и нагруженном ковшах.',create:makeMobot1986V20Lab},
-    {id:'heel-trial',code:'v21-exp',label:'v21-exp · опыт зазора пяты',description:'Исследование стыка стрелы со стойкой. Зазор и внутренняя раскосовка условны. Ползунок показывает испытание цифровой сборки.',create:makeHeelTrial}
+    {id:'heel-trial',code:'v21-exp',label:'v21-exp · опыт зазора пяты',description:'Исследование стыка стрелы со стойкой. Зазор и внутренняя раскосовка условны. Ползунок показывает испытание цифровой сборки.',create:makeHeelTrial},
+    {id:'photo-details',code:'v22-lab',label:'v22-lab · рёбра грейфера',description:'Два поперечных ребра расположены на сгибах наружного листа. Верхняя стрела показана в двух положениях по фотографиям. Выберите снимок над пультом.',create:makeMobot1986V22Lab}
   ],
   1987: [
     {id:'baseline',code:'v23',label:'v23 · базовая',description:'Принятая исследовательская модель. Устройство приводов и профиль траков восстановлены приближённо.',create:machines[1987].create},
@@ -61,6 +65,8 @@ export const variants = {
     {id:'cheek-profile',code:'v31-lab',label:'v31-lab · контур ковша',description:'Полевой ковш с сохранённой формой боковины. Положение угла, перегиба и пятки сверено на снегу, отношение четырёх углов проверено на двух дополнительных снимках.',create:makeMobotV31Lab},
     {id:'exterior',code:'v32-lab',label:'v32-lab · кромка ковша и хомуты',description:'Полевая машина с грейфером. Проверены выступ носка кромки ковша и два хомута бокового цилиндра. Задняя ось подъёма скрыта гусеницей.',create:makeMobotV32Lab},
     {id:'plate-edges',code:'v33-lab',label:'v33-lab · профиль губок',description:'Нижний наружный угол широкой губки проверен по трём фотографиям полевой машины. Оси звеньев и раскрытие остаются приблизительными.',create:makeMobotV33Lab},
+    {id:'photo-details',code:'v34-lab',label:'v34-lab · губки и знак на крышке',description:'Исполнение перед отправкой. На верхней крышке виден светлый знак с лучом. Наружная кромка губки доходит до уровня нижнего пальца. У переднего погрузчика два движения: подъём рычагов и поворот ковша. Углы и положение скрытых осей приблизительны.',create:makeMobotV34Lab},
+    {id:'snow-details',code:'v34-snow',label:'v34-snow · зимняя маркировка',description:'По снимкам СКТБ № 3 и 4 показан отдельный светлый знак на видимом борту. Диски катков зимой отличались, их форма в этом варианте приблизительна. Отдельная численная оценка не присвоена.',create:T=>makeMobotV34Lab(T,{snow:true})},
     {id:'profile-docking',code:'v30-docking-lab',label:'v30 · оснастка со стыковочной воронкой',description:'Отдельное исполнение на S12 и S26. Ковш и посадка воронки унаследованы от v29.',create:T=>makeMobotV30Lab(T,{docking:true})}
   ]
 };
@@ -71,5 +77,6 @@ export function getVariant(year,id='baseline') {
 
 export function modelDefinition(year,id) {
   const revision=getVariant(year,id);
-  return {...machines[year],code:revision.code,create:revision.create,revision};
+  const initial=revision.id==='snow-details'?{...machines[year].initial,yaw:180,arm:-1,claw:4,bucket:0,tip:0}:machines[year].initial;
+  return {...machines[year],initial,code:revision.code,create:revision.create,revision};
 }

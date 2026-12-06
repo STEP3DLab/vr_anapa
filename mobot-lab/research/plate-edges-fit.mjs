@@ -65,7 +65,7 @@ function scoopCheck(model,f){
   }
   return {plane:errors(relative),chassis:errors(global),chassisCornersPx:shape.anchors.map((p,i)=>round(dist(global(p),basis[i])))};
 }
-function jawShape(model,f) {
+export function jawShape(model,f) {
   const m=observations.jaw[f],source=marks.sources[f],size=source.originalSize;
   // Select the photographed face by the two unchanged pin centres alone.
   // S05 has no fixed-body camera. Its flat-face test remains independent.
@@ -78,7 +78,7 @@ function jawShape(model,f) {
       const at=y=>pair(outline.find(p=>Math.abs(p.y-side*y)<1e-6));
       const end=at(.164),pa=finger.jawPins.map(o=>pair(o.position));
       const outer=at(.18),inner=outline.filter(p=>Math.abs(p.y-side*.025)<1e-6).sort((a,b)=>a.x-b.x);
-      const start=pair(outline.find(p=>Math.abs(p.x+.304)<1e-6));
+      const start=pair(outline.filter(p=>Math.abs(p.y-side*.18)<1e-6).sort((a,b)=>a.x-b.x)[0]);
       const z=shell.position.z<0?shell.position.z:shell.position.z+options.depth;
       const normal=new T.Vector3(0,0,Math.sign(z)).transformDirection(group.matrixWorld);
       if(c && normal.dot(c.getWorldDirection(new T.Vector3()))>=0)continue;

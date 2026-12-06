@@ -13,12 +13,12 @@ const activeControls=['versionControls','views','motion','hint','keyboardHelp','
 const initial=readScene(params,def,[],[]);
 let tool=year===1987?initial.tool:'gripper';
 const defaultPose=revision=>year===1986?def.initial:
- ['workshop','profile','profile-docking','cheek-profile','exterior','plate-edges'].includes(revision)&&tool==='breaker-loader'?workshopLoaderPose:demonstrations[tool].start;
+ ['workshop','profile','profile-docking','cheek-profile','exterior','plate-edges','photo-details','snow-details'].includes(revision)&&tool==='breaker-loader'?workshopLoaderPose:demonstrations[tool].start;
 let pose={...(initial.pose??defaultPose(initial.version))};
 let active,viewer,variant=params.get('version')==='baseline'?'baseline':initial.version==='baseline'?'trial':initial.version,copyAttempt=0,contextPreview;
 const ranges=new Map();
 const jointStep=key=>year===1987&&variant==='bucket'&&['bucket','tip'].includes(key) ? .25 : 1;
-const syncRanges=()=>{for(const [key,[input,value]] of ranges){input.step=jointStep(key);input.value=pose[key];value.value=input.value}};
+const syncRanges=()=>{for(const [key,[input,value]] of ranges){input.disabled=key==='boom' && variant==='photo-details';input.step=jointStep(key);input.value=pose[key];value.value=input.value}};
 const make=key=>{
  if(!models.has(key))models.set(key,getVariant(year,key).create(T));
  return models.get(key);
@@ -58,6 +58,7 @@ function paint(key){
  $('cameraCheek').setAttribute('aria-pressed',String(key==='camera-cheek'));
  $('coverRing').setAttribute('aria-pressed',String(key==='cover-ring'));
  $('rimTone').setAttribute('aria-pressed',String(key==='rim-tone'));
+ $('detailsVersion').setAttribute('aria-pressed',String(key==='photo-details'));
  $('edgesVersion').setAttribute('aria-pressed',String(key==='plate-edges'));
  $('exteriorVersion').setAttribute('aria-pressed',String(key==='exterior'));
  $('cheekVersion').setAttribute('aria-pressed',String(key==='cheek-profile'));
@@ -110,6 +111,7 @@ try{
   value.value=input.value;input.oninput=()=>{pose[key]=Number(input.value);value.value=input.value;apply();followJaw()};
   row.append(text,value,input);$('sliders').append(row);ranges.set(key,[input,value]);
  }
+ syncRanges();
  function reset(next){
   pose={...next};syncRanges();apply()
  }
@@ -129,12 +131,13 @@ try{
  $('cover').hidden=year!==1986;$('cover').onclick=()=>paint('cover');
  $('coverOnly').hidden=year!==1986;$('coverOnly').onclick=()=>paint('cover-only');
  $('jawMarks').hidden=year!==1986;$('jawMarks').onclick=()=>{paint('jaw-marks');detailKind='grapple';frame('side',{zoom:.84},true)};
+ $('detailsVersion').textContent=getVariant(year,'photo-details').label;
  $('edgesVersion').textContent=getVariant(year,'plate-edges').label;
  $('exteriorVersion').textContent=getVariant(year,'exterior').label;
  $('profileVersion').textContent=getVariant(year,'profile').label;
  $('cheekVersion').hidden=year!==1987;
  $('profileDocking').hidden=year!==1987;
- for (const [id,key,focus] of [['edgesVersion','plate-edges',year===1986?'bucket':'jaw'],['exteriorVersion','exterior',year===1986?'grapple':'bucket'],['cheekVersion','cheek-profile','bucket'],['profileVersion','profile',year===1986?'grapple':'bucket'],['profileDocking','profile-docking','receiver']]){
+ for (const [id,key,focus] of [['detailsVersion','photo-details',year===1986?'grapple':'jaw'],['edgesVersion','plate-edges',year===1986?'bucket':'jaw'],['exteriorVersion','exterior',year===1986?'grapple':'bucket'],['cheekVersion','cheek-profile','bucket'],['profileVersion','profile',year===1986?'grapple':'bucket'],['profileDocking','profile-docking','receiver']]){
   $(id).onclick=()=>{
    if(year===1987){tool='gripper';$('tool').value=tool;pose={...defaultPose(key)};}
    paint(key);detailKind=focus;frame('side',{},true);

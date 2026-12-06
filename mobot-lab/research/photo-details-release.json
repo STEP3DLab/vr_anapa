@@ -1,0 +1,114 @@
+{
+  "referenceCommit": "5b1e339c67782e5fc449bd3637de492f3055e08e",
+  "models": {
+    "1986": {
+      "from": "v20",
+      "to": "v22",
+      "positions": 61,
+      "scored": 57,
+      "newlyScored": 0,
+      "originalSum": 3996,
+      "sumBefore": 4005,
+      "sumAfter": 4005,
+      "criteriaBefore": [
+        1819,
+        1282,
+        904
+      ],
+      "criteriaAfter": [
+        1819,
+        1282,
+        904
+      ],
+      "similarityPercentBefore": 70.26,
+      "similarityPercentAfter": 70.26,
+      "coveragePercent": 93.44,
+      "unscored": [
+        "Скрытая передача раскрытия",
+        "Внутренний кабелеукладчик",
+        "Дозиметр семейства ИМД-21 и крепление",
+        "Система освещения и крепления"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1986-v22.glb",
+        "bytes": 2280956,
+        "sha256": "81c7bfa18088c0f4e70ea991d6f42a7e76f90957f23189f2ac4fcae767f08c04",
+        "meshDefinitions": 430,
+        "nodes": 504,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 451,
+        "instancesOriginalAndReopened": 280,
+        "maxWorldBoundsDifferenceBelowSceneUnits": 3e-10
+      }
+    },
+    "1987": {
+      "from": "v33",
+      "to": "v34",
+      "positions": 66,
+      "scored": 63,
+      "newlyScored": 0,
+      "originalSum": 4419,
+      "sumBefore": 4426,
+      "sumAfter": 4428,
+      "criteriaBefore": [
+        1988,
+        1425,
+        1013
+      ],
+      "criteriaAfter": [
+        1989,
+        1425,
+        1014
+      ],
+      "similarityPercentBefore": 70.25,
+      "similarityPercentAfter": 70.29,
+      "coveragePercent": 95.45,
+      "unscored": [
+        "Балансиры",
+        "Внутренний кабелеукладчик",
+        "Дозиметр ИМД-21 и его крепление"
+      ],
+      "glb": {
+        "file": "downloads/mobot-1987-v34.glb",
+        "bytes": 4004224,
+        "sha256": "267c57e3f3eb9c47fda94347fd2c87bd6ae41cbfb512cfde41c1d7212814cfd4",
+        "meshDefinitions": 514,
+        "nodes": 573,
+        "validator": "Khronos glTF-Validator 2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "extensionsOutsideValidator": [
+          "EXT_mesh_gpu_instancing",
+          "EXT_materials_bump"
+        ],
+        "reopenedIn": "THREE.GLTFLoader r180 / Chromium WebGL2",
+        "visibleMeshesOriginalAndReopened": 517,
+        "instancesOriginalAndReopened": 386,
+        "maxWorldBoundsDifferenceBelowSceneUnits": 2.23e-16
+      }
+    }
+  },
+  "scale": [
+    40,
+    30,
+    30
+  ],
+  "comparison": "?compare=1&pair=photo-details",
+  "motion": "photo-details-motion.json",
+  "heel": "../data/photo-details-heel.csv",
+  "measurements": "photo-details-results.json",
+  "audit": "../data/photo-details-revision.csv",
+  "duplicate": {
+    "publication": "https://www.ispnpp.kiev.ua/wp-content/uploads/2017/mono/30-rokiv-avarii.pdf#page=186",
+    "figure": "5.3",
+    "duplicates": "J31",
+    "sha256": "cec76643727c80ef0c3f65bf23202b6ae858d5d38883d8d5096b3a2cc1c2cefb",
+    "independentNewFrames": 0
+  }
+}

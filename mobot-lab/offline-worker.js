@@ -1,7 +1,15 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-06.83-support-position';
+const cacheName=prefix+'2026-12-06.84-photo-details';
 const files=[
+  'research/photo-details-release.json',
+  'models/mobot-ch-hv-1986-v22-ribs.js','models/mobot-engineering-v34-jaw-break.js','models/field-hood-mark.js',
+  'downloads/mobot-1986-v22.glb','downloads/mobot-1987-v34.glb','data/photo-details-heel.csv',
+  'data/photo-details-revision.csv','media/posters/1986-v22.webp','media/posters/1987-v34.webp',
+  'research/photo-details-fit.mjs','research/photo-details-marks.json','research/photo-details-motion.json',
+  'research/photo-details-plates.py','research/photo-details-results.json','media/compare/photo-details-f6.webp',
+  'media/compare/photo-details-f9.webp','media/compare/photo-details-hood.webp','media/compare/photo-details-m02.webp',
+  'media/compare/photo-details-s04.webp','media/compare/photo-details-s06.webp',
   'media/compare/support-position.webp','data/support-position.csv','research/support-position.mjs','research/support-position.json',
   'research/nose-loop.mjs','research/nose-loop.json','research/wheel-stations.py',
   'models/mobot-ch-hv-1986-heel-trial.js','downloads/mobot-1986-v21-exp.glb','media/compare/heel-trial.webp','research/heel-contact.mjs','data/heel-contact.csv',

@@ -8,7 +8,7 @@ async function checkProfilePair(browser,base) {
     page.on('pageerror',error=>errors.push(error.message));
     const open=path=>page.goto(new URL(path,base).href,{waitUntil:'domcontentloaded'});
     const pair=async(id='contour')=>{
-      const [leftCode,revision,code]={contour:['v18-lab','cheek-profile','v31-lab'],profile:['v18-lab','profile','v30-lab'],exterior:['v19-lab','exterior','v32-lab'],'plate-edges':['v20-lab','plate-edges','v33-lab']}[id];
+      const [leftCode,revision,code]={contour:['v18-lab','cheek-profile','v31-lab'],profile:['v18-lab','profile','v30-lab'],exterior:['v19-lab','exterior','v32-lab'],'plate-edges':['v20-lab','plate-edges','v33-lab'],'photo-details':['v22-lab','photo-details','v34-lab']}[id];
       await open('?compare=1&pair='+id);
       await page.locator('#dual-1987 canvas').waitFor();
       assert.equal(await page.locator('.dual-card canvas').count(),2);
@@ -24,6 +24,7 @@ async function checkProfilePair(browser,base) {
       assert.equal(await page.locator('#versionSelect').inputValue(),revision);
     };
     try{
+      await pair('photo-details');
       await pair('plate-edges');
       await pair('exterior');
       await pair();
@@ -31,6 +32,7 @@ async function checkProfilePair(browser,base) {
       await page.waitForFunction(()=>document.querySelector('#offlineStatus')?.textContent.includes('сохранены'),{},{timeout:120000});
       await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
       await context.setOffline(true);
+      await pair('photo-details');
       await pair('plate-edges');
       await pair('exterior');
       await pair();
@@ -86,7 +88,7 @@ async function checkProfilePair(browser,base) {
         assert.deepEqual(await page.locator('.dual-card .mini').allTextContents(),expected);
       }
       assert.deepEqual(errors,[]);
-      console.log(width+'px, online and offline: adjacent v20/v33, v19/v32, v18/v31 and v18/v30, camera, motion, seven GLBs, audit plates, v17/v29 and v7/v23.');
+      console.log(width+'px, online and offline: adjacent v22/v34, v20/v33, v19/v32, v18/v31 and v18/v30, camera, motion, seven GLBs, audit plates, v17/v29 and v7/v23.');
     }finally{await context.close()}
   }
 }

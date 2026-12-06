@@ -5,7 +5,8 @@ import {inspectGroupPairs} from '../engine/contact.js';
 const fixed=['Пояс стойки','Раскос боковой грани стойки','Пояс поперечной рамы','Связь между боковинами стойки','Раскос торцевой грани'];
 const moving=['Продольный пояс стрелы','Стойка панели','Диагональ панели','Поперечная связь панели','Диагональ верхней плоскости'];
 console.log('version,boom_degrees,member_pairs_tested,surface_intersections,unresolved');
-for(const version of ['plate-edges','heel-trial']){
+const versions=process.argv.length>2?process.argv.slice(2):['plate-edges','heel-trial'];
+for(const version of versions){
   const model=modelDefinition(1986,version).create(T);
   const mast=model.sections['Высокая решётчатая стойка'];
   const stationary=mast.children.filter(member=>fixed.includes(member.name));

@@ -1,0 +1,127 @@
+{
+  "units": "Image pixels, origin upper left. Each point is the midpoint of the visible length of its ridge. Reading tolerances are per point.",
+  "sources": "profile-marks.json specifies photo files, raster sizes, duplicate exposures, and chassis cameras.",
+  "ribs": {
+    "F6": {
+      "upper": [
+        277,
+        579
+      ],
+      "lower": [
+        277,
+        622
+      ],
+      "readPx": 5,
+      "role": "Fit. Closed grab, near external face. The two raised transverse ridges border the flat wall."
+    },
+    "M02": {
+      "upper": [
+        130,
+        254
+      ],
+      "lower": [
+        127,
+        281
+      ],
+      "readPx": 3,
+      "role": "Independent hangar exposure with a loaded bucket. Dark ribs on the near wall of the grab."
+    },
+    "F9": {
+      "upper": [
+        290,
+        478
+      ],
+      "lower": [
+        290,
+        525
+      ],
+      "readPx": 6,
+      "role": "Independent raised, open grab seen from the opposite side. Outside face on image right."
+    }
+  },
+  "jaw": "Coordinates and four unchanged registration anchors are in plate-edges-marks.json. Field only. S04 is the design image; S05 and S06 are independent exposures. The v34 candidate uses the longitudinal station of the lower pin. The pin and lower outside corner stay fixed.",
+  "crown": {
+    "S04": {
+      "role": "Chassis camera. Native 2786 × 2106. Upper crown, distinct from the near side plate.",
+      "centreReadPx": 4,
+      "flatEnds": [
+        [
+          596,
+          1243
+        ],
+        [
+          918,
+          1256
+        ],
+        [
+          866,
+          1356
+        ],
+        [
+          510,
+          1343
+        ]
+      ],
+      "cornerReadPx": 15
+    },
+    "S05": {
+      "role": "Independent 2721 × 2014 snow exposure. The roof is foreshortened. The four sheet landmarks set a local plane. The graphic is excluded from registration.",
+      "flatEnds": [
+        [
+          552,
+          1167
+        ],
+        [
+          908,
+          1154
+        ],
+        [
+          1033,
+          1239
+        ],
+        [
+          706,
+          1258
+        ]
+      ],
+      "cornerReadPx": 25,
+      "pointReadPx": 10
+    },
+    "landmarks": {
+      "north": {
+        "index": 2,
+        "S04": [
+          716,
+          1279
+        ],
+        "S05": [
+          767,
+          1186
+        ]
+      },
+      "south": {
+        "index": 10,
+        "S04": [
+          682,
+          1321
+        ],
+        "S05": [
+          820,
+          1215
+        ]
+      },
+      "arcLeft": {
+        "index": 38,
+        "S04": [
+          617,
+          1303
+        ],
+        "S05": [
+          725,
+          1194
+        ]
+      }
+    },
+    "scope": "Fine strokes, true pigment, hidden face and thickness of the marking are unresolved. The tip runs onto the curved shoulder and is outside the flat-face registration."
+  }
+}

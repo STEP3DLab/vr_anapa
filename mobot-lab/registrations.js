@@ -115,3 +115,10 @@ export function landmarkDifferences(overlay) {
     return {label:photo.label,pixels,percentWidth:pixels*100/overlay.width};
   });
 }
+
+// Independent chassis registration from profile-cameras.json. The two loader
+// angles minimise the visible corner residual on the loaded hangar scoop.
+export const loadedScoop1986={
+  pose:{yaw:41,boom:0,grab:4,loader:16,tip:23,track:0},tool:'gripper',
+  direction:[.131220,.065914,.989160],up:[-.279806,.959682,-.026831]
+};
