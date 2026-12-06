@@ -1,7 +1,8 @@
 // Exterior-only comparison. The UN-16 is an analogue, not an identified
 // installation. Coordinates fit the existing digital model, not a real mount.
-export const mountSlot=year=>year===1986?0:1;
-export const mountVersion=year=>year===1986?'v29a-ktp63-mount':'v41-ktp63-mount';
+// Both originals show this outboard side: the scoop (+X) appears at right.
+export const mountSlot=()=>0;
+export const mountVersion=year=>year===1986?'v29a-ktp63-mount':'v41-ktp63-mount2';
 
 export function refineVisibleMount(T,model,station,year){
   const list=model.objects??model.meshes;
@@ -61,20 +62,39 @@ export function refineVisibleMount(T,model,station,year){
     cheek.quadraticCurveTo(.054,-.118,.038,-.126);
     cheek.lineTo(-.050,-.126);cheek.quadraticCurveTo(-.073,-.110,-.073,-.086);
     cheek.closePath();
-    plate(stand,'Профиль наружной щеки · фото СКТБ',cheek,light,-.097,.022);
-    head(stand,-.017,.001,-.115,.037,-1);
-    add(stand,'Тёмный стакан опоры',new T.CylinderGeometry(.056,.060,.039,32),dark,-.007,-.141,-.038);
-    add(stand,'Полка переходной рамы',new T.BoxGeometry(.150,.019,.152),dark,-.006,-.160,-.026);
+    plate(stand,'Профиль наружной щеки · фото СКТБ',cheek,light,.097,.022);
+    head(stand,-.017,.001,.115,.037,1);
+    add(stand,'Тёмный стакан опоры',new T.CylinderGeometry(.056,.060,.039,32),dark,-.007,-.141,.038);
+    add(stand,'Полка переходной рамы',new T.BoxGeometry(.150,.019,.152),dark,-.006,-.160,.026);
     const shape=new T.Shape();
     shape.moveTo(-.078,-.165);shape.lineTo(.067,-.165);shape.lineTo(.091,-.232);
     shape.lineTo(-.099,-.232);shape.closePath();
     const hole=new T.Path();
     hole.moveTo(-.045,-.182);hole.lineTo(-.058,-.220);hole.lineTo(.056,-.220);
     hole.lineTo(.040,-.182);hole.closePath();shape.holes.push(hole);
-    plate(stand,'Трапециевидная переходная рама с окном',shape,light,-.055,.022);
+    plate(stand,'Трапециевидная переходная рама с окном',shape,light,.055,.022);
     // The skirt joins the photographed outer side to the existing support,
     // without changing the coordinates of the original beam or optics.
-    add(stand,'Опорная пятка наружной щеки',new T.BoxGeometry(.085,.020,.093),light,-.007,-.123,-.067);
+    add(stand,'Опорная пятка наружной щеки',new T.BoxGeometry(.085,.020,.093),light,-.007,-.123,.067);
   }
   return assembly;
+}
+
+// Projection measurements, not physical calibration of the original mount.
+// Positive rotation here pitches the camera's optical side (-X) down.
+export const photoPitch1987Degrees=28;
+export function photographCameraPose1987(T,station,housing) {
+  const cable=station.getObjectByName('Петля за хомутом корпуса');
+  // The exterior cap on the stationary stand defines the display pivot.
+  const axis=new T.Vector3(-.017,.001,0).applyAxisAngle(new T.Vector3(0,0,1),-station.rotation.z);
+  const turn=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),
+    T.MathUtils.degToRad(photoPitch1987Degrees)-station.rotation.z);
+  const parts=[housing,...(cable?[cable]:[])].map(node=>({node,p:node.position.clone(),q:node.quaternion.clone()}));
+  return enabled=>{
+    for(const {node,p,q} of parts){
+      node.position.copy(p);node.quaternion.copy(q);
+      if(enabled){node.position.sub(axis).applyQuaternion(turn).add(axis);node.quaternion.premultiply(turn);}
+    }
+    station.updateWorldMatrix(true,true);
+  };
 }

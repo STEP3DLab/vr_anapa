@@ -1,7 +1,7 @@
 import * as T from './engine/three.module.min.js';
 import {createViewer} from './viewer.js';
 import {cameraStudy,ktpCode} from './models/ktp63-study.js';
-import {mountSlot,mountVersion} from './models/camera-mount-study.js';
+import {mountSlot,mountVersion,photographCameraPose1987,photoPitch1987Degrees} from './models/camera-mount-study.js';
 import {exportModel} from './export-model.js';
 import {setupOffline} from './offline-save.js';
 const id=name=>document.getElementById(name);
@@ -16,6 +16,9 @@ try {
   const pair=[0,1,2].map(n=>cameraStudy(T,year,n>0,n>0 && year===1986,n===2));
   const previous=params.get('view')==='boom'||params.get('legacy')==='1';
   let trial=2,slot=previous?0:mountSlot(year),view='optics',boom=0;
+  let photo=year===1987&&params.get('pose')==='photo';
+  const visiblePitch=year===1987?photographCameraPose1987(T,pair[2].stations[mountSlot(year)],pair[2].views[mountSlot(year)]):null;
+  visiblePitch?.(photo);
   const boomInput=id('boomAngle');
   const viewer=createViewer(id('surface'),{drawn(){},viewChanged(){},picked(){},
     contextLost(){id('condition').textContent='Потерян графический контекст. Если не восстановится, перезагрузите страницу.';}},{xr:false});
@@ -30,12 +33,12 @@ try {
       viewer.frame('iso',{direction:[.14,.15,1],bounds});
     } else if(mode==='mount') {
       const m=pair[2].mount;
-      const b=new T.Box3().setFromObject(m).union(new T.Box3().setFromObject(pair[2].views[slot]));
+      const b=new T.Box3().setFromObject(m).union(new T.Box3().setFromObject(pair[1].views[slot]));
       if(year===1986){
         const base=pair[2].stations[slot].parent.getObjectByName('Полка под щеками камеры');
         b.union(new T.Box3().setFromObject(base));
       }
-      viewer.frame('iso',{direction:year===1986?[-.42,.08,1]:[.32,.06,-1],bounds:b.expandByScalar(.045),zoom:1.12});
+      viewer.frame('iso',{direction:year===1986?[-.42,.08,1]:[-.22,.06,1],bounds:b.expandByScalar(.045),zoom:1.12});
     } else {
       item.model.root.updateMatrixWorld(true);
       const forward=year===1986?1:-1;
@@ -58,6 +61,7 @@ try {
     id('withMount').setAttribute('aria-pressed',String(trial===2));
     id('subject').textContent=subject+' / '+(trial===2?mountVersion(year):trial===1?ktpCode(year):pair[0].definition.code);
     id('export').disabled=!trial;
+    id('photoPitchControls').disabled=trial!==2;
     boomInput.disabled=trial===0;
     id('boomValue').textContent=(trial?boom:0)+'°';
     id('condition').textContent=trial===2?'Рабочая версия: уточнена видимая опора. Тип установки не подтверждён.':trial===1
@@ -77,13 +81,23 @@ try {
       id('boomValue').textContent=boom+'°';
     };
   }
+  if(year===1987){
+    id('photoPitchControls').hidden=false;
+    id('photoPitch').setAttribute('aria-pressed',String(photo));
+    id('photoPitch').onclick=()=>{
+      photo=!photo;visiblePitch(photo);
+      id('photoPitch').setAttribute('aria-pressed',String(photo));
+      slot=mountSlot(year);frame('mount');
+    };
+  }
   id('minus').onclick=()=>viewer.zoom(1/1.15);id('plus').onclick=()=>viewer.zoom(1.15);
   const exportButton=id('export');
   exportButton.onclick=async()=>{
     exportButton.disabled=true;id('exportState').textContent='Подготовка GLB…';
     try{
-      const code=(trial===2?mountVersion(year):ktpCode(year))+(year===1986?'-boom':'');
-      const bytes=await exportModel(pair[trial].model.root,{year,code,version:trial===2?'ktp63-mount-study':'ktp63-study',cameraInstallationVerified:false,...(trial===2?{cameraMountVerified:false}:{}),...(year===1986?{boomDegrees:boom,historicalDriveVerified:false}:{})});
+      const pitched=trial===2&&photo;
+      const code=(trial===2?mountVersion(year):ktpCode(year))+(year===1986?'-boom':pitched?'-photo28':'');
+      const bytes=await exportModel(pair[trial].model.root,{year,code,version:trial===2?'ktp63-mount-study':'ktp63-study',cameraInstallationVerified:false,...(trial===2?{cameraMountVerified:false}:{}),...(pitched?{illustrativeCameraPitchDegrees:photoPitch1987Degrees,historicalCameraPitchVerified:false}:{}),...(year===1986?{boomDegrees:boom,historicalDriveVerified:false}:{})});
       const url=URL.createObjectURL(new Blob([bytes],{type:'model/gltf-binary'}));
       const a=document.createElement('a');a.href=url;a.download='mobot-'+year+'-'+code+'.glb';a.click();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
