@@ -270,6 +270,7 @@ function showVersion() {
   const selector=$('versionSelect');
   selector.replaceChildren(...variants[year].map(item=>new Option(item.label,item.id)));
   selector.value=version;selector.disabled=!viewer||mode==='photo';
+  $('editionCode').textContent=def.code;
   $('versionNote').textContent=mode==='photo'?'Фотосверка привязана к базовой '+machines[year].code+'. Опытную версию можно выбрать в режиме «Пульт» или «Узлы».':def.revision.description;
   if(year===1986 && mode!=='photo' && ['plate-edges','heel-trial','photo-details','folds-frame','outer-faces','support-frames','yoke-trial'].includes(version)){
     const note=$('versionNote'), link=document.createElement('a');
@@ -680,10 +681,15 @@ $('vr').onclick=async()=>{
 if('IntersectionObserver' in window) {
   const navigation=new IntersectionObserver(entries=>{
     for(const entry of entries)if(entry.isIntersecting){
-      for(const anchor of document.querySelectorAll('.bar nav a'))anchor.classList.toggle('active',(anchor.dataset.section||anchor.hash.slice(1))===entry.target.id);
+      for(const anchor of document.querySelectorAll('.bar nav a')){
+        const active=(anchor.dataset.section||anchor.hash.slice(1))===entry.target.id;
+        anchor.classList.toggle('active',active);
+        if(active)anchor.setAttribute('aria-current','location');
+        else anchor.removeAttribute('aria-current');
+      }
     }
   },{rootMargin:'-10% 0px -65% 0px',threshold:0});
-  for(const id of ['lab','archive','research'])navigation.observe($(id));
+  for(const id of ['lab','modes','archive','research'])navigation.observe($(id));
 }
 setupLabNavigation({reconcileSceneAddress(){
   // In-page history changes the destination, not the live reconstruction.

@@ -653,11 +653,25 @@ async function offlineStartup(browser) {
     await button.click();
     await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('сохранены'));
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    await page.locator('#personalNote').fill('Сверить рычаг');
+    await page.locator('#personalFiles').setInputFiles({name:'рычаг.txt',mimeType:'text/plain',buffer:Buffer.from('вид сбоку')});
+    await page.locator('#personalFileList li').waitFor();
     await page.context().setOffline(true);
     const response=await page.goto(base+'parameter-study.html?frame=SKTB4&variant=robust');
     assert(response.fromServiceWorker());
     await page.waitForFunction(()=>document.querySelector('#metrics').rows.length===4);
     assert.equal(await page.locator('#frame').inputValue(),'SKTB4');
+    assert((await page.goto(base+'?model=1987&version=support-frames#my-folder')).fromServiceWorker());
+    await page.getByRole('button',{name:'Скачать файл рычаг.txt'}).waitFor();
+    assert.equal(await page.locator('#personalNote').inputValue(),'Сверить рычаг');
+    assert.equal(await page.locator('#editionCode').textContent(),'v37-lab');
+    await page.locator('#modes').scrollIntoViewIfNeeded();
+    await page.locator('#modes img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+    const resources=await page.locator('.file-catalog a').evaluateAll(links=>Promise.all(links.map(async link=>{
+      const response=await fetch(link.href);
+      return [response.ok,(await response.arrayBuffer()).byteLength];
+    })));
+    assert(resources.every(([ok,bytes])=>ok&&bytes>1000),'The four published resources should download offline');
   } finally {release(); await page.close();}
   console.log('At 320px offline save waits for startup, then caches the selected research view');
 }
@@ -1879,6 +1893,7 @@ async function keyboardExport(browser){
   const browser=await chromium.launch({channel:process.env.MOBOT_CHROME_CHANNEL || undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   try {
     await rgsuBrandPresentation(browser);
+    await require('./home-workspace.browser.cjs')(browser,base);
     await labNavigation(browser);
     await explodedInspection(browser);
     await integratedVersionsAndCycles(browser);
