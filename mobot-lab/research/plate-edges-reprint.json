@@ -1,0 +1,116 @@
+{
+  "source": "Reznik and Moiseenko, Alma Mater 6 (2025), p. 70, fig. 2; SKTB PR technical account, fig. 8",
+  "article": "https://www.almavest.ru/articles/studencheskie-konstruktorskie-byuro-chast-2-perspektivy-razvitiya",
+  "doi": "https://doi.org/10.20339/am.06-25.068",
+  "pdfSha256": "24514c029528965b9c0474b636082ab7f4a3a98a4a7f726f03f6964b38b18468",
+  "P08": "http://sktbpr.ru/sites/default/files/chernobyl/08.png",
+  "sourceSizes": {
+    "P08": [
+      292,
+      232
+    ],
+    "figure2": [
+      1249,
+      927
+    ]
+  },
+  "P08sha256": "601c61d56a0960304adda1a0d9545260579d1f7570a66958a17df39ff33b8a49",
+  "publicationLumaSha256": "8f9f08330f85865d48f11ce0e64d2abceea93115799a17ffd49cd882d331bf0f",
+  "matchedRasterSize": [
+    292,
+    217
+  ],
+  "coordinateUnits": "pixels at width 292; fitted affine transform maps P08 to the resampled publication",
+  "chassisPatches": {
+    "rear wheel": [
+      266,
+      167
+    ],
+    "lower rollers": [
+      199,
+      198
+    ],
+    "platform edge": [
+      151,
+      163
+    ],
+    "turret foot": [
+      159,
+      141
+    ],
+    "hood mark": [
+      237,
+      137
+    ],
+    "front platform corner": [
+      117,
+      165
+    ],
+    "lower chassis rail": [
+      140,
+      177
+    ]
+  },
+  "affine": [
+    1.020057,
+    -0.000714,
+    6.1e-05,
+    0.963736,
+    -5.939466,
+    -6.702304
+  ],
+  "chassisMeanCorrelation": 0.967,
+  "holdout": {
+    "boom nose": {
+      "centreP08": [
+        267,
+        29
+      ],
+      "correlationAtPrediction": 0.962,
+      "bestShiftPx": [
+        0,
+        0
+      ],
+      "peakCorrelation": 0.962
+    },
+    "suspended grab": {
+      "centreP08": [
+        254,
+        117
+      ],
+      "correlationAtPrediction": 0.976,
+      "bestShiftPx": [
+        0,
+        0
+      ],
+      "peakCorrelation": 0.976
+    },
+    "bucket heel": {
+      "centreP08": [
+        104,
+        169
+      ],
+      "correlationAtPrediction": 0.957,
+      "bestShiftPx": [
+        0,
+        0
+      ],
+      "peakCorrelation": 0.957
+    },
+    "cutting lip": {
+      "centreP08": [
+        44,
+        195
+      ],
+      "correlationAtPrediction": 0.951,
+      "bestShiftPx": [
+        0,
+        0
+      ],
+      "peakCorrelation": 0.951
+    }
+  },
+  "independentExposures": 1,
+  "newlyScored": 0,
+  "scope": "A higher-resolution reproduction of P08. The opposite boom directions distinguish this workshop photograph from T01. It supplies no additional field-gripper or lift-axis validation."
+}

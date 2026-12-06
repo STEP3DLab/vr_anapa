@@ -102,5 +102,6 @@
   "comparison": "?compare=1&pair=plate-edges",
   "motion": "plate-edges-motion.json",
   "measurements": "plate-edges-results.json",
-  "audit": "../data/plate-edges-revision.csv"
+  "audit": "../data/plate-edges-revision.csv",
+  "sourceReprint": "plate-edges-reprint.json"
 }
