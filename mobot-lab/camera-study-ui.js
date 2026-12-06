@@ -3,6 +3,7 @@ import {createViewer} from './viewer.js';
 import {cameraStudy,ktpCode} from './models/ktp63-study.js';
 import {mountSlot,mountVersion,photographCameraPose1987,photoPitch1987Degrees} from './models/camera-mount-study.js';
 import {exportModel} from './export-model.js';
+import {setupCameraEvidence} from './camera-evidence-panel.js';
 import {setupOffline} from './offline-save.js';
 const id=name=>document.getElementById(name);
 const params=new URL(location.href).searchParams;
@@ -12,6 +13,7 @@ const subject=year===1986?'Ч-ХВ · 1986':'Ч-ХВ-2 · 1987';
 const names=year===1986?['Верхняя','У ковша']:['На первом борту','На втором борту'];
 id('camera1').textContent=names[0];id('camera2').textContent=names[1];
 setupOffline();
+setupCameraEvidence(params);
 try {
   const pair=[0,1,2].map(n=>cameraStudy(T,year,n>0,n>0 && year===1986,n===2));
   const previous=params.get('view')==='boom'||params.get('legacy')==='1';

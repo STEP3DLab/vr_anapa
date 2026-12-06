@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Камеры КТП-63 · Мобот Lab</title><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./motion-study.css">
+  <title>Камеры КТП-63 · Мобот Lab</title><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./motion-study.css"><link rel="stylesheet" href="./camera-evidence-panel.css">
 </head>
 <body>
 <header><nav aria-label="Разделы"><a class="brand" href="./"><img src="./mark.svg" width="32" height="32" alt=""> Мобот Lab</a><a href="#sources">Источники и допущения</a></nav></header>
@@ -13,7 +13,28 @@
   </nav>
   <div class="layout">
     <section class="stage" aria-label="Трёхмерная модель">
-      <div id="surface"></div>
+      <button id="archiveToggle" hidden type="button" aria-expanded="false" aria-controls="cameraArchive">Сравнить с архивным кадром</button>
+      <div id="cameraCompare" class="camera-compare">
+        <div id="surface"></div>
+        <aside id="cameraArchive" aria-label="Архивные снимки СКТБ" hidden>
+          <figure>
+            <svg id="archivePicture" role="img" aria-labelledby="archiveTitle" viewBox="0 0 2786 2106">
+              <title id="archiveTitle">Камера на Ч-ХВ-2</title><image id="archiveImage"></image><g id="archiveMarks"></g>
+            </svg>
+            <figcaption id="archiveCaption" aria-live="polite"></figcaption>
+          </figure>
+          <div class="seg" role="group" aria-label="Архивные кадры">
+            <button type="button" data-photo="dispatch" aria-pressed="true">Перед отправкой</button>
+            <button type="button" data-photo="snow" aria-pressed="false">На снегу</button>
+          </div>
+          <div class="seg" role="group" aria-label="Вид архивного кадра">
+            <button id="archiveCrop" type="button" aria-pressed="true">Крупный план</button>
+            <button id="archiveLines" type="button" aria-pressed="true">Линии замера</button>
+          </div>
+          <p id="archiveNote">Это угол на фотографии. Положение всей машины и перспективу 3D не повторяет.</p>
+          <a id="archiveFull" href="./media/observations/1987-before-dispatch.jpg">Полный кадр</a>
+        </aside>
+      </div>
       <div class="views"><div><button id="whole" disabled>Вся машина</button><button id="optics" disabled>Спереди</button><button id="backplate" disabled>Сзади</button><button id="mountView" disabled>Опора крупно</button></div><div><button id="minus" aria-label="Отдалить" disabled>−</button><button id="plus" aria-label="Приблизить" disabled>+</button></div></div>
       <fieldset id="boomControls" hidden disabled>
         <legend>Стрела · Ч-ХВ 1986</legend>

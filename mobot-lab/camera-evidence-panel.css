@@ -1,0 +1,22 @@
+.camera-compare.with-archive{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:#476483}
+.camera-compare.with-archive #surface{background:#10294a;height:clamp(285px,31vw,470px)}
+#cameraArchive{min-width:0;background:#10294a;color:#f3f8ff;padding:.65rem .7rem .8rem}
+#cameraArchive figure{margin:0 0 .55rem}
+#archivePicture{display:block;width:100%;height:clamp(180px,22vw,320px);background:#0b203a;border-radius:.4rem}
+#archiveMarks[data-off]{display:none}
+#archiveMarks .trace-outline{stroke:#1b2626;stroke-width:9;stroke-linecap:round}
+#archiveMarks .trace-line{stroke:#ffcc63;stroke-width:4;stroke-linecap:round}
+#archiveMarks circle{fill:#fff5d8;stroke:#403211;stroke-width:2}
+#archiveCaption{font-size:.83rem;margin:.4rem 0;color:#edf5ff}
+#cameraArchive .seg{gap:.35rem}
+#cameraArchive button{font-size:.78rem;padding:.4em .65em}
+#cameraArchive button[aria-pressed=true]{background:#e9f4ff;color:#0c315e;border-color:#e9f4ff}
+#cameraArchive p{font-size:.78rem;margin:.55rem 0 0;color:#d9e8f8}
+#archiveFull{color:#f2d596;display:inline-block;min-height:44px;padding-top:.55rem;font-size:.82rem}
+#archiveToggle{margin:.65rem .8rem}
+@media(min-width:701px) and (max-width:960px){.camera-compare.with-archive{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .camera-compare.with-archive{grid-template-columns:1fr}
+ .camera-compare.with-archive #surface{height:clamp(235px,60vw,390px)}
+ #archivePicture{height:clamp(175px,54vw,320px)}
+}
