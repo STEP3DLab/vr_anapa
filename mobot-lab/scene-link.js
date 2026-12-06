@@ -52,14 +52,14 @@ export function readScene(params, def, photos, parts) {
   }):null;
   const cycle = mode==='drive' && cycleIds.includes(params.get('cycle')) ? params.get('cycle') : null;
   const dual=params.get('compare')==='1'||params.get('dual')==='1';
-  const dualStudy=params.get('compare')==='1' && (['profile','contour','exterior','plate-edges'].includes(params.get('pair')) ? params.get('pair') : params.get('pair')==='study');
+  const dualStudy=params.get('compare')==='1' && (['profile','contour','exterior','plate-edges','boom-lift'].includes(params.get('pair')) ? params.get('pair') : params.get('pair')==='study');
   return {cycle,explosion,version,photoOverlay,dual,dualStudy,contact:year===1987&&mode==='drive'&&params.get('contact')==='loader',mode,photo,part,pose,tool:tools.includes(params.get('tool')) ? params.get('tool') : 'gripper',camera,marks:params.get('marks')==='1',isolated:mode==='parts'&&params.get('isolate')==='1'};
 }
 
 // The normal and experimental pairs use distinct, shareable addresses.
 export function comparisonURL(base, study=false) {
   const url=new URL(base);url.search='';url.hash='';url.searchParams.set('compare','1');
-  if(study===true||['profile','contour','exterior','plate-edges'].includes(study))url.searchParams.set('pair',study===true?'study':study);
+  if(study===true||['profile','contour','exterior','plate-edges','boom-lift'].includes(study))url.searchParams.set('pair',study===true?'study':study);
   return url.href;
 }
 
@@ -75,7 +75,7 @@ export function sceneURL(base, {year,def,version='baseline',mode,photo,part,pose
   const url = new URL(base); url.search = ''; url.hash = '';
   const p = url.searchParams; p.set('model',year);
   if(validVersion(year,version))p.set('version',version);
-  if (dual === true) {p.set('compare','1');if(dualStudy===true||['profile','contour','exterior','plate-edges'].includes(dualStudy))p.set('pair',dualStudy===true?'study':dualStudy);}
+  if (dual === true) {p.set('compare','1');if(dualStudy===true||['profile','contour','exterior','plate-edges','boom-lift'].includes(dualStudy))p.set('pair',dualStudy===true?'study':dualStudy);}
   if (contact===true&&year===1987&&mode==='drive'&&!dual) p.set('contact','loader');
   if (mode !== 'drive') p.set('mode',mode);
   if (mode==='drive'&&!dual&&!contact&&cycleIds.includes(cycle)) p.set('cycle',cycle);

@@ -574,6 +574,7 @@ const studyEditions=new Map([
   ['profile',{button:'compareProfile',1986:'profile',1987:'profile'}],
   ['contour',{button:'compareContour',1986:'profile',1987:'cheek-profile'}],
   ['exterior',{button:'compareExterior',1986:'exterior',1987:'exterior'}],
+  ['boom-lift',{button:'compareHeel',1986:'heel-trial',1987:'plate-edges'}],
   ['plate-edges',{button:'compareEdges',1986:'plate-edges',1987:'plate-edges'}]
 ]);
 function compareModels(study=false) {
