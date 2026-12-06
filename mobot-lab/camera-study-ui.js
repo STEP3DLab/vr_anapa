@@ -1,0 +1,66 @@
+import * as T from './engine/three.module.min.js';
+import {createViewer} from './viewer.js';
+import {cameraStudy,ktpCode} from './models/ktp63-study.js';
+import {exportModel} from './export-model.js';
+import {setupOffline} from './offline-save.js';
+const id=name=>document.getElementById(name);
+const year=new URL(location.href).searchParams.get('model')==='1987'?1987:1986;
+document.querySelector('[data-year="'+year+'"]').setAttribute('aria-current','page');
+id('subject').textContent=(year===1986?'Ч-ХВ · 1986':'Ч-ХВ-2 · 1987')+' / '+ktpCode(year);
+const names=year===1986?['Верхняя','У ковша']:['На первом борту','На втором борту'];
+id('camera1').textContent=names[0];id('camera2').textContent=names[1];
+setupOffline();
+try {
+  const pair=[false,true].map(trial=>cameraStudy(T,year,trial));
+  let trial=1,slot=0,view='optics';
+  const viewer=createViewer(id('surface'),{drawn(){},viewChanged(){},picked(){},
+    contextLost(){id('condition').textContent='Потерян графический контекст. Если не восстановится, перезагрузите страницу.';}},{xr:false});
+  function frame(mode) {
+    view=mode;
+    const item=pair[trial],anchor=item.stations[slot];
+    if(mode==='whole') viewer.frame('iso');
+    else {
+      item.model.root.updateMatrixWorld(true);
+      const forward=year===1986?1:-1;
+      const angle=(mode==='optics'?forward:-forward);
+      const direction=new T.Vector3(.86*angle,.28,.6).applyQuaternion(anchor.getWorldQuaternion(new T.Quaternion())).normalize().toArray();
+      const bounds=new T.Box3().setFromObject(pair[0].views[slot]).union(new T.Box3().setFromObject(pair[1].views[slot]));
+      bounds.expandByScalar(.08);
+      viewer.frame('iso',{direction,bounds,zoom:1.2});
+    }
+    id('camera1').setAttribute('aria-pressed',String(slot===0));
+    id('camera2').setAttribute('aria-pressed',String(slot===1));
+  }
+  function select(next) {
+    const capture=viewer.capture();
+    trial=next;viewer.select(pair[trial].model,pair[trial].definition);
+    if(capture.view===null) viewer.frame(view==='whole'?'iso':null,capture);
+    else frame(view);
+    id('before').setAttribute('aria-pressed',String(trial===0));
+    id('after').setAttribute('aria-pressed',String(trial===1));
+    id('condition').textContent=trial?'Рабочая версия с корпусами КТП-63.':'Исходные корпуса для сравнения.';
+  }
+  id('before').onclick=()=>select(0);id('after').onclick=()=>select(1);
+  for(const key of ['whole','optics','backplate'])id(key).onclick=()=>frame(key);
+  id('camera1').onclick=()=>{slot=0;frame(view==='whole'?'optics':view);};
+  id('camera2').onclick=()=>{slot=1;frame(view==='whole'?'optics':view);};
+  id('minus').onclick=()=>viewer.zoom(1/1.15);id('plus').onclick=()=>viewer.zoom(1.15);
+  const exportButton=id('export');
+  exportButton.onclick=async()=>{
+    exportButton.disabled=true;id('exportState').textContent='Подготовка GLB…';
+    try{
+      const code=ktpCode(year);
+      const bytes=await exportModel(pair[1].model.root,{year,code,version:'ktp63-study',cameraInstallationVerified:false});
+      const url=URL.createObjectURL(new Blob([bytes],{type:'model/gltf-binary'}));
+      const a=document.createElement('a');a.href=url;a.download='mobot-'+year+'-'+code+'.glb';a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+      id('exportState').textContent='Модель КТП-63 готова.';
+    }catch(e){id('exportState').textContent='Не удалось сформировать GLB.';console.error(e);}
+    finally{exportButton.disabled=false;}
+  };
+  select(1);frame('optics');
+  for(const key of ['whole','optics','backplate','minus','plus','controls','stations','export'])id(key).disabled=false;
+} catch(e) {
+  console.error(e);
+  id('condition').textContent='Не удалось запустить 3D-просмотр. Проверьте автономную копию или перезагрузите страницу.';
+}

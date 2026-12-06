@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Камеры КТП-63 · Мобот Lab</title><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./motion-study.css">
+</head>
+<body>
+<header><nav aria-label="Разделы"><a class="brand" href="./"><img src="./mark.svg" width="32" height="32" alt=""> Мобот Lab</a><a href="#sources">Источники и допущения</a></nav></header>
+<main>
+  <h1>Камеры КТП-63</h1>
+  <nav class="years" aria-label="Машины">
+    <a href="?model=1986" data-year="1986">Ч-ХВ · 1986</a><a href="?model=1987" data-year="1987">Ч-ХВ-2 · 1987</a>
+  </nav>
+  <div class="layout">
+    <section class="stage" aria-label="Трёхмерная модель">
+      <div id="surface"></div>
+      <div class="views"><div><button id="whole" disabled>Вся машина</button><button id="optics" disabled>Спереди</button><button id="backplate" disabled>Сзади</button></div><div><button id="minus" aria-label="Отдалить" disabled>−</button><button id="plus" aria-label="Приблизить" disabled>+</button></div></div>
+      <p id="hint">Перетащите модель для поворота. Два пальца меняют масштаб.</p>
+    </section>
+    <section class="settings">
+      <h2 id="subject">Реконструкция корпуса</h2>
+      <fieldset id="controls" disabled><legend>Геометрия</legend><div class="seg"><button id="before" aria-pressed="false">До</button><button id="after" aria-pressed="true">КТП-63</button></div></fieldset>
+      <fieldset id="stations" disabled><legend>Камера крупным планом</legend><div class="seg"><button id="camera1" aria-pressed="true">Первая</button><button id="camera2" aria-pressed="false">Вторая</button></div></fieldset>
+      <p id="condition" role="status">Загружаем модели…</p>
+      <p>КТП-63 принята за основу. Видимые крепления и положение камер оставлены как в версиях v29a и v41. Точная модификация и цвет на каждой машине не подтверждены.</p>
+      <p id="keyboardHelp">Клавиши стрелок вращают модель; плюс и минус меняют масштаб.</p>
+      <button type="button" class="download" id="export" disabled>Скачать версию КТП-63 · GLB</button>
+      <output id="exportState" role="status"></output>
+      <a href="#sources">Что изменилось и почему</a>
+    </section>
+  </div>
+  <div class="save"><button type="button" id="offline" disabled>Сохранить без сети</button> <output id="offlineStatus" role="status"></output></div>
+  <section id="sources" class="settings">
+    <h2>Источники и допущения</h2>
+    <p>Кожух, тёмный козырёк, утопленный объектив и задняя крышка с разъёмом уточнены по облику КТП-63. Направление и места крепления камер, опоры, проводка и фары оставлены из v29a и v41. Заводские пропорции корпуса служат ориентиром; это не обмер установленной камеры и не монтажный чертёж.</p>
+    <p>Исторические оценки не менялись: 70,40/100 для v29a и 70,41/100 для v41. За допущение о камерах баллы не начислялись.</p>
+    <ul><li><a href="https://djvu.online/file/2uCrhtVjICTP6">Номенклатурный справочник 1984 года, с. 66</a></li>
+    <li><a href="https://ridero.ru/books/roboty_chernobylya/freeText/">Михаил Буков, «Роботы Чернобыля»</a></li>
+    <li><a href="https://habr.com/ru/companies/timeweb/articles/1008198/">Фотографии сохранившегося корпуса КТП-63</a></li>
+    <li><a href="./variants-audit.html#archive-audit">Аудит исходных версий</a></li></ul>
+  </section>
+  <noscript>Для просмотра и скачивания версии с КТП-63 нужен JavaScript.</noscript>
+</main><script type="module" src="./camera-study-ui.js"></script></body></html>
