@@ -129,10 +129,35 @@
     },
     "VHS-1998-LEAD": {
       "url": "https://www.youtube.com/watch?v=8OE41XtMR7Q&t=454s",
-      "type": "publisher-attributed archival video lead only",
-      "description": "Chapter Mobot-Ch-HV-2, 07:34–08:21; footage attributed to 1998, published 16.08.2026",
-      "framesInspected": false,
-      "evidenceClass": "unverified lead; not used for geometry"
+      "type": "Published compilation with publisher-attributed 1998 footage by Andrew Kharitonenko",
+      "description": "Chapter Mobot-Ch-HV-2, 07:34–08:21; Chornobyl Family, published 16.08.2026",
+      "reviewDate": "2026-12-07",
+      "framesInspected": true,
+      "reviewMethod": "Public player storyboard, 320 × 180 pixel per frame, 5-second interval; this is not a calibrated measurement or review of the original tape.",
+      "observations": [
+        {
+          "second": 470,
+          "visible": "Indoor rear-oblique view: red framework and cover, yellow lower parts."
+        },
+        {
+          "second": 475,
+          "visible": "Indoor side view: curved red rear cover, yellow lower running gear and visible bucket side."
+        },
+        {
+          "second": 480,
+          "visible": "Indoor front-oblique view: red boom and yellow bucket."
+        },
+        {
+          "second": 485,
+          "visible": "Indoor front view: inner bucket face with visible segments and a central division."
+        }
+      ],
+      "notAPure1998Sequence": true,
+      "sequenceLimit": "The introduction to the chapter contains a separate monochrome still in snow; its date and identity are not assigned from the video chapter label.",
+      "captureDateIndependentVerified": false,
+      "sameAs1997RepairedUnitVerified": false,
+      "usedFor1987Geometry": false,
+      "evidenceClass": "Observed visual record of later configuration, dating and repair identity not independent; excluded from 1987 geometry, color and scores."
     },
     "SKTB-REPAIR-1997": {
       "url": "https://sktbpr.ru/node/23",

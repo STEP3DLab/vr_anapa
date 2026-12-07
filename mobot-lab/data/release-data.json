@@ -20,7 +20,7 @@
       "original": "mobot-engineering-v23-passport.json",
       "copy": "./data/1987-passport.json",
       "sha256": "f067b305604b04edd1066664d2a82f57b508d3aa00c6075213295748216beb8d",
-      "copySha256": "05ac25cdf7e9c5c0c8b9d8ed6c2aeafd53b472fa8c0a05983b09724605fbff01",
+      "copySha256": "34a1cc4303b2fa2367cfdc6279a663e016a441a6c4ced48f80b5aa417f5116cf",
       "physicalScaleKnown": false,
       "relativeReferencesResolveFrom": "repository root"
     }

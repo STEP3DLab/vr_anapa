@@ -213,3 +213,5 @@ input[type=range] {
 .fit-result td strong{color:#8f3b1c}
 .fit-result small{display:block;color:#415978}
 .fit-result p:last-child{margin-bottom:0}
+
+.later-loader{margin-top:1rem;border-left:4px solid #a47725}
