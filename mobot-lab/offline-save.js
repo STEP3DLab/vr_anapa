@@ -42,7 +42,7 @@ export function setupOffline() {
         worker.postMessage('refresh-exhibition',[channel.port2]);
       });
       button.innerHTML=icon('download')+'Обновить копию';
-      out.textContent='Обе модели, паспорта и 10 снимков сохранены. Эту страницу можно открыть без интернета. ZIP-исходники и внешние источники скачиваются отдельно.';
+      out.textContent='Обе модели, пульт с фарами, паспорта и материалы сравнения сохранены. Открывайте их без интернета в этом же браузере. Внешние ссылки и ZIP-исходники не входят в копию.';
     } catch {
       out.textContent=previousWorker?.scriptURL===new URL('./offline-worker.js',location.href).href && previousWorker.state==='activated'
         ? 'Обновление не завершено. Предыдущая автономная версия остаётся активной. Повторите попытку при устойчивом соединении.'

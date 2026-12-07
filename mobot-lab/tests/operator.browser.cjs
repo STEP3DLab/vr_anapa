@@ -122,8 +122,32 @@ async function headset(page){
       await page.reload();await page.waitForSelector('#stage canvas');assert(await page.locator('#specs').evaluate(el=>el.open));assert.match(await page.locator('#specsBody').innerText(),/570 кг/);
       assert(await page.evaluate(async()=>(await (await fetch('./data/technical-specifications.csv')).text()).includes('1200 Н')));
       await observe(page);
-      const offline=await pixels(page);assert.equal(new Set(offline).size,3);await page.selectOption('#year','1986');await page.waitForTimeout(160);await pixels(page);
-      assert.deepEqual(errors,[]);console.log(width,'three live textures, drive and stop, independent jaw image, physical keys, camera selection, both robots, offline');
+      for(const year of ['1987','1986']){
+        await page.selectOption('#year',year);
+        const lamp=page.locator('#operatorHeadlights');
+        if(await lamp.getAttribute('aria-pressed')==='true')await lamp.click();
+        await page.waitForTimeout(250);
+        const dark=await pixels(page);assert.equal(new Set(dark).size,3);
+        if(mobile)await lamp.tap();else await lamp.click();
+        assert.equal(await lamp.getAttribute('aria-pressed'),'true');
+        await page.waitForTimeout(250);
+        assert.notDeepEqual(await pixels(page),dark,'Headlights must change the actual offline monitors: '+year);
+        await lamp.click();
+        assert.equal(await lamp.getAttribute('aria-pressed'),'false');
+        await page.waitForTimeout(250);
+        assert.deepEqual(await pixels(page),dark,'Turning off headlights must restore the offline monitor images: '+year);
+      }
+      await page.goto(base+'motion-study.html?model=1987&face=photo');
+      const scoop=page.locator('#scoopFace');
+      await page.waitForSelector('#scoopFaceControls:not([disabled])');
+      assert.equal(await scoop.getAttribute('aria-pressed'),'true');
+      await scoop.click();
+      assert.equal(await scoop.getAttribute('aria-pressed'),'false');
+      await page.goto(base+'motion-study.html?model=1986#suspension-pose');
+      assert(await page.locator('#suspension-pose').isVisible());
+      const audit=await page.locator('#suspension-pose a[href$=".json"]').getAttribute('href');
+      assert((await page.evaluate(async href=>(await fetch(href)).ok,audit)), 'Suspension audit measurements must download offline');
+      assert.deepEqual(errors,[]);console.log(width,'three live textures, drive and stop, independent jaw image, physical keys, camera selection, both robots, offline lighting and archive studies');
       await ctx.close();
     }
   }finally{await browser.close()}

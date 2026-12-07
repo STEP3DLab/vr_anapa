@@ -1,6 +1,6 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-06.110-scoop-face-study';
+const cacheName=prefix+'2026-12-07.111-offline-demo';
 const files=[
   'camera-study.html','camera-study-ui.js','models/exhibit-headlights.js','models/scoop-face-study.js','camera-evidence-panel.js','camera-evidence-panel.css','models/ktp63-study.js','models/boom-continuity.js','models/camera-mount-study.js',
   'data/archive-audit-revision.csv','downloads/mobot-1986-v29a.glb',
@@ -30,6 +30,7 @@ const files=[
   'research/outer-hardware-marks.json','research/outer-hardware-motion.json','research/outer-hardware-pixels.json',
   'research/outer-hardware-pixels.py','research/outer-hardware-plates.py','research/outer-hardware-release.json',
   'research/outer-hardware-results.json','research/outer-hardware-winter.json','research/outer-hardware-winter.py',
+  'research/suspension-pose-separation.json','research/suspension-pose-separation.mjs',
   'motion-study.html','motion-study-ui.js','motion-study.css','models/loader-stations.js','models/motion-study.js',
   'research/motion-release.json','research/motion-marks.json','research/motion-fit.py','research/motion-fit.json','research/motion-check.mjs','research/motion-check.json',
   'research/motion-winter-marks.json','research/motion-winter.py','research/motion-winter.json','research/motion-contacts.mjs','research/motion-contacts.json',
