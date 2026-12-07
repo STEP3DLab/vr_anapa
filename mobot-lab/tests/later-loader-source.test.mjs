@@ -30,3 +30,16 @@ test('The museum trail distinguishes an exhibit report, transport and present di
   assert.match(read('motion-study.html'),/id="museum-loader"[^>]*hidden/);
   assert.match(read('motion-study-ui.js'),/get\('museum-loader'\).hidden=!loader/);
 });
+
+test('Ukrinform photographs document the 2021 display only, without repairing the provenance gap',()=>{
+  const item=JSON.parse(read('data/1987-passport.json')).sources['CHORNOBYL-EXHIBIT-2021'];
+  assert.equal(item.captureDate,'2021-04-21');
+  assert.equal(item.agencyAssetId,'11870744c');
+  assert.deepEqual(item.observations.map(f=>f.galleryIndex),[3,4]);
+  for(const field of ['raisedBucketBothAxisEndsVisible','serialNumberVerified','sameAs1997RepairedUnitVerified','sameAsMoscowMuseumExhibitVerified','usedFor1987Geometry','usedFor1987Score'])assert.equal(item[field],false,field);
+  const page=read('motion-study.html');
+  assert.match(page,/id="chornobyl-display-2021"[^>]*hidden/);
+  for(const link of [item.url,item.agencyCatalogUrl,...item.observations.map(f=>f.url)])assert(page.includes('href="'+link+'"'));
+  assert(!/\bsrc="https:\/\/static\.ukrinform\.com/.test(page),'do not embed photographs with unverified publication rights');
+  assert.match(read('motion-study-ui.js'),/get\('chornobyl-display-2021'\).hidden=!loader/);
+});

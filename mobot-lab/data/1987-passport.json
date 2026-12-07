@@ -166,6 +166,34 @@
       "figure23Inspected": false,
       "notOriginal1987GeometrySource": true
     },
+    "CHORNOBYL-EXHIBIT-2021": {
+      "url": "https://www.ukrinform.ua/rubric-society/3233759-caes-cerez-35-rokiv-ak-globalna-katastrofa-stala-povsakdennistu.html",
+      "agencyCatalogUrl": "https://www.shutterstock.com/editorial/image-editorial/soviet-mobot-ch-khv-2-robot-special-transport-str-1-11870744c",
+      "agencyAssetId": "11870744c",
+      "credit": "Volodymyr Tarasov / Ukrinform",
+      "captureDate": "2021-04-21",
+      "place": "Outdoor exhibit of cleanup machinery, city of Chornobyl, Ukraine.",
+      "observations": [
+        {
+          "galleryIndex": 3,
+          "url": "https://static.ukrinform.com/photos/2021_04/thumb_files/1080_600_1619175967-1289.jpeg",
+          "visible": "Side view with red cover, track and lattice boom."
+        },
+        {
+          "galleryIndex": 4,
+          "url": "https://static.ukrinform.com/photos/2021_04/thumb_files/1080_600_1619175970-7161.jpeg",
+          "visible": "Front view with lowered bucket, two internal dividers and three compartments. Six-wheeled STR-1 is a separate exhibit to the right."
+        }
+      ],
+      "identificationBasis": "Ukrinform editorial agency label identifies the red tracked exhibit as Mobot Ch-KhV-2. No serial number was verified.",
+      "raisedBucketBothAxisEndsVisible": false,
+      "serialNumberVerified": false,
+      "sameAs1997RepairedUnitVerified": false,
+      "sameAsMoscowMuseumExhibitVerified": false,
+      "usedFor1987Geometry": false,
+      "usedFor1987Score": false,
+      "evidenceClass": "Dated public photographs of later outdoor display; not a working 1987 pose or proof of historical paint."
+    },
     "MUSEUM-2015-LEAD": {
       "url": "https://storage01.sb.by/iblock/688/68874d7f45ef2bfd6c76e19bfe60ad96.pdf#page=22",
       "identity": "Мария Дарманская. Прокатись по Москве на «Минске». СОЮЗ, 13.08.2015, №30 (706), печатная с. VIII (22-я страница файла).",
