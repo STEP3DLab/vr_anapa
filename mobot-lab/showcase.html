@@ -24,12 +24,14 @@ h2{margin:1rem 0 .35rem;font-size:1.05rem}
 ol{margin:.25rem 0 .7rem;padding-left:1.4rem}li{margin:.35rem 0}a{color:#234f3e;text-underline-offset:.18em}a:focus-visible{outline:3px solid #a45020;outline-offset:2px}
 .qr-line{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding-top:12px;border-top:1px solid var(--line)}
 .qr-line svg{width:97px;height:97px;display:block}.qr-line p{margin:.25rem 0}.url{overflow-wrap:anywhere}
+.download{margin:.4rem 0 1rem;font-weight:650}
 .foot{margin:.5rem 0 .15rem;color:var(--sub);font-size:.85rem}
 @media(max-width:520px){.sheet{width:calc(100% - 20px);margin:10px auto}.grid{gap:7px}figcaption{padding:.48rem}.qr-line svg{width:77px;height:77px}}
 @page{size:A4 portrait;margin:13mm}
 @media print{
   body{background:#fff;font-size:10.5pt}.sheet{width:auto;margin:0;padding:0;border:0}
-  h1{font-size:30pt}.brand{margin-bottom:5mm}.intro{margin-top:4mm}
+  h1{font-size:35pt}.brand{margin-bottom:7mm}.intro{margin:5mm 0 8mm;font-size:12pt}.download{display:none}
+  h2{margin-top:9mm;font-size:13pt}li{margin:2.5mm 0}.qr-line{margin-top:7mm}.foot{margin-top:5mm}.grid figcaption{padding:4mm}
   .grid{gap:4mm}figure{break-inside:avoid}.qr-line{break-inside:avoid}.qr-line svg{width:27mm;height:27mm}
   a{color:#22392d}.intro,.foot{color:#2b4135}
 }
@@ -39,6 +41,7 @@ ol{margin:.25rem 0 .7rem;padding-left:1.4rem}li{margin:.35rem 0}a{color:#234f3e;
 <div class="brand"><img src="./mark.svg" alt="">Лаборатория «Мобот»</div>
 <h1>Два «Мобота»</h1>
 <p class="intro">Цифровые реконструкции двух машин, созданных для работы на Чернобыльской АЭС. На этой странице показаны изображения 3D-моделей, не архивные фотографии.</p>
+<p class="download"><a href="./downloads/mobot-showcase-a4.pdf" download>Скачать карточку для печати (PDF, A4)</a></p>
 <div class="grid">
 <figure><img src="./media/posters/1986-v29a.webp" alt="Цифровая модель Ч-ХВ с решётчатой стрелой"><figcaption><strong>Ч-ХВ, 1986</strong><span>Первая машина. Узнаваема по решётчатой стреле.</span></figcaption></figure>
 <figure><img src="./media/posters/1987-v41.webp" alt="Цифровая модель Ч-ХВ-2 с широким передним ковшом"><figcaption><strong>Ч-ХВ-2, 1987</strong><span>Модернизированная машина с широким передним ковшом.</span></figcaption></figure>
