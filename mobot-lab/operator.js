@@ -15,6 +15,16 @@ showSpecs(new URLSearchParams(location.search).get('model')==='1987'?1987:1986);
 function openSpecs(){if(location.hash==='#specs')$('specs').open=true}
 openSpecs();window.addEventListener('hashchange',openSpecs);
 function announce(text){$('notice').hidden=!text;$('notice').textContent=text}
+function stills(active,year){
+  $('operatorVisual').hidden=active;$('operatorPanel').hidden=active;
+  if(active){
+    $('stillHeading').textContent='Стоп-кадры · '+(year===1987?'Ч-ХВ-2, 1987':'Ч-ХВ, 1986');
+    $('stillOff').src='./media/modes/'+year+'-dusk-off.webp';
+    $('stillOn').src='./media/modes/'+year+'-dusk-on.webp';
+  }
+  $('operatorFallback').hidden=!active;
+}
+$('retryOperator').onclick=()=>location.reload();
 
 function start() {
   const params=new URLSearchParams(location.search);
@@ -280,12 +290,13 @@ function start() {
       dirty=false;
     }
   });
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();suspended=true;announce('Графический контекст потерян. Ожидается восстановление изображения.');});
-  canvas.addEventListener('webglcontextrestored',()=>{suspended=false;feedDirty=true;dirty=true;announce('')});
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();suspended=true;if(!session)stills(true,state.year);announce('Живое изображение пропало. Ожидаем восстановления 3D.');});
+  canvas.addEventListener('webglcontextrestored',()=>{suspended=false;stills(false,state.year);resize();feedDirty=true;dirty=true;announce('')});
   const requestedFeed=feedNames.indexOf(params.get('feed'));
   switchYear(state.year,requestedFeed<0?null:String(requestedFeed));resize();$('loading').hidden=true;
 }
 try{start()}catch(error){
-  console.error(error);$('loading').textContent='Для живых камер нужен WebGL 2. Проверьте аппаратное ускорение браузера.';
+  console.error(error);stills(true,new URLSearchParams(location.search).get('model')==='1987'?1987:1986);
+  announce('Живые камеры не запустились. Для управления нужен браузер с WebGL 2.');
   for(const b of document.querySelectorAll('.panel button,.panel select,.views button,#enterVR'))b.disabled=true;
 }

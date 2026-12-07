@@ -193,6 +193,23 @@ async function headset(page){
       assert.equal(await page.locator('#fitWide').getAttribute('aria-pressed'),'true');
       const audit=await page.locator('#suspension-pose a[href$=".json"]').getAttribute('href');
       assert((await page.evaluate(async href=>(await fetch(href)).ok,audit)), 'Suspension audit measurements must download offline');
+      const fallback=await ctx.newPage();
+      await fallback.addInitScript(()=>{
+        const native=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(type,...args){
+          return type.startsWith('webgl')?null:native.call(this,type,...args);
+        };
+      });
+      await fallback.goto(base+'operator.html?model=1987&light=dusk&feed=overview');
+      await fallback.locator('#operatorFallback').waitFor();
+      assert.match(await fallback.locator('#stillHeading').textContent(),/1987/);
+      assert(await fallback.locator('#operatorPanel').isHidden());
+      await fallback.waitForFunction(()=>[...document.querySelectorAll('#operatorFallback img')].every(i=>i.complete&&i.naturalWidth>0));
+      await fallback.locator('#operatorFallback a').click();
+      await fallback.waitForFunction(()=>[...document.querySelectorAll('.still-pair img')].length===4&&
+        [...document.querySelectorAll('.still-pair img')].every(i=>i.complete&&i.naturalWidth>0));
+      assert(await fallback.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await fallback.close();
       assert.deepEqual(errors,[]);console.log(width,'three live textures, drive and stop, independent jaw image, physical keys, camera selection, both robots, offline lighting and archive studies');
       await ctx.close();
     }

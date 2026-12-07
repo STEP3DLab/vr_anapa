@@ -13,12 +13,12 @@
   <button id="enterVR" class="vr" disabled><span aria-hidden="true">◉</span> Войти в VR</button></section>
   <p id="notice" role="status" hidden></p>
   <div class="workstation">
-    <section class="visual" aria-label="Телевизоры и пульт в операторской">
+    <section id="operatorVisual" class="visual" aria-label="Телевизоры и пульт в операторской">
       <div class="monitor-head"><span><i></i> <strong id="stationTitle">Ч-ХВ / 1986</strong></span><span>Каналы 01—03</span></div>
       <div id="stage"><div id="loading" role="status">Подключение камер…</div></div>
       <nav class="views" aria-label="Вид на пост"><button data-view="desk" aria-pressed="true">Весь пост</button><button data-view="0" aria-pressed="false"><small>01</small> Ходовая камера</button><button data-view="1" aria-pressed="false"><small>02</small> Захват</button><button data-view="2" aria-pressed="false"><small>03</small> Общий вид</button><button id="directFeed" type="button" aria-pressed="false" aria-controls="stage">Камера крупно</button></nav>
     </section>
-    <section class="panel" aria-label="Управление роботом">
+    <section id="operatorPanel" class="panel" aria-label="Управление роботом">
       <div class="model-bar"><label for="year">Машина</label><select id="year"><option value="1986">Ч-ХВ · 1986</option><option value="1987">Ч-ХВ-2 · 1987</option></select></div>
       <div class="control-block"><h2>Ход машины</h2>
         <div class="travel-readout"><output id="speed" aria-live="off" aria-label="Скорость хода">0,0 м/мин</output><button data-command="rate" id="rate" aria-pressed="false" title="Переключить темп хода">Темп ×1</button></div>
@@ -43,6 +43,15 @@
       <p class="state" id="stateLine" role="status">Готов к управлению</p>
     </section>
   </div>
+  <section id="operatorFallback" class="still-board" hidden aria-labelledby="stillHeading">
+    <h2 id="stillHeading">Стоп-кадры вместо живых камер</h2>
+    <p>Показываем работу фар на реконструкции. Это сохранённые изображения, а не прямой эфир.</p>
+    <div class="still-pair">
+      <figure><img id="stillOff" width="721" height="541" alt="Модель на площадке в сумерках с выключенными фарами"><figcaption>Фары выключены</figcaption></figure>
+      <figure><img id="stillOn" width="721" height="541" alt="Тот же вид: фары освещают площадку перед машиной"><figcaption>Фары включены</figcaption></figure>
+    </div>
+    <p class="still-actions"><a href="./operator-stills.html">Сравнить стоп-кадры обеих машин</a><button type="button" id="retryOperator">Перезагрузить пульт</button></p>
+  </section>
   <div class="notes"><details id="specs"><summary>Технические характеристики <span id="specsYear"></span></summary><div id="specsBody"></div></details>
     <details><summary>Как управлять</summary>
     <p>Удерживайте кнопку на столе или на экранном пульте. После отпускания машина плавно тормозит. Кнопка «Стоп» останавливает обе гусеницы сразу. Нажмите на телевизор, чтобы развернуть его изображение. «Камера крупно» показывает выбранный канал без рамки телевизора; управление остаётся на экране.</p>
@@ -54,6 +63,7 @@
     <details><summary>Архивный пост</summary><p>Три телевизора видны на общем снимке поста Ч-ХВ и на отдельном кадре рабочего места Ч-ХВ-2. На втором снимке крайние экраны развёрнуты к оператору. <a href="http://sktbpr.ru/sites/default/files/chernobyl/04.png" target="_blank" rel="noopener">СКТБ, рис. 4 ↗</a> · <a href="http://sktbpr.ru/sites/default/files/foto_album/19.jpg" target="_blank" rel="noopener">Фотоальбом СКТБ, № 19 ↗</a></p>
     <p>Справа в тренажёре работает обзорная камера на краю площадки. Этот ракурс помогает увидеть наклон ковша и движение рычагов. Положение камер, распределение сигналов по экранам, цвета и раскладка кнопок условны.</p><p>Страницы 32 и 33 альбома Батанова совпадают с этими двумя снимками. На странице 34 видна кнопочная панель. <a href="./variants-audit.html#batanov-folder">Сверка отпечатков и пульта</a></p></details>
     <div class="offline"><button id="offline" disabled>Сохранить без сети</button><span id="offlineStatus" role="status"></span></div></div>
+  <p class="still-link"><a href="./operator-stills.html">Стоп-кадры обеих машин (без 3D)</a></p>
   <noscript><p>Для управления роботом включите JavaScript. <a href="./release.html#before-after">Открыть виды моделей</a> · <a href="./data/technical-specifications.csv">Технические характеристики обеих машин · CSV</a></p></noscript>
 </main>
 </body></html>
