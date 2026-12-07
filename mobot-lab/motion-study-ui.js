@@ -11,7 +11,7 @@ const params=new URL(location.href).searchParams;
 const year=params.get('model')==='1986'?1986:1987;
 document.querySelector('[data-year="'+year+'"]').setAttribute('aria-current','page');
 const loader=year===1987, edition=modelDefinition(year,'lift-surfaces');
-get('suspension-pose').hidden=loader;get('later-loader').hidden=!loader;get('museum-loader').hidden=!loader;get('chornobyl-display-2021').hidden=!loader;get('scoop-photo-note').hidden=!loader;get('scoopFaceControls').hidden=!loader;
+get('suspension-pose').hidden=loader;get('later-loader').hidden=!loader;get('museum-loader').hidden=!loader;get('chornobyl-display-2021').hidden=!loader;get('open-grapple-photos').hidden=!loader;get('scoop-photo-note').hidden=!loader;get('scoopFaceControls').hidden=!loader;
 const label=loader?'Ковш Ч-ХВ-2':'Стрела и подвес Ч-ХВ';
 get('subject').textContent=label;
 get('newStudyLink').href='./variants-audit.html#'+(loader?'winter-p031':'mast-casing');

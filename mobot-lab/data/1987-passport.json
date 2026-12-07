@@ -194,6 +194,43 @@
       "usedFor1987Score": false,
       "evidenceClass": "Dated public photographs of later outdoor display; not a working 1987 pose or proof of historical paint."
     },
+    "KRANZ-OPEN-GRAPPLE": {
+      "url": "https://lplaces.com/en/technique/robot",
+      "credit": "Yevgen Goncharenko (KRANZ)",
+      "pageLastUpdated": "2011-10-09",
+      "captureDate": null,
+      "photos": [
+        {
+          "frame": 14,
+          "url": "https://lplaces.com/images/stories/tech/robot/robot_14.jpg",
+          "visible": "Front-oblique overview: both open jaws and lowered front blade."
+        },
+        {
+          "frame": 23,
+          "url": "https://lplaces.com/images/stories/tech/robot/robot_23.jpg",
+          "visible": "Close view of outer rods and hinges, vertical members and teeth."
+        },
+        {
+          "frame": 15,
+          "url": "https://lplaces.com/images/stories/tech/robot/robot_15.jpg",
+          "visible": "Opposite front-oblique view: exterior faces of both open jaws and opposite face of the boom support."
+        }
+      ],
+      "archivalComparison": "../mobot-assets/archive/1987-front.jpg",
+      "commonVisibleTraits": [
+        "Two open jaws",
+        "Toothed edges",
+        "Inclined link members"
+      ],
+      "authorLabelsMachine": "Mobot-Ch-KhV (family label rather than verified generation or serial number)",
+      "sameAs1997RepairedUnitVerified": false,
+      "sameAs2021DisplayVerified": false,
+      "hiddenAxesVerified": false,
+      "frontBucketLiftAxesVisible": false,
+      "usedFor1987Geometry": false,
+      "usedFor1987Score": false,
+      "evidenceClass": "Later color views, independently photographed, only for descriptive comparison. Archive comparison supports general topology, not exact dimensions or finishes."
+    },
     "MUSEUM-2015-LEAD": {
       "url": "https://storage01.sb.by/iblock/688/68874d7f45ef2bfd6c76e19bfe60ad96.pdf#page=22",
       "identity": "Мария Дарманская. Прокатись по Москве на «Минске». СОЮЗ, 13.08.2015, №30 (706), печатная с. VIII (22-я страница файла).",

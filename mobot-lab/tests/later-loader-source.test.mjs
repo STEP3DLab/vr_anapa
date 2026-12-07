@@ -43,3 +43,16 @@ test('Ukrinform photographs document the 2021 display only, without repairing th
   assert(!/\bsrc="https:\/\/static\.ukrinform\.com/.test(page),'do not embed photographs with unverified publication rights');
   assert.match(read('motion-study-ui.js'),/get\('chornobyl-display-2021'\).hidden=!loader/);
 });
+
+test('Later open-grapple photographs are linked with a separate archival comparison, without upgrading the axes',()=>{
+  const item=JSON.parse(read('data/1987-passport.json')).sources['KRANZ-OPEN-GRAPPLE'];
+  assert.equal(item.captureDate,null);
+  assert.equal(item.pageLastUpdated,'2011-10-09');
+  assert.deepEqual(item.photos.map(f=>f.frame),[14,23,15]);
+  for(const key of ['sameAs1997RepairedUnitVerified','sameAs2021DisplayVerified','hiddenAxesVerified','frontBucketLiftAxesVisible','usedFor1987Geometry','usedFor1987Score'])assert.equal(item[key],false,key);
+  const page=read('motion-study.html');
+  assert.match(page,/id="open-grapple-photos"[^>]*hidden/);
+  for(const link of [item.url,item.archivalComparison,...item.photos.map(f=>f.url)])assert(page.includes('href="'+link+'"'));
+  assert(!/\bsrc="https:\/\/lplaces\.com/.test(page),'link without embedding copyrighted photos');
+  assert.match(read('motion-study-ui.js'),/get\('open-grapple-photos'\).hidden=!loader/);
+});
