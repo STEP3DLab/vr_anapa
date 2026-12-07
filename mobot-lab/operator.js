@@ -33,6 +33,14 @@ function start() {
   }
   let yard=getYard(),room=createRoom(yard.targets.map(t=>t.texture));
   const camera=new T.PerspectiveCamera(41,1,.03,45);
+  const feedNames=['drive','tool','overview'];
+  const feedLabels=['Ходовая камера','Камера захвата','Общий вид'];
+  const feedScene=new T.Scene();feedScene.background=new T.Color(0x19221f);
+  const feedCamera=new T.OrthographicCamera(-1,1,1,-1,.01,10);feedCamera.position.z=2;
+  const feedMaterial=new T.MeshBasicMaterial({map:yard.targets[2].texture,toneMapped:false,depthTest:false});
+  const feedImage=new T.Mesh(new T.PlaneGeometry(2,2),feedMaterial);
+  feedScene.add(feedImage);
+  let direct=feedNames.includes(params.get('feed'));
   const ray=new T.Raycaster(),handDirection=new T.Vector3(),handOrigin=new T.Vector3(),pointer=new T.Vector2();
   const hover=new Map(),handObjects=[];
   let session=null,entering=false,needsSeat=false,dirty=true,feedDirty=true,focused='desk',lastFeed=-Infinity;
@@ -42,6 +50,8 @@ function start() {
     if(session)return;
     const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
     renderer.setSize(w,h,false);camera.aspect=w/h;
+    const fit=camera.aspect/(4/3);
+    feedImage.scale.set(Math.min(1,1/fit),Math.min(1,fit),1);
     const z=1.30+Math.max(0,1.56-camera.aspect)*1.28;
     camera.position.set(.145,1.65,z);
     camera.lookAt(0,focused==='desk'?1.12:1.31,-.66);camera.updateProjectionMatrix();camera.updateMatrixWorld();dirty=true;
@@ -86,16 +96,31 @@ function start() {
     history.replaceState(null,'',url);
   };
   function setView(view){
+    if(view==='desk')direct=false;
     focused=view;room.focus(view);
     for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
+    $('directFeed').setAttribute('aria-pressed',String(direct));
+    stage.classList.toggle('direct-feed',direct);
+    canvas.setAttribute('aria-label',direct?'Живое изображение: '+feedLabels[Number(view)]:'Пост с тремя работающими телевизорами и кнопками');
+    if(direct)feedMaterial.map=yard.targets[Number(view)].texture;
+    const url=new URL(location.href);
+    if(direct)url.searchParams.set('feed',feedNames[Number(view)]);else url.searchParams.delete('feed');
+    if(url.href!==location.href)history.replaceState(null,'',url);
     resize();dirty=true;
   }
+  $('directFeed').onclick=()=>{
+    direct=!direct;
+    over('mouse',null);
+    setView(direct&&focused==='desk'?'2':focused);
+  };
   function setJoint(index){controls.chooseJoint(index);$('joint').selectedIndex=state.jointIndex;status()}
   function stop(){
     clearTimeout(tapTimer);controls.stop();stickArmed=false;hover.clear();lastInputTime=performance.now();status();
   }
-  function switchYear(year){
-    stop();controls.selectYear(year);yard=getYard();room.setYear(year);setView('desk');
+  function switchYear(year,retainFeed=direct&&focused!=='desk'?focused:null){
+    stop();controls.selectYear(year);yard=getYard();room.setYear(year);
+    // Bind the screen texture after selection; the yard renders the active model below.
+    setView(retainFeed??'desk');
     showSpecs(year);$('year').value=year;$('joint').replaceChildren(...state.joints.map(([,title])=>new Option(title)));
     $('joint').selectedIndex=state.jointIndex;
     $('stationTitle').textContent=state.definition.short+' / '+year+' · '+state.definition.code;
@@ -104,7 +129,7 @@ function start() {
     document.querySelector('.back').href='./?model='+year+'&version=archive-audit#modelView';
     // Bind the new feeds only after all three have been painted. In a headset
     // or a cold offline load the next animation frame can be late.
-    syncDusk();syncHeadlights();yard.sync(state);yard.drawFeeds(renderer);room.bindTextures(yard.targets);
+    syncDusk();syncHeadlights();yard.sync(state);yard.drawFeeds(renderer);room.bindTextures(yard.targets);room.focus(focused);
     lastFeed=performance.now();feedDirty=false;status();
   }
   function advance(dt){
@@ -155,6 +180,7 @@ function start() {
   window.addEventListener('blur',stop);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else {feedDirty=true;dirty=true}});
   function fromMouse(e){
+    if(direct)return;
     const b=canvas.getBoundingClientRect();
     pointer.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);
     ray.setFromCamera(pointer,camera);return room.hit(ray)?.object.userData.action;
@@ -248,11 +274,16 @@ function start() {
     }
     tickInput();
     if(feedDirty&&now-lastFeed>=50){yard.sync(state);yard.drawFeeds(renderer);lastFeed=now;feedDirty=false;dirty=true}
-    if(dirty||frame){renderer.render(room.scene,camera);dirty=false}
+    if(dirty||frame){
+      if(direct&&!session)renderer.render(feedScene,feedCamera);
+      else renderer.render(room.scene,camera);
+      dirty=false;
+    }
   });
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();suspended=true;announce('Графический контекст потерян. Ожидается восстановление изображения.');});
   canvas.addEventListener('webglcontextrestored',()=>{suspended=false;feedDirty=true;dirty=true;announce('')});
-  switchYear(state.year);resize();$('loading').hidden=true;
+  const requestedFeed=feedNames.indexOf(params.get('feed'));
+  switchYear(state.year,requestedFeed<0?null:String(requestedFeed));resize();$('loading').hidden=true;
 }
 try{start()}catch(error){
   console.error(error);$('loading').textContent='Для живых камер нужен WebGL 2. Проверьте аппаратное ускорение браузера.';

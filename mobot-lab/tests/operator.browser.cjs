@@ -158,6 +158,26 @@ async function headset(page){
       await page.reload();await page.waitForSelector('#stage canvas');await observe(page);
       assert.equal(await dusk.getAttribute('aria-pressed'),'true');
       assert.equal(await page.locator('#operatorHeadlights').getAttribute('aria-pressed'),'false');
+      const direct=page.locator('#directFeed');
+      if(mobile)await direct.tap();else{await direct.focus();await page.keyboard.press('Enter');}
+      assert.equal(await direct.getAttribute('aria-pressed'),'true');
+      assert.match(page.url(),/[?&]feed=overview/);
+      const stage=page.locator('#stage canvas');
+      await page.waitForTimeout(350);
+      const dim=await stage.screenshot();
+      await page.locator('#operatorHeadlights').click();
+      await page.waitForTimeout(350);
+      assert.notDeepEqual(await stage.screenshot(),dim,'Large direct-feed pixels react to the headlights');
+      await page.locator('[data-view="0"]').click();
+      assert.match(page.url(),/[?&]feed=drive/);
+      await page.selectOption('#year','1987');
+      assert.equal(await direct.getAttribute('aria-pressed'),'true');
+      assert.match(await stage.getAttribute('aria-label'),/Ходовая камера/);
+      await page.reload();await page.locator('#loading').waitFor({state:'hidden'});
+      assert.equal(await direct.getAttribute('aria-pressed'),'true');
+      await page.locator('[data-view=desk]').click();
+      assert.equal(await direct.getAttribute('aria-pressed'),'false');
+      assert.doesNotMatch(page.url(),/[?&]feed=/);
       await page.goto(base+'motion-study.html?model=1987&face=photo');
       const scoop=page.locator('#scoopFace');
       await page.waitForSelector('#scoopFaceControls:not([disabled])');
