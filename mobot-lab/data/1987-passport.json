@@ -167,21 +167,29 @@
       "notOriginal1987GeometrySource": true
     },
     "MUSEUM-2015-LEAD": {
-      "url": "https://storage01.sb.by/iblock/688/68874d7f45ef2bfd6c76e19bfe60ad96.pdf",
-      "identity": "Мария Дарманская. Прокатись по Москве на «Минске». СОЮЗ, 13.08.2015, №30 (706), с. VIII.",
-      "evidenceClass": "unverified provenance lead; journalistic report",
+      "url": "https://storage01.sb.by/iblock/688/68874d7f45ef2bfd6c76e19bfe60ad96.pdf#page=22",
+      "identity": "Мария Дарманская. Прокатись по Москве на «Минске». СОЮЗ, 13.08.2015, №30 (706), печатная с. VIII (22-я страница файла).",
+      "pdfSha256": "6b44aa05fafd1fd847f357b73410b4a57f64f2dc088281de2702fca7dc592365",
+      "evidenceClass": "Inspected contemporary museum visit report, not a collection record or geometry source.",
+      "publicationPageInspected": true,
+      "reportDescribesUndeployedExhibit": true,
+      "supplyAttributedToDeveloperByReport": true,
+      "robotPhotographOnPage": false,
       "inventoryIdentityVerified": false,
       "currentConditionKnown": false,
-      "photoInspected": false
+      "usedFor1987Geometry": false
     },
     "MUSEUM-2020-LEAD": {
       "url": "https://vm.ru/news/812058-moskovskij-muzej-industrialnoj-kultury-pereehal-v-tulskuyu-oblast",
-      "evidenceClass": "secondary report, not verified identity or transport"
+      "identity": "Сергей Шахиджанян. Вечерняя Москва, 02.07.2020. Contemporary relocation report; mentions a Mobot exhibit.",
+      "evidenceClass": "Contemporary relocation report, not verified object inventory, transport or geometry.",
+      "individualObjectTransportVerified": false
     },
     "MUSEUM-HISTORY": {
       "url": "https://museum-ic.ru/about",
       "reopeningUrl": "https://museum-ic.ru/news/16-avgusta-2026-muzej-nachal-rabotu",
-      "evidenceClass": "primary museum institutional history, not a verified robot inventory",
+      "publicCollectionsUrl": "https://museum-ic.ru/collections",
+      "evidenceClass": "Primary museum site confirms reopening in Pokrovskoye on 16.08.2026; neither the reopening description nor the public collection index establishes robot display.",
       "robotCurrentLocationKnown": false
     }
   },

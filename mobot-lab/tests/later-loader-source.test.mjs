@@ -16,3 +16,17 @@ test('The 1998 video previews are not evidence for the 1987 reconstruction',()=>
   assert.match(read('motion-study-ui.js'),/get\('later-loader'\).hidden=!loader/);
   assert.match(read('offline-worker.js'),/'data\/1987-passport.json'/);
 });
+
+test('The museum trail distinguishes an exhibit report, transport and present display',()=>{
+  const sources=JSON.parse(read('data/1987-passport.json')).sources;
+  const article=sources['MUSEUM-2015-LEAD'];
+  assert.equal(article.publicationPageInspected,true);
+  assert.equal(article.robotPhotographOnPage,false);
+  assert.equal(article.reportDescribesUndeployedExhibit,true);
+  assert.equal(article.inventoryIdentityVerified,false);
+  assert.equal(article.usedFor1987Geometry,false);
+  assert.equal(sources['MUSEUM-2020-LEAD'].individualObjectTransportVerified,false);
+  assert.equal(sources['MUSEUM-HISTORY'].robotCurrentLocationKnown,false);
+  assert.match(read('motion-study.html'),/id="museum-loader"[^>]*hidden/);
+  assert.match(read('motion-study-ui.js'),/get\('museum-loader'\).hidden=!loader/);
+});
