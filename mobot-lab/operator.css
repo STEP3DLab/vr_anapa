@@ -33,6 +33,12 @@ select{min-height:42px;background:#f6f7ef;border:1px solid var(--rule);border-ra
 
 #directFeed{border-color:#789285;margin-inline-start:auto}
 #stage.direct-feed{background:#19221f}
+#shareOperator{border-color:#789285}
+#operatorShare{border-top:1px solid #596e61;padding:10px 12px;color:#e5ead9;font-size:.84rem}
+#operatorShare label{display:block;margin-bottom:.4rem}
+#operatorShareUrl{width:100%;min-width:0;min-height:38px;padding:6px 8px;border:1px solid #789285;border-radius:4px;background:#fafbf5;color:#20362d;font:inherit}
+#operatorShareStatus{margin:.45rem 0 0;min-height:1.3em}
+
 
 #operatorVisual[hidden],#operatorPanel[hidden],#operatorFallback[hidden]{display:none}
 .still-board{margin:1rem 0 1.5rem;border:1px solid var(--rule);border-radius:9px;padding:clamp(12px,2.5vw,24px);background:#fafbf5}

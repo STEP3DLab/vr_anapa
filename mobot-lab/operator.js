@@ -29,7 +29,7 @@ $('retryOperator').onclick=()=>location.reload();
 function start() {
   const params=new URLSearchParams(location.search);
   const controls=createOperatorState(params.get('model')==='1987'?1987:1986);
-  const state=controls.state,headlightsByYear=new Map();
+  const state=controls.state,headlightsByYear=new Map([[controls.state.year,params.get('lamps')==='on']]);
   let dusk=params.get('light')==='dusk';
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
@@ -92,7 +92,7 @@ function start() {
   }
   function toggleOperatorHeadlights(){
     headlightsByYear.set(state.year,headlightsByYear.get(state.year)!==true);
-    syncHeadlights();feedDirty=true;status();
+    syncHeadlights();feedDirty=true;status();syncViewUrl();refreshShare();
   }
   $('operatorHeadlights').onclick=toggleOperatorHeadlights;
   function syncDusk(){
@@ -101,9 +101,7 @@ function start() {
   }
   $('operatorDusk').onclick=()=>{
     dusk=!dusk;syncDusk();feedDirty=true;
-    const url=new URL(location.href);
-    if(dusk)url.searchParams.set('light','dusk');else url.searchParams.delete('light');
-    history.replaceState(null,'',url);
+    syncViewUrl();refreshShare();
   };
   function setView(view){
     if(view==='desk')direct=false;
@@ -113,15 +111,49 @@ function start() {
     stage.classList.toggle('direct-feed',direct);
     canvas.setAttribute('aria-label',direct?'Живое изображение: '+feedLabels[Number(view)]:'Пост с тремя работающими телевизорами и кнопками');
     if(direct)feedMaterial.map=yard.targets[Number(view)].texture;
-    const url=new URL(location.href);
-    if(direct)url.searchParams.set('feed',feedNames[Number(view)]);else url.searchParams.delete('feed');
-    if(url.href!==location.href)history.replaceState(null,'',url);
-    resize();dirty=true;
+    resize();dirty=true;syncViewUrl();refreshShare();
   }
   $('directFeed').onclick=()=>{
     direct=!direct;
     over('mouse',null);
     setView(direct&&focused==='desk'?'2':focused);
+  };
+  let shareVersion=0;
+  const shareBox=$('operatorShare'),shareUrl=$('operatorShareUrl'),shareStatus=$('operatorShareStatus');
+  function shareLink(){
+    const url=new URL(location.pathname,location.origin);
+    url.searchParams.set('model',state.year);
+    if(focused!=='desk')url.searchParams.set(direct?'feed':'view',feedNames[Number(focused)]);
+    if(dusk)url.searchParams.set('light','dusk');
+    if(state.headlights)url.searchParams.set('lamps','on');
+    return url.href;
+  }
+  function syncViewUrl(){
+    const url=new URL(location.href),desired=new URL(shareLink());
+    for(const key of ['model','view','feed','light','lamps']){
+      if(desired.searchParams.has(key))url.searchParams.set(key,desired.searchParams.get(key));
+      else url.searchParams.delete(key);
+    }
+    if(url.href!==location.href)history.replaceState(null,'',url);
+  }
+  function refreshShare(){
+    if(shareBox.hidden)return;
+    shareVersion++;shareUrl.value=shareLink();
+    shareStatus.textContent='Вид изменился. Нажмите «Ссылка на вид», чтобы скопировать новую ссылку.';
+  }
+  $('shareOperator').onclick=async()=>{
+    const version=++shareVersion,link=shareLink();
+    shareBox.hidden=false;shareUrl.value=link;
+    $('shareOperator').setAttribute('aria-expanded','true');
+    shareStatus.textContent='';
+    try{
+      await navigator.clipboard.writeText(link);
+      if(version===shareVersion)shareStatus.textContent='Ссылка скопирована.';
+    }catch{
+      if(version!==shareVersion)return;
+      shareUrl.focus();shareUrl.select();
+      shareStatus.textContent='Не удалось скопировать автоматически. Скопируйте выделенную ссылку.';
+    }
   };
   function setJoint(index){controls.chooseJoint(index);$('joint').selectedIndex=state.jointIndex;status()}
   function stop(){
@@ -135,12 +167,11 @@ function start() {
     $('joint').selectedIndex=state.jointIndex;
     $('stationTitle').textContent=state.definition.short+' / '+year+' · '+state.definition.code;
     $('historicLimit').textContent=year===1986?'У Ч-ХВ можно поворачивать стойку и работать грейфером и ковшом. Верхняя стрела показана в положении архивного снимка. Для восстановления её подъёма нужен боковой ряд кадров одной машины с видимыми концами привода и шарниром у стойки.':'У Ч-ХВ-2 отдельно управляются стрела, головка, захват, подъём рычагов и наклон ковша. Для проверки обеих осей погрузчика нужен боковой чертёж или два кадра с одного борта, в нижней и поднятой позах, с видимыми пальцами рычага и ковша.';
-    const url=new URL(location.href);url.searchParams.set('model',year);history.replaceState(null,'',url);
     document.querySelector('.back').href='./?model='+year+'&version=archive-audit#modelView';
     // Bind the new feeds only after all three have been painted. In a headset
     // or a cold offline load the next animation frame can be late.
     syncDusk();syncHeadlights();yard.sync(state);yard.drawFeeds(renderer);room.bindTextures(yard.targets);room.focus(focused);
-    lastFeed=performance.now();feedDirty=false;status();
+    lastFeed=performance.now();feedDirty=false;status();syncViewUrl();refreshShare();
   }
   function advance(dt){
     if(controls.advance(dt,yard.allowPose,yard.allowTravel)){feedDirty=true;status()}
@@ -292,7 +323,7 @@ function start() {
   });
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();suspended=true;if(!session)stills(true,state.year);announce('Живое изображение пропало. Ожидаем восстановления 3D.');});
   canvas.addEventListener('webglcontextrestored',()=>{suspended=false;stills(false,state.year);resize();feedDirty=true;dirty=true;announce('')});
-  const requestedFeed=feedNames.indexOf(params.get('feed'));
+  const requestedFeed=feedNames.indexOf(direct?params.get('feed'):params.get('view'));
   switchYear(state.year,requestedFeed<0?null:String(requestedFeed));resize();$('loading').hidden=true;
 }
 try{start()}catch(error){
