@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#20362d">
+<title>Два «Мобота» — карточка показа</title>
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light;--ink:#20362d;--sub:#475b50;--line:#c6d1c2;--paper:#f1f3e9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+.sheet{width:min(100% - 32px,880px);margin:24px auto;padding:clamp(14px,4vw,34px);border:1px solid var(--line);background:#fff}
+.brand{display:flex;align-items:center;gap:.6rem;font-size:.82rem;font-weight:750;letter-spacing:.055em;text-transform:uppercase}
+.brand img{width:28px;height:28px}
+h1{margin:.45rem 0 0;font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;letter-spacing:-.045em}
+.intro{max-width:61ch;margin:.7rem 0 1rem;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+figure{margin:0;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#e4ebe1}
+figcaption{padding:.65rem .8rem}figcaption strong{display:block;font-size:1.16rem}
+figcaption span{display:block;color:var(--sub);font-size:.89rem}
+h2{margin:1rem 0 .35rem;font-size:1.05rem}
+ol{margin:.25rem 0 .7rem;padding-left:1.4rem}li{margin:.35rem 0}a{color:#234f3e;text-underline-offset:.18em}a:focus-visible{outline:3px solid #a45020;outline-offset:2px}
+.qr-line{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding-top:12px;border-top:1px solid var(--line)}
+.qr-line svg{width:97px;height:97px;display:block}.qr-line p{margin:.25rem 0}.url{overflow-wrap:anywhere}
+.foot{margin:.5rem 0 .15rem;color:var(--sub);font-size:.85rem}
+@media(max-width:520px){.sheet{width:calc(100% - 20px);margin:10px auto}.grid{gap:7px}figcaption{padding:.48rem}.qr-line svg{width:77px;height:77px}}
+@page{size:A4 portrait;margin:13mm}
+@media print{
+  body{background:#fff;font-size:10.5pt}.sheet{width:auto;margin:0;padding:0;border:0}
+  h1{font-size:30pt}.brand{margin-bottom:5mm}.intro{margin-top:4mm}
+  .grid{gap:4mm}figure{break-inside:avoid}.qr-line{break-inside:avoid}.qr-line svg{width:27mm;height:27mm}
+  a{color:#22392d}.intro,.foot{color:#2b4135}
+}
+</style>
+</head>
+<body><main class="sheet">
+<div class="brand"><img src="./mark.svg" alt="">Лаборатория «Мобот»</div>
+<h1>Два «Мобота»</h1>
+<p class="intro">Цифровые реконструкции двух машин, созданных для работы на Чернобыльской АЭС. На этой странице показаны изображения 3D-моделей, не архивные фотографии.</p>
+<div class="grid">
+<figure><img src="./media/posters/1986-v29a.webp" alt="Цифровая модель Ч-ХВ с решётчатой стрелой"><figcaption><strong>Ч-ХВ, 1986</strong><span>Первая машина. Узнаваема по решётчатой стреле.</span></figcaption></figure>
+<figure><img src="./media/posters/1987-v41.webp" alt="Цифровая модель Ч-ХВ-2 с широким передним ковшом"><figcaption><strong>Ч-ХВ-2, 1987</strong><span>Модернизированная машина с широким передним ковшом.</span></figcaption></figure>
+</div>
+<h2>Порядок показа</h2>
+<ol>
+<li><a href="./?compare=1&amp;pair=archive-audit">Открыть обе модели рядом</a> и сравнить стрелу, камеры и передний ковш.</li>
+<li>Показать работу камер и фар на живом пульте: <a href="./operator.html?model=1986&amp;feed=overview&amp;light=dusk&amp;lamps=on">Ч-ХВ</a> или <a href="./operator.html?model=1987&amp;feed=overview&amp;light=dusk&amp;lamps=on">Ч-ХВ-2</a>.</li>
+<li>Если 3D не запустилось, открыть <a href="./operator-stills.html">стоп-кадры «фары выключены / включены»</a>. Для работы без сети заранее сохраните автономную копию на странице пульта.</li>
+</ol>
+<div class="qr-line">
+<a href="https://step3dlab.github.io/vr_anapa/mobot-lab/showcase.html" aria-label="Открыть эту карточку на сайте"><svg aria-hidden="true" viewBox="0 0 41 41" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h41v41H0z"/><path fill="#000" d="M4 4h7v1h-7zM15 4h3v1h-3zM19 4h1v1h-1zM22 4h2v1h-2zM26 4h2v1h-2zM30 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM17 5h5v1h-5zM25 5h4v1h-4zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM14 6h1v1h-1zM17 6h1v1h-1zM19 6h1v1h-1zM21 6h1v1h-1zM24 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h3v1h-3zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM16 7h4v1h-4zM22 7h2v1h-2zM26 7h2v1h-2zM30 7h1v1h-1zM32 7h3v1h-3zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM14 8h5v1h-5zM21 8h1v1h-1zM27 8h1v1h-1zM30 8h1v1h-1zM32 8h3v1h-3zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h2v1h-2zM15 9h2v1h-2zM18 9h2v1h-2zM23 9h1v1h-1zM25 9h2v1h-2zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h7v1h-7zM13 11h2v1h-2zM16 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM25 11h4v1h-4zM4 12h1v1h-1zM7 12h1v1h-1zM9 12h2v1h-2zM12 12h3v1h-3zM18 12h2v1h-2zM24 12h2v1h-2zM29 12h1v1h-1zM31 12h1v1h-1zM4 13h1v1h-1zM8 13h2v1h-2zM12 13h1v1h-1zM15 13h1v1h-1zM17 13h2v1h-2zM20 13h3v1h-3zM24 13h2v1h-2zM29 13h3v1h-3zM35 13h2v1h-2zM10 14h2v1h-2zM15 14h4v1h-4zM20 14h4v1h-4zM25 14h1v1h-1zM28 14h1v1h-1zM31 14h2v1h-2zM34 14h1v1h-1zM36 14h1v1h-1zM5 15h1v1h-1zM7 15h2v1h-2zM11 15h1v1h-1zM14 15h1v1h-1zM17 15h1v1h-1zM20 15h1v1h-1zM22 15h4v1h-4zM32 15h2v1h-2zM35 15h1v1h-1zM4 16h1v1h-1zM6 16h2v1h-2zM9 16h2v1h-2zM12 16h1v1h-1zM14 16h1v1h-1zM18 16h4v1h-4zM23 16h4v1h-4zM28 16h3v1h-3zM33 16h1v1h-1zM35 16h1v1h-1zM4 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM15 17h4v1h-4zM21 17h1v1h-1zM23 17h2v1h-2zM26 17h1v1h-1zM28 17h1v1h-1zM30 17h1v1h-1zM32 17h2v1h-2zM35 17h2v1h-2zM4 18h4v1h-4zM10 18h1v1h-1zM13 18h2v1h-2zM17 18h1v1h-1zM21 18h1v1h-1zM24 18h1v1h-1zM27 18h1v1h-1zM29 18h4v1h-4zM34 18h2v1h-2zM5 19h1v1h-1zM7 19h2v1h-2zM11 19h1v1h-1zM13 19h3v1h-3zM19 19h4v1h-4zM24 19h2v1h-2zM27 19h2v1h-2zM30 19h1v1h-1zM32 19h1v1h-1zM35 19h1v1h-1zM7 20h7v1h-7zM16 20h4v1h-4zM21 20h1v1h-1zM23 20h5v1h-5zM30 20h1v1h-1zM32 20h2v1h-2zM35 20h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM13 21h5v1h-5zM27 21h2v1h-2zM31 21h1v1h-1zM33 21h1v1h-1zM35 21h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h3v1h-3zM13 22h2v1h-2zM16 22h2v1h-2zM25 22h1v1h-1zM30 22h1v1h-1zM34 22h3v1h-3zM4 23h1v1h-1zM6 23h2v1h-2zM9 23h1v1h-1zM13 23h1v1h-1zM16 23h1v1h-1zM21 23h5v1h-5zM27 23h2v1h-2zM30 23h2v1h-2zM35 23h1v1h-1zM6 24h1v1h-1zM8 24h3v1h-3zM15 24h1v1h-1zM17 24h4v1h-4zM22 24h1v1h-1zM24 24h2v1h-2zM27 24h3v1h-3zM5 25h3v1h-3zM11 25h4v1h-4zM17 25h1v1h-1zM20 25h2v1h-2zM24 25h3v1h-3zM29 25h2v1h-2zM33 25h1v1h-1zM35 25h2v1h-2zM4 26h2v1h-2zM7 26h1v1h-1zM9 26h3v1h-3zM13 26h3v1h-3zM21 26h3v1h-3zM28 26h5v1h-5zM34 26h1v1h-1zM36 26h1v1h-1zM5 27h5v1h-5zM12 27h1v1h-1zM14 27h1v1h-1zM16 27h1v1h-1zM18 27h3v1h-3zM25 27h2v1h-2zM28 27h1v1h-1zM32 27h2v1h-2zM35 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM20 28h6v1h-6zM28 28h5v1h-5zM35 28h1v1h-1zM12 29h2v1h-2zM15 29h1v1h-1zM17 29h2v1h-2zM23 29h6v1h-6zM32 29h2v1h-2zM36 29h1v1h-1zM4 30h7v1h-7zM13 30h1v1h-1zM15 30h1v1h-1zM25 30h2v1h-2zM28 30h1v1h-1zM30 30h1v1h-1zM32 30h4v1h-4zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h2v1h-2zM15 31h1v1h-1zM18 31h2v1h-2zM21 31h1v1h-1zM24 31h3v1h-3zM28 31h1v1h-1zM32 31h1v1h-1zM36 31h1v1h-1zM4 32h1v1h-1zM6 32h3v1h-3zM10 32h1v1h-1zM14 32h1v1h-1zM17 32h1v1h-1zM19 32h3v1h-3zM24 32h3v1h-3zM28 32h6v1h-6zM4 33h1v1h-1zM6 33h3v1h-3zM10 33h1v1h-1zM12 33h1v1h-1zM14 33h2v1h-2zM17 33h2v1h-2zM20 33h2v1h-2zM25 33h1v1h-1zM30 33h1v1h-1zM32 33h1v1h-1zM4 34h1v1h-1zM6 34h3v1h-3zM10 34h1v1h-1zM13 34h1v1h-1zM15 34h1v1h-1zM17 34h1v1h-1zM20 34h2v1h-2zM24 34h6v1h-6zM32 34h3v1h-3zM36 34h1v1h-1zM4 35h1v1h-1zM10 35h1v1h-1zM13 35h2v1h-2zM16 35h2v1h-2zM19 35h3v1h-3zM25 35h2v1h-2zM28 35h3v1h-3zM33 35h1v1h-1zM4 36h7v1h-7zM12 36h5v1h-5zM18 36h3v1h-3zM23 36h1v1h-1zM25 36h2v1h-2zM28 36h3v1h-3zM32 36h2v1h-2zM35 36h1v1h-1z"/></svg></a>
+<div><p><strong>Эта карточка на телефоне</strong></p><p class="url"><a href="https://step3dlab.github.io/vr_anapa/mobot-lab/showcase.html">step3dlab.github.io/vr_anapa/mobot-lab/showcase.html</a></p></div>
+</div>
+<p class="foot">Скрытые узлы и движения, для которых не хватает архивных кадров, остаются гипотезами. <a href="./variants-audit.html#archive-audit">Что проверено по архиву</a>.</p>
+</main></body>
+</html>
