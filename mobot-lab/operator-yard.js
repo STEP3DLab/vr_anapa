@@ -104,7 +104,13 @@ export function createYard(definition,year) {
   let lightsOn=false;
   function headlights(on){
     lightsOn=!!on;lights.set(lightsOn);kit.set(lightsOn);
-    sky.intensity=lightsOn?.92:2.35;sun.intensity=lightsOn?.85:2.35;
+  }
+  // Ambient exposure is independent of the robot's switches. Only the yard,
+  // not the virtual operator's room, changes time of day.
+  function setDusk(on){
+    const atmosphere=on?0x374958:0xb7c9cd;
+    scene.background.setHex(atmosphere);scene.fog.color.setHex(atmosphere);
+    sky.intensity=on?.48:2.35;sun.intensity=on?.24:2.35;
   }
   // Camera mounts and the batched display occupy the same model-local coordinate space.
   body.add(batch.root);vehicle.add(body);scene.add(vehicle);
@@ -194,6 +200,6 @@ export function createYard(definition,year) {
     travelContact=hit=from?collision.travel(shape,from,{x,z,heading}):collision.at(shape,x,z,heading);
     return !hit;
   }
-  return {scene,model,vehicle,cameras,targets,sync,headlights,allowPose,allowTravel,drawFeeds,get contact(){return hit},
+  return {scene,model,vehicle,cameras,targets,sync,headlights,setDusk,allowPose,allowTravel,drawFeeds,get contact(){return hit},
     get travelContact(){return travelContact},get poseContact(){return poseContact}};
 }

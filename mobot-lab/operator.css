@@ -23,3 +23,10 @@ select{min-height:42px;background:#f6f7ef;border:1px solid var(--rule);border-ra
 .technical-specs sup{font-size:.66em;color:#4b5b4f}
 .technical-sources{padding-left:1.65rem;line-height:1.5}
 .technical-sources li+li{margin-top:.5rem}
+
+.lighting-control{grid-column:1/-1;margin:.4rem 0}
+.lighting-control h2{margin:0 0 .4rem}
+.lighting-buttons{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.lighting-buttons button{min-height:44px}
+.lighting-buttons button[aria-pressed=true]{background:#e3ecc6;color:#20362d}
+.lighting-control .state{margin:.45rem 0 0}

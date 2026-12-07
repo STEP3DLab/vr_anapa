@@ -20,6 +20,7 @@ function start() {
   const params=new URLSearchParams(location.search);
   const controls=createOperatorState(params.get('model')==='1987'?1987:1986);
   const state=controls.state,headlightsByYear=new Map();
+  let dusk=params.get('light')==='dusk';
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
   const canvas=renderer.domElement,stage=$('stage');
@@ -74,6 +75,16 @@ function start() {
     syncHeadlights();feedDirty=true;status();
   }
   $('operatorHeadlights').onclick=toggleOperatorHeadlights;
+  function syncDusk(){
+    yard.setDusk(dusk);
+    $('operatorDusk').setAttribute('aria-pressed',String(dusk));
+  }
+  $('operatorDusk').onclick=()=>{
+    dusk=!dusk;syncDusk();feedDirty=true;
+    const url=new URL(location.href);
+    if(dusk)url.searchParams.set('light','dusk');else url.searchParams.delete('light');
+    history.replaceState(null,'',url);
+  };
   function setView(view){
     focused=view;room.focus(view);
     for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
@@ -93,7 +104,7 @@ function start() {
     document.querySelector('.back').href='./?model='+year+'&version=archive-audit#modelView';
     // Bind the new feeds only after all three have been painted. In a headset
     // or a cold offline load the next animation frame can be late.
-    syncHeadlights();yard.sync(state);yard.drawFeeds(renderer);room.bindTextures(yard.targets);
+    syncDusk();syncHeadlights();yard.sync(state);yard.drawFeeds(renderer);room.bindTextures(yard.targets);
     lastFeed=performance.now();feedDirty=false;status();
   }
   function advance(dt){

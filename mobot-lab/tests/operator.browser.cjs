@@ -12,7 +12,11 @@ async function observe(page){
     const previous=T.Scene.prototype.onAfterRender;
     T.Scene.prototype.onAfterRender=function(renderer,scene,camera,...rest){
       previous.call(this,renderer,scene,camera,...rest);
-      if(this.name==='Рабочая площадка')test.feeds.set(camera.name,renderer.getRenderTarget());
+      if(this.name==='Рабочая площадка'){
+        test.feeds.set(camera.name,renderer.getRenderTarget());
+        test.yardLight=this.children.find(child=>child.isHemisphereLight).intensity;
+        test.yardSky=this.background.getHex();
+      }
       if(this.name==='Пост оператора'){test.room=this;test.camera=camera;test.renderer=renderer;test.frames++}
     };
   });
@@ -122,21 +126,38 @@ async function headset(page){
       await page.reload();await page.waitForSelector('#stage canvas');assert(await page.locator('#specs').evaluate(el=>el.open));assert.match(await page.locator('#specsBody').innerText(),/570 кг/);
       assert(await page.evaluate(async()=>(await (await fetch('./data/technical-specifications.csv')).text()).includes('1200 Н')));
       await observe(page);
+      const dusk=page.locator('#operatorDusk');
+      const ambient=()=>page.evaluate(()=>[window.stationTest.yardLight,window.stationTest.yardSky]);
+      const setDusk=async active=>{
+        if((await dusk.getAttribute('aria-pressed')==='true')!==active)await dusk.click();
+        await page.waitForFunction(active=>active
+          ? window.stationTest.yardLight<1
+          : window.stationTest.yardLight>2,active);
+      };
       for(const year of ['1987','1986']){
         await page.selectOption('#year',year);
         const lamp=page.locator('#operatorHeadlights');
-        if(await lamp.getAttribute('aria-pressed')==='true')await lamp.click();
-        await page.waitForTimeout(250);
-        const dark=await pixels(page);assert.equal(new Set(dark).size,3);
-        if(mobile)await lamp.tap();else await lamp.click();
-        assert.equal(await lamp.getAttribute('aria-pressed'),'true');
-        await page.waitForTimeout(250);
-        assert.notDeepEqual(await pixels(page),dark,'Headlights must change the actual offline monitors: '+year);
-        await lamp.click();
-        assert.equal(await lamp.getAttribute('aria-pressed'),'false');
-        await page.waitForTimeout(250);
-        assert.deepEqual(await pixels(page),dark,'Turning off headlights must restore the offline monitor images: '+year);
+        const toggle=async on=>{
+          if(mobile)await lamp.tap();else await lamp.click();
+          assert.equal(await lamp.getAttribute('aria-pressed'),String(on));
+          await page.waitForTimeout(350);
+        };
+        for(const night of [false,true]){
+          await setDusk(night);
+          if(await lamp.getAttribute('aria-pressed')==='true')await toggle(false);
+          const dark=await pixels(page),level=await ambient();
+          assert.equal(new Set(dark).size,3);
+          await toggle(true);
+          assert.deepEqual(await ambient(),level,'Lamp switch must not change daylight or sky');
+          assert.notDeepEqual(await pixels(page),dark,'Headlights must change the actual offline monitors: '+year);
+          await toggle(false);
+          assert.deepEqual(await pixels(page),dark,'Turning off headlights must restore the matching monitor images: '+year);
+        }
+        assert.match(page.url(),/[?&]light=dusk/);
       }
+      await page.reload();await page.waitForSelector('#stage canvas');await observe(page);
+      assert.equal(await dusk.getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('#operatorHeadlights').getAttribute('aria-pressed'),'false');
       await page.goto(base+'motion-study.html?model=1987&face=photo');
       const scoop=page.locator('#scoopFace');
       await page.waitForSelector('#scoopFaceControls:not([disabled])');
