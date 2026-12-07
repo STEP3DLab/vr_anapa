@@ -34,7 +34,7 @@ let year=Number(params.get('model'))===1987?1987:1986;
 let model,def,pose,tool='gripper',joint=0,viewer=null,mode='drive',version='baseline';
 let partId,photoIndex=0,marks=false,demoId=0,ready=false,auditTimer=0;
 let isolation=null,isolated=false,explosion=null;
-let dual=false,dualStudy=false,contactOpen=false,photoOverlay=null;
+let dual=false,dualStudy=false,dualCameras=null,contactOpen=false,photoOverlay=null;
 let stoppedJoint=null,manualGuard=null;
 let cycle,cycleTime=0,cycleManual=true,cyclePhase=-1;
 const cycleEnvelopes=new Map();
@@ -50,7 +50,7 @@ function canUse(key) {
 }
 
 function link(base=canonical,showDual=dual) {
-  return sceneURL(base,{year,def,version,mode,photo:photo(),part:partId,pose,tool,camera:viewer?.capture(),marks,isolated,explosion:explosion?.amount||0,dual:showDual,dualStudy,contact:contactOpen,photoOverlay,cycle:cycle?.id});
+  return sceneURL(base,{year,def,version,mode,photo:photo(),part:partId,pose,tool,camera:viewer?.capture(),marks,isolated,explosion:explosion?.amount||0,dual:showDual,dualStudy,dualCameras,contact:contactOpen,photoOverlay,cycle:cycle?.id});
 }
 let urlTimer=0, initialising=true, lastSceneSearch=location.search;
 function storeView() {
@@ -691,12 +691,13 @@ const studyEditions=new Map([
   ['photo-details',{button:'comparePhotoDetails',1986:'photo-details',1987:'photo-details'}],
   ['plate-edges',{button:'compareEdges',1986:'plate-edges',1987:'plate-edges'}]
 ]);
-function compareModels(study=false) {
+function compareModels(study=false,cameras=null) {
   const edition=studyEditions.get(study);
   stopDemo();
   const definitions=study?Object.fromEntries([1986,1987].map(next=>[next,modelDefinition(next,edition[next])])):machines;
-  openDual({openModal,onModalCleanup,definitions,study,getLink:()=>comparisonURL(canonical,study),
-    closed(){dual=false;dualStudy=false;storeView();},
+  openDual({openModal,onModalCleanup,definitions,study,cameras,getLink:views=>comparisonURL(canonical,study,views),
+    onSnapshot(views){dualCameras=views;storeView();},
+    closed(){dual=false;dualStudy=false;dualCameras=null;storeView();},
     select(next,comparisonPose){
       closeModal();setMode('drive');selectYear(next);
       if(study){
@@ -709,7 +710,7 @@ function compareModels(study=false) {
       $('tab-drive').focus({preventScroll:true});
     }
   });
-  dual=true;dualStudy=study;storeView();
+  dual=true;dualStudy=study;dualCameras=cameras;storeView();
 }
 $('compareModels').onclick=()=>compareModels();
 $('compareModels').hidden=false;
@@ -771,7 +772,7 @@ setupLabNavigation({reconcileSceneAddress(){
 }});
 if(initial.dual){
   $(studyEditions.get(initial.dualStudy)?.button||'compareModels').focus({preventScroll:true});
-  compareModels(initial.dualStudy);
+  compareModels(initial.dualStudy,initial.dualCameras);
 } else if(initial.contact){
   inspectPose();$('inspectContact').focus({preventScroll:true});inspectContact();
 } else if(initial.photoOverlay){

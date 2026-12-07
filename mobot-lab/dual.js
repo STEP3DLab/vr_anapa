@@ -6,7 +6,7 @@ import {orientComparisonCamera} from './scene-link.js';
 import {setupLinkSharing,putQR} from './presentation.js';
 
 // Both panes reuse the main laboratory's selected factories and keep independent poses.
-export function openDual({openModal, onModalCleanup, select, getLink, closed, definitions=machines, study=false}) {
+export function openDual({openModal, onModalCleanup, select, getLink, cameras, onSnapshot, closed, definitions=machines, study=false}) {
   const years=[1986,1987], viewers=new Map(), models=new Map(), poses=new Map();
   let syncing=false, disposed=false, animation=0;
   const fieldPair=['profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit'].includes(study);
@@ -19,23 +19,30 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed, de
       '<div id="dual-'+year+'" class="dual-surface" aria-label="Модель '+year+' года"></div><button class="secondary" data-dual-open="'+year+'">Управлять этой машиной</button></article>').join('')+'</div>'+
     '<div class="dual-actions"><button class="secondary" id="dualMotion" aria-pressed="false">Движение обоих роботов</button><p id="dualStatus" role="status"></p></div>'+
     '<p class="evidence-note">Каждая машина вписана в своё окно. Размеры на экране не задают общий физический масштаб. Для подробного осмотра выберите машину и откройте её узлы.</p>'+
-    '<details class="dual-sharing" id="dualShare"><summary>Ссылка на два робота</summary><div class="transfer"><canvas id="dualQR" aria-label="QR-код для открытия двух роботов"></canvas><div><strong>Обе машины на одном экране</strong><p>Ссылка откроет обе модели в общем ракурсе. QR-код можно считать с другого устройства.</p></div></div>'+
-    '<label class="select-title" for="dualURL">Адрес двух моделей</label><input id="dualURL" class="url-field" type="url" readonly><button id="dualCopy" class="modal-action">Скопировать ссылку</button><p id="dualCopyStatus" role="status"></p></details>', title);
+    '<details class="dual-sharing" id="dualShare"><summary>Ссылка на два робота</summary><div class="transfer"><canvas id="dualQR" aria-label="QR-код для открытия двух роботов"></canvas><div><strong>Обе машины на одном экране</strong><p>По умолчанию обе модели откроются в общем виде. Чтобы показать выбранную деталь, сохраните текущие углы и масштаб. Положение механизмов в ссылку не входит.</p></div></div>'+
+    '<button id="dualSnapshot" class="secondary" type="button" hidden>Сохранить ракурсы в ссылке</button><p id="dualSnapshotStatus" class="evidence-note" role="status"></p><label class="select-title" for="dualURL">Адрес двух моделей</label><input id="dualURL" class="url-field" type="url" readonly><button id="dualCopy" class="modal-action">Скопировать ссылку</button><p id="dualCopyStatus" role="status"></p></details>', title);
   const dialog=document.getElementById('dialog');dialog.classList.add('dual-dialog');dialog.classList.toggle('profile-pair',fieldPair);
   const status=document.getElementById('dualStatus'), motion=document.getElementById('dualMotion');
-  const sharing=document.getElementById('dualShare'),shareLink=getLink?.();let sharingReady=false;
-  sharing.hidden=!shareLink;
-  // The address and copy action are ready when the dialog opens. Only the
-  // QR image waits for the details panel's deferred toggle event.
-  if(shareLink)setupLinkSharing(shareLink,{
-    input:document.getElementById('dualURL'),copy:document.getElementById('dualCopy'),
-    status:document.getElementById('dualCopyStatus')
-  });
-  sharing.addEventListener('toggle',()=>{
-    if(!shareLink||!sharing.open||sharingReady||disposed)return;
-    sharingReady=true;
-    putQR(shareLink,document.getElementById('dualQR'));
-  });
+  const sharing=document.getElementById('dualShare'), qr=document.getElementById('dualQR');
+  const copyStatus=document.getElementById('dualCopyStatus'), sync=document.getElementById('dualSync');
+  const snapshot=document.getElementById('dualSnapshot'), snapshotStatus=document.getElementById('dualSnapshotStatus');
+  let shareLink, drawnLink;
+  if(cameras)sync.checked=cameras.sync;
+  function renderQR(){
+    if(!sharing.open||disposed||!shareLink||drawnLink===shareLink)return;
+    drawnLink=shareLink;putQR(shareLink,qr);
+  }
+  function share(views){
+    shareLink=getLink?.(views);
+    sharing.hidden=!shareLink;
+    if(!shareLink)return;
+    copyStatus.textContent='';
+    setupLinkSharing(shareLink,{input:document.getElementById('dualURL'),copy:document.getElementById('dualCopy'),status:copyStatus});
+    renderQR();
+  }
+  if(cameras)snapshotStatus.textContent='Ссылка содержит сохранённые ракурсы.';
+  share(cameras);
+  sharing.addEventListener('toggle',renderQR);
   function stop() {
     cancelAnimationFrame(animation);animation=0;
     motion.textContent='Движение обоих роботов';motion.setAttribute('aria-pressed','false');
@@ -67,7 +74,9 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed, de
       canvas.setAttribute('role','img');
       canvas.setAttribute('aria-label','3D-модель: '+accessibleName);
       canvas.setAttribute('aria-describedby','dualKeyboard');
-      viewers.set(year,view);syncing=true;view.select(model,def);syncing=false;
+      viewers.set(year,view);syncing=true;view.select(model,def);
+      if(cameras?.[year])view.frame(null,cameras[year]);
+      syncing=false;
     } catch(error) {
       view?.dispose({models:true});viewers.delete(year);models.delete(year);
       const poster=modelPoster(year,def.code);
@@ -84,6 +93,12 @@ export function openDual({openModal, onModalCleanup, select, getLink, closed, de
     button.setAttribute('aria-label','Управлять этой машиной: '+machines[year].title+', '+year+' год');
     button.onclick=()=>select(year,poses.get(year));
   }
+  snapshot.hidden=viewers.size!==2;
+  snapshot.onclick=()=>{
+    const views={sync:sync.checked,1986:viewers.get(1986).capture(),1987:viewers.get(1987).capture()};
+    share(views);onSnapshot?.(views);
+    snapshotStatus.textContent='Ракурсы сохранены. Можно скопировать ссылку или отсканировать QR-код.';
+  };
   motion.disabled=viewers.size!==2;
   motion.onclick=()=>{
     if(animation){stop();return;}

@@ -60,13 +60,39 @@ export function readScene(params, def, photos, parts) {
   const cycle = mode==='drive' && cycleIds.includes(params.get('cycle')) ? params.get('cycle') : null;
   const dual=params.get('compare')==='1'||params.get('dual')==='1';
   const dualStudy=params.get('compare')==='1' && (['profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit'].includes(params.get('pair')) ? params.get('pair') : params.get('pair')==='study');
-  return {cycle,explosion,version,photoOverlay,dual,dualStudy,contact:year===1987&&mode==='drive'&&params.get('contact')==='loader',mode,photo,part,pose,tool:tools.includes(params.get('tool')) ? params.get('tool') : 'gripper',camera,marks:params.get('marks')==='1',isolated:mode==='parts'&&params.get('isolate')==='1'};
+  return {cycle,explosion,version,photoOverlay,dual,dualStudy,dualCameras:dual?readComparisonCameras(params):null,contact:year===1987&&mode==='drive'&&params.get('contact')==='loader',mode,photo,part,pose,tool:tools.includes(params.get('tool')) ? params.get('tool') : 'gripper',camera,marks:params.get('marks')==='1',isolated:mode==='parts'&&params.get('isolate')==='1'};
+}
+
+// Keep two independent, bounded camera views without locking the fit to a
+// particular screen size. A snapshot deliberately does not store animation.
+function comparisonView(p, year) {
+  const direction=vector(p.get('d'+year)), up=vector(p.get('u'+year));
+  const zoom=Number(p.get('z'+year));
+  if(!direction||!up||!(zoom>=.4&&zoom<=5))return null;
+  const cross=direction.map((_,i)=>direction[(i+1)%3]*up[(i+2)%3]-direction[(i+2)%3]*up[(i+1)%3]);
+  if(Math.hypot(...cross)<5e-7)return null;
+  return {direction,up,zoom};
+}
+export function readComparisonCameras(p) {
+  const a=comparisonView(p,1986), b=comparisonView(p,1987);
+  return a&&b?{1986:a,1987:b,sync:p.get('sync')!=='0'}:null;
+}
+function writeComparisonCameras(p,cameras) {
+  if(!cameras?.[1986]||!cameras?.[1987])return;
+  for(const year of [1986,1987]){
+    const {direction,up,zoom}=cameras[year];
+    p.set('d'+year,direction.map(n=>Number(n.toFixed(6))).join(','));
+    p.set('u'+year,up.map(n=>Number(n.toFixed(6))).join(','));
+    p.set('z'+year,zoom.toFixed(4));
+  }
+  if(cameras.sync===false)p.set('sync','0');
 }
 
 // The normal and experimental pairs use distinct, shareable addresses.
-export function comparisonURL(base, study=false) {
+export function comparisonURL(base, study=false,cameras=null) {
   const url=new URL(base);url.search='';url.hash='';url.searchParams.set('compare','1');
   if(study===true||['profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit'].includes(study))url.searchParams.set('pair',study===true?'study':study);
+  writeComparisonCameras(url.searchParams,cameras);
   return url.href;
 }
 
@@ -78,11 +104,12 @@ export function orientComparisonCamera(state, fromSide, toSide) {
   return {direction:rotate(state.direction),up:rotate(state.up),zoom:state.zoom};
 }
 
-export function sceneURL(base, {year,def,version='baseline',mode,photo,part,pose,tool,camera,marks,isolated,explosion=0,dual,dualStudy=false,contact=false,photoOverlay=null,cycle=null}) {
+export function sceneURL(base, {year,def,version='baseline',mode,photo,part,pose,tool,camera,marks,isolated,explosion=0,dual,dualStudy=false,dualCameras=null,contact=false,photoOverlay=null,cycle=null}) {
   const url = new URL(base); url.search = ''; url.hash = '';
   const p = url.searchParams; p.set('model',year);
   if(validVersion(year,version))p.set('version',version);
   if (dual === true) {p.set('compare','1');if(dualStudy===true||['profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit'].includes(dualStudy))p.set('pair',dualStudy===true?'study':dualStudy);}
+  if(dual===true)writeComparisonCameras(p,dualCameras);
   if (contact===true&&year===1987&&mode==='drive'&&!dual) p.set('contact','loader');
   if (mode !== 'drive') p.set('mode',mode);
   if (mode==='drive'&&!dual&&!contact&&cycleIds.includes(cycle)) p.set('cycle',cycle);

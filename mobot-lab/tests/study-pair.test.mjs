@@ -14,3 +14,24 @@ test('Study and baseline comparison URLs cannot silently replace each other',()=
  assert.equal(new URL(sceneURL(url,{...opts,dual:true})).searchParams.get('pair'),'study');
  assert.equal(new URL(sceneURL(url,{...opts,dual:false})).searchParams.has('pair'),false);
 });
+
+test('Comparison snapshots keep two independent views, their zoom and the pair',()=>{
+ const one={direction:[0,1,.000001],up:[0,1,0],zoom:1.5};
+ const two={direction:[0,0,-1],up:[0,1,0],zoom:.6};
+ const cameras={1986:one,1987:two,sync:false};
+ const shared=new URL(comparisonURL(url,'archive-audit',cameras));
+ const state=initial(shared.search);
+ assert.equal(state.dualStudy,'archive-audit');
+ assert.equal(state.dualCameras.sync,false);
+ assert.deepEqual(state.dualCameras[1987],two);
+ assert.equal(state.dualCameras[1986].zoom,1.5);
+ assert(Math.abs(state.dualCameras[1986].direction[1]-1)<1e-7);
+ const restored=new URL(sceneURL(url,{year:1987,def:machines[1987],pose:machines[1987].initial,mode:'drive',dual:true,dualCameras:state.dualCameras}));
+ assert.deepEqual(initial(restored.search).dualCameras,state.dualCameras);
+ for(const [key,value] of [['d1986','0,1,0'],['d1987','0,0,999'],['z1986','5.1'],['u1987','bad']]){
+  const bad=new URL(shared);bad.searchParams.set(key,value);
+  assert.equal(initial(bad.search).dualCameras,null);
+ }
+ shared.searchParams.delete('compare');
+ assert.equal(initial(shared.search).dualCameras,null);
+});
