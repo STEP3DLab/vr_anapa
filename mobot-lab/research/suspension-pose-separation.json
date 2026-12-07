@@ -5,7 +5,8 @@
       "lift": 0,
       "pivot": 4.48,
       "traverse": 40.89,
-      "crossbar": -12.6
+      "crossbar": -12.6,
+      "worstRatio": 5.84
     },
     "pinFit": {
       "yaw": 34,
@@ -13,6 +14,22 @@
       "pivot": 0.24,
       "traverse": 39.39,
       "crossbar": -17.01
+    },
+    "jointFit": {
+      "yaw": 41.5,
+      "lift": 0.5,
+      "pivot": 31.86,
+      "traverse": 10.36,
+      "crossbar": -7.62,
+      "worstRatio": 1.48
+    },
+    "wideJointFit": {
+      "yaw": -16,
+      "lift": -5,
+      "pivot": 31.14,
+      "traverse": 8.75,
+      "crossbar": -11.57,
+      "worstRatio": 1.45
     },
     "bestWithPinInReadingBand": {
       "yaw": 39.5,
@@ -43,7 +60,8 @@
       "lift": 0,
       "pivot": 43.76,
       "traverse": 0.14,
-      "crossbar": -2.18
+      "crossbar": -2.18,
+      "worstRatio": 8.75
     },
     "pinFit": {
       "yaw": 28,
@@ -51,6 +69,22 @@
       "pivot": 20.87,
       "traverse": 37.22,
       "crossbar": -16.84
+    },
+    "jointFit": {
+      "yaw": 34.5,
+      "lift": 0,
+      "pivot": 27.22,
+      "traverse": 20.71,
+      "crossbar": -10.01,
+      "worstRatio": 5.44
+    },
+    "wideJointFit": {
+      "yaw": -22,
+      "lift": -6,
+      "pivot": 24.39,
+      "traverse": 19.89,
+      "crossbar": 2.61,
+      "worstRatio": 4.97
     },
     "bestWithPinInReadingBand": null,
     "compatiblePinPoses": 0,
@@ -75,7 +109,8 @@
       "lift": 32,
       "pivot": 58.72,
       "traverse": 55.89,
-      "crossbar": -98.79
+      "crossbar": -98.79,
+      "worstRatio": 8.23
     },
     "pinFit": {
       "yaw": 120.5,
@@ -83,6 +118,22 @@
       "pivot": 51.06,
       "traverse": 64.75,
       "crossbar": -101.48
+    },
+    "jointFit": {
+      "yaw": 104,
+      "lift": 21,
+      "pivot": 111.76,
+      "traverse": 21.48,
+      "crossbar": -40.66,
+      "worstRatio": 3.39
+    },
+    "wideJointFit": {
+      "yaw": 104,
+      "lift": 21,
+      "pivot": 111.76,
+      "traverse": 21.48,
+      "crossbar": -40.66,
+      "worstRatio": 3.39
     },
     "bestWithPinInReadingBand": null,
     "compatiblePinPoses": 0,

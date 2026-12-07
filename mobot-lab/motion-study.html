@@ -41,6 +41,20 @@
       <dt><strong>Рис. 9 · поднятая стрела</strong></dt>
       <dd>Палец частично скрыт. Даже при расширении расчётного диапазона до 44° лучшая поза по пальцу оставляет около 90 пикселей до траверсы.</dd>
     </dl>
+    <div id="suspensionLimit" class="fit-result" hidden>
+      <h3>Насколько близка лучшая поза?</h3>
+      <p>Для каждой позы брали наибольшее из трёх отношений «ошибка / допуск чтения». Затем искали позу, у которой это число минимально. Чтобы совпали все три точки, нужно ≤ 1.</p>
+      <div class="seg" role="group" aria-label="Диапазон подъёма в расчёте">
+        <button id="fitNormal" type="button" aria-pressed="true">0…32°</button>
+        <button id="fitWide" type="button" aria-pressed="false">−12…44°</button>
+      </div>
+      <table>
+        <caption>Максимальная ошибка относительно допуска чтения. Под лучшим результатом указана точка с наибольшим отклонением.</caption>
+        <thead><tr><th scope="col">Кадр</th><th scope="col">До подбора</th><th scope="col">Лучшая поза</th></tr></thead>
+        <tbody id="fitRows"></tbody>
+      </table>
+      <p id="fitSummary" role="status"></p>
+    </div>
     <p>Перебор: разворот от −180° до 180°, подъём от 0° до 32°, шаг 0,5°. Отдельная проверка от −12° до 44° тоже не дала совпадения. Камеры зафиксированы по шасси; погрешность чтения отметок не включает все ошибки перспективы. Это не доказательство конкретной формы подвеса и не замер рабочего диапазона машины.</p>
     <p><a href="../mobot-assets/archive/1986-fig6.png">Рис. 6</a> · <a href="https://storage.arsenal-otechestva.ru/images/articles/2026/04/chern/image005.jpg">Рис. 3</a> · <a href="../mobot-assets/archive/1986-fig9.png">Рис. 9</a> · <a href="./research/suspension-pose-separation.json">Вычисленные ошибки</a> · <a href="./research/suspension-pose-separation.mjs">Исходный расчёт</a></p>
   </section>

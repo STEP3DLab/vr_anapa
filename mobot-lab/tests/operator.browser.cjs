@@ -145,6 +145,11 @@ async function headset(page){
       assert.equal(await scoop.getAttribute('aria-pressed'),'false');
       await page.goto(base+'motion-study.html?model=1986#suspension-pose');
       assert(await page.locator('#suspension-pose').isVisible());
+      await page.locator('#suspensionLimit').waitFor({state:'visible'});
+      assert.match(await page.locator('#fitRows').innerText(),/5,44×/);
+      await page.locator('#fitWide').click();
+      assert.match(await page.locator('#fitRows').innerText(),/4,97×/);
+      assert.equal(await page.locator('#fitWide').getAttribute('aria-pressed'),'true');
       const audit=await page.locator('#suspension-pose a[href$=".json"]').getAttribute('href');
       assert((await page.evaluate(async href=>(await fetch(href)).ok,audit)), 'Suspension audit measurements must download offline');
       assert.deepEqual(errors,[]);console.log(width,'three live textures, drive and stop, independent jaw image, physical keys, camera selection, both robots, offline lighting and archive studies');

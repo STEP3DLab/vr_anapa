@@ -26,6 +26,33 @@ const read=async name=>{
   if(!response.ok)throw Error('Не удалось загрузить замеры');
   return response.json();
 };
+async function showSuspensionLimit(){
+  const data=await read('suspension-pose-separation');
+  if(!data.F6?.jointFit||!data.M02?.jointFit||!data.F9?.jointFit)return;
+  const normal=get('fitNormal'),wide=get('fitWide');
+  const fmt=n=>n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+'×';
+  function show(expanded){
+    normal.setAttribute('aria-pressed',String(!expanded));wide.setAttribute('aria-pressed',String(expanded));
+    const rows=[];
+    for(const [frame,title] of [['F6','Рис. 6'],['M02','Ангар'],['F9','Рис. 9']]){
+      const record=data[frame], fit=expanded?record.wideJointFit:record.jointFit;
+      const {pin,top,crossbar}=record.readingBandsPx;
+      const limit=[['палец',fit.pivot/pin],['траверса',fit.traverse/top],
+        ['поперечина',Math.abs(fit.crossbar)/crossbar]].sort((a,b)=>b[1]-a[1])[0][0];
+      const row=document.createElement('tr'), heading=document.createElement('th');
+      heading.scope='row';heading.textContent=title;row.append(heading);
+      const base=document.createElement('td');base.textContent=fmt(record.baseline.worstRatio);row.append(base);
+      const best=document.createElement('td'),ratio=document.createElement('strong'),label=document.createElement('small');
+      ratio.textContent=fmt(fit.worstRatio);label.textContent=limit;best.append(ratio,label);row.append(best);
+      rows.push(row);
+    }
+    get('fitRows').replaceChildren(...rows);
+    get('fitSummary').textContent=(expanded?'Даже в расширенном диапазоне':'В диапазоне 0…32°')+
+      ' ни на одном кадре все три точки не попадают в допуск одновременно.';
+  }
+  normal.onclick=()=>show(false);wide.onclick=()=>show(true);
+  show(false);get('suspensionLimit').hidden=false;
+}
 async function start(){
   const [data,marks,results]=await Promise.all(['motion-fit','motion-marks','motion-check'].map(read));
   const pair=[false,true].map(trial=>loader?loaderStudy(T,data,marks,trial):craneStudy(T,trial?results.crane.angleDegrees:0));
@@ -90,4 +117,5 @@ async function start(){
   select(active,false);if(loader)applyFace();get('poses').disabled=save.disabled=false;
 }
 setupOffline();
+if(!loader)showSuspensionLimit().catch(()=>{});
 start().catch(e=>{get('condition').textContent='Стенд не загрузился. Проверьте автономную копию или соединение.';console.error(e);});
