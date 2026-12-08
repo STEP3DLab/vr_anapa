@@ -10,18 +10,28 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   const years=[1986,1987], viewers=new Map(), models=new Map(), poses=new Map();
   let syncing=false, disposed=false, animation=0;
   const fieldPair=['profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit'].includes(study);
-  const title=study?'Две опытные версии рядом':'Два робота рядом';
-  openModal(study?'ОПЫТНЫЕ ВЕРСИИ':'ДВЕ МАШИНЫ', '<h2>'+title+'</h2>'+(fieldPair?'<p>'+(study==='archive-audit'?'Сравните закраины подвеса Ч-ХВ и колёса цеховой машины Ч-ХВ-2. ':study==='joint-marks'?'У Ч-ХВ видны стержень и нижняя планка за стойкой. На ближнем рычаге Ч-ХВ-2 можно рассмотреть шесть светлых отметок. ':study==='outer-hardware'?'У Ч-ХВ виден наружный корпус за стойкой в двух позах с опущенной стрелой. У Ч-ХВ-2 можно рассмотреть наружные торцы рёбер ближней гусеницы. ':study==='lift-surfaces'?'Ч-ХВ показывает рельеф двух полос над стрелой. У Ч-ХВ-2 видны гильза привода у ковша, верхняя крышка и наружный провод. ':study==='support-frames'?'Ч-ХВ v25a показывает диски правых катков и петлю у оголовка. У Ч-ХВ-2 v37 уточнены ближний рычаг ковша и опорные полки. ':study==='outer-faces'?'У Ч-ХВ v24 видна задняя крышка ходовой, у Ч-ХВ-2 v36 — наружный торец цапфы ковша. ':study==='folds-frame'?'На Ч-ХВ v23a сверены сгибы листов грейфера и ширина втулки. На Ч-ХВ-2 v35 видны четыре головки на полке стойки и закругление окна. ':study==='photo-details'?'Ч-ХВ v22 — 70,26 из 100 по 57 позициям. Ч-ХВ-2 v34 — 70,29 из 100 по 63 позициям. Сравните рёбра закрытого грейфера, скос губок и рисунок на верхней крышке. ':study==='boom-lift'?'Слева опыт зазора пяты v21-exp. Движение стрелы условно. Справа полевая комплектация v33. ':study==='plate-edges'?'Ч-ХВ v20 · 70,26 % по 57 из 61 позиции. Ч-ХВ-2 v33 · 70,25 % по 63 из 66. Сравните верх боковины ковша первой машины и нижний скос губки второй. ':'У Ч-ХВ показаны подвес и концевые щёки стрелы. Ч-ХВ-2 представлен с грейфером и ковшом в комплектации перед отправкой. ')+'<a href="./variants-audit.html#'+study+'">Рендеры до и после, источники и оценки</a>.</p>':study?'<p>У Ч-ХВ видны высокая стойка и бортовой привод погрузчика. У Ч-ХВ-2 молоток закреплён вдоль щеки ковша, грейфер остаётся на стреле.</p>':'')+'<p>Поверните любую модель. При связанных ракурсах вторая повторит направление осмотра.</p>'+
+  const exhibit=study==='archive-audit';
+  const title=exhibit?'Два «Мобота» рядом':study?'Две опытные версии рядом':'Два робота рядом';
+  const guides={
+    iso:'Сравните силуэт первой машины с решётчатой стрелой и второй с широким передним ковшом.',
+    side:'Сравните профиль стрелы, её опору и положение рабочего органа.',
+    front:'Сравните ширину и форму передних ковшей. Масштаб двух окон не общий.',
+    top:'Сравните, где на моделях размещены телекамеры. Конструкция креплений восстановлена по снимкам.'
+  };
+  const views=exhibit?[['iso','Общий вид'],['side','Стрела · сбоку'],['front','Ковш · спереди'],['top','Камеры · сверху']]:[['iso','Общий'],['side','Сбоку'],['front','Спереди'],['top','Сверху']];
+  openModal(study?'ОПЫТНЫЕ ВЕРСИИ':'ДВЕ МАШИНЫ', '<h2>'+title+'</h2>'+(exhibit?'<p class="dual-exhibit-intro">Ч-ХВ, 1986 и Ч-ХВ-2, 1987. Выберите узел, чтобы увидеть обе машины с одной стороны.</p>':fieldPair?'<p>'+(study==='archive-audit'?'Сравните закраины подвеса Ч-ХВ и колёса цеховой машины Ч-ХВ-2. ':study==='joint-marks'?'У Ч-ХВ видны стержень и нижняя планка за стойкой. На ближнем рычаге Ч-ХВ-2 можно рассмотреть шесть светлых отметок. ':study==='outer-hardware'?'У Ч-ХВ виден наружный корпус за стойкой в двух позах с опущенной стрелой. У Ч-ХВ-2 можно рассмотреть наружные торцы рёбер ближней гусеницы. ':study==='lift-surfaces'?'Ч-ХВ показывает рельеф двух полос над стрелой. У Ч-ХВ-2 видны гильза привода у ковша, верхняя крышка и наружный провод. ':study==='support-frames'?'Ч-ХВ v25a показывает диски правых катков и петлю у оголовка. У Ч-ХВ-2 v37 уточнены ближний рычаг ковша и опорные полки. ':study==='outer-faces'?'У Ч-ХВ v24 видна задняя крышка ходовой, у Ч-ХВ-2 v36 — наружный торец цапфы ковша. ':study==='folds-frame'?'На Ч-ХВ v23a сверены сгибы листов грейфера и ширина втулки. На Ч-ХВ-2 v35 видны четыре головки на полке стойки и закругление окна. ':study==='photo-details'?'Ч-ХВ v22 — 70,26 из 100 по 57 позициям. Ч-ХВ-2 v34 — 70,29 из 100 по 63 позициям. Сравните рёбра закрытого грейфера, скос губок и рисунок на верхней крышке. ':study==='boom-lift'?'Слева опыт зазора пяты v21-exp. Движение стрелы условно. Справа полевая комплектация v33. ':study==='plate-edges'?'Ч-ХВ v20 · 70,26 % по 57 из 61 позиции. Ч-ХВ-2 v33 · 70,25 % по 63 из 66. Сравните верх боковины ковша первой машины и нижний скос губки второй. ':'У Ч-ХВ показаны подвес и концевые щёки стрелы. Ч-ХВ-2 представлен с грейфером и ковшом в комплектации перед отправкой. ')+'<a href="./variants-audit.html#'+study+'">Рендеры до и после, источники и оценки</a>.</p>':study?'<p>У Ч-ХВ видны высокая стойка и бортовой привод погрузчика. У Ч-ХВ-2 молоток закреплён вдоль щеки ковша, грейфер остаётся на стреле.</p>':'')+(exhibit?'':'<p>Поверните любую модель. При связанных ракурсах вторая повторит направление осмотра.</p>')+
     '<div class="dual-toolbar"><label><input id="dualSync" type="checkbox" checked> Связать ракурсы</label><div role="group" aria-label="Общий ракурс">'+
-    [['iso','Общий'],['side','Сбоку'],['front','Спереди'],['top','Сверху']].map(([key,label])=>'<button class="text-btn" data-dual-view="'+key+'">'+label+'</button>').join('')+'</div></div>'+
-    '<p id="dualKeyboard" class="evidence-note">С клавиатуры: Tab выбирает модель, стрелки поворачивают её, + и − меняют масштаб, Home возвращает общий вид.</p>'+
+    views.map(([key,label])=>'<button class="text-btn" data-dual-view="'+key+'">'+label+'</button>').join('')+'</div></div>'+
+    (exhibit?'<p id="dualGuide" class="dual-guide" role="status">'+(cameras?'Открыты сохранённые ракурсы. Выберите узел, чтобы сменить вид.':guides.iso)+'</p>':'')+
+    '<p id="dualKeyboard" class="evidence-note'+(exhibit?' dual-keyboard-compact':'')+'">С клавиатуры: Tab выбирает модель, стрелки поворачивают её, + и − меняют масштаб, Home возвращает общий вид.</p>'+
     '<div class="dual-grid">'+years.map(year=>'<article class="dual-card"><div class="dual-heading"><div><span class="mini">'+year+' · '+h(definitions[year].code)+'</span><h3>'+h(definitions[year].title)+'</h3></div></div>'+
       '<div id="dual-'+year+'" class="dual-surface" aria-label="Модель '+year+' года"></div><button class="secondary" data-dual-open="'+year+'">Управлять этой машиной</button></article>').join('')+'</div>'+
     '<div class="dual-actions"><button class="secondary" id="dualMotion" aria-pressed="false">Движение обоих роботов</button><p id="dualStatus" role="status"></p></div>'+
+    (exhibit?'<p class="evidence-note dual-exhibit-links"><a href="./variants-audit.html#archive-audit">Архивная сверка и оценки</a> · <a href="./showcase.html">Карточка показа без 3D</a></p>':'')+
     '<p class="evidence-note">Каждая машина вписана в своё окно. Размеры на экране не задают общий физический масштаб. Для подробного осмотра выберите машину и откройте её узлы.</p>'+
     '<details class="dual-sharing" id="dualShare"><summary>Ссылка на два робота</summary><div class="transfer"><canvas id="dualQR" aria-label="QR-код для открытия двух роботов"></canvas><div><strong>Обе машины на одном экране</strong><p>По умолчанию обе модели откроются в общем виде. Чтобы показать выбранную деталь, сохраните текущие углы и масштаб. Положение механизмов в ссылку не входит.</p></div></div>'+
     '<button id="dualSnapshot" class="secondary" type="button" hidden>Сохранить ракурсы в ссылке</button><p id="dualSnapshotStatus" class="evidence-note" role="status"></p><label class="select-title" for="dualURL">Адрес двух моделей</label><input id="dualURL" class="url-field" type="url" readonly><button id="dualCopy" class="modal-action">Скопировать ссылку</button><p id="dualCopyStatus" role="status"></p></details>', title);
-  const dialog=document.getElementById('dialog');dialog.classList.add('dual-dialog');dialog.classList.toggle('profile-pair',fieldPair);
+  const dialog=document.getElementById('dialog');dialog.classList.add('dual-dialog');dialog.classList.toggle('profile-pair',fieldPair);dialog.classList.toggle('dual-exhibit',exhibit);
   const status=document.getElementById('dualStatus'), motion=document.getElementById('dualMotion');
   const sharing=document.getElementById('dualShare'), qr=document.getElementById('dualQR');
   const copyStatus=document.getElementById('dualCopyStatus'), sync=document.getElementById('dualSync');
@@ -84,9 +94,15 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
       status.textContent='3D недоступно. Вместо него показаны подписанные обзорные кадры.';
     } finally {syncing=false;}
   }
-  for(const button of dialog.querySelectorAll('[data-dual-view]'))button.onclick=()=>{
-    syncing=true;for(const view of viewers.values())view.frame(button.dataset.dualView);syncing=false;
-  };
+  const guide=document.getElementById('dualGuide');
+  for(const button of dialog.querySelectorAll('[data-dual-view]')){
+    if(exhibit)button.disabled=viewers.size===0;
+    button.onclick=()=>{
+      syncing=true;try{for(const view of viewers.values())view.frame(button.dataset.dualView);}finally{syncing=false;}
+      if(guide)guide.textContent=guides[button.dataset.dualView];
+    };
+  }
+  if(guide&&viewers.size===0)guide.textContent='3D недоступно. Ниже показаны кадры текущих реконструкций.';
   document.getElementById('dualSync').onchange=e=>{if(e.target.checked&&viewers.has(1986))follow(1986,viewers.get(1986).capture());};
   for(const button of dialog.querySelectorAll('[data-dual-open]')){
     const year=+button.dataset.dualOpen;
@@ -124,7 +140,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   };
   onModalCleanup(()=>{
     disposed=true;stop();for(const view of viewers.values())view.dispose({models:true});
-    viewers.clear();models.clear();dialog.classList.remove('dual-dialog','profile-pair');
+    viewers.clear();models.clear();dialog.classList.remove('dual-dialog','profile-pair','dual-exhibit');
     closed?.();
   });
 }

@@ -712,7 +712,7 @@ function compareModels(study=false,cameras=null) {
   });
   dual=true;dualStudy=study;dualCameras=cameras;storeView();
 }
-$('compareModels').onclick=()=>compareModels();
+$('compareModels').onclick=()=>compareModels('archive-audit');
 $('compareModels').hidden=false;
 for(const [pair,edition] of studyEditions){
   const anchor=$(edition.button);
