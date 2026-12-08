@@ -13,9 +13,15 @@ document.querySelector('[data-year="'+year+'"]').setAttribute('aria-current','pa
 const subject=year===1986?'Ч-ХВ · 1986':'Ч-ХВ-2 · 1987';
 const names=year===1986?['Верхняя','У ковша']:['На первом борту','На втором борту'];
 id('camera1').textContent=names[0];id('camera2').textContent=names[1];
-setupOffline();
-setupCameraEvidence(params);
+const live=id('cameraLive'),fallback=id('cameraFallback'),fallbackStatus=id('cameraFallbackStatus');
+function showFallback(message) {
+  if(fallback)fallback.hidden=false;
+  if(fallbackStatus)fallbackStatus.textContent=message;
+}
 try {
+  setupOffline();
+  setupCameraEvidence(params);
+  if(live)live.hidden=false;
   const pair=[0,1,2].map(n=>cameraStudy(T,year,n>0,n>0 && year===1986,n===2));
   for(const {model} of pair)installExhibitHeadlights(T,model,year);
   const previous=params.get('view')==='boom'||params.get('legacy')==='1';
@@ -25,7 +31,7 @@ try {
   visiblePitch?.(photo);
   const boomInput=id('boomAngle');
   const viewer=createViewer(id('surface'),{drawn(){},viewChanged(){},picked(){},
-    contextLost(){id('condition').textContent='Потерян графический контекст. Если не восстановится, перезагрузите страницу.';}},{xr:false});
+    contextLost(){id('condition').textContent='Потерян графический контекст. Если не восстановится, перезагрузите страницу.';showFallback('3D временно недоступно. Ниже можно рассмотреть опоры на архивных снимках.');}},{xr:false});
   function frame(mode) {
     view=mode;
     const item=pair[trial],anchor=item.stations[slot];
@@ -117,7 +123,14 @@ try {
   };
   select(previous?1:2);frame(year===1986&&params.get('view')==='boom'?'boom':previous?'optics':'mount');
   for(const key of ['whole','optics','backplate','minus','plus','controls','stations','export','mountView','cameraLights'])id(key).disabled=false;
+  if(fallback)fallback.hidden=true;
+  id('surface').querySelector('canvas')?.addEventListener('webglcontextrestored',()=>{
+    if(fallback)fallback.hidden=true;
+    id('condition').textContent='3D снова доступно.';
+  });
 } catch(e) {
   console.error(e);
+  if(live)live.hidden=true;
+  showFallback('3D не запустилось. Здесь крупным планом показаны опоры обеих машин.');
   id('condition').textContent='Не удалось запустить 3D-просмотр. Проверьте автономную копию или перезагрузите страницу.';
 }
