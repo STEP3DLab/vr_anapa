@@ -23,7 +23,7 @@
     .manual pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 16px;padding:12px;background:#f3f5f9;border-radius:7px;font-size:13px}
     .manual code{overflow-wrap:anywhere}
   </style>
-  <script type="module" src="./download.js?v=20261201-resume"></script>
+  <script type="module" src="./download.js?v=20261209-pair"></script>
 <link rel="stylesheet" href="../rgsu-brand.css">
 <link rel="stylesheet" href="../rgsu-pages.css">
 </head>
@@ -57,6 +57,16 @@
     </div>
     <p id="downloadStatus" class="status" role="status" aria-live="polite"></p>
     <p id="saveHint" class="guidance" hidden>Если скачивание не началось автоматически, нажмите «Сохранить ZIP».</p>
+  </section>
+  <section id="modelPair" class="card" aria-labelledby="modelPairTitle">
+    <h2 id="modelPairTitle">Обе 3D-модели одним файлом</h2>
+    <p class="description">Ч-ХВ (1986), v29a и Ч-ХВ-2 (1987), v41. Два GLB и памятка со ссылками на сверку. ZIP · 6,5 МБ.</p>
+    <div class="actions">
+      <button type="button" id="pairDownload" hidden>Скачать обе модели · ZIP</button>
+      <a id="pairSave" class="save" hidden>Сохранить ZIP</a>
+    </div>
+    <p id="pairStatus" class="status" role="status" aria-live="polite"></p>
+    <p class="guidance">По отдельности: <a href="./mobot-1986-v29a.glb" download>Ч-ХВ · 1986</a> · <a href="./mobot-1987-v41.glb" download>Ч-ХВ-2 · 1987</a>. Это цифровые реконструкции, не заводские чертежи.</p>
   </section>
   <p id="pageStatus" class="status" role="status">Если автоматическое скачивание не открылось, используйте загрузку по частям ниже.</p>
   <nav id="choices" class="choices" aria-label="Доступные комплекты" hidden></nav>

@@ -226,3 +226,104 @@ window.addEventListener('pagehide', () => {
   $('download').textContent = 'Скачать ZIP';
 });
 initialise();
+
+// The two public, audited GLBs; this package does not include research archives
+// or private photographs. readPart checks the exact byte count and SHA-256.
+const modelPair = [
+  {name:'mobot-1986-v29a.glb',bytes:2413280,sha256:'4bb403b5c7e785784e1068eee359f95d9fc9cd33bdf9a68a6687e2ac7ce38e37'},
+  {name:'mobot-1987-v41.glb',bytes:4054076,sha256:'f454ac854312affb8594c252d1f8e0b798cce42055220ae5a78592a4cc70f8af'}
+];
+const modelPairName='mobot-models-1986-v29a-1987-v41.zip';
+const modelPairNote=[
+  'Два «Мобота» · цифровые реконструкции Технопарка РГСУ',
+  '',
+  'mobot-1986-v29a.glb — Мобот-Ч-ХВ (1986), 70,40/100 по 57 из 61 проверяемой позиции.',
+  'mobot-1987-v41.glb — Мобот-Ч-ХВ-2 (1987), 70,41/100 по 63 из 66 проверяемых позиций.',
+  '',
+  'Для Blender: Файл → Импорт → glTF 2.0 (.glb/.gltf).',
+  'GLB содержит геометрию, а не исходники Blender или заводские чертежи.',
+  'Размеры и положения непроверенных узлов условны. Общий физический масштаб не установлен.',
+  'Не использовать в качестве производственной документации.',
+  '',
+  'Исторические машины разработаны в МВТУ им. Н. Э. Баумана. Архивные материалы: СКТБ ПР и архив А. Ф. Батанова.',
+  'Цифровая реконструкция: Проектный центр «Технопарк РГСУ».',
+  'Сверка и источники: https://step3dlab.github.io/vr_anapa/mobot-lab/variants-audit.html#archive-audit',
+  'Обе модели в браузере: https://step3dlab.github.io/vr_anapa/mobot-lab/?compare=1&pair=archive-audit',
+  '',
+  'SHA-256 исходных файлов:',
+  ...modelPair.map(file=>file.sha256+'  '+file.name),
+  ''
+].join('\r\n');
+
+// ZIP store format: fixed file names, no external dependencies, no compression.
+// GLBs remain bit-for-bit identical to the individually downloadable files.
+function zipStored(entries) {
+  const encoder=new TextEncoder(), crcTable=Uint32Array.from({length:256},(_,i)=>{
+    for(let bit=0;bit<8;bit++)i=(i>>>1)^((i&1)?0xedb88320:0);
+    return i;
+  });
+  const crc32=bytes=>{
+    let x=0xffffffff;
+    for(const b of bytes)x=(x>>>8)^crcTable[(x^b)&255];
+    return (x^0xffffffff)>>>0;
+  };
+  const views=(length)=>{const bytes=new Uint8Array(length);return [bytes,new DataView(bytes.buffer)];};
+  const date=((2026-1980)<<9)|(12<<5)|9;
+  const members=[],directory=[];let offset=0,totalCentral=0;
+  for(const {name,bytes} of entries){
+    const n=encoder.encode(name),crc=crc32(bytes);
+    const [local,l]=views(30+n.length);
+    l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,0x0800,true);
+    l.setUint16(12,date,true);l.setUint32(14,crc,true);
+    l.setUint32(18,bytes.length,true);l.setUint32(22,bytes.length,true);l.setUint16(26,n.length,true);
+    local.set(n,30);members.push(local,bytes);
+    const [central,c]=views(46+n.length);
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);
+    c.setUint16(14,date,true);c.setUint32(16,crc,true);
+    c.setUint32(20,bytes.length,true);c.setUint32(24,bytes.length,true);c.setUint16(28,n.length,true);
+    c.setUint32(42,offset,true);central.set(n,46);directory.push(central);
+    offset+=local.length+bytes.length;totalCentral+=central.length;
+  }
+  const [end,e]=views(22);
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);
+  e.setUint16(10,entries.length,true);e.setUint32(12,totalCentral,true);e.setUint32(16,offset,true);
+  return new Blob([...members,...directory,end],{type:'application/zip'});
+}
+
+function setupModelPairDownload() {
+  const button=$('pairDownload'),save=$('pairSave'),result=$('pairStatus');
+  if(!button||!save||!result||!globalThis.crypto?.subtle)return;
+  let zipURL=null,active=null;
+  button.hidden=false;
+  window.addEventListener('pagehide',()=>{
+    active?.abort();
+    if(zipURL)URL.revokeObjectURL(zipURL);
+    zipURL=null;save.hidden=true;save.removeAttribute('href');
+  });
+  button.addEventListener('click',async()=>{
+    if(zipURL){save.click();return;}
+    if(active)return;
+    active=new AbortController();
+    const job=active;
+    button.disabled=true;result.classList.remove('error');result.textContent='Загружаем обе модели и проверяем файлы…';
+    try{
+      const parts=await Promise.all(modelPair.map(async file=>({name:file.name,
+        bytes:await readPart(file,job.signal,()=>{})})));
+      if(job.signal.aborted)return;
+      const note={name:'README-RU.txt',bytes:new TextEncoder().encode(modelPairNote)};
+      zipURL=URL.createObjectURL(zipStored([...parts,note]));
+      save.href=zipURL;save.download=modelPairName;save.hidden=false;
+      result.textContent='Обе версии проверены. Если загрузка не началась, нажмите «Сохранить ZIP».';
+      button.textContent='Скачать ZIP ещё раз';save.click();
+    }catch(error){
+      if(!job.signal.aborted){
+        result.classList.add('error');
+        result.textContent='ZIP не собран: не удалось получить или проверить одну из моделей. Можно повторить или скачать файлы по отдельности.';
+      }
+    }finally{
+      job.abort();
+      if(active===job){active=null;button.disabled=false;}
+    }
+  });
+}
+setupModelPairDownload();
