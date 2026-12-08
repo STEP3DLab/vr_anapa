@@ -512,7 +512,7 @@ async function consolidatedSceneTransitions(browser) {
     await page.locator('#dualShare > summary').click();
     await page.waitForFunction(()=>document.querySelector('#dualURL')?.value);
     const dualURL=new URL(await page.locator('#dualURL').inputValue());
-    assert.equal(dualURL.search,'?compare=1','Inline sharing must use the clean comparison URL');
+    assert.equal(dualURL.search,'?compare=1&pair=archive-audit','Inline sharing must preserve the current pair without unrelated scene state');
     assert.equal(dualURL.hash,'');
     await page.waitForFunction(()=>document.querySelector('#dualQR')?.width>100 && document.querySelector('#dualQR').height===document.querySelector('#dualQR').width);
     await page.locator('#dualCopy').click();
@@ -778,8 +778,8 @@ async function exercise(browser, width, height, software) {
         await compare.click();
         assert.equal(await dialog.locator('.dual-card').count(),2);
         assert.equal(await dialog.locator('.dual-surface canvas').count(),2);
-        assert.match(await dialog.locator('.dual-card').first().innerText(),/1986 · v7/);
-        assert.match(await dialog.locator('.dual-card').last().innerText(),/1987 · v23/);
+        assert.match(await dialog.locator('.dual-card').first().innerText(),/1986 · v29a-lab/);
+        assert.match(await dialog.locator('.dual-card').last().innerText(),/1987 · v41-lab/);
         const firstCanvas=dialog.locator('#dual-1986 canvas'), secondCanvas=dialog.locator('#dual-1987 canvas');
         assert.equal(await dialog.getByRole('img',{name:'3D-модель: Мобот-Ч-ХВ, 1986 год',exact:true}).count(),1);
         assert.equal(await dialog.getByRole('img',{name:'3D-модель: Мобот-Ч-ХВ-2, 1987 год',exact:true}).count(),1);
@@ -792,11 +792,13 @@ async function exercise(browser, width, height, software) {
         assert.match(await dialog.locator('#dualKeyboard').innerText(),/Tab.*стрелки.*Home/);
         assert.equal(await dialog.getByRole('button',{name:'Управлять этой машиной: Мобот-Ч-ХВ, 1986 год',exact:true}).count(),1);
         assert.equal(await dialog.getByRole('button',{name:'Управлять этой машиной: Мобот-Ч-ХВ-2, 1987 год',exact:true}).count(),1);
+        assert.equal(await dialog.getByRole('link',{name:'Грейфер и опора крупным планом'}).getAttribute('href'),'./joint-audit.html');
         assert(await page.locator('#dualSync').isChecked());
         assert(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
         if(year===1987){
           const first=page.locator('#dual-1986 canvas'),second=page.locator('#dual-1987 canvas');
           await dialog.locator('[data-dual-view="side"]').click();
+          assert.match(await dialog.locator('#dualGuide').innerText(),/профиль стрелы/);
           const linked=await second.screenshot();
           const linkedBeforeBox=await second.boundingBox();
           await first.focus();await page.keyboard.press('ArrowLeft');
@@ -830,6 +832,9 @@ async function exercise(browser, width, height, software) {
         assert.equal(await page.locator('#tab-drive').getAttribute('aria-selected'),'true');
         assert.equal(await page.locator('#partChoices [data-part]').count(),7);
       }
+      // Keep subsequent tests of the original mechanisms on their baseline editions.
+      await page.goto(base);
+      await page.locator('#poster').waitFor({state:'hidden'});
       await page.locator('#tab-drive').click();
       console.log('Two current interactive models support linked and independent views and return to the selected control panel');
     }
@@ -1383,8 +1388,8 @@ async function staticRobots(browser) {
       const exhibit=page.getByRole('region',{name:'Обзор обеих моделей'});
       assert(await exhibit.isVisible(),'Both models need an in-page no-script alternative');
       assert.equal(await exhibit.locator('figure').count(),2);
-      assert.match(await exhibit.locator('figcaption').first().innerText(),/1986 · Мобот-Ч-ХВ · v7$/);
-      assert.match(await exhibit.locator('figcaption').last().innerText(),/1987 · Мобот-Ч-ХВ-2 · v23$/);
+      assert.match(await exhibit.locator('figcaption').first().innerText(),/1986 · Мобот-Ч-ХВ · v29a$/);
+      assert.match(await exhibit.locator('figcaption').last().innerText(),/1987 · Мобот-Ч-ХВ-2 · v41$/);
       for(const image of await exhibit.locator('img').all()) {
         await image.scrollIntoViewIfNeeded();
         await image.evaluate(el=>el.decode());
