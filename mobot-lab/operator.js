@@ -23,6 +23,7 @@ function stills(active,year){
     $('stillOn').src='./media/modes/'+year+'-dusk-on.webp';
   }
   $('operatorFallback').hidden=!active;
+  $('startupFallback').hidden=true;
 }
 $('retryOperator').onclick=()=>location.reload();
 
@@ -324,7 +325,8 @@ function start() {
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();suspended=true;if(!session)stills(true,state.year);announce('Живое изображение пропало. Ожидаем восстановления 3D.');});
   canvas.addEventListener('webglcontextrestored',()=>{suspended=false;stills(false,state.year);resize();feedDirty=true;dirty=true;announce('')});
   const requestedFeed=feedNames.indexOf(direct?params.get('feed'):params.get('view'));
-  switchYear(state.year,requestedFeed<0?null:String(requestedFeed));resize();$('loading').hidden=true;
+  switchYear(state.year,requestedFeed<0?null:String(requestedFeed));
+  stills(false,state.year);resize();
 }
 try{start()}catch(error){
   console.error(error);stills(true,new URLSearchParams(location.search).get('model')==='1987'?1987:1986);

@@ -4,7 +4,17 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#202e29"><title>Пост оператора · Лаборатория «Мобот»</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml"><link rel="stylesheet" href="./operator.css">
-  <script type="module" src="./operator.js"></script>
+  <script type="module">
+    import('./operator.js').catch(() => {
+      document.getElementById('operatorVisual').hidden = true;
+      document.getElementById('operatorPanel').hidden = true;
+      document.getElementById('enterVR').disabled = true;
+      document.getElementById('loading').textContent = '';
+      const notice = document.getElementById('notice');
+      notice.textContent = 'Не удалось загрузить пост оператора. Откройте стоп-кадры или перезагрузите страницу.';
+      notice.hidden = false;
+    });
+  </script>
 </head>
 <body>
 <header class="mast"><div><a class="brand" href="./"><img src="./mark.svg" alt="">МОБОТ <span>/ Лаборатория</span></a><a class="back" href="./#modelView">К 3D-моделям ↗</a></div></header>
@@ -12,14 +22,20 @@
   <section class="heading"><div><h1>Пост оператора</h1><p>Ведите машину по левому экрану. В центре виден захват, справа — вся машина и ковш.</p></div>
   <button id="enterVR" class="vr" disabled><span aria-hidden="true">◉</span> Войти в VR</button></section>
   <p id="notice" role="status" hidden></p>
+  <section id="startupFallback" class="startup-fallback" aria-label="Резервный показ">
+    <p id="loading" role="status"></p>
+    <noscript><p>Для управления роботом нужен JavaScript. Для показа фар он не требуется.</p></noscript>
+    <p><a href="./operator-stills.html">Стоп-кадры обеих машин</a> · <a href="./downloads/mobot-headlights-offline.html" download>Скачать показ фар без сети</a></p>
+  </section>
+  <script>document.getElementById('loading').textContent = 'Подключение камер…';</script>
   <div class="workstation">
-    <section id="operatorVisual" class="visual" aria-label="Телевизоры и пульт в операторской">
+    <section id="operatorVisual" class="visual" hidden aria-label="Телевизоры и пульт в операторской">
       <div class="monitor-head"><span><i></i> <strong id="stationTitle">Ч-ХВ / 1986</strong></span><span>Каналы 01—03</span></div>
-      <div id="stage"><div id="loading" role="status">Подключение камер…</div></div>
+      <div id="stage"></div>
       <nav class="views" aria-label="Вид на пост"><button data-view="desk" aria-pressed="true">Весь пост</button><button data-view="0" aria-pressed="false"><small>01</small> Ходовая камера</button><button data-view="1" aria-pressed="false"><small>02</small> Захват</button><button data-view="2" aria-pressed="false"><small>03</small> Общий вид</button><button id="directFeed" type="button" aria-pressed="false" aria-controls="stage">Камера крупно</button><button id="shareOperator" type="button" aria-controls="operatorShare" aria-expanded="false">Ссылка на вид</button></nav>
       <div id="operatorShare" hidden><label for="operatorShareUrl">Ссылка на машину, камеру и свет</label><input id="operatorShareUrl" type="url" readonly spellcheck="false"><p id="operatorShareStatus" role="status"></p></div>
     </section>
-    <section id="operatorPanel" class="panel" aria-label="Управление роботом">
+    <section id="operatorPanel" class="panel" hidden aria-label="Управление роботом">
       <div class="model-bar"><label for="year">Машина</label><select id="year"><option value="1986">Ч-ХВ · 1986</option><option value="1987">Ч-ХВ-2 · 1987</option></select></div>
       <div class="control-block"><h2>Ход машины</h2>
         <div class="travel-readout"><output id="speed" aria-live="off" aria-label="Скорость хода">0,0 м/мин</output><button data-command="rate" id="rate" aria-pressed="false" title="Переключить темп хода">Темп ×1</button></div>
