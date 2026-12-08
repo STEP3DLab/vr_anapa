@@ -1,6 +1,6 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-08.131-archive-credit';
+const cacheName=prefix+'2026-12-08.132-audit-overlays';
 const files=[
   'joint-audit.html','camera-study.html','camera-study-ui.js','models/exhibit-headlights.js','models/scoop-face-study.js','camera-evidence-panel.js','camera-evidence-panel.css','models/ktp63-study.js','models/boom-continuity.js','models/camera-mount-study.js',
   'data/archive-audit-revision.csv','downloads/mobot-1986-v29a.glb',
@@ -121,7 +121,7 @@ const files=[
   'models/mobot-ch-hv-1986-v9-cover-lab-model.js','models/mobot-ch-hv-1986-v10-cover-only-lab-model.js','models/mobot-ch-hv-1986-v11-rim-tone-lab-model.js','models/mobot-ch-hv-1986-v12-cover-ring-lab-model.js','models/mobot-ch-hv-1986-v13-camera-cheek-lab-model.js','models/mobot-ch-hv-1986-v14-hood-silhouette-lab-model.js','models/mobot-ch-hv-1986-v15-jaw-marks-lab-model.js','research/hood-silhouette-evidence.json','research/hood-silhouette-study.py','research/camera-cheek-evidence.json','research/camera-cheek-study.py','research/cover-ring-evidence.json','research/cover-ring-study.py','research/rim-tone-evidence.json','research/rim-tone-study.py','research/rim-tone-render.mjs','research/rim-tone-compare.webp','models/mobot-engineering-v23-model.js','models/mobot-ch-hv-1986-v8-lab-model.js','models/mobot-engineering-v24b-actuator-lab-model.js','models/mobot-engineering-v25-jaw-edge-lab-model.js','models/mobot-engineering-v26-bucket-lab-model.js','models/mobot-engineering-v27-jaw-only-lab-model.js','models/mobot-kinematics-v15.js',
   'media/brand-fonts/Evolventa-Regular.woff','media/brand-fonts/Evolventa-Bold.woff','media/brand-fonts/BebasNeue-Bold.woff','media/inter.woff','media/sktbpr.png','media/rgsu.png','media/1986-overview.webp','media/1987-overview.webp',
   'media/posters/1986-v7.webp','media/posters/1987-v23.webp','media/posters/1986-v14.webp','media/posters/1987-v27.webp',
-  'media/1986-fig6.webp','media/1986-fig9.webp','media/1987-before-dispatch.webp','media/1987-front.webp',
+  'media/1986-fig6.webp','media/1986-fig9.webp','media/1986-hangar-audit.webp','media/1987-before-dispatch.webp','media/1987-front.webp',
   'media/1987-snow-side.webp','media/1987-breaker.webp','media/archive/1986-operator.webp',
   'media/archive/1986-transport.webp','media/archive/1987-pair.webp','media/archive/1987-demonstration.webp',
   'media/observations/1987-before-dispatch.jpg','media/observations/1987-snow-side.jpg'
