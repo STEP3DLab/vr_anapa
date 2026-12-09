@@ -74,7 +74,9 @@ test('Eighty-one samples along each demonstration path keep the active work tool
 });
 test('The XR exhibit handles controller input, model replacement, local space fallback and session end',async()=>{
   const oldDocument=globalThis.document;
-  globalThis.document={createElement:()=>({getContext:()=>ctx})};
+  const labels=new Map();
+  const canvasContext={...ctx,fillRect(x,y){if(x===0&&y===0)labels.clear()},fillText(label,x,y){labels.set(label,y)}};
+  globalThis.document={createElement:()=>({getContext:()=>canvasContext})};
   try{
     let year=1986,loop,shown,ended=0,space,jointChanges=0;
     const controllers=[new T.Group(),new T.Group()];
@@ -93,15 +95,19 @@ test('The XR exhibit handles controller input, model replacement, local space fa
     const board=shown.children[0].children.find(o=>o.geometry?.type==='PlaneGeometry');
     const holder=shown.children[0].children.find(o=>o.isGroup);
     assert(holder.children[0].children.some(o=>o.isBatchedMesh));
-    const aim=(row)=>{
-      const localY=(.5-(170+row*82+30)/1030)*.742;
+    const aim=(label)=>{
+      const entry=[...labels].find(([text])=>text.startsWith(label));
+      assert(entry,'Missing exhibited control: '+label);
+      const localY=(.5-(entry[1]-10)/board.material.map.image.height)*board.geometry.parameters.height;
       const point=board.localToWorld(new T.Vector3(0,localY,0));
       controllers[0].position.copy(point).add(new T.Vector3(0,0,.6));
       controllers[0].lookAt(controllers[0].position.clone().multiplyScalar(2).sub(point));
       controllers[0].updateMatrixWorld(true);controllers[0].dispatchEvent({type:'select'});
     };
-    aim(0);assert.equal(year,1987);aim(1);assert.equal(jointChanges,1);
-    const startScale=holder.scale.x;aim(5);assert.notEqual(holder.scale.x,startScale);
+    aim('Сменить машину');assert.equal(year,1987);aim('Выбрать механизм');assert.equal(jointChanges,1);
+    assert.equal(holder.scale.x,.57);
+    aim('Масштаб');assert.equal(holder.scale.x,.76);
+    aim('Масштаб');assert.equal(holder.scale.x,.40);
     const startRotation=holder.rotation.y;
     controllers[0].dispatchEvent({type:'squeezestart'});controllers[0].position.x+=.2;
     loop(16);controllers[0].dispatchEvent({type:'squeezeend'});assert.notEqual(holder.rotation.y,startRotation);
