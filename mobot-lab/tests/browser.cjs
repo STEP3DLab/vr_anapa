@@ -1624,7 +1624,7 @@ async function integratedVersionsAndCycles(browser) {
       await page.locator('#versionSelect').selectOption('jaw');
       assert.equal(await page.locator('#workbench').getAttribute('data-mode'),'drive');
       assert.equal(await page.locator('#versionSelect').inputValue(),'jaw');
-      await page.waitForFunction(()=>{const p=new URL(location.href).searchParams;return p.get('version')==='jaw'&&p.get('mode')==='drive'});
+      await page.waitForFunction(()=>{const p=new URL(location.href).searchParams;return p.get('version')==='jaw'&&!p.has('mode')});
       await page.reload();await page.locator('#poster').waitFor({state:'hidden'});
       assert.equal(await page.locator('#versionSelect').inputValue(),'jaw');
       await page.locator('#tab-photo').click();
