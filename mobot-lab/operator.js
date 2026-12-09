@@ -168,8 +168,8 @@ function start() {
     showSpecs(year);$('year').value=year;$('joint').replaceChildren(...state.joints.map(([,title])=>new Option(title)));
     $('joint').selectedIndex=state.jointIndex;
     $('stationTitle').textContent=state.definition.short+' / '+year+' · '+state.definition.code;
-    $('historicLimit').textContent=year===1986?'У Ч-ХВ можно поворачивать стойку и работать грейфером и ковшом. Верхняя стрела показана в положении архивного снимка. Для восстановления её подъёма нужен боковой ряд кадров одной машины с видимыми концами привода и шарниром у стойки.':'У Ч-ХВ-2 отдельно управляются стрела, головка, захват, подъём рычагов и наклон ковша. Для проверки обеих осей погрузчика нужен боковой чертёж или два кадра с одного борта, в нижней и поднятой позах, с видимыми пальцами рычага и ковша.';
-    document.querySelector('.back').href='./?model='+year+'&version=archive-audit#modelView';
+    $('historicLimit').textContent=year===1986?'У Ч-ХВ можно поворачивать стойку, поднимать стрелу, работать грейфером и ковшом. Подъём стрелы 0–32° реализован отдельной учебной схемой; исторические ось и привод не подтверждены архивом.':'У Ч-ХВ-2 отдельно управляются стрела, головка, захват, подъём рычагов и наклон ковша. Для проверки обеих осей погрузчика нужен боковой чертёж или два кадра с одного борта, в нижней и поднятой позах, с видимыми пальцами рычага и ковша.';
+    document.querySelector('.back').href='./?model='+year+'&version='+(year===1986?'boom-demo':'archive-audit')+'#modelView';
     // Bind the new feeds only after all three have been painted. In a headset
     // or a cold offline load the next animation frame can be late.
     syncDusk();syncHeadlights();yard.sync(state);yard.drawFeeds(renderer);room.bindTextures(yard.targets);room.focus(focused);
