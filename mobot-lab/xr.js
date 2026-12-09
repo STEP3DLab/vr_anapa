@@ -66,7 +66,7 @@ export function createXR(renderer,callbacks) {
   const controllers=[], ray=new T.Raycaster(),pointer=new T.Vector3(),origin=new T.Vector3();
   const scales=[.40,.57,.76],scaleNames=['малый','средний','крупный'];
   let scale=1,hover=-1,drag=null,buttons=[],exhibit=null,session=null;
-  let recenter=true,spinning=false,suspended=false,lastTime=null,held=null,stickReady=false;
+  let recenter=true,spinning=false,suspended=false,trackingLost=false,lastTime=null,held=null,stickReady=false;
   const cursorMaterial=new T.MeshBasicMaterial({color:0xffffff,depthTest:false});
   const cursorGeometry=new T.SphereGeometry(.008,8,6);
   function setScale(i){scale=i;holder.scale.setScalar(scales[i])}
@@ -125,19 +125,19 @@ export function createXR(renderer,callbacks) {
     const cursor=new T.Mesh(cursorGeometry,cursorMaterial);cursor.name='cursor';cursor.visible=false;controller.add(cursor);
     let consumed=false;
     controller.addEventListener('selectstart',()=>{
-      consumed=false;if(!session||suspended||drag||held)return;
+      consumed=false;if(!session||suspended||trackingLost||drag||held)return;
       const id=buttonAt(panelHit(controller)),button=buttons[id];
       if(button?.repeat){consumed=true;held={controller,id,repeat:button.repeat,next:performance.now()+340};button.run();paint()}
     });
     controller.addEventListener('select',()=>{
       if(consumed){consumed=false;return}
-      if(!session||suspended||drag||held)return;
+      if(!session||suspended||trackingLost||drag||held)return;
       const button=buttons[buttonAt(panelHit(controller))];
       if(button){button.run();if(session)paint()}
     });
     controller.addEventListener('selectend',()=>{if(held?.controller===controller)held=null});
     controller.addEventListener('squeezestart',()=>{
-      if(session&&!suspended&&!drag){held=null;spinning=false;drag={controller,start:handX(controller),angle:holder.rotation.y};paint()}
+      if(session&&!suspended&&!trackingLost&&!drag){held=null;spinning=false;drag={controller,start:handX(controller),angle:holder.rotation.y};paint()}
     });
     const release=()=>{if(drag?.controller===controller)drag=null};
     controller.addEventListener('squeezeend',release);
@@ -158,10 +158,10 @@ export function createXR(renderer,callbacks) {
     poseChanged(){if(session){exhibit?.sync();paint()}},
     async start(nextSession){
       if(session)throw new Error('VR session already active');
-      session=nextSession;recenter=true;suspended=false;lastTime=null;stickReady=false;
+      session=nextSession;recenter=true;suspended=false;trackingLost=false;lastTime=null;stickReady=false;
       const finish=()=>{
         if(session!==nextSession)return;
-        session=null;suspended=false;cancelInput();renderer.setAnimationLoop(null);clearExhibit();callbacks.ended();
+        session=null;suspended=false;trackingLost=false;cancelInput();renderer.setAnimationLoop(null);clearExhibit();callbacks.ended();
       };
       nextSession.addEventListener('end',finish,{once:true});
       nextSession.addEventListener('visibilitychange',()=>{
@@ -182,7 +182,8 @@ export function createXR(renderer,callbacks) {
         if(session!==nextSession||suspended)return;
         const reference=frame&&renderer.xr.getReferenceSpace();
         const pose=reference&&frame.getViewerPose(reference);
-        if(frame&&!pose){cancelInput();return}
+        if(frame&&!pose){if(!trackingLost){trackingLost=true;cancelInput()}return}
+        if(trackingLost&&pose){trackingLost=false;recenter=true;lastTime=null}
         const dt=lastTime===null?0:Math.min(.05,Math.max(0,(time-lastTime)/1000));lastTime=time;
         if(recenter&&pose){
             const p=pose.transform.position,q=pose.transform.orientation;
@@ -198,7 +199,7 @@ export function createXR(renderer,callbacks) {
         if(!source)stickReady=false;
         else if(Math.abs(x)<.22&&Math.abs(y)<.22)stickReady=true;
         if(stickReady&&!drag){
-          if(Math.abs(x)>.28){spinning=false;holder.rotation.y+=x*dt*1.5}
+          if(Math.abs(x)>.28){if(spinning){spinning=false;paint()}holder.rotation.y+=x*dt*1.5}
           if(Math.abs(y)>.7){setScale(T.MathUtils.clamp(scale+(y<0?1:-1),0,scales.length-1));stickReady=false;paint()}
         }
         if(spinning&&!drag)holder.rotation.y+=dt*.45;
