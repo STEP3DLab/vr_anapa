@@ -1,6 +1,6 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-09.138-source-chronology';
+const cacheName=prefix+'2026-12-09.139-chronology-link';
 const files=[
   'joint-audit.html','camera-study.html','camera-study-ui.js','models/exhibit-headlights.js','models/scoop-face-study.js','camera-evidence-panel.js','camera-evidence-panel.css','models/ktp63-study.js','models/boom-continuity.js','models/camera-mount-study.js',
   'data/archive-audit-revision.csv','downloads/mobot-1986-v29a.glb',

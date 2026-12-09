@@ -37,7 +37,7 @@ function qualification() {
 function route(){return data.routes[String(year)];}
 function status(text){$('opsStatus').textContent=text;}
 function url(base=location.href) {
-  const result=new URL(base);result.search='';result.hash='';
+  const result=new URL(base);result.search='';if(result.hash!=='#chronology')result.hash='';
   result.searchParams.set('model',year);result.searchParams.set('step',route().stages[stage].id);
   if(progress)result.searchParams.set('p',Math.round(progress*1000));
   return result.href;
