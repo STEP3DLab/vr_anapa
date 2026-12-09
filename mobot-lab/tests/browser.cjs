@@ -842,6 +842,7 @@ async function exercise(browser, width, height, software) {
     await page.locator('[data-view="side"]').click();
     const after=await page.locator('#surface canvas').screenshot();assert(!before.equals(after));
     await page.locator('[data-year="1987"]').click();
+    await page.locator('#versionSelect').selectOption('baseline');
     await page.locator('#tool').selectOption('breaker-loader');
     assert.equal(await page.locator('#j-bucket').inputValue(),'36');
     assert(await page.locator('#j-claw').isDisabled());
@@ -1199,11 +1200,11 @@ async function loaderContactNotice(browser) {
       assert.equal(await page.locator('#versionSelect').inputValue(),'jaw','The example keeps the selected experimental revision');
       assert.deepEqual(await joints(),initialJoints);
 
-      await page.goto(base+'?model=1987&pose=-90,25,0,115,-8,0,0');
+      await page.goto(base+'?model=1987&version=baseline&pose=-90,25,0,115,-8,0,0');
       await page.locator('#poster').waitFor({state:'hidden'});
       await page.waitForFunction(()=>document.getElementById('poseNotice').textContent.includes('Возможен контакт рабочего органа и приводов погрузчика; зазор не установлен'));
       assert.equal(await inspect.isVisible(),false,'Bounds overlap without a strict witness must not offer a point inspection');
-      await page.goto(base+'?model=1987&contact=loader');
+      await page.goto(base+'?model=1987&version=baseline&contact=loader');
       await page.locator('#poster').waitFor({state:'hidden'});
       await page.waitForFunction(()=>!new URL(location.href).searchParams.has('contact'));
       assert.equal(await dialog.isVisible(),false,'A clear pose cannot open a stale inspection from a link flag');
