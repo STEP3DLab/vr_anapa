@@ -5,3 +5,13 @@
 @media(max-width:760px){.ops-labels{inset:auto 12px 59px;display:flex;justify-content:center;align-items:flex-end;gap:6px}.ops-labels button{position:static;transform:none;max-width:calc(50% - 3px);box-shadow:none}.ops-steps button{overflow-wrap:anywhere}}
 @media(max-width:380px){.ops-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.ops-steps button{min-height:65px}}
 @media(prefers-reduced-motion:reduce){.operations-page *{scroll-behavior:auto!important}}
+
+/* Dates distinguish archive assembly, service and later repairs. */
+.ops-dates{scroll-margin-top:24px}
+.ops-dates ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;padding:0;margin:14px 0 18px;gap:10px}
+.ops-dates li{min-width:0;padding:16px 17px;background:#f3f7fc;border:1px solid var(--line);border-radius:8px}
+.ops-dates h3{font-size:17px;line-height:1.35;margin:0 0 6px;color:var(--ink,#172c4c)}
+.ops-dates li p{margin:0}
+.ops-dates a{text-underline-offset:3px;overflow-wrap:anywhere}
+.ops-dates .ops-dates-limit{border-left:3px solid #466eaa;padding-left:12px;max-width:86ch;margin:0}
+@media(max-width:600px){.ops-dates ol{grid-template-columns:minmax(0,1fr)}}
