@@ -52,6 +52,15 @@ import {makeMobotV40} from './models/mobot-engineering-v40-flange.js';
 
 import {makeMobot1986V29a} from './models/mobot-ch-hv-1986-v29a-sleeve.js';
 import {makeMobotV41} from './models/mobot-engineering-v41-wheel-faces.js';
+import {connectBoom} from './models/boom-continuity.js';
+
+function makeBoomDemo(T){
+  const model=makeMobot1986V29a(T);
+  model.mechanisms.boomJoint=connectBoom(T,model);
+  model.root.name='Мобот-Ч-ХВ / v29a-motion';
+  Object.assign(model.root.userData,{version:'1986-v29a-motion',geometryFrom:'v29a-lab',historicalDriveVerified:false,experimental:true});
+  return model;
+}
 
 // One registry for the accepted exhibits and the dated research candidates.
 // An experimental shape is always a separate choice, never a silent promotion.
@@ -80,6 +89,7 @@ export const variants = {
     {id:'outer-hardware',code:'v27a-lab',rating:{sum:4010,scored:57,total:61},label:'v27a-lab · корпус за стойкой',description:'При опущенной стреле за стойкой видны гильза, обойма и тонкий стержень. Два отдельных снимка подтверждают наружную форму. Назначение и поперечное положение ещё исследуются.',create:makeMobot1986V27a},
     {id:'joint-marks',code:'v28a-lab',rating:{sum:4011,scored:57,total:61},label:'v28a-lab · нижняя планка за стойкой',description:'В двух положениях с низкой стрелой видны планка и круглый торец под гильзой. Скрытый шарнир и ход стрелы остаются открытыми вопросами.',create:makeMobot1986V28a},
     {id:'archive-audit',code:'v29a-lab',rating:{sum:4013,scored:57,total:61},label:'v29a-lab · шейка подвеса',description:'Уточнены высота подвеса грейфера и две закраины на его шейке. Сверены три независимых кадра. Положение всей стойки при поднятой стреле остаётся приблизительным.',create:makeMobot1986V29a},
+    {id:'boom-demo',code:'v29a-motion',label:'v29a-motion · подвижная стрела',description:'Учебная кинематическая схема на базе v29a: плавный подъём стрелы 0–32°, подвижная серьга, гильза и шток. Исторические ось и привод не подтверждены; архивная v29a сохранена отдельно.',create:makeBoomDemo},
     {id:'yoke-trial',code:'v25a-exp',label:'v25a-exp · опыт с опорой камеры',description:'Положение цапфы относительно полки уточнено по ангарному снимку. В поднятой позе расхождение торца камеры увеличилось. Опыт показан отдельно.',create:T=>makeMobot1986V25a(T,{yokeTrial:true})}
   ],
   1987: [
