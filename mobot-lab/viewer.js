@@ -189,7 +189,18 @@ export function createViewer(surface, callbacks, options = {}) {
       if (match) { callbacks.picked(match[0]); return; }
     }
   });
+  // Comparisons can share the same number of CSS pixels per model unit,
+  // independently of viewport size, camera centre, device DPI and renderer.
+  function fittedScale() {
+    return surface.clientHeight / (camera.top-camera.bottom);
+  }
+  function setMatchedScale(scale) {
+    controls.enableZoom = scale === null;
+    camera.zoom = scale === null ? 1 : scale / fittedScale();
+    camera.updateProjectionMatrix(); draw();
+  }
   function zoom(factor) {
+    if (!controls.enableZoom) return;
     camera.zoom = T.MathUtils.clamp(camera.zoom * factor,.4,5);
     camera.updateProjectionMatrix(); draw(); callbacks.cameraChanged?.(capture());
   }
@@ -219,7 +230,7 @@ export function createViewer(surface, callbacks, options = {}) {
     if (Math.abs(markerPoint.x)>1 || Math.abs(markerPoint.y)>1 || Math.abs(markerPoint.z)>1) return null;
     return [(markerPoint.x+1)*50,(1-markerPoint.y)*50];
   }
-  return {xr, mode:gl?'gpu':'cpu', capture, project, frame, zoom,
+  return {xr, fittedScale, setMatchedScale, mode:gl?'gpu':'cpu', capture, project, frame, zoom,
     headlights(on) {
       headlightsOn=!!on;
       if(gl&&on&&!headlightView)headlightView=createLightDisplay(T,scene,{pools:true,beam:true});

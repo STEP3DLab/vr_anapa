@@ -75,7 +75,7 @@ function comparisonView(p, year) {
 }
 export function readComparisonCameras(p) {
   const a=comparisonView(p,1986), b=comparisonView(p,1987);
-  return a&&b?{1986:a,1987:b,sync:p.get('sync')!=='0'}:null;
+  return a&&b?{1986:a,1987:b,sync:p.get('sync')!=='0',...(p.get('scale')==='shared'?{sharedScale:true}:{})}:null;
 }
 function writeComparisonCameras(p,cameras) {
   if(!cameras?.[1986]||!cameras?.[1987])return;
@@ -86,6 +86,7 @@ function writeComparisonCameras(p,cameras) {
     p.set('z'+year,zoom.toFixed(4));
   }
   if(cameras.sync===false)p.set('sync','0');
+  if(cameras.sharedScale===true)p.set('scale','shared');
 }
 
 // The normal and experimental pairs use distinct, shareable addresses.

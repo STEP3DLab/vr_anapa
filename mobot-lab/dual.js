@@ -16,12 +16,12 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     iso:'Сравните силуэт первой машины с решётчатой стрелой и второй с широким передним ковшом.',
     side:'Сравните профиль стрелы, её опору и положение рабочего органа. Ковши направлены вправо на обеих моделях.',
     opposite:'Обратный борт обеих машин. Сравните катки и подвод кабеля. Ковши теперь направлены влево.',
-    front:'Сравните ширину и форму передних ковшей. Масштаб двух окон не общий.',
+    front:'Сравните форму передних ковшей. Для сравнения ширины цифровых моделей включите один масштаб.',
     top:'Сравните, где на моделях размещены телекамеры. Конструкция креплений восстановлена по снимкам.'
   };
   const views=exhibit?[['iso','Общий вид'],['side','Стрела · сбоку'],['opposite','Другой борт'],['front','Ковш · спереди'],['top','Камеры · сверху']]:[['iso','Общий'],['side','Сбоку'],['front','Спереди'],['top','Сверху']];
   openModal(study?'ОПЫТНЫЕ ВЕРСИИ':'ДВЕ МАШИНЫ', '<h2>'+title+'</h2>'+(exhibit?'<p class="dual-exhibit-intro">Ч-ХВ, 1986 и Ч-ХВ-2, 1987. Выберите узел, чтобы увидеть обе машины с одной стороны.</p>':fieldPair?'<p>'+(study==='archive-audit'?'Сравните закраины подвеса Ч-ХВ и колёса цеховой машины Ч-ХВ-2. ':study==='joint-marks'?'У Ч-ХВ видны стержень и нижняя планка за стойкой. На ближнем рычаге Ч-ХВ-2 можно рассмотреть шесть светлых отметок. ':study==='outer-hardware'?'У Ч-ХВ виден наружный корпус за стойкой в двух позах с опущенной стрелой. У Ч-ХВ-2 можно рассмотреть наружные торцы рёбер ближней гусеницы. ':study==='lift-surfaces'?'Ч-ХВ показывает рельеф двух полос над стрелой. У Ч-ХВ-2 видны гильза привода у ковша, верхняя крышка и наружный провод. ':study==='support-frames'?'Ч-ХВ v25a показывает диски правых катков и петлю у оголовка. У Ч-ХВ-2 v37 уточнены ближний рычаг ковша и опорные полки. ':study==='outer-faces'?'У Ч-ХВ v24 видна задняя крышка ходовой, у Ч-ХВ-2 v36 — наружный торец цапфы ковша. ':study==='folds-frame'?'На Ч-ХВ v23a сверены сгибы листов грейфера и ширина втулки. На Ч-ХВ-2 v35 видны четыре головки на полке стойки и закругление окна. ':study==='photo-details'?'Ч-ХВ v22 — 70,26 из 100 по 57 позициям. Ч-ХВ-2 v34 — 70,29 из 100 по 63 позициям. Сравните рёбра закрытого грейфера, скос губок и рисунок на верхней крышке. ':study==='boom-lift'?'Слева опыт зазора пяты v21-exp. Движение стрелы условно. Справа полевая комплектация v33. ':study==='plate-edges'?'Ч-ХВ v20 · 70,26 % по 57 из 61 позиции. Ч-ХВ-2 v33 · 70,25 % по 63 из 66. Сравните верх боковины ковша первой машины и нижний скос губки второй. ':'У Ч-ХВ показаны подвес и концевые щёки стрелы. Ч-ХВ-2 представлен с грейфером и ковшом в комплектации перед отправкой. ')+'<a href="./variants-audit.html#'+study+'">Рендеры до и после, источники и оценки</a>.</p>':study?'<p>У Ч-ХВ видны высокая стойка и бортовой привод погрузчика. У Ч-ХВ-2 молоток закреплён вдоль щеки ковша, грейфер остаётся на стреле.</p>':'')+(exhibit?'':'<p>Поверните любую модель. При связанных ракурсах вторая повторит направление осмотра.</p>')+
-    '<div class="dual-toolbar"><label><input id="dualSync" type="checkbox" checked> Связать ракурсы</label><div role="group" aria-label="Общий ракурс">'+
+    '<div class="dual-toolbar"><label><input id="dualSync" type="checkbox" checked> Связать ракурсы</label>'+(exhibit?'<label><input id="dualScale" type="checkbox" aria-describedby="dualScaleNote"> Один масштаб</label>':'')+'<div role="group" aria-label="Общий ракурс">'+
     views.map(([key,label])=>'<button class="text-btn" data-dual-view="'+key+'"'+(exhibit?' aria-pressed="'+(!cameras&&key==='iso')+'"':'')+'>'+label+'</button>').join('')+'</div></div>'+
     (exhibit?'<p id="dualGuide" class="dual-guide" role="status">'+(cameras?'Открыты сохранённые ракурсы. Выберите узел, чтобы сменить вид.':guides.iso)+'</p>':'')+
     '<p id="dualKeyboard" class="evidence-note'+(exhibit?' dual-keyboard-compact':'')+'">С клавиатуры: Tab выбирает модель, стрелки поворачивают её, + и − меняют масштаб, Home возвращает общий вид.</p>'+
@@ -29,13 +29,15 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
       '<div id="dual-'+year+'" class="dual-surface" aria-label="Модель '+year+' года"></div><button class="secondary" data-dual-open="'+year+'">Управлять этой машиной</button></article>').join('')+'</div>'+
     '<div class="dual-actions"><button class="secondary" id="dualMotion" aria-pressed="false">Движение обоих роботов</button><p id="dualStatus" role="status"></p></div>'+
     (exhibit?'<p class="evidence-note dual-exhibit-links"><a href="./variants-audit.html#archive-audit">Архивная сверка и оценки</a> · <a href="./joint-audit.html">Грейфер и опора крупным планом</a> · <a href="./showcase.html">Карточка показа без 3D</a></p>':'')+
-    '<p class="evidence-note">Каждая машина вписана в своё окно. Размеры на экране не задают общий физический масштаб. Для подробного осмотра выберите машину и откройте её узлы.</p>'+
+    '<p class="evidence-note" id="dualScaleNote">'+(exhibit?'Каждая машина вписана в своё окно. Для сравнения размеров цифровых моделей включите один масштаб. Это не обмер оригиналов.':'Каждая машина вписана в своё окно. Размеры на экране не задают общий физический масштаб.')+'</p>'+
     '<details class="dual-sharing" id="dualShare"><summary>Ссылка на два робота</summary><div class="transfer"><canvas id="dualQR" aria-label="QR-код для открытия двух роботов"></canvas><div><strong>Обе машины на одном экране</strong><p>По умолчанию обе модели откроются в общем виде. Чтобы показать выбранную деталь, сохраните текущие углы и масштаб. Положение механизмов в ссылку не входит.</p></div></div>'+
     '<button id="dualSnapshot" class="secondary" type="button" hidden>Сохранить ракурсы в ссылке</button><p id="dualSnapshotStatus" class="evidence-note" role="status"></p><label class="select-title" for="dualURL">Адрес двух моделей</label><input id="dualURL" class="url-field" type="url" readonly><button id="dualCopy" class="modal-action">Скопировать ссылку</button><p id="dualCopyStatus" role="status"></p></details>', title);
   const dialog=document.getElementById('dialog');dialog.classList.add('dual-dialog');dialog.classList.toggle('profile-pair',fieldPair);dialog.classList.toggle('dual-exhibit',exhibit);
   const status=document.getElementById('dualStatus'), motion=document.getElementById('dualMotion');
   const sharing=document.getElementById('dualShare'), qr=document.getElementById('dualQR');
   const copyStatus=document.getElementById('dualCopyStatus'), sync=document.getElementById('dualSync');
+  const scale=document.getElementById('dualScale'), scaleNote=document.getElementById('dualScaleNote');
+  let scaleFrame=0;
   const snapshot=document.getElementById('dualSnapshot'), snapshotStatus=document.getElementById('dualSnapshotStatus');
   let shareLink, drawnLink;
   if(cameras)sync.checked=cameras.sync;
@@ -58,6 +60,15 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     cancelAnimationFrame(animation);animation=0;
     motion.textContent='Движение обоих роботов';motion.setAttribute('aria-pressed','false');
   }
+  function applyScale() {
+    if(!scale?.checked||viewers.size!==2||scaleFrame)return;
+    scaleFrame=requestAnimationFrame(()=>{
+      scaleFrame=0;
+      if(disposed||!scale.checked||viewers.size!==2)return;
+      const px=Math.min(...Array.from(viewers.values(),view=>view.fittedScale()));
+      if(Number.isFinite(px)&&px>0)for(const view of viewers.values())view.setMatchedScale(px);
+    });
+  }
   function follow(year,state) {
     if(disposed||syncing||!document.getElementById('dualSync')?.checked)return;
     const other=year===1986?1987:1986, target=viewers.get(other);
@@ -65,7 +76,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     syncing=true;
     // The accepted scenes have opposite longitudinal orientations.
     target.frame(null,orientComparisonCamera(state,machines[year].side,machines[other].side));
-    syncing=false;
+    syncing=false;applyScale();
   }
   for(const year of years) {
     const surface=document.getElementById('dual-'+year), def=definitions[year];
@@ -79,7 +90,17 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
       view=createViewer(surface,{
         get:()=>({root:model.root,year,name:def.title,ground:def.ground}),
         contextLost(){status.textContent='Один из 3D-видов временно недоступен. Закройте и снова откройте сравнение.';},
-        drawn(){}, ended(){}, picked(){}, viewChanged(view){if(exhibit&&!syncing&&view===null)setPreset(null);}, cameraChanged:state=>follow(year,state)
+        drawn(){}, ended(){}, picked(){}, viewChanged(key){
+          if(exhibit&&!syncing&&key===null){
+            setPreset(null);
+            if(scale?.checked){
+              const state=view.capture();
+              syncing=true;
+              try{view.frame(null,{direction:state.direction,up:state.up});}finally{syncing=false;}
+            }
+          }
+          applyScale();
+        }, cameraChanged:state=>follow(year,state)
       },{xr:false});
       const canvas=surface.querySelector('canvas');
       canvas.setAttribute('role','img');
@@ -112,6 +133,21 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
       setPreset(key);
     };
   }
+  if(scale){
+    scale.disabled=viewers.size!==2;
+    const refreshScale=()=>{
+      scaleNote.textContent=scale.checked
+        ?'В обоих окнах одна единица цифровой модели занимает одинаковое число пикселей. Размеры оригиналов не подтверждены. Для ручного приближения выключите этот режим.'
+        :'Каждая машина вписана в своё окно. Для сравнения размеров цифровых моделей включите один масштаб. Это не обмер оригиналов.';
+      document.getElementById('dualKeyboard').textContent=scale.checked
+        ?'С клавиатуры: Tab выбирает модель, стрелки поворачивают её, Home возвращает общий вид. Масштаб подбирается автоматически.'
+        :'С клавиатуры: Tab выбирает модель, стрелки поворачивают её, + и − меняют масштаб, Home возвращает общий вид.';
+      if(scale.checked)applyScale();
+      else for(const view of viewers.values())view.setMatchedScale(null);
+    };
+    scale.addEventListener('change',refreshScale);
+    if(cameras?.sharedScale&&!scale.disabled){scale.checked=true;refreshScale();}
+  }
   if(guide&&viewers.size===0)guide.textContent='3D недоступно. Ниже показаны кадры текущих реконструкций.';
   document.getElementById('dualSync').onchange=e=>{if(e.target.checked&&viewers.has(1986))follow(1986,viewers.get(1986).capture());};
   for(const button of dialog.querySelectorAll('[data-dual-open]')){
@@ -121,7 +157,8 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   }
   snapshot.hidden=viewers.size!==2;
   snapshot.onclick=()=>{
-    const views={sync:sync.checked,1986:viewers.get(1986).capture(),1987:viewers.get(1987).capture()};
+    const views={sync:sync.checked,...(scale?.checked?{sharedScale:true}:{}),1986:viewers.get(1986).capture(),1987:viewers.get(1987).capture()};
+    if(views.sharedScale)for(const year of years)views[year].zoom=1;
     share(views);onSnapshot?.(views);
     snapshotStatus.textContent='Ракурсы сохранены. Можно скопировать ссылку или отсканировать QR-код.';
   };
@@ -149,7 +186,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     animation=requestAnimationFrame(tick);
   };
   onModalCleanup(()=>{
-    disposed=true;stop();for(const view of viewers.values())view.dispose({models:true});
+    disposed=true;stop();cancelAnimationFrame(scaleFrame);for(const view of viewers.values())view.dispose({models:true});
     viewers.clear();models.clear();dialog.classList.remove('dual-dialog','profile-pair','dual-exhibit');
     closed?.();
   });
