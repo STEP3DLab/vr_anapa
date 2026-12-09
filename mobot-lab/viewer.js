@@ -61,16 +61,25 @@ export function createViewer(surface, callbacks, options = {}) {
     gl.xr.enabled = false;
     requestAnimationFrame(() => { resize(); if(switchedInXR) frame('iso'); switchedInXR=false; callbacks.ended(); });
   }}) : null;
+  function paint() {
+    if (disposed || contextLost || xr?.active || !current) return false;
+    if(headlightsOn&&headlightView) headlightView.update(exhibitHeadlights(current.root)?.lamps,(current.groundY??definition.ground)-.009);
+    if (gl) gl.render(scene, camera);
+    else raster.render(current.root, camera);
+    return true;
+  }
   function draw() {
     if (disposed || frameId || contextLost || xr?.active || !current) return;
     frameId = requestAnimationFrame(() => {
       frameId = 0;
-      if (disposed || contextLost || xr?.active || !current) return;
-      if(headlightsOn&&headlightView) headlightView.update(exhibitHeadlights(current.root)?.lamps,(current.groundY??definition.ground)-.009);
-      if (gl) gl.render(scene, camera);
-      else raster.render(current.root, camera);
-      callbacks.drawn();
+      if (paint()) callbacks.drawn();
     });
+  }
+  function copyFrame(context,x,y,width,height) {
+    // Copy synchronously after drawing: WebGL does not retain its framebuffer.
+    if (!canvas.width || !canvas.height || !paint()) return false;
+    context.drawImage(canvas,x,y,width,height);
+    return true;
   }
   controls.addEventListener('change', () => { draw(); callbacks.cameraChanged?.(capture()); });
   // OrbitControls also emits "start" for an ordinary tap. Keep the named
@@ -230,7 +239,7 @@ export function createViewer(surface, callbacks, options = {}) {
     if (Math.abs(markerPoint.x)>1 || Math.abs(markerPoint.y)>1 || Math.abs(markerPoint.z)>1) return null;
     return [(markerPoint.x+1)*50,(1-markerPoint.y)*50];
   }
-  return {xr, fittedScale, setMatchedScale, mode:gl?'gpu':'cpu', capture, project, frame, zoom,
+  return {xr, fittedScale, setMatchedScale, copyFrame, mode:gl?'gpu':'cpu', capture, project, frame, zoom,
     headlights(on) {
       headlightsOn=!!on;
       if(gl&&on&&!headlightView)headlightView=createLightDisplay(T,scene,{pools:true,beam:true});

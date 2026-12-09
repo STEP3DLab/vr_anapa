@@ -5,6 +5,39 @@ import {escapeHTML as h} from './archive.js';
 import {orientComparisonCamera} from './scene-link.js';
 import {setupLinkSharing,putQR} from './presentation.js';
 
+function comparisonImage(years,viewers,definitions,sharedScale) {
+  const views=years.map(year=>{
+    const panel=document.getElementById('dual-'+year);
+    return {year,width:panel.clientWidth,height:panel.clientHeight,view:viewers.get(year)};
+  });
+  if(views.some(v=>!v.width||!v.height||!v.view))return null;
+  const width=1640,padding=48,gap=24,top=139,panelWidth=(width-2*padding-gap)/2;
+  const factor=Math.min(panelWidth/Math.max(...views.map(v=>v.width)),650/Math.max(...views.map(v=>v.height)));
+  const panelHeight=Math.ceil(factor*Math.max(...views.map(v=>v.height)));
+  const canvas=document.createElement('canvas');
+  canvas.width=width;canvas.height=top+panelHeight+92;
+  const c=canvas.getContext('2d');if(!c)return null;
+  c.fillStyle='#f7f9fe';c.fillRect(0,0,width,canvas.height);
+  c.fillStyle='#10274c';c.font='bold 38px system-ui,sans-serif';
+  c.fillText('Два «Мобота»: сравнение 3D-реконструкций',padding,62);
+  for(const [i,v] of views.entries()){
+    const x=padding+i*(panelWidth+gap);
+    c.fillStyle='#153568';c.font='bold 25px system-ui,sans-serif';
+    const name=v.year===1986?'Ч-ХВ':'Ч-ХВ-2';
+    c.fillText(name+' · '+v.year+' · '+definitions[v.year].code,x,116,panelWidth);
+    const bg=c.createLinearGradient(0,top,0,top+panelHeight);
+    bg.addColorStop(0,'#1d416f');bg.addColorStop(1,'#0c1b38');
+    c.fillStyle=bg;c.fillRect(x,top,panelWidth,panelHeight);
+    const w=v.width*factor,h=v.height*factor;
+    if(!v.view.copyFrame(c,x+(panelWidth-w)/2,top+(panelHeight-h)/2,w,h))return null;
+  }
+  c.fillStyle='#284260';c.font='20px system-ui,sans-serif';
+  c.fillText(sharedScale?'Один масштаб цифровых моделей. Размеры оригиналов не подтверждены.':'Каждая 3D-модель вписана в своё окно. Масштаб изображений может различаться.',padding,top+panelHeight+39,width-2*padding);
+  c.font='17px system-ui,sans-serif';
+  c.fillText('Оригиналы: МВТУ им. Н. Э. Баумана · 3D: Технопарк РГСУ · step3dlab.github.io/vr_anapa/mobot-lab/',padding,top+panelHeight+67,width-2*padding);
+  return canvas;
+}
+
 // Both panes reuse the main laboratory's selected factories and keep independent poses.
 export function openDual({openModal, onModalCleanup, select, getLink, cameras, onSnapshot, closed, definitions=machines, study=false}) {
   const years=[1986,1987], viewers=new Map(), models=new Map(), poses=new Map();
@@ -27,7 +60,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     '<p id="dualKeyboard" class="evidence-note'+(exhibit?' dual-keyboard-compact':'')+'">С клавиатуры: Tab выбирает модель, стрелки поворачивают её, + и − меняют масштаб, Home возвращает общий вид.</p>'+
     '<div class="dual-grid">'+years.map(year=>'<article class="dual-card"><div class="dual-heading"><div><span class="mini">'+year+' · '+h(definitions[year].code)+'</span><h3>'+h(definitions[year].title)+'</h3></div></div>'+
       '<div id="dual-'+year+'" class="dual-surface" aria-label="Модель '+year+' года"></div><button class="secondary" data-dual-open="'+year+'">Управлять этой машиной</button></article>').join('')+'</div>'+
-    '<div class="dual-actions"><button class="secondary" id="dualMotion" aria-pressed="false">Движение обоих роботов</button><p id="dualStatus" role="status"></p></div>'+
+    '<div class="dual-actions"><button class="secondary" id="dualMotion" aria-pressed="false">Движение обоих роботов</button>'+(exhibit?'<button class="secondary" id="dualPNG" type="button" disabled>Скачать кадр PNG</button>':'')+'<p id="dualStatus" role="status"></p></div>'+
     (exhibit?'<p class="evidence-note dual-exhibit-links"><a href="./variants-audit.html#archive-audit">Архивная сверка и оценки</a> · <a href="./joint-audit.html">Грейфер и опора крупным планом</a> · <a href="./showcase.html">Карточка показа без 3D</a></p>':'')+
     '<p class="evidence-note" id="dualScaleNote">'+(exhibit?'Каждая машина вписана в своё окно. Для сравнения размеров цифровых моделей включите один масштаб. Это не обмер оригиналов.':'Каждая машина вписана в своё окно. Размеры на экране не задают общий физический масштаб.')+'</p>'+
     '<details class="dual-sharing" id="dualShare"><summary>Ссылка на два робота</summary><div class="transfer"><canvas id="dualQR" aria-label="QR-код для открытия двух роботов"></canvas><div><strong>Обе машины на одном экране</strong><p>По умолчанию обе модели откроются в общем виде. Чтобы показать выбранную деталь, сохраните текущие углы и масштаб. Положение механизмов в ссылку не входит.</p></div></div>'+
@@ -162,6 +195,33 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     share(views);onSnapshot?.(views);
     snapshotStatus.textContent='Ракурсы сохранены. Можно скопировать ссылку или отсканировать QR-код.';
   };
+  const png=document.getElementById('dualPNG');
+  if(png){
+    png.disabled=viewers.size!==2;
+    png.onclick=()=>{
+      png.disabled=true;applyScale();
+      const failed=()=>{
+        if(!disposed){png.disabled=false;status.textContent='Не удалось сохранить кадр. Попробуйте снова или откройте карточку показа без 3D.';}
+      };
+      requestAnimationFrame(()=>{
+        if(disposed)return;
+        try{
+          const image=comparisonImage(years,viewers,definitions,!!scale.checked);
+          if(!image){failed();return;}
+          image.toBlob(blob=>{
+            if(disposed)return;
+            if(!blob){failed();return;}
+            const link=document.createElement('a');
+            const url=URL.createObjectURL(blob);
+            link.href=url;link.download='mobot-1986-1987.png';link.hidden=true;
+            document.body.append(link);link.click();link.remove();
+            setTimeout(()=>URL.revokeObjectURL(url),30000);
+            png.disabled=false;status.textContent='Кадр PNG готов.';
+          },'image/png');
+        }catch{failed();}
+      });
+    };
+  }
   motion.disabled=viewers.size!==2;
   motion.onclick=()=>{
     if(animation){stop();return;}
