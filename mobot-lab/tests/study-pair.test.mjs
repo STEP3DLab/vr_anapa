@@ -4,12 +4,13 @@ import {comparisonURL,readScene,sceneURL} from '../scene-link.js';
 import {machines} from '../catalog.js';
 const url='https://example.org/lab/?model=1987#lab';
 const initial=p=>readScene(new URLSearchParams(p),machines[1987],[],[]);
-test('Study and baseline comparison URLs cannot silently replace each other',()=>{
+test('Unqualified comparisons show the current pair; historical pairs remain explicit',()=>{
  assert.equal(comparisonURL(url),'https://example.org/lab/?compare=1');
  assert.equal(comparisonURL(url,true),'https://example.org/lab/?compare=1&pair=study');
- for(const [query,d,s] of [['pair=study',false,false],['dual=1&pair=study',true,false],['compare=1&pair=study',true,true],['compare=1&pair=random',true,false]]){
+ for(const [query,d,s] of [['pair=study',false,false],['dual=1',true,'archive-audit'],['compare=1',true,'archive-audit'],['compare=1&pair=baseline',true,'baseline'],['compare=1&pair=study',true,true],['compare=1&pair=random',true,'archive-audit']]){
   assert.deepEqual([initial(query).dual,initial(query).dualStudy],[d,s]);
  }
+ assert.equal(new URL(comparisonURL(url,'baseline')).searchParams.get('pair'),'baseline');
  const opts={year:1987,def:machines[1987],pose:machines[1987].initial,mode:'drive',version:'jaw-only',dualStudy:true};
  assert.equal(new URL(sceneURL(url,{...opts,dual:true})).searchParams.get('pair'),'study');
  assert.equal(new URL(sceneURL(url,{...opts,dual:false})).searchParams.has('pair'),false);
@@ -34,4 +35,18 @@ test('Comparison snapshots keep two independent views, their zoom and the pair',
  }
  shared.searchParams.delete('compare');
  assert.equal(initial(shared.search).dualCameras,null);
+});
+
+
+test('Default and explicit editions stay distinct for both machines',()=>{
+ for(const y of [1986,1987]){
+  const read=params=>readScene(new URLSearchParams('model='+y+'&'+params),machines[y],[],[]);
+  assert.equal(read('').version,'archive-audit');
+  assert.equal(read('version=latest').version,'archive-audit');
+  assert.equal(read('version=baseline').version,'baseline');
+  assert.equal(read('version=joint-marks').version,'joint-marks');
+  assert.equal(read('mode=photo').version,'baseline');
+  const old=sceneURL(url,{year:y,def:machines[y],pose:machines[y].initial,version:'baseline',mode:'drive'});
+  assert.equal(new URL(old).searchParams.get('version'),'baseline');
+ }
 });
