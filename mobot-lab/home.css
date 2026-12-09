@@ -320,3 +320,56 @@
 .technical-specs dd{font-weight:600;padding-left:.75rem}
 .technical-specs sup{font-size:.67em;color:#576a7c}
 .technical-sources{padding-left:1.6rem;line-height:1.5}
+
+
+/* Conference presentation: keep the simulation unchanged, prioritize entry and controls. */
+.mobot-home .intro{padding-block:clamp(18px,2.3vw,34px) 19px}
+.mobot-home .intro .lead{max-width:68ch}
+.mobot-home .entry-actions{gap:8px;max-width:100%}
+.exhibit-heading{display:flex;align-items:center;gap:12px;padding:0 0 10px;margin:0 0 9px;border-bottom:1px solid var(--rule)}
+.exhibit-number{font:700 12px/1 var(--mono);color:var(--cobalt);padding:8px 9px;border:1px solid var(--rule);border-radius:5px;background:#fff}
+.exhibit-heading>div{min-width:0;flex:1}
+.exhibit-heading h2{font:700 19px/1.18 var(--sans);letter-spacing:-.02em;color:var(--navy);margin:0}
+.exhibit-heading p{font:13px/1.4 var(--sans);color:var(--muted);margin:3px 0 0}
+.motion-entry{display:inline-flex;align-items:center;gap:7px;color:var(--cobalt);font:700 13px/1.3 var(--sans);text-decoration:none;padding:8px 10px;border:1px solid var(--rule);border-radius:7px;background:#fff;min-height:40px}
+.motion-entry:hover{background:#eaf0f9;border-color:#8b9ec2}
+.motion-entry .ico{width:16px;height:16px;flex:none}
+.mobot-home .bench-toolbar #vr{background:var(--cobalt);color:#fff;border:1px solid var(--cobalt);border-radius:8px;padding:7px 13px;min-height:42px}
+.mobot-home .bench-toolbar #vr:hover{background:#173686}
+.mobot-home .bench-toolbar #share{padding-inline:8px}
+.mobot-home .model-resources{background:transparent;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:10px 0;align-items:flex-start}
+.mobot-home .model-resources .version-row{display:block;flex:1;min-width:0}
+.mobot-home .version-row summary{font:700 13px/1.4 var(--sans);color:var(--muted);cursor:pointer;min-height:35px;align-content:center}
+.mobot-home .version-row p{margin:8px 0}
+.mobot-home .version-row[open]{padding-bottom:8px}
+.mobot-home .version-row #archivePoseChoices{margin-top:6px}
+.exhibit-guide{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;color:var(--muted);font:12px/1.5 var(--sans);padding:7px 0}
+.exhibit-guide>span:first-child{display:inline-flex;align-items:center;gap:5px}
+.exhibit-guide .ico{width:15px;height:15px;flex:none;color:var(--cobalt)}
+.mobot-home .release-shortcuts summary{font-size:15px;color:var(--navy);cursor:pointer;padding:5px 0}
+.mobot-home .release-shortcuts[open] summary{margin-bottom:9px}
+.mobot-home .mode-card,.mobot-home .viewblock,.mobot-home .panel{box-shadow:none}
+.mobot-home .mode-card:hover{box-shadow:0 5px 16px #10233912}
+@media(max-width:1100px){
+ .mobot-home .model-resources .version-row{flex-basis:auto}
+}
+@media(max-width:760px){
+ .exhibit-heading{flex-wrap:wrap;gap:7px 9px}
+ .exhibit-heading p{display:none}
+ .exhibit-heading h2{font-size:17px}
+ .motion-entry{min-height:34px;padding:6px 8px;font-size:12px}
+ .mobot-home .model-resources{display:flex;flex-wrap:wrap;gap:4px 10px}
+ .mobot-home .model-resources .version-row{flex-basis:100%}
+ .mobot-home .rgsu-navigation nav a{font-size:12px}
+}
+@media(max-width:560px){
+ .mobot-home .bench-toolbar{flex-wrap:wrap;gap:6px}
+ .mobot-home .bench-toolbar .launch{margin-left:0;flex:1 1 100%;justify-content:flex-end;gap:8px}
+ .mobot-home .bench-toolbar #vr{flex:1;justify-content:center}
+ .mobot-home .bench-toolbar #vrLabel{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal}
+ .mobot-home .bench-toolbar #share{flex:none;min-width:42px}
+ .mobot-home .rgsu-navigation nav a{white-space:nowrap;padding-inline:5px}
+ .exhibit-heading>div{flex-basis:calc(100% - 45px)}
+ .exhibit-heading .motion-entry{margin-left:37px}
+ .exhibit-guide{font-size:11px}
+}
