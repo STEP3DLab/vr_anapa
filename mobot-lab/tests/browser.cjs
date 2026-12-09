@@ -1583,7 +1583,7 @@ async function integratedVersionsAndCycles(browser) {
       const framing=()=>page.evaluate(()=>{const p=new URL(location.href).searchParams;return [p.get('center'),p.get('span'),p.get('pose')]});
       const original=await framing();
       await page.locator('#versionSelect').selectOption('baseline');
-      await page.waitForFunction(()=>!new URL(location.href).searchParams.has('version'));
+      await page.waitForFunction(()=>new URL(location.href).searchParams.get('version')==='baseline');
       assert.deepEqual(await framing(),original,'A revision switch preserves the exact pose and camera framing');
       await page.locator('#versionSelect').selectOption('jaw');
       await page.waitForFunction(()=>new URL(location.href).searchParams.get('version')==='jaw');
@@ -1744,7 +1744,7 @@ async function bucketCandidate(browser){
       assert.equal(json.scenes[0].extras.reconstruction.code,'v26-lab');
       assert.equal(json.scenes[0].extras.reconstruction.pose.bucket,3.75);
       await page.locator('#versionSelect').selectOption('baseline');
-      await page.waitForFunction(()=>!new URL(location.href).searchParams.has('version'));
+      await page.waitForFunction(()=>new URL(location.href).searchParams.get('version')==='baseline');
       assert.equal(new URL(page.url()).searchParams.get('pose'),pose);
       await page.locator('#versionSelect').selectOption('bucket');
       await page.locator('#tab-photo').click();
