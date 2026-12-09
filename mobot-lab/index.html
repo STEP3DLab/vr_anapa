@@ -54,13 +54,12 @@
     </a>
   </div>
   <div class="rgsu-navigation"><div class="rgsu-navigation-inner bar">
-    <a class="rgsu-project brand" href="#lab" aria-label="Лаборатория Мобот"><img src="./mark.svg?v=20261130-rgsu" width="36" height="36" alt=""><span>МОБОТ<small>Инженерный архив</small></span></a>
+    <a class="rgsu-project brand" href="#lab" aria-label="Лаборатория Мобот"><img src="./mark.svg?v=20261130-rgsu" width="36" height="36" alt=""><span>MOBOT LAB<small>Живая инженерная память</small></span></a>
     <nav aria-label="Разделы лаборатории">
       <a href="#lab" class="navlab model-entry active" aria-current="location" data-model-entry data-section="lab" aria-label="К 3D-модели"><span class="nav-wide">3D-модели</span><span class="nav-short">3D</span></a>
-      <a href="#modes">Режимы</a>
+      <a href="./operator.html" data-operator-entry>Пост оператора</a>
       <a href="#archive" class="navarch" aria-label="Фотоархив"><span class="nav-wide">Фотоархив</span><span class="nav-short">Архив</span></a>
-      <a href="./parameter-study.html">Сверка</a>
-      <a href="#research" class="navresearch" aria-label="Блок для агентов"><span class="nav-wide">Для агентов</span><span class="nav-short">Агенты</span></a>
+      <a href="#research" class="navresearch" aria-label="Материалы проекта"><span class="nav-wide">Исследования</span><span class="nav-short">Материалы</span></a>
     </nav>
   </div></div>
 </header>
@@ -70,11 +69,11 @@
     <div class="intro-copy">
       <p class="overline"><span class="line"></span>Чернобыльская АЭС <b>/</b> 1986–1987</p>
       <h1 id="title">Лаборатория <span>«Мобот»</span></h1>
-      <p class="lead">Две машины МВТУ им. Н. Э. Баумана для расчистки кровли ЧАЭС.</p>
+      <p class="lead">Интерактивная реконструкция двух роботов, созданных для работ на Чернобыльской АЭС. Изучайте устройство машин и управляйте ими в виртуальной реальности.</p>
     </div>
     <div class="entry-actions">
-      <button id="compareModels" class="home-button primary" hidden><i data-i="box"></i>Сравнить обе модели</button>
-      <a class="home-button" href="./operator.html" data-operator-entry>Пост оператора <i data-i="arrowUpRight"></i></a>
+      <button id="compareModels" class="home-button" hidden><i data-i="box"></i>Два робота рядом</button>
+      <a class="home-button primary" href="./operator.html" data-operator-entry>Пост оператора <i data-i="arrowUpRight"></i></a>
     </div>
   </div>
   <section class="static-exhibit" aria-labelledby="staticExhibitTitle">
@@ -89,6 +88,7 @@
       <p><a href="./showcase.html">Карточка для показа</a> · <a href="./motion-study.html">Стенд подъёма</a> · <a href="./photo-observations.html">Архивные снимки и разметка</a> · <a href="./downloads/#manualPartsIntro">Скачать архивы по частям</a> · <a href="https://sktbpr.ru/node/23">История машин у разработчика</a></p>
   </section>
   <div id="workbench">
+    <div class="exhibit-heading"><span class="exhibit-number">01</span><div><h2>Интерактивные модели</h2><p>Выберите машину, вращайте модель и управляйте механизмами.</p></div><a href="./?model=1986&amp;version=boom-demo#modelView" class="motion-entry"><i data-i="sliders"></i>Подвижная стрела · 1986</a></div>
     <div class="bench-toolbar">
       <div class="model-switch" role="group" aria-label="Выбор робота"><button data-year="1986" aria-pressed="true"><strong>Ч-ХВ</strong><span>1986</span></button><button data-year="1987" aria-pressed="false"><strong>Ч-ХВ-2</strong><span>1987</span></button></div>
       <label class="edition-picker" for="versionSelect">
@@ -163,17 +163,18 @@
       </aside>
     </div>
     <div class="model-resources">
-      <div id="versionRow" class="version-row" hidden>
-      <strong>Об этой версии</strong>
+      <details id="versionRow" class="version-row" hidden>
+      <summary>О модели и архивных положениях</summary>
       <p id="versionNote"></p><div id="archivePoseChoices" role="group" aria-label="Положения по архивным снимкам" hidden></div>
-    </div>
+    </details>
       <div class="model-actions"><button class="text-btn" id="exportModel" hidden><i data-i="download"></i>Скачать 3D · GLB</button><button class="text-btn passport-btn" id="passport"><i data-i="book"></i>Паспорт и характеристики</button></div>
     </div>
     <p class="bench-note" id="status" role="status" aria-live="polite"></p>
+    <div class="exhibit-guide"><span><i data-i="vr"></i><b>VR</b> · откройте в браузере шлема и нажмите «Войти в VR».</span><span>Учебная кинематика и масштаб реконструкции условны.</span></div>
   </div>
 </section>
 <section id="modes" class="home-modes" aria-labelledby="modesTitle" tabindex="-1">
-  <div class="section-top"><h2 id="modesTitle">Режимы лаборатории</h2></div>
+  <div class="section-top"><h2 id="modesTitle">Продолжить знакомство</h2></div>
   <div class="mode-grid">
     <a class="mode-card" href="./operator.html" data-operator-entry>
       <img src="./media/modes/operator.webp" width="720" height="320" loading="lazy" alt="">
@@ -200,8 +201,8 @@
 </section>
 <section id="research" class="research-section" aria-labelledby="researchTitle" tabindex="-1">
   <div class="section-top" id="agents">
-    <h2 id="researchTitle">Блок для агентов</h2>
-    <nav class="agent-nav" aria-label="Разделы блока для агентов">
+    <h2 id="researchTitle">Исследования и материалы</h2>
+    <nav class="agent-nav" aria-label="Разделы исследовательского архива">
       <a href="#project-files">Файлы</a><a href="#my-folder">Личная папка</a><a href="#passports">Паспорта</a><a href="#versions">История версий</a>
     </nav>
   </div>
@@ -237,8 +238,8 @@
   </div>
   <div id="researchContent"></div>
   <noscript><p><a href="./data/1986-passport.json">Паспорт 1986 · v7</a> · <a href="./data/1987-passport.json">Паспорт 1987 · v23</a></p><p><a href="./downloads/?file=mobot-research-sources.zip">Blender и фотосверка · ZIP, 14,2 МБ</a> · <a href="./downloads/?file=mobot-photo-archive-20261114.zip">Фотоархив · ZIP, 29,9 МБ</a> (без JavaScript выберите загрузку по частям)</p><p>Blender-сцены относятся к раннему исследовательскому этапу и не являются экспортом актуальных v29a/v41. Масштаб и часть кинематики условны.</p></noscript>
-  <section class="release-shortcuts" id="versions" tabindex="-1" aria-labelledby="latestStudyTitle">
-    <p id="latestStudyTitle"><strong>История опытных версий</strong></p>
+  <details class="release-shortcuts" id="versions" tabindex="-1" aria-labelledby="latestStudyTitle">
+    <summary id="latestStudyTitle"><strong>История опытных версий</strong></summary>
     <ul>
       <li><a href="./?compare=1&amp;pair=archive-audit" id="compareArchive" hidden>v29a и v41 рядом · подвес и ходовая</a> · <a href="./variants-audit.html#archive-audit">Итоги аудита</a></li>
       <li><a href="./?compare=1&amp;pair=joint-marks" id="compareJoints" hidden>v28a и v40 рядом · планка и боковой рычаг</a> · <a href="./variants-audit.html#joint-marks">Кадры и оценки</a></li>
@@ -260,13 +261,14 @@
       <li><a href="./prototypes.html?model=1987&amp;version=docking&amp;focus=receiver">1987 · v28 · стыковочная воронка</a></li>
       <li><a href="./variants-audit.html#confidence">Сравнение и оценки</a></li>
     </ul>
-  </section>
+  </details>
 </section>
 </main>
 <footer><div class="wrap footer-inner">
-  <div><strong>Технопарк РГСУ</strong><span>Цифровая реконструкция</span></div>
+  <div><strong>Технопарк РГСУ</strong><span>Проект «Живая инженерная память»</span></div>
   <div><strong>МВТУ им. Н. Э. Баумана</strong><span>Исторические машины · <a href="https://sktbpr.ru/node/23" target="_blank" rel="noopener">Архив СКТБ ПР ↗</a></span></div>
   <div class="footer-actions"><button id="offline" class="text-btn" disabled><i data-i="download"></i>Подготовка офлайн-режима…</button><button id="about" class="text-btn"><i data-i="info"></i>О проекте</button></div>
 </div><p id="offlineStatus" role="status" class="wrap offline-status"></p></footer>
 <dialog id="dialog"><div class="modal-top"><span class="mini" id="dialogKind"></span><button id="closeDialog" class="icon" aria-label="Закрыть"><i data-i="x"></i></button></div><div id="dialogBody"></div><p id="galleryAnnouncement" class="visually-hidden" role="status" aria-atomic="true"></p></dialog>
+<script>function revealHistory(){if(location.hash==="#versions")document.getElementById("versions").open=true}window.addEventListener("hashchange",revealHistory);revealHistory();</script>
 </body></html>
