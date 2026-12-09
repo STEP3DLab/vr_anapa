@@ -27,25 +27,45 @@ ol{margin:.25rem 0 .7rem;padding-left:1.4rem}li{margin:.35rem 0}a{color:#234f3e;
 .download{margin:.4rem 0 1rem;font-weight:650}.download a{display:inline-block;padding:.25rem 0}
 .foot{margin:.5rem 0 .15rem;color:var(--sub);font-size:.85rem}
 @media(max-width:520px){.sheet{width:calc(100% - 20px);margin:10px auto}.grid{gap:7px}figcaption{padding:.48rem}.qr-line svg{width:77px;height:77px}}
+.screen-actions,.screen-credit{display:none}
+@media screen{
+.sheet:target{width:min(100% - 40px,1500px);margin:8px auto;padding:clamp(12px,2.5vw,30px)}
+.sheet:target .intro,.sheet:target .download,.sheet:target .screen-entry,.sheet:target h2,.sheet:target ol,.sheet:target .qr-line,.sheet:target .foot,.sheet:target figcaption span{display:none}
+.sheet:target .grid{margin-top:clamp(10px,2vh,20px)}
+.sheet:target figure img{height:clamp(130px,43vh,650px);aspect-ratio:auto}
+.sheet:target figcaption strong{font-size:clamp(.95rem,2.7vw,2rem);line-height:1.12}
+.sheet:target .screen-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1.1rem;margin-top:.8rem}
+.screen-actions a{display:inline-block;padding:.42rem .55rem}
+.screen-actions .screen-primary{padding:.42rem .8rem;background:#234f3e;color:#fff;border-radius:.35rem;font-weight:700}
+.sheet:target .screen-credit{display:block;margin:.6rem 0 0;color:var(--sub);font-size:.88rem}
+@media(max-width:700px){.sheet:target{width:calc(100% - 20px)}.sheet:target figure img{height:auto;aspect-ratio:16/9}}
+}
 @page{size:A4 portrait;margin:13mm}
 @media print{
   body{background:#fff;font-size:10.5pt}.sheet{width:auto;margin:0;padding:0;border:0}
-  h1{font-size:35pt}.brand{margin-bottom:7mm}.intro{margin:5mm 0 8mm;font-size:12pt}.download{display:none}
+  h1{font-size:35pt}.brand{margin-bottom:7mm}.intro{margin:5mm 0 8mm;font-size:12pt}.download,.screen-entry{display:none}
   h2{margin-top:9mm;font-size:13pt}li{margin:2.5mm 0}.qr-line{margin-top:7mm}.foot{margin-top:5mm}.grid figcaption{padding:4mm}
   .grid{gap:4mm}figure{break-inside:avoid}.qr-line{break-inside:avoid}.qr-line svg{width:27mm;height:27mm}
   a{color:#22392d}.intro,.foot{color:#2b4135}
 }
 </style>
 </head>
-<body><main class="sheet">
+<body><main class="sheet" id="ekran">
 <div class="brand"><img src="./mark.svg" alt="">Лаборатория «Мобот»</div>
 <h1>Два «Мобота»</h1>
 <p class="intro">Цифровые реконструкции двух машин, созданных для работы на Чернобыльской АЭС. На этой странице показаны изображения 3D-моделей, не архивные фотографии.</p>
 <p class="download"><a href="./downloads/mobot-compare-offline.html" download>Скачать сравнение обеих машин без интернета (HTML, 5 ракурсов)</a><br><a href="./downloads/mobot-showcase-a4.pdf" download>Скачать карточку для печати (PDF, A4)</a></p>
+<p class="screen-entry"><a href="#ekran">Открыть режим проектора</a></p>
 <div class="grid">
 <figure><img src="./media/posters/1986-v29a.webp" alt="Цифровая модель Ч-ХВ с решётчатой стрелой"><figcaption><strong>Ч-ХВ, 1986</strong><span>Первая машина. Узнаваема по решётчатой стреле.</span></figcaption></figure>
 <figure><img src="./media/posters/1987-v41.webp" alt="Цифровая модель Ч-ХВ-2 с широким передним ковшом"><figcaption><strong>Ч-ХВ-2, 1987</strong><span>Модернизированная машина с широким передним ковшом.</span></figcaption></figure>
 </div>
+<nav class="screen-actions" aria-label="Управление показом">
+<a class="screen-primary" href="./?compare=1&amp;pair=archive-audit">Открыть 3D-сравнение</a>
+<a href="./downloads/mobot-compare-offline.html" download>Скачать офлайн-сравнение</a>
+<a href="./showcase.html">Выйти из режима проектора</a>
+</nav>
+<p class="screen-credit">Цифровая реконструкция: Технопарк РГСУ. Исторические машины: МВТУ им. Н. Э. Баумана.</p>
 <h2>Порядок показа</h2>
 <ol>
 <li><a href="./?compare=1&amp;pair=archive-audit">Открыть обе модели рядом</a> и сравнить стрелу, камеры и передний ковш.</li>
