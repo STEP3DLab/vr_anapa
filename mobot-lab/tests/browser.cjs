@@ -913,7 +913,7 @@ async function exercise(browser, width, height, software) {
     }
     if(width===390){
       const choices=page.locator('#partChoices');
-      for(const [part,key,extra] of [['loader','bucket',true],['arm','arm',false]]){
+      for(const [part,key] of [['loader','bucket'],['arm','arm']]){
         const tab=page.locator('#tab-parts');
         if(await tab.getAttribute('aria-selected')!=='true')await tab.click();
         await choices.locator('[data-part="'+part+'"]').click();
@@ -924,7 +924,7 @@ async function exercise(browser, width, height, software) {
         await button.press('Enter');
         const input=page.locator('#j-'+key);
         assert.equal(await page.locator('#tab-drive').getAttribute('aria-selected'),'true');
-        if(extra)assert(await page.locator('#extra').evaluate(el=>el.open));
+        assert(await input.evaluate(el=>{const group=el.closest('#extra');return !group||group.open;}),'The section containing the linked joint must be open');
         assert(await input.evaluate(el=>el===document.activeElement));
         await page.waitForFunction(id=>{
           const r=document.getElementById(id).closest('.joint').getBoundingClientRect();
