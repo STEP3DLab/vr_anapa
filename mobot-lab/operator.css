@@ -58,3 +58,29 @@ select{min-height:42px;background:#f6f7ef;border:1px solid var(--rule);border-ra
 .startup-fallback p{margin:.25rem 0}.startup-fallback p:empty{display:none}
 .startup-fallback a{display:inline-block;padding:.25rem 0;line-height:1.45;color:#24483a;text-decoration:underline;text-underline-offset:.18em}
 .startup-fallback[hidden]{display:none}
+
+
+/* Conference presentation: modern framing, authentic operator scene. */
+:root{--paper:#f4f6f8;--ink:#18273a;--muted:#526477;--rule:#ccd7e0}
+.mast{background:#101e35}
+.mast>div{height:56px}
+.brand span{color:#c4d1df}
+.back{color:#e7eef5}
+.heading{margin:24px 0 14px}
+.heading h1{letter-spacing:-.045em;font-size:clamp(2rem,4vw,3.4rem)}
+.heading .operator-kicker{font:700 11px/1.4 var(--mono);letter-spacing:.06em;color:#2144ac;margin:0 0 7px}
+.heading .vr{background:#2144ac;border-color:#2144ac;color:white;border-radius:8px;padding:12px 20px}
+.heading .vr:hover:enabled{background:#173686;border-color:#173686}
+.operator-guide{display:flex;flex-wrap:wrap;gap:6px 18px;padding:9px 0 15px;font-size:12px;line-height:1.45;color:var(--muted)}
+.operator-guide b{color:var(--ink)}
+.visual,.panel{border-radius:12px}
+.panel{background:#fff}
+.model-bar select,#joint{background:#f4f7fa}
+.notes details{min-width:0}
+.notes summary{padding:6px 0}
+@media(max-width:760px){
+ .heading{gap:10px;margin:18px 0 10px}
+ .heading .vr{padding:9px 11px;min-height:44px;white-space:normal}
+ .operator-guide{font-size:11px;gap:4px 14px;padding-bottom:12px}
+ .operator-guide span{max-width:100%}
+}
