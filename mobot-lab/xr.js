@@ -65,13 +65,38 @@ export function createXR(renderer,callbacks) {
   panel.position.set(-.65,1.25,-1.12);panel.rotation.y=.37;room.add(panel);
   const controllers=[], ray=new T.Raycaster(),pointer=new T.Vector3(),origin=new T.Vector3();
   const scales=[.40,.57,.76],scaleNames=['малый','средний','крупный'];
+  const moveModes=['выкл.','шаг 0,5 м','плавно 0,4 м/с','плавно 0,8 м/с'];
+  const roomHome=new T.Vector3(),panelHome=panel.position.clone(),offset=new T.Vector3(),candidate=new T.Vector3(),localOffset=new T.Vector3(),pedestalWorld=new T.Vector3();
+  const walkForward=new T.Vector3(),walkRight=new T.Vector3(),walkDelta=new T.Vector3(),walkQ=new T.Quaternion();
+  let movement=1,walkArmed=false,walkSource=null;
   let scale=1,hover=-1,drag=null,buttons=[],exhibit=null,session=null;
   let recenter=true,spinning=false,suspended=false,trackingLost=false,lastTime=null,held=null,stickReady=false;
   const cursorMaterial=new T.MeshBasicMaterial({color:0xffffff,depthTest:false});
   const cursorGeometry=new T.SphereGeometry(.008,8,6);
   function setScale(i){scale=i;holder.scale.setScalar(scales[i])}
   function resetView(){spinning=false;holder.rotation.y=callbacks.get().year===1986?-.55:2.6;setScale(1)}
-  function cancelInput(){drag=null;held=null;hover=-1;lastTime=null;stickReady=false;spinning=false;paint()}
+  function cancelInput(){drag=null;held=null;hover=-1;lastTime=null;stickReady=false;walkArmed=false;walkSource=null;spinning=false;paint()}
+  function changeMovement(){movement=(movement+1)%moveModes.length;walkArmed=false;stickReady=false;paint()}
+  function moveViewer(x,y,distance,pose){
+    const p=pose.transform.position,q=pose.transform.orientation;
+    walkForward.set(0,0,-1).applyQuaternion(walkQ.set(q.x,q.y,q.z,q.w));walkForward.y=0;
+    if(walkForward.lengthSq()<.01)return;
+    walkForward.normalize();walkRight.set(-walkForward.z,0,walkForward.x);
+    walkDelta.copy(walkRight).multiplyScalar(x).addScaledVector(walkForward,-y);
+    if(walkDelta.lengthSq()>1)walkDelta.normalize();
+    candidate.copy(room.position).sub(walkDelta.multiplyScalar(distance));
+    offset.copy(candidate).sub(roomHome);offset.y=0;offset.clampLength(0,3);
+    candidate.copy(roomHome).add(offset);
+    pedestal.getWorldPosition(pedestalWorld);
+    const before=Math.hypot(p.x-pedestalWorld.x,p.z-pedestalWorld.z);
+    const after=Math.hypot(p.x-pedestalWorld.x-candidate.x+room.position.x,p.z-pedestalWorld.z-candidate.z+room.position.z);
+    // The virtual path stays outside the plinth and within three metres of the starting point.
+    if(after<1.20&&after<before)return;
+    room.position.copy(candidate);
+    // Keep the menu at its original tracking-space position while the exhibit moves.
+    localOffset.copy(offset).applyAxisAngle(T.Object3D.DEFAULT_UP,-room.rotation.y);
+    panel.position.copy(panelHome).sub(localOffset);room.updateMatrixWorld(true);
+  }
   function requestCenter(){cancelInput();recenter=true}
   function paint() {
     const s=callbacks.get();
@@ -89,20 +114,21 @@ export function createXR(renderer,callbacks) {
       ['Масштаб  ·  '+scaleNames[scale],()=>setScale((scale+1)%scales.length)],
       ['Поворот на 30°',()=>{spinning=false;holder.rotation.y+=Math.PI/6}],
       [spinning?'Остановить вращение':'Автоосмотр · 360°',()=>{spinning=!spinning}],
+      ['Перемещение · '+moveModes[movement],changeMovement],
       ['Поставить стенд перед собой',requestCenter],
       ['Исходное положение',()=>{callbacks.reset();resetView()}],
       ['Выйти из VR',()=>session?.end().catch(()=>{})]
     ];
-    const step=70;
+    const step=64;
     buttons=actions.map(([label,run,repeat],i)=>{
       const y=160+i*step;
-      ctx.fillStyle=i===hover?'#b6d876':i===0?'#d4f778':'#d8e2d2';ctx.fillRect(28,y,624,61);
-      ctx.fillStyle='#223021';ctx.font='bold 27px sans-serif';ctx.fillText(label,44,y+39,592);
-      return {x:28,y,w:624,h:61,run,repeat};
+      ctx.fillStyle=i===hover?'#b6d876':i===0?'#d4f778':'#d8e2d2';ctx.fillRect(28,y,624,55);
+      ctx.fillStyle='#223021';ctx.font='bold 27px sans-serif';ctx.fillText(label,44,y+36,592);
+      return {x:28,y,w:624,h:55,run,repeat};
     });
     ctx.fillStyle='#344632';ctx.font='24px sans-serif';
     ctx.fillText('Курок — кнопка; удержание + / − — движение.',33,970,615);
-    ctx.fillText('Стик — поворот/масштаб; боковая — ручной поворот.',33,1006,615);
+    ctx.fillText(movement?'Правый стик — ход; левый — осмотр. Один стик — ход.':'Стик — поворот/масштаб. Боковая — ручной поворот.',33,1006,615);
     texture.needsUpdate=true;
   }
   function panelHit(controller){
@@ -141,7 +167,7 @@ export function createXR(renderer,callbacks) {
     });
     const release=()=>{if(drag?.controller===controller)drag=null};
     controller.addEventListener('squeezeend',release);
-    controller.addEventListener('disconnected',()=>{release();if(held?.controller===controller)held=null;consumed=false;stickReady=false;cursor.visible=false});
+    controller.addEventListener('disconnected',()=>{release();if(held?.controller===controller)held=null;consumed=false;stickReady=false;walkArmed=false;walkSource=null;cursor.visible=false});
   }
   function clearExhibit(){
     if(!exhibit)return;
@@ -158,7 +184,7 @@ export function createXR(renderer,callbacks) {
     poseChanged(){if(session){exhibit?.sync();paint()}},
     async start(nextSession){
       if(session)throw new Error('VR session already active');
-      session=nextSession;recenter=true;suspended=false;trackingLost=false;lastTime=null;stickReady=false;
+      session=nextSession;recenter=true;suspended=false;trackingLost=false;lastTime=null;stickReady=false;walkArmed=false;walkSource=null;
       const finish=()=>{
         if(session!==nextSession)return;
         session=null;suspended=false;trackingLost=false;cancelInput();renderer.setAnimationLoop(null);clearExhibit();callbacks.ended();
@@ -189,12 +215,27 @@ export function createXR(renderer,callbacks) {
             const p=pose.transform.position,q=pose.transform.orientation;
             forward.set(0,0,-1).applyQuaternion(orientation.set(q.x,q.y,q.z,q.w));
             room.rotation.y=Math.atan2(-forward.x,-forward.z);
-            room.position.set(p.x,p.y-1.55,p.z);
-            room.updateMatrixWorld(true);recenter=false;
+            room.position.set(p.x,p.y-1.55,p.z);roomHome.copy(room.position);panel.position.copy(panelHome);
+            walkArmed=false;stickReady=false;room.updateMatrixWorld(true);recenter=false;
         }
         if(drag&&!drag.controller.visible)drag=null;
         if(drag)holder.rotation.y=drag.angle+(handX(drag.controller)-drag.start)*3.2;
-        const source=Array.from(nextSession.inputSources??[]).find(s=>s.gamepad?.mapping==='xr-standard'&&s.handedness==='left')??Array.from(nextSession.inputSources??[]).find(s=>s.gamepad?.mapping==='xr-standard');
+        const sources=Array.from(nextSession.inputSources??[]).filter(s=>s.gamepad?.mapping==='xr-standard'&&s.gamepad.axes?.length>=2);
+        const left=sources.find(s=>s.handedness==='left'),right=sources.find(s=>s.handedness==='right');
+        const walker=movement?(right??sources[0]):null;
+        const source=(left!==walker?left:null)??sources.find(s=>s!==walker);
+        if(walkSource!==walker){walkSource=walker;walkArmed=false}
+        const wa=walker?.gamepad.axes??[],wx=wa.at(-2)??0,wy=wa.at(-1)??0;
+        if(!walker||!pose||drag||held)walkArmed=false;
+        else if(Math.hypot(wx,wy)<.22)walkArmed=true;
+        if(walker&&pose&&walkArmed&&!drag&&!held){
+          const mag=Math.hypot(wx,wy);
+          if(movement===1&&mag>.7){moveViewer(wx/mag,wy/mag,.5,pose);walkArmed=false}
+          else if(movement>1&&mag>.28){
+            const strength=T.MathUtils.clamp((mag-.28)/.72,0,1);
+            moveViewer(wx/mag,wy/mag,dt*(movement===2?.4:.8)*strength,pose);
+          }
+        }
         const axes=source?.gamepad.axes??[],x=axes.at(-2)??0,y=axes.at(-1)??0;
         if(!source)stickReady=false;
         else if(Math.abs(x)<.22&&Math.abs(y)<.22)stickReady=true;
