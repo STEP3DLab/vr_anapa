@@ -6,7 +6,7 @@ import {inspections} from './inspection.js';
 import {registrations,loadedScoop1986} from './registrations.js';
 import {evidence} from './evidence.js';
 import {createViewer} from './viewer.js';
-import {photoKey,readScene,photographedBoomPose,sceneURL,comparisonURL,normalizePhotoOverlay,tools as workTools} from './scene-link.js';
+import {photoKey,readScene,photographedBoomPose,sceneURL,comparisonURL,normalizePhotoOverlay,CURRENT_EDITION,resolveSceneVersion,tools as workTools} from './scene-link.js';
 import {createArchive,escapeHTML as h} from './archive.js';
 import {openModal,closeModal,setupPresentation,onModalCleanup} from './presentation.js';
 import {createIsolation} from './isolation.js';
@@ -29,7 +29,7 @@ const press=(button,on)=>button.setAttribute('aria-pressed',String(on));
 const tell=text=>{$('status').textContent=text};
 const params=new URLSearchParams(location.search);
 const canonical='https://step3dlab.github.io/vr_anapa/mobot-lab/';
-const cache=new Map(), saved=new Map();
+const cache=new Map(), saved=new Map(), beforePhoto=new Map();
 let year=Number(params.get('model'))===1987?1987:1986;
 let model,def,pose,tool='gripper',joint=0,viewer=null,mode='drive',version='baseline';
 let partId,photoIndex=0,marks=false,demoId=0,ready=false,auditTimer=0;
@@ -294,7 +294,8 @@ function setExplosion(amount,{fit=true,announce=true}={}) {
 function showVersion() {
   for(const link of document.querySelectorAll('[data-operator-entry]'))link.href='./operator.html?model='+year;
   const selector=$('versionSelect');
-  selector.replaceChildren(...variants[year].map(item=>new Option(item.label,item.id)));
+  const editions=variants[year];
+  selector.replaceChildren(...[editions.find(item=>item.id===CURRENT_EDITION),...editions.filter(item=>item.id!==CURRENT_EDITION)].map(item=>new Option(item.id===CURRENT_EDITION?'Актуальная · '+item.code:item.label,item.id)));
   selector.value=version;selector.disabled=!viewer||mode==='photo';
   $('editionCode').textContent=def.code;
   $('versionNote').textContent=mode==='photo'?'Фотосверка привязана к базовой '+machines[year].code+'. Опытную версию можно выбрать в режиме «Пульт» или «Узлы».':def.revision.description;
@@ -316,9 +317,9 @@ function showVersion() {
   if(mode!=='photo' && (version==='baseline' || def.revision.rating || version==='lift-surfaces-snow')){
     const link=document.createElement('a');
     if(version==='baseline'){
-      const latest=getVariant(year,'archive-audit');
+      const latest=getVariant(year,CURRENT_EDITION);
       link.href='./?model='+year+'&version='+latest.id+'#modelView';
-      link.textContent='Открыть исследовательскую '+latest.code;
+      link.textContent='Открыть актуальную '+latest.code;
     }else{
       link.href='./variants-audit.html#'+(['joint-marks','archive-audit','outer-hardware'].includes(version)?version:'lift-surfaces');
       const rating=def.revision.rating;
@@ -380,7 +381,7 @@ function setYear(next,{revision}={}) {
     camera:mode==='photo'||viewer?.xr?.active?saved.get(year)?.camera:viewer?.capture()});
   year=next;joint=0;ready=false;
   const prev=saved.get(year);
-  version=getVariant(year,revision??prev?.version).id;def=modelDefinition(year,version);
+  version=getVariant(year,revision??prev?.version??CURRENT_EDITION).id;def=modelDefinition(year,version);
   pose=photographedBoomPose(year,version,{...(prev?.pose||def.initial)});tool=prev?.tool||'gripper';
   partId=prev?.partId||inspections[year][0].id;photoIndex=prev?.photoIndex??0;marks=prev?.marks??false;
   const poster=modelPoster(year,def.code);
@@ -531,7 +532,12 @@ function setMode(next,{match=next==='photo'}={}) {
     saved.set(year,{...saved.get(year),camera:viewer.capture()});
   }
   const restoredBaseline=next==='photo'&&version!=='baseline';
-  if(restoredBaseline)setYear(year,{revision:'baseline'});
+  if(restoredBaseline){beforePhoto.set(year,version);setYear(year,{revision:'baseline'});}
+  if(previous==='photo'&&next!=='photo'&&version==='baseline'){
+    const revision=beforePhoto.get(year)??CURRENT_EDITION;
+    beforePhoto.delete(year);
+    if(revision!=='baseline')setYear(year,{revision});
+  }
   mode=next;$('workbench').dataset.mode=mode;stopDemo();tell('');showVersion();
   if(next!=='parts'&&isolated){isolation.restore();isolated=false;viewer?.frame('iso');}
   if(previous==='parts'&&next!=='parts'&&viewer?.capture().detail)viewer.frame('iso');
@@ -594,7 +600,7 @@ const callbacks={
   }
 };
 try {viewer=createViewer($('surface'),callbacks)} catch(e) {console.error('Просмотрщик',e)}
-setYear(year,{revision:params.get('version')});
+setYear(year,{revision:resolveSceneVersion(params,year)});
 const initial=readScene(params,def,evidence[year].photos,inspections[year]);
 partId=initial.part;photoIndex=initial.photo;marks=initial.marks;
 if(!registrations[photoKey(photo())]&&initial.mode==='photo')photoIndex=0;
@@ -691,28 +697,29 @@ const studyEditions=new Map([
   ['photo-details',{button:'comparePhotoDetails',1986:'photo-details',1987:'photo-details'}],
   ['plate-edges',{button:'compareEdges',1986:'plate-edges',1987:'plate-edges'}]
 ]);
-function compareModels(study=false,cameras=null) {
+function compareModels(study=CURRENT_EDITION,cameras=null) {
   const edition=studyEditions.get(study);
   stopDemo();
-  const definitions=study?Object.fromEntries([1986,1987].map(next=>[next,modelDefinition(next,edition[next])])):machines;
+  const definitions=edition?Object.fromEntries([1986,1987].map(next=>[next,modelDefinition(next,edition[next])])):machines;
   openDual({openModal,onModalCleanup,definitions,study,cameras,getLink:views=>comparisonURL(canonical,study,views),
     onSnapshot(views){dualCameras=views;storeView();},
     closed(){dual=false;dualStudy=false;dualCameras=null;storeView();},
     select(next,comparisonPose){
       closeModal();setMode('drive');selectYear(next);
-      if(study){
+      if(edition){
         selectVersion(edition[next]);
         if(next===1987)setTool(study===true?'breaker-loader':'gripper');
         if(comparisonPose){markManualPose();pose={...comparisonPose};apply();}
         storeView();
       }
+      if(study==='baseline')selectVersion('baseline');
       $('workbench').scrollIntoView({block:'start'});
       $('tab-drive').focus({preventScroll:true});
     }
   });
   dual=true;dualStudy=study;dualCameras=cameras;storeView();
 }
-$('compareModels').onclick=()=>compareModels('archive-audit');
+$('compareModels').onclick=()=>compareModels();
 $('compareModels').hidden=false;
 for(const [pair,edition] of studyEditions){
   const anchor=$(edition.button);
