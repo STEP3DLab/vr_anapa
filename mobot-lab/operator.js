@@ -55,7 +55,7 @@ function start() {
   const ray=new T.Raycaster(),handDirection=new T.Vector3(),handOrigin=new T.Vector3(),pointer=new T.Vector2();
   const hover=new Map(),handObjects=[];
   let session=null,entering=false,needsSeat=false,dirty=true,feedDirty=true,focused='desk',lastFeed=-Infinity;
-  let suspended=false,stickArmed=false,lastInputTime=performance.now(),tapTimer=0;
+  let suspended=false,stickArmed=false,mechanismArmed=false,trackingLost=false,lastInputTime=performance.now(),tapTimer=0;
 
   function resize(){
     if(session)return;
@@ -83,7 +83,7 @@ function start() {
     }
     if($('stateLine').textContent!==message)$('stateLine').textContent=message;
     for(const b of document.querySelectorAll('[data-command]'))b.dataset.held=String(controls.active(b.dataset.command));
-    room.update(state,controls.active,new Set(hover.values()),contact);dirty=true;
+    state.dusk=dusk;room.update(state,controls.active,new Set(hover.values()),contact);dirty=true;
   }
   function syncHeadlights(){
     const on=headlightsByYear.get(state.year)===true;
@@ -100,10 +100,11 @@ function start() {
     yard.setDusk(dusk);
     $('operatorDusk').setAttribute('aria-pressed',String(dusk));
   }
-  $('operatorDusk').onclick=()=>{
-    dusk=!dusk;syncDusk();feedDirty=true;
+  function toggleDusk(){
+    dusk=!dusk;syncDusk();feedDirty=true;status();
     syncViewUrl();refreshShare();
-  };
+  }
+  $('operatorDusk').onclick=toggleDusk;
   function setView(view){
     if(view==='desk')direct=false;
     focused=view;room.focus(view);
@@ -158,7 +159,7 @@ function start() {
   };
   function setJoint(index){controls.chooseJoint(index);$('joint').selectedIndex=state.jointIndex;status()}
   function stop(){
-    clearTimeout(tapTimer);controls.stop();stickArmed=false;hover.clear();lastInputTime=performance.now();status();
+    clearTimeout(tapTimer);controls.stop();stickArmed=false;mechanismArmed=false;hover.clear();lastInputTime=performance.now();status();
   }
   function switchYear(year,retainFeed=direct&&focused!=='desk'?focused:null){
     stop();controls.selectYear(year);yard=getYard();room.setYear(year);
@@ -179,15 +180,17 @@ function start() {
   }
   function tickInput(){
     const now=performance.now(),dt=(now-lastInputTime)/1000;lastInputTime=now;
-    if(!suspended&&dt>0)advance(dt);
+    if(!suspended&&!trackingLost&&dt>0)advance(session?Math.min(dt,.10):dt);
   }
   function press(src,command){
-    if(!command||suspended)return;
+    if(!command||suspended||trackingLost)return;
     if(command==='headlights'){toggleOperatorHeadlights();return}
+    if(command==='dusk'){toggleDusk();return}
     if(command==='year'){switchYear(state.year===1986?1987:1986);return}
     if(command==='exit'){if(session)session.end().catch(()=>announce('Не удалось завершить VR-сеанс.'));else setView('desk');return}
     if(command==='desk'||command.startsWith('screen')){setView(command==='desk'?'desk':command.slice(-1));return}
-    if(command==='stop'||command==='rate'){stickArmed=false;clearTimeout(tapTimer)}
+    if(command==='stop'||command==='rate'||command==='reset'){stickArmed=false;mechanismArmed=false;clearTimeout(tapTimer)}
+    if(command==='next'||command==='previous'){mechanismArmed=false;controls.release('stick-joint',false)}
     tickInput();
     controls.press(src,command);
     if(command==='reset'){yard.sync(state);feedDirty=true;stickArmed=false}
@@ -240,6 +243,7 @@ function start() {
   });
   for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>release('p'+e.pointerId,type==='pointerup'));
   function handHit(hand){
+    if(!hand.visible)return null;
     hand.getWorldPosition(handOrigin);hand.getWorldDirection(handDirection).negate();
     ray.set(handOrigin,handDirection);return room.hit(ray);
   }
@@ -250,9 +254,9 @@ function start() {
     const spot=new T.Mesh(new T.SphereGeometry(.010,8,6),new T.MeshBasicMaterial({color:0xf8d57f}));
     hand.add(beam,spot);handObjects.push({hand,source,beam,spot});
     hand.addEventListener('selectstart',()=>{if(session)press(source,handHit(hand)?.object.userData.action)});
-    hand.addEventListener('selectend',()=>release(source));
+    hand.addEventListener('selectend',()=>release(source,!suspended&&!trackingLost));
     hand.addEventListener('squeezestart',()=>{if(session){stop();needsSeat=true}});
-    hand.addEventListener('disconnected',()=>{hover.delete(source);release(source,false);controls.release('stick-x');controls.release('stick-y');stickArmed=false});
+    hand.addEventListener('disconnected',()=>{spot.visible=false;stop()});
   }
   function seat(frame){
     const pose=frame?.getViewerPose(renderer.xr.getReferenceSpace());
@@ -265,18 +269,25 @@ function start() {
     room.station.updateMatrixWorld(true);needsSeat=false;
   }
   function stick(){
-    const left=Array.from(session.inputSources).find(s=>s.handedness==='left'&&s.gamepad?.mapping==='xr-standard');
+    const sources=Array.from(session.inputSources??[]);
+    const left=sources.find(s=>s.handedness==='left'&&s.gamepad?.mapping==='xr-standard');
+    const right=sources.find(s=>s.handedness==='right'&&s.gamepad?.mapping==='xr-standard');
     const a=left?.gamepad.axes??[],x=a.at(-2)??0,y=a.at(-1)??0;
     const wasMoving=['left','right','forward','reverse'].some(controls.active);
     controls.release('stick-x');controls.release('stick-y');
-    if(Math.abs(x)<.22&&Math.abs(y)<.22)stickArmed=true;
-    if(!stickArmed)return;
-    if(Math.abs(x)>.28)controls.press('stick-x',x<0?'left':'right',(Math.abs(x)-.28)/.72);
-    if(Math.abs(y)>.28)controls.press('stick-y',y<0?'forward':'reverse',(Math.abs(y)-.28)/.72);
+    if(!left)stickArmed=false;else if(Math.abs(x)<.22&&Math.abs(y)<.22)stickArmed=true;
+    if(stickArmed){
+      if(Math.abs(x)>.28)controls.press('stick-x',x<0?'left':'right',(Math.abs(x)-.28)/.72);
+      if(Math.abs(y)>.28)controls.press('stick-y',y<0?'forward':'reverse',(Math.abs(y)-.28)/.72);
+    }
+    const b=right?.gamepad.axes??[],jointY=b.at(-1)??0;
+    controls.release('stick-joint',false);
+    if(!right)mechanismArmed=false;else if(Math.abs(jointY)<.22)mechanismArmed=true;
+    if(mechanismArmed&&Math.abs(jointY)>.28)controls.press('stick-joint',jointY<0?'more':'less',(Math.abs(jointY)-.28)/.72);
     if(wasMoving&&!['left','right','forward','reverse'].some(controls.active))status();
   }
   function ended(){
-    room.guide.visible=false;stop();session=null;suspended=false;room.station.position.set(0,0,0);room.station.rotation.set(0,0,0);
+    room.guide.visible=false;stop();session=null;suspended=false;trackingLost=false;needsSeat=false;room.station.position.set(0,0,0);room.station.rotation.set(0,0,0);
     room.station.updateMatrixWorld(true);renderer.xr.enabled=false;$('enterVR').disabled=false;
     setView('desk');resize();lastInputTime=performance.now();feedDirty=true;
   }
@@ -285,20 +296,25 @@ function start() {
     if(!$('enterVR').dataset.supported){announce('Войдите с этой страницы в браузере VR-гарнитуры с WebXR. На телефоне и компьютере работает экранный пульт.');return}
     entering=true;$('enterVR').disabled=true;announce('');
     try{
-      session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
-      session.addEventListener('end',ended,{once:true});
-      session.addEventListener('visibilitychange',()=>{suspended=session?.visibilityState!=='visible';if(suspended)stop()});
-      let space='local-floor';try{await session.requestReferenceSpace(space)}catch{space='local'}
+      const next=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
+      session=next;suspended=false;trackingLost=false;
+      next.addEventListener('end',()=>{if(session===next)ended()},{once:true});
+      next.addEventListener('visibilitychange',()=>{if(session!==next)return;suspended=next.visibilityState!=='visible';if(suspended)stop();else{lastInputTime=performance.now();feedDirty=true;dirty=true}});
+      let space='local-floor';try{await next.requestReferenceSpace(space)}catch{space='local'}
+      if(session!==next)return;
       room.guide.visible=true;stop();needsSeat=true;setView('desk');renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType(space);
-      await renderer.xr.setSession(session);
+      renderer.xr.setFramebufferScaleFactor?.(.85);
+      await renderer.xr.setSession(next);
     }catch{
-      if(session)await session.end().catch(()=>{});else ended();
+      if(session){const failed=session;await failed.end().catch(()=>{});if(session===failed)ended()}else ended();
       announce('VR-сеанс не запустился. Проверьте подключение гарнитуры и попробуйте ещё раз.');
     }finally{entering=false;if(!session)$('enterVR').disabled=false}
   };
-  const vr=$('enterVR');
+  const vr=$('enterVR');let vrCheck=0;
   async function checkVR(){
+    const check=++vrCheck;
     let supported=false;try{supported=!!navigator.xr&&await navigator.xr.isSessionSupported('immersive-vr')}catch{}
+    if(check!==vrCheck)return;
     if(supported)vr.dataset.supported='true';else delete vr.dataset.supported;
     vr.textContent=supported?'Войти в VR':'Как войти в VR';vr.disabled=!!session||entering;
   }
@@ -307,15 +323,19 @@ function start() {
     if(document.hidden&&!session)return;
 
     if(session&&frame){
+      const reference=renderer.xr.getReferenceSpace();
+      const tracked=!!(reference&&frame.getViewerPose(reference));
+      if(!tracked){if(!trackingLost){trackingLost=true;stop()}return}
+      if(trackingLost){trackingLost=false;lastInputTime=performance.now();needsSeat=true}
       if(needsSeat)seat(frame);
       if(!suspended)stick();
       for(const {hand,source,beam,spot} of handObjects){
-        if(!hand.visible)continue;const hit=handHit(hand);over(source,hit?.object.userData.action);
+        if(!hand.visible){spot.visible=false;over(source,null);continue}const hit=handHit(hand);over(source,hit?.object.userData.action);
         beam.scale.z=hit?.distance??1.9;spot.visible=!!hit;spot.position.z=-beam.scale.z;
       }
     }
     tickInput();
-    if(feedDirty&&now-lastFeed>=50){yard.sync(state);yard.drawFeeds(renderer);lastFeed=now;feedDirty=false;dirty=true}
+    if(feedDirty&&now-lastFeed>=(session?66:50)){yard.sync(state);yard.drawFeeds(renderer);lastFeed=now;feedDirty=false;dirty=true}
     if(dirty||frame){
       if(direct&&!session)renderer.render(feedScene,feedCamera);
       else renderer.render(room.scene,camera);
