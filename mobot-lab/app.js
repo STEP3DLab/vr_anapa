@@ -265,7 +265,7 @@ function makeJoints() {
       '<input type="range" id="j-'+key+'" min="'+min+'" max="'+max+'" step="'+(hasMotionGuard(version)&&key!=='track'?'.5':version==='bucket'&&['bucket','tip'].includes(key)?'.25':'1')+'">';
     const input=el.querySelector('input');input.disabled=!viewer||!canUse(key);
     input.oninput=()=>{joint=i;moveJoint(key,Number(input.value))};
-    const primary=model?.mechanisms.bucketGround ? ['yaw','bucket','tip'].includes(key) : i<3;
+    const primary=model?.mechanisms.bucketGround ? ['yaw','arm','bucket','tip'].includes(key) : i<3;
     (primary?$('joints'):$('moreJoints')).append(el);
   });
   sync();
