@@ -42,9 +42,9 @@ const archive=createArchive({openModal,closeModal,compare:compareFromGallery,ove
 const part=()=>inspections[year].find(p=>p.id===partId);
 const photo=()=>evidence[year].photos[photoIndex];
 const unit=k=>k==='track'?'%':'°';
-const hasMotionGuard=id=>id==='joint-marks'||id==='archive-audit';
+const hasMotionGuard=id=>id==='joint-marks'||id==='archive-audit'||id==='boom-demo';
 function canUse(key) {
-  if(year===1986 && ['photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit','yoke-trial'].includes(version) && key==='boom')return false;
+  if(year===1986 && ['photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','yoke-trial'].includes(version) && key==='boom')return false;
   return year!==1987 || key!=='claw' || tool==='gripper' ||
     (tool==='breaker-loader' && !!model?.mechanisms.loaderCarriesBucketAndGrab);
 }
@@ -138,6 +138,14 @@ function apply() {
   if(!demoId&&mode==='drive') auditTimer=setTimeout(inspectPose,140);
 }
 function moveJoint(key,requested) {
+  // Archive geometry stays unchanged. The first manual lift switches to the
+  // separately identified, connected training mechanism, including in XR.
+  if(year===1986&&version==='archive-audit'&&key==='boom'&&mode!=='photo'){
+    const hadFocus=document.activeElement?.id==='j-boom';
+    selectVersion('boom-demo');
+    joint=def.joints.findIndex(([k])=>k==='boom');
+    if(hadFocus)$('j-boom')?.focus({preventScroll:true});
+  }
   markManualPose();
   let value=requested,reason='';
   if(model&&hasMotionGuard(version)&&(mode==='drive'||viewer?.xr?.active)&&key!=='track'){
@@ -251,7 +259,8 @@ function makeJoints() {
   def.joints.forEach(([key,name,min,max],i)=>{
     const el=document.createElement('div');el.className='joint';
     if(key==='boom' && ['plate-edges','heel-trial','photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit','yoke-trial'].includes(version))name='Стрела · условный угол';
-    if(key==='boom' && ['photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit','yoke-trial'].includes(version))name='Положение стрелы по снимку';
+    if(key==='boom' && ['photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','yoke-trial'].includes(version))name='Положение стрелы по снимку';
+    if(key==='boom'&&['archive-audit','boom-demo'].includes(version))name='Подъём стрелы · учебный';
     el.innerHTML='<div class="joint-line"><label for="j-'+key+'">'+name+'</label><output id="o-'+key+'" class="range-value" for="j-'+key+'"></output></div>'+
       '<input type="range" id="j-'+key+'" min="'+min+'" max="'+max+'" step="'+(hasMotionGuard(version)&&key!=='track'?'.5':version==='bucket'&&['bucket','tip'].includes(key)?'.25':'1')+'">';
     const input=el.querySelector('input');input.disabled=!viewer||!canUse(key);
@@ -301,11 +310,11 @@ function showVersion() {
   $('versionNote').textContent=mode==='photo'?'Фотосверка привязана к базовой '+machines[year].code+'. Опытную версию можно выбрать в режиме «Пульт» или «Узлы».':def.revision.description;
   if(year===1986 && mode!=='photo' && ['plate-edges','heel-trial','photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit','yoke-trial'].includes(version)){
     const note=$('versionNote'), link=document.createElement('a');
-    note.append(version!=='heel-trial'?' При подъёме пояса стрелы пересекают стойку. ':' ');
+    note.append(version==='archive-audit'?' Ползунок подъёма открывает отдельную учебную кинематическую схему с подвижным приводом. ':version!=='heel-trial'?' При подъёме пояса стрелы пересекают стойку. ':' ');
     link.href='./variants-audit.html#boom-lift';link.textContent='Что видно на архивных снимках';note.append(link);
     if(version!=='heel-trial'){
-      const trial=document.createElement('a');trial.href='./?model=1986&version=heel-trial';
-      trial.textContent='Проверить зазор в v21-exp';note.append(' · ',trial);
+      const trial=document.createElement('a');trial.href=version==='archive-audit'?'./?model=1986&version=boom-demo#modelView':'./?model=1986&version=heel-trial';
+      trial.textContent=version==='archive-audit'?'Открыть подвижную стрелу':'Проверить зазор в v21-exp';note.append(' · ',trial);
     }
   }
   if(mode!=='photo' && ['plate-edges','heel-trial'].includes(version)){
@@ -567,7 +576,7 @@ function focusJoint(key,{reveal=false}={}) {
 }
 const getState=()=>{
   const [key,name]=def.joints[joint];
-  return {root:model?.root,name:def.title,year,ground:model?.groundY??def.ground,jointName:name,
+  return {root:model?.root,name:def.title,year,ground:model?.groundY??def.ground,jointName:key==='boom'&&['archive-audit','boom-demo'].includes(version)?'Подъём стрелы · учебный':name,
     value:Math.round(pose[key]*10)/10+unit(key)+(stoppedJoint?.key===key?(stoppedJoint.reason==='плоскость опоры'?' · опора':' · контакт'):''),toolName:$('tool').selectedOptions[0]?.textContent||''};
 };
 const callbacks={
