@@ -106,7 +106,8 @@ export function createRoom(textures) {
     });
   }
   const guide=new T.Group();guide.position.set(0,1.744,-1.05);station.add(guide);guide.visible=false;
-  label(guide,1.40,.054,0,0,0)('Курок — кнопка   ·   Левый стик — ход   ·   Боковая — стол к себе');
+  label(guide,1.52,.064,0,.037,0)('Курок — кнопки и ТВ · Левый стик — движение');
+  label(guide,1.52,.058,0,-.033,0)('Правый стик ↑↓ — механизм · Боковая — центрировать');
   const desk=new T.Group();desk.position.set(0,.87,-.276);desk.rotation.x=-1.10;station.add(desk);
   face(desk,1.58,.58,.035,.065,0,0,-.065,enamel);
   face(desk,1.52,.54,.02,.008,0,0,0,metal);
@@ -135,16 +136,17 @@ export function createRoom(textures) {
   key('reset','Сброс',.359,-.123,.150,.071,'quiet');key('exit','Выход VR',.543,-.123,.183,.071,'quiet');
   key('rate','Ход ×1',.095,-.157,.14,.060,'quiet');
   key('headlights','Фары',.435,-.211,.19,.063,'quiet');
+  key('dusk','Сумерки',.660,-.211,.19,.063,'quiet');
   const readout=label(desk,.56,.055,-.245,-.207,.012,{ink:'#d9e5b3',paper:'#20362d',weight:'600'});
   function update(state,active,hover,contact){
     const [key,title]=state.joints[state.jointIndex];
     jointLabel(title);labels.year('Сменить  ·  '+state.year);labels.exit(guide.visible?'Выход VR':'Весь пост');
     const value=Math.round(state.pose[key]);
-    labels.rate('Ход ×'+state.rate);labels.headlights(state.headlights?'Фары вкл.':'Фары выкл.');
+    labels.rate('Ход ×'+state.rate);labels.headlights(state.headlights?'Фары вкл.':'Фары выкл.');labels.dusk(state.dusk?'День':'Сумерки');
     const speed=(Math.abs(state.speed)*60).toFixed(1).replace('.',',');
     readout(contact?'Упор · '+contact:state.limit||speed+' м/мин   ·   '+title+'   '+value+'°');
     for(const b of controls){
-      const id=b.userData.action,down=id==='headlights'?state.headlights:active(id);
+      const id=b.userData.action,down=id==='headlights'?state.headlights:id==='dusk'?state.dusk:active(id);
       b.position.z=down?.004:.010;
       b.material.emissive.setHex(down?0x497444:hover.has(id)?0x454327:0);
     }
