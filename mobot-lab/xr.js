@@ -66,8 +66,13 @@ export function createXR(renderer,callbacks) {
   const controllers=[], ray=new T.Raycaster(),pointer=new T.Vector3(),origin=new T.Vector3();
   const scales=[.40,.57,.76],scaleNames=['малый','средний','крупный'];
   let scale=1,hover=-1,drag=null,buttons=[],exhibit=null,session=null;
+  let recenter=true,spinning=false,suspended=false,lastTime=null,held=null,stickReady=false;
+  const cursorMaterial=new T.MeshBasicMaterial({color:0xffffff,depthTest:false});
+  const cursorGeometry=new T.SphereGeometry(.008,8,6);
   function setScale(i){scale=i;holder.scale.setScalar(scales[i])}
-  function resetView(){holder.rotation.y=callbacks.get().year===1986?-.55:2.6;setScale(1)}
+  function resetView(){spinning=false;holder.rotation.y=callbacks.get().year===1986?-.55:2.6;setScale(1)}
+  function cancelInput(){drag=null;held=null;hover=-1;lastTime=null;stickReady=false;spinning=false;paint()}
+  function requestCenter(){cancelInput();recenter=true}
   function paint() {
     const s=callbacks.get();
     if(!s.root)return;
@@ -78,27 +83,30 @@ export function createXR(renderer,callbacks) {
     const actions=[
       ['Сменить машину  ·  '+(s.year===1986?'1987':'1986'),callbacks.switchModel],
       ['Выбрать механизм  ·  '+s.jointName,callbacks.nextJoint],
-      ['−     '+s.jointName,()=>callbacks.change(-1)],
-      ['+     '+s.jointName,()=>callbacks.change(1)],
+      ['−     '+s.jointName,()=>callbacks.change(-1),'less'],
+      ['+     '+s.jointName,()=>callbacks.change(1),'more'],
       ...(s.year===1987?[['Оснастка  ·  '+s.toolName,callbacks.nextTool]]:[]),
       ['Масштаб  ·  '+scaleNames[scale],()=>setScale((scale+1)%scales.length)],
-      ['Повернуть модель на 30°',()=>{holder.rotation.y+=Math.PI/6}],
+      ['Поворот на 30°',()=>{spinning=false;holder.rotation.y+=Math.PI/6}],
+      [spinning?'Остановить вращение':'Автоосмотр · 360°',()=>{spinning=!spinning}],
+      ['Поставить стенд перед собой',requestCenter],
       ['Исходное положение',()=>{callbacks.reset();resetView()}],
       ['Выйти из VR',()=>session?.end().catch(()=>{})]
     ];
-    const step=82;
-    buttons=actions.map(([label,run],i)=>{
-      const y=170+i*step;
-      ctx.fillStyle=i===hover?'#b6d876':i===0?'#d4f778':'#d8e2d2';ctx.fillRect(28,y,624,67);
-      ctx.fillStyle='#223021';ctx.font='bold 27px sans-serif';ctx.fillText(label,44,y+43,592);
-      return {x:28,y,w:624,h:67,run};
+    const step=70;
+    buttons=actions.map(([label,run,repeat],i)=>{
+      const y=160+i*step;
+      ctx.fillStyle=i===hover?'#b6d876':i===0?'#d4f778':'#d8e2d2';ctx.fillRect(28,y,624,61);
+      ctx.fillStyle='#223021';ctx.font='bold 27px sans-serif';ctx.fillText(label,44,y+39,592);
+      return {x:28,y,w:624,h:61,run,repeat};
     });
     ctx.fillStyle='#344632';ctx.font='24px sans-serif';
-    ctx.fillText('Курок выбирает действие.',33,965);
-    ctx.fillText('Для поворота зажмите боковую кнопку и ведите руку.',33,1001,615);
+    ctx.fillText('Курок — кнопка; удержание + / − — движение.',33,970,615);
+    ctx.fillText('Стик — поворот/масштаб; боковая — ручной поворот.',33,1006,615);
     texture.needsUpdate=true;
   }
   function panelHit(controller){
+    if(!controller.visible)return undefined;
     controller.getWorldPosition(origin);controller.getWorldDirection(pointer).negate();
     ray.set(origin,pointer);
     return ray.intersectObject(panel,false)[0];
@@ -114,23 +122,33 @@ export function createXR(renderer,callbacks) {
     const controller=renderer.xr.getController(i);scene.add(controller);controllers.push(controller);
     const beam=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,0,-1)]),new T.LineBasicMaterial({color:0xd4f778,transparent:true,opacity:.75}));
     beam.name='pointer';controller.add(beam);
+    const cursor=new T.Mesh(cursorGeometry,cursorMaterial);cursor.name='cursor';cursor.visible=false;controller.add(cursor);
+    let consumed=false;
+    controller.addEventListener('selectstart',()=>{
+      consumed=false;if(!session||suspended||drag||held)return;
+      const id=buttonAt(panelHit(controller)),button=buttons[id];
+      if(button?.repeat){consumed=true;held={controller,id,repeat:button.repeat,next:performance.now()+340};button.run();paint()}
+    });
     controller.addEventListener('select',()=>{
-      if(!session||drag)return;
+      if(consumed){consumed=false;return}
+      if(!session||suspended||drag||held)return;
       const button=buttons[buttonAt(panelHit(controller))];
       if(button){button.run();if(session)paint()}
     });
+    controller.addEventListener('selectend',()=>{if(held?.controller===controller)held=null});
     controller.addEventListener('squeezestart',()=>{
-      if(session&&!drag)drag={controller,start:handX(controller),angle:holder.rotation.y};
+      if(session&&!suspended&&!drag){held=null;spinning=false;drag={controller,start:handX(controller),angle:holder.rotation.y};paint()}
     });
     const release=()=>{if(drag?.controller===controller)drag=null};
-    controller.addEventListener('squeezeend',release);controller.addEventListener('disconnected',release);
+    controller.addEventListener('squeezeend',release);
+    controller.addEventListener('disconnected',()=>{release();if(held?.controller===controller)held=null;consumed=false;stickReady=false;cursor.visible=false});
   }
   function clearExhibit(){
     if(!exhibit)return;
     holder.remove(exhibit.root);exhibit.dispose();exhibit=null;
   }
   function showModel(){
-    clearExhibit();drag=null;
+    clearExhibit();drag=null;held=null;
     const s=callbacks.get();exhibit=createExhibit(s.root);exhibit.root.position.y=-s.ground;
     holder.add(exhibit.root);resetView();paint();
   }
@@ -139,37 +157,64 @@ export function createXR(renderer,callbacks) {
     modelChanged(){if(session)showModel()},
     poseChanged(){if(session){exhibit?.sync();paint()}},
     async start(nextSession){
-      session=nextSession;
-      session.addEventListener('end',()=>{
-        session=null;drag=null;hover=-1;renderer.setAnimationLoop(null);clearExhibit();callbacks.ended();
-      },{once:true});
+      if(session)throw new Error('VR session already active');
+      session=nextSession;recenter=true;suspended=false;lastTime=null;stickReady=false;
+      const finish=()=>{
+        if(session!==nextSession)return;
+        session=null;suspended=false;cancelInput();renderer.setAnimationLoop(null);clearExhibit();callbacks.ended();
+      };
+      nextSession.addEventListener('end',finish,{once:true});
+      nextSession.addEventListener('visibilitychange',()=>{
+        if(session!==nextSession)return;
+        suspended=nextSession.visibilityState!=='visible';if(suspended)cancelInput();
+      });
       let space='local-floor';
       try{await nextSession.requestReferenceSpace(space)}catch{space='local'}
       if(session!==nextSession)return;
-      renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType(space);
-      showModel();await renderer.xr.setSession(nextSession);
+      try{
+        renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType(space);
+        renderer.xr.setFramebufferScaleFactor?.(.9);
+        showModel();await renderer.xr.setSession(nextSession);
+      }catch(error){finish();throw error}
       if(session!==nextSession)return;
-      let placed=false;
       const forward=new T.Vector3(),orientation=new T.Quaternion();
-      renderer.setAnimationLoop((_time,frame)=>{
-        if(!placed&&frame){
-          const reference=renderer.xr.getReferenceSpace();
-          const pose=reference&&frame.getViewerPose(reference);
-          if(pose){
+      renderer.setAnimationLoop((time,frame)=>{
+        if(session!==nextSession||suspended)return;
+        const reference=frame&&renderer.xr.getReferenceSpace();
+        const pose=reference&&frame.getViewerPose(reference);
+        if(frame&&!pose){cancelInput();return}
+        const dt=lastTime===null?0:Math.min(.05,Math.max(0,(time-lastTime)/1000));lastTime=time;
+        if(recenter&&pose){
             const p=pose.transform.position,q=pose.transform.orientation;
             forward.set(0,0,-1).applyQuaternion(orientation.set(q.x,q.y,q.z,q.w));
             room.rotation.y=Math.atan2(-forward.x,-forward.z);
-            room.position.set(p.x,space==='local'?p.y-1.6:Math.min(0,p.y-1.45),p.z);
-            room.updateMatrixWorld(true);placed=true;
-          }
+            room.position.set(p.x,p.y-1.55,p.z);
+            room.updateMatrixWorld(true);recenter=false;
         }
+        if(drag&&!drag.controller.visible)drag=null;
         if(drag)holder.rotation.y=drag.angle+(handX(drag.controller)-drag.start)*3.2;
+        const source=Array.from(nextSession.inputSources??[]).find(s=>s.gamepad?.mapping==='xr-standard'&&s.handedness==='left')??Array.from(nextSession.inputSources??[]).find(s=>s.gamepad?.mapping==='xr-standard');
+        const axes=source?.gamepad.axes??[],x=axes.at(-2)??0,y=axes.at(-1)??0;
+        if(!source)stickReady=false;
+        else if(Math.abs(x)<.22&&Math.abs(y)<.22)stickReady=true;
+        if(stickReady&&!drag){
+          if(Math.abs(x)>.28){spinning=false;holder.rotation.y+=x*dt*1.5}
+          if(Math.abs(y)>.7){setScale(T.MathUtils.clamp(scale+(y<0?1:-1),0,scales.length-1));stickReady=false;paint()}
+        }
+        if(spinning&&!drag)holder.rotation.y+=dt*.45;
+        if(held){
+          const b=buttons[held.id];
+          if(!held.controller.visible||buttonAt(panelHit(held.controller))!==held.id||b?.repeat!==held.repeat)held=null;
+          else if(performance.now()>=held.next){held.next=performance.now()+140;b.run();paint()}
+        }
         let over=-1;
         for(const c of controllers){
-          if(!c.visible)continue;
+          const cursor=c.getObjectByName('cursor');
+          if(!c.visible){cursor.visible=false;continue}
           const hit=panelHit(c),id=buttonAt(hit),beam=c.getObjectByName('pointer');
           beam.scale.z=hit?.distance??1.5;
           beam.material.color.setHex(id>=0?0xffffff:0xd4f778);
+          cursor.visible=!!hit;cursor.position.z=-beam.scale.z;
           if(id>=0)over=id;
         }
         if(over!==hover){hover=over;paint()}
