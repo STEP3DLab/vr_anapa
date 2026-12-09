@@ -3,7 +3,7 @@ import {modelDefinition} from './variants.js';
 import {specifications} from './technical-specs.js';
 
 const jointLists={
-  1986:[['grab','Грейфер',0,32,1],['loader','Подъём ковша',0,16,1],['tip','Наклон ковша',-5,25,1],['yaw','Поворот стойки',-180,180,1]],
+  1986:[['grab','Грейфер',0,32,1],['loader','Подъём ковша',0,16,1],['tip','Наклон ковша',-5,25,1],['yaw','Поворот стойки',-180,180,1],['boom','Подъём стрелы',0,32,1]],
   1987:[['claw','Схват',0,24,1],['bucket','Подъём ковша',4,22,1],['tip','Наклон ковша',-8,12,1],['yaw','Поворот опоры',-180,180,1],['arm','Подъём стрелы',-12,12,-1],['wrist','Наклон головки',70,100,1]]
 };
 export const keyCommands={
@@ -32,7 +32,7 @@ export function createOperatorState(year=1986) {
     if(!jointLists[value])throw new RangeError('Неизвестная машина');
     halt();
     if(state.year)saved.set(state.year,{pose:{...state.pose},x:state.x,z:state.z,heading:state.heading,distance:state.distance,jointIndex:state.jointIndex,rate:state.rate});
-    const definition=modelDefinition(value,'archive-audit');
+    const definition=modelDefinition(value,value===1986?'boom-demo':'archive-audit');
     Object.assign(state,{year:value,definition,joints:jointLists[value],x:0,z:0,heading:0,distance:0,jointIndex:0,rate:1,
       pose:{...definition.initial},limit:''},saved.get(value));
   }
