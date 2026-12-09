@@ -21,17 +21,31 @@ test('Conference exhibit: controller ray, tracking loss, recentering and repeate
     const room=scene.children[0],holder=room.children.find(c=>c.isGroup),panel=room.children.find(c=>c.material?.map?.isCanvasTexture);
     assert(panel&&holder);
     function aim(i){
-      const y=160+70*i+30,target=panel.localToWorld(new T.Vector3(0,(.5-y/1030)*.742,0)),h=hands[0];
+      const y=160+64*i+27,target=panel.localToWorld(new T.Vector3(0,(.5-y/1030)*.742,0)),h=hands[0];
       h.position.set(0,1.55,0);h.quaternion.setFromUnitVectors(new T.Vector3(0,0,-1),target.sub(h.position).normalize());
       scene.updateMatrixWorld(true);
     }
     const event=type=>hands[0].dispatchEvent({type});
     aim(3);event('selectstart');event('select');event('selectend');assert.equal(changed,1);
     aim(6);event('select');const angle=holder.rotation.y;loop(100,pose());assert(holder.rotation.y>angle);
+    const stick={handedness:'right',gamepad:{mapping:'xr-standard',axes:[0,0,0,0]}};
+    s.inputSources=[stick];const initialPanel=panel.getWorldPosition(new T.Vector3());
+    const start=room.position.clone();loop(110,pose());
+    stick.gamepad.axes[2]=1;loop(120,pose());
+    assert(Math.abs(room.position.x-start.x+.5)<1e-9,'one sideways step');
+    const once=room.position.clone();loop(130,pose());assert(room.position.equals(once),'no repeat before neutral');
+    assert(initialPanel.distanceTo(panel.getWorldPosition(new T.Vector3()))<1e-9,'menu remains accessible');
+    stick.gamepad.axes[2]=0;loop(140,pose());
+    aim(7);event('select');loop(145,pose());stick.gamepad.axes[2]=1;loop(150,pose());
+    assert(room.position.x<once.x&&room.position.x>once.x-.1,'smooth speed');
+    stick.gamepad.axes[2]=0;loop(155,pose());
+    aim(7);event('select');aim(7);event('select');loop(160,pose());
+    const stationary=room.position.clone();stick.gamepad.axes[2]=1;loop(170,pose());assert(room.position.equals(stationary),'disabled locomotion');
+    s.inputSources=[];
     s.visibilityState='hidden';s.dispatchEvent(new Event('visibilitychange'));aim(3);
     event('selectstart');event('select');event('selectend');assert.equal(changed,1);
     s.visibilityState='visible';s.dispatchEvent(new Event('visibilitychange'));
-    loop(150,{getViewerPose:()=>null});aim(3);event('select');assert.equal(changed,1);
+    loop(180,{getViewerPose:()=>null});aim(3);event('select');assert.equal(changed,1);
     loop(200,pose(.35));assert(Math.abs(room.position.x-.35)<1e-9);
     aim(3);event('selectstart');event('selectend');event('select');assert.equal(changed,2);
     await s.end();assert(!lab.active&&loop===null&&ended===1);
