@@ -305,9 +305,9 @@ function showVersion() {
   const selector=$('versionSelect');
   const editions=variants[year];
   selector.replaceChildren(...[editions.find(item=>item.id===CURRENT_EDITION),...editions.filter(item=>item.id!==CURRENT_EDITION)].map(item=>new Option(item.id===CURRENT_EDITION?'Актуальная · '+item.code:item.label,item.id)));
-  selector.value=version;selector.disabled=!viewer||mode==='photo';
+  selector.value=version;selector.disabled=!viewer;
   $('editionCode').textContent=def.code;
-  $('versionNote').textContent=mode==='photo'?'Фотосверка привязана к базовой '+machines[year].code+'. Опытную версию можно выбрать в режиме «Пульт» или «Узлы».':def.revision.description;
+  $('versionNote').textContent=mode==='photo'?'Фотосверка привязана к базовой '+machines[year].code+'. Выберите любую другую версию в списке — автоматически откроется режим управления.':def.revision.description;
   if(year===1986 && mode!=='photo' && ['plate-edges','heel-trial','photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit','yoke-trial'].includes(version)){
     const note=$('versionNote'), link=document.createElement('a');
     note.append(version==='archive-audit'?' Ползунок подъёма открывает отдельную учебную кинематическую схему с подвижным приводом. ':version!=='heel-trial'?' При подъёме пояса стрелы пересекают стойку. ':' ');
@@ -340,6 +340,12 @@ function showVersion() {
   }
   const frameChoices=$('archivePoseChoices');
   frameChoices.replaceChildren();
+  if(mode==='photo'&&viewer){
+    frameChoices.hidden=false;
+    const button=document.createElement('button');button.type='button';button.className='text-btn';
+    button.textContent='Управлять '+def.code;button.onclick=()=>setMode('drive',{restoreVersion:false});
+    frameChoices.append(button);
+  }else{
   frameChoices.hidden=mode!=='drive'||!viewer||!['plate-edges','heel-trial','yoke-trial','photo-details','snow-details','folds-frame','frame-snow','outer-faces','faces-snow','support-frames','supports-snow','lift-surfaces','outer-hardware','joint-marks','archive-audit','lift-surfaces-snow'].includes(version);
   if(!frameChoices.hidden){
     const frames=year===1986
@@ -357,6 +363,7 @@ function showVersion() {
       };
       frameChoices.append(button);
     }
+  }
   }
   $('versionRow').hidden=false;$('versionRow').dataset.experimental=String(version!=='baseline');
 }
@@ -418,7 +425,11 @@ function setYear(next,{revision}={}) {
   return prev?.camera;
 }
 function selectVersion(revision) {
-  if(mode==='photo'||getVariant(year,revision).id===version)return;
+  if(!viewer||!variants[year].some(item=>item.id===revision))return;
+  // A deliberate model choice leaves registered-photo mode; do not silently
+  // replace it with the baseline or the version saved before photo mode.
+  if(mode==='photo')setMode('drive',{restoreVersion:false});
+  if(revision===version)return;
   if(revision==='lift-surfaces-snow')snowReturnEdition=['joint-marks','archive-audit','outer-hardware'].includes(version)?version:'lift-surfaces';
   const wasIsolated=isolated;
   const amount=explosion?.amount||0,explodedCamera=amount?viewer?.capture():null;
@@ -532,7 +543,7 @@ function openPhotoOverlay(state) {
   if(!opened){photoOverlay=null;tell('Для этого снимка сохранено только локальное совмещение рабочего органа. Камера всей машины не установлена.');}
   storeView();
 }
-function setMode(next,{match=next==='photo'}={}) {
+function setMode(next,{match=next==='photo',restoreVersion=true}={}) {
   const previous=mode;
   const wasExploded=next!=='parts'&&explosion?.active;
   if(wasExploded)explosion.restore();
@@ -540,10 +551,11 @@ function setMode(next,{match=next==='photo'}={}) {
   if(previous!=='photo'&&next==='photo'&&viewer&&!viewer.xr?.active){
     saved.set(year,{...saved.get(year),camera:viewer.capture()});
   }
+  if(previous!=='photo'&&next==='photo')beforePhoto.set(year,version);
   const restoredBaseline=next==='photo'&&version!=='baseline';
   if(restoredBaseline){beforePhoto.set(year,version);setYear(year,{revision:'baseline'});}
   if(previous==='photo'&&next!=='photo'&&version==='baseline'){
-    const revision=beforePhoto.get(year)??CURRENT_EDITION;
+    const revision=restoreVersion?(beforePhoto.get(year)??'baseline'):'baseline';
     beforePhoto.delete(year);
     if(revision!=='baseline')setYear(year,{revision});
   }
