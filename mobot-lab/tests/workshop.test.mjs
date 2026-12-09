@@ -100,7 +100,8 @@ test('The side-mounted breaker keeps the bucket, working jaws and both spring en
 test('Workshop release preserves both study and reference models and links archive originals without copying new crops', () => {
   const release=read('release.html'),audit=read('variants-audit.html'),worker=read('offline-worker.js');
   assert.match(release,/href="\.\/\?compare=1&amp;pair=study">Открыть v17 и v29 рядом/);
-  assert.match(release,/href="\.\/\?compare=1">Открыть базовые v7 и v23/);
+  assert.match(release,/href="\.\/\?compare=1&amp;pair=baseline">Открыть базовые v7 и v23/);
+  assert.match(release,/class="release-primary" href="\.\/\?compare=1">Сравнить машины в 3D/);
   assert.match(audit,/не к точности размеров/);
   assert.match(audit,/href="https:\/\/tass\.ru\/interviews\/27220349"/);
   for(const stem of ['mast-fig6','loader-t01','front-fig9','docking-s12','hood-s08']){
