@@ -17,10 +17,11 @@
   </script>
 </head>
 <body>
-<header class="mast"><div><a class="brand" href="./"><img src="./mark.svg" alt="">МОБОТ <span>/ Лаборатория</span></a><a class="back" href="./#modelView">К 3D-моделям ↗</a></div></header>
+<header class="mast"><div><a class="brand" href="./"><img src="./mark.svg" alt="">MOBOT LAB <span>/ Технопарк РГСУ</span></a><a class="back" href="./#modelView">К 3D-моделям ↗</a></div></header>
 <main>
-  <section class="heading"><div><h1>Пост оператора</h1><p>Учебный пульт: слева вид по ходу машины, в центре — захват, справа — модель снаружи.</p></div>
+  <section class="heading"><div><p class="operator-kicker">02 / ИНТЕРАКТИВНЫЙ ТРЕНАЖЁР</p><h1>Пост оператора</h1><p>Управляйте историческим роботом по трём камерам.</p></div>
   <button id="enterVR" class="vr" disabled><span aria-hidden="true">◉</span> Войти в VR</button></section>
+  <div class="operator-guide" aria-label="Основные команды"><span><b>На экране</b> · WASD — ход, Q / E — механизм</span><span><b>В VR</b> · левый стик — ход, правый — механизм, курок — кнопки</span><span><b>Три канала</b> · ход, захват, общий вид</span></div>
   <p id="notice" role="status" hidden></p>
   <section id="startupFallback" class="startup-fallback" aria-label="Резервный показ">
     <p id="loading" role="status"></p>
@@ -46,7 +47,7 @@
           <button data-command="reverse" aria-label="Назад" title="Назад (S или ↓)">↓</button>
         </div>
       </div>
-      <div class="control-block"><label for="joint" class="h2">Рабочий орган</label><select id="joint"></select>
+      <div class="control-block"><label for="joint" class="h2">Механизм</label><select id="joint"></select>
         <div class="jog"><button data-command="less" aria-label="Уменьшить положение механизма">−</button><output id="angle" aria-label="Положение механизма">0°</output><button data-command="more" aria-label="Увеличить положение механизма">+</button></div></div>
       <div class="lighting-control">
         <h2>Освещение</h2>
