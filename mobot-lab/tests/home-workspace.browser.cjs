@@ -17,9 +17,8 @@ async function homeWorkspace(browser, base) {
       assert(scene.width > 270 && scene.height > 110 && scene.y + scene.height <= height,
         'The whole live canvas should be visible before scrolling at ' + width + 'px');
       await page.locator('.model-switch [data-year="1987"]').click();
-      const latest = page.locator('#versionNote a[href*="version=archive-audit"]');
-      assert.match(await latest.getAttribute('href'), /model=1987/);
-      await latest.click();
+      await page.waitForFunction(() => document.querySelector('#versionSelect')?.value === 'archive-audit'
+        && document.querySelector('#sceneId')?.textContent.includes('1987 · v41-lab'));
       await page.locator('#surface canvas').waitFor();
       assert.match(await page.locator('#versionNote a[href$="#archive-audit"]').innerText(), /70,41\/100 · оценено 63 из 66/);
       const lift=page.locator('#j-bucket'),tip=page.locator('#j-tip');

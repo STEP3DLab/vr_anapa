@@ -83,7 +83,7 @@ async function checkProfilePair(browser,base) {
       assert.equal(await page.locator('#profile img').count(),7);
       for(const figure of await page.locator('#profile figure').all())await figure.scrollIntoViewIfNeeded();
       await page.waitForFunction(()=>[...document.querySelectorAll('#profile img')].every(i=>i.complete&&i.naturalWidth>0));
-      for(const [suffix,expected] of [['&pair=study',['1986 · v17-lab','1987 · v29-lab']],['',['1986 · v7','1987 · v23']]]){
+      for(const [suffix,expected] of [['&pair=study',['1986 · v17-lab','1987 · v29-lab']],['&pair=baseline',['1986 · v7','1987 · v23']],['',['1986 · v29a-lab','1987 · v41-lab']]]){
         await open('?compare=1'+suffix);await page.locator('#dual-1987 canvas').waitFor();
         assert.deepEqual(await page.locator('.dual-card .mini').allTextContents(),expected);
       }

@@ -832,7 +832,7 @@ async function exercise(browser, width, height, software) {
         assert.equal(await page.locator('#tab-drive').getAttribute('aria-selected'),'true');
         assert.equal(await page.locator('#partChoices [data-part]').count(),7);
       }
-      // Keep subsequent tests of the original mechanisms on their baseline editions.
+      // Return to the ordinary entry point before testing the current mechanisms.
       await page.goto(base);
       await page.locator('#poster').waitFor({state:'hidden'});
       await page.locator('#tab-drive').click();
@@ -998,7 +998,7 @@ async function directComparison(browser) {
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   try {
-    await page.goto(base+'?compare=1&model=1987&tool=breaker-loader&pose=12,0,4,90,36,0,0&view=side&z=1.4');
+    await page.goto(base+'?compare=1&pair=baseline&model=1987&tool=breaker-loader&pose=12,0,4,90,36,0,0&view=side&z=1.4');
     const dialog=page.locator('#dialog');
     await dialog.waitFor({state:'visible'});
     assert.equal(await dialog.locator('.dual-surface canvas').count(),2);
@@ -1009,7 +1009,7 @@ async function directComparison(browser) {
     await page.locator('#dualShare summary').click();
     const address=new URL(await page.locator('#dualURL').inputValue());
     assert.equal(address.pathname,'/vr_anapa/mobot-lab/');
-    assert.equal(address.search,'?compare=1');
+    assert.equal(address.search,'?compare=1&pair=baseline');
     await page.waitForFunction(()=>document.querySelector('#dualQR')?.width>100&&document.querySelector('#dualQR')?.width===document.querySelector('#dualQR')?.height);
     assert(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     await dialog.locator('[data-dual-open="1987"]').click();
@@ -1032,6 +1032,7 @@ async function directComparison(browser) {
     const viewState=()=>page.evaluate(()=>{const p=new URL(location.href).searchParams;return [p.get('view'),p.get('z')]});
     assert.deepEqual(await viewState(),['side','1.400']);
     await page.locator('[data-year="1986"]').click();
+    await page.locator('#versionSelect').selectOption('baseline');
     assert(await scope.isVisible());
     await scope.locator('summary').click();
     const scope1986=page.locator('#poseScope1986');
@@ -1442,7 +1443,7 @@ async function versionMatchedFallback(browser) {
     await page.locator('#offline').click();
     await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.querySelector('#offlineStatus').textContent.includes('сохранены'));
     await context.setOffline(true);
-    for(const [suffix,files] of [['',['1986-v7','1987-v23']],['&pair=study',['1986-v17','1987-v29']]]){
+    for(const [suffix,files] of [['',['1986-v29a','1987-v41']],['&pair=baseline',['1986-v7','1987-v23']],['&pair=study',['1986-v17','1987-v29']]]){
       const response=await page.goto(base+'?compare=1'+suffix);
       assert(response.fromServiceWorker());
       const dialog=page.locator('#dialog');
@@ -1450,12 +1451,12 @@ async function versionMatchedFallback(browser) {
       for(let i=0;i<files.length;i++){
         const still=dialog.locator('#dual-'+(1986+i)+' img');
         assert.equal(await still.getAttribute('src'),'./media/posters/'+files[i]+'.webp');
-        assert.equal(await still.evaluate(async el=>{await el.decode();return el.naturalWidth}),960);
+        assert.equal(await still.evaluate(async el=>{await el.decode();return el.naturalWidth}),suffix?960:[817,847][i]);
       }
       assert(await dialog.locator('#dualMotion').isDisabled());
     }
   }finally{await context.close()}
-  console.log('Offline static comparison matches both baseline and experimental versions');
+  console.log('Offline static comparison matches current, baseline and experimental versions');
 }
 
 async function moduleStartupFallback(browser) {
