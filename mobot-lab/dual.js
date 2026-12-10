@@ -40,7 +40,7 @@ function comparisonImage(years,viewers,definitions,sharedScale) {
 
 // Both panes reuse the main laboratory's selected factories and keep independent poses.
 export function openDual({openModal, onModalCleanup, select, getLink, cameras, onSnapshot, closed, definitions=machines, study=false}) {
-  const years=[1986,1987], viewers=new Map(), models=new Map(), poses=new Map();
+  const years=[1986,1987], viewers=new Map(), models=new Map(), poses=new Map(), contextFallbacks=new Map();
   let syncing=false, disposed=false, animation=0;
   const fieldPair=['profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit'].includes(study);
   const exhibit=study==='archive-audit';
@@ -72,7 +72,8 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   const scale=document.getElementById('dualScale'), scaleNote=document.getElementById('dualScaleNote');
   let scaleFrame=0;
   const snapshot=document.getElementById('dualSnapshot'), snapshotStatus=document.getElementById('dualSnapshotStatus');
-  let shareLink, drawnLink;
+  const png=document.getElementById('dualPNG');
+  let shareLink, drawnLink, pngExport=0, pngBusy=false;
   if(cameras)sync.checked=cameras.sync;
   function renderQR(){
     if(!sharing.open||disposed||!shareLink||drawnLink===shareLink)return;
@@ -92,6 +93,42 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   function stop() {
     cancelAnimationFrame(animation);animation=0;
     motion.textContent='Движение обоих роботов';motion.setAttribute('aria-pressed','false');
+  }
+  function updateActions(){
+    const ready=viewers.size===2&&contextFallbacks.size===0;
+    motion.disabled=!ready;snapshot.disabled=!ready;
+    if(png)png.disabled=!ready||pngBusy;
+  }
+  function fallbackImage(year,def){
+    const poster=modelPoster(year,def.code), img=document.createElement('img');
+    img.src=poster.src;img.alt='Обзорный кадр: '+def.title+' · '+poster.code;
+    return img;
+  }
+  function showContextFallback(year,surface,def){
+    if(disposed||contextFallbacks.has(year))return;
+    const canvas=surface.querySelector('canvas');
+    if([canvas,motion,png,snapshot].includes(document.activeElement))sync.focus({preventScroll:true});
+    const panel=document.createElement('div'), caption=document.createElement('span');
+    panel.className='dual-context-poster';
+    caption.textContent='Обзорный кадр';
+    panel.append(fallbackImage(year,def),caption);
+    contextFallbacks.set(year,panel);surface.classList.add('context-paused');surface.append(panel);
+    canvas.tabIndex=-1;canvas.setAttribute('aria-hidden','true');
+    stop();pngExport++;pngBusy=false;updateActions();
+    status.textContent=contextFallbacks.size===2?
+      'Оба 3D-вида временно недоступны. Показаны обзорные кадры.':
+      'Один 3D-вид временно недоступен. Вместо него показан обзорный кадр.';
+  }
+  function clearContextFallback(year,surface){
+    const panel=contextFallbacks.get(year);
+    if(!panel||disposed)return;
+    contextFallbacks.delete(year);panel.remove();surface.classList.remove('context-paused');
+    const canvas=surface.querySelector('canvas');
+    canvas.tabIndex=0;canvas.removeAttribute('aria-hidden');updateActions();
+    status.textContent=contextFallbacks.size?
+      'Один 3D-вид восстановлен. Второй пока показан обзорным кадром.':
+      '3D снова доступно. Можно продолжить сравнение.';
+    applyScale();
   }
   function applyScale() {
     if(!scale?.checked||viewers.size!==2||scaleFrame)return;
@@ -122,8 +159,8 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
       def.pose(model,pose);poses.set(year,pose);models.set(year,model);
       view=createViewer(surface,{
         get:()=>({root:model.root,year,name:def.title,ground:def.ground}),
-        contextLost(){status.textContent='Один из 3D-видов временно недоступен. Закройте и снова откройте сравнение.';},
-        drawn(){}, ended(){}, picked(){}, viewChanged(key){
+        contextLost(){showContextFallback(year,surface,def);},
+        drawn(){clearContextFallback(year,surface);}, ended(){}, picked(){}, viewChanged(key){
           if(exhibit&&!syncing&&key===null){
             setPreset(null);
             if(scale?.checked){
@@ -144,8 +181,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
       syncing=false;
     } catch(error) {
       view?.dispose({models:true});viewers.delete(year);models.delete(year);
-      const poster=modelPoster(year,def.code);
-      surface.innerHTML='<img src="'+poster.src+'" alt="Обзорный кадр '+h(def.title)+' · '+h(poster.code)+'">';
+      surface.replaceChildren(fallbackImage(year,def));
       status.textContent='3D недоступно. Вместо него показаны подписанные обзорные кадры.';
     } finally {syncing=false;}
   }
@@ -190,40 +226,43 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   }
   snapshot.hidden=viewers.size!==2;
   snapshot.onclick=()=>{
+    if(snapshot.disabled)return;
     const views={sync:sync.checked,...(scale?.checked?{sharedScale:true}:{}),1986:viewers.get(1986).capture(),1987:viewers.get(1987).capture()};
     if(views.sharedScale)for(const year of years)views[year].zoom=1;
     share(views);onSnapshot?.(views);
     snapshotStatus.textContent='Ракурсы сохранены. Можно скопировать ссылку или отсканировать QR-код.';
   };
-  const png=document.getElementById('dualPNG');
   if(png){
-    png.disabled=viewers.size!==2;
     png.onclick=()=>{
-      png.disabled=true;applyScale();
+      if(png.disabled)return;
+      const token=++pngExport;
+      const valid=()=>!disposed&&token===pngExport;
+      pngBusy=true;updateActions();applyScale();
       const failed=()=>{
-        if(!disposed){png.disabled=false;status.textContent='Не удалось сохранить кадр. Попробуйте снова или откройте карточку показа без 3D.';}
+        if(valid()){pngBusy=false;updateActions();status.textContent='Не удалось сохранить кадр. Попробуйте снова или откройте карточку показа без 3D.';}
       };
       requestAnimationFrame(()=>{
-        if(disposed)return;
+        if(!valid())return;
         try{
           const image=comparisonImage(years,viewers,definitions,!!scale.checked);
           if(!image){failed();return;}
           image.toBlob(blob=>{
-            if(disposed)return;
+            if(!valid())return;
             if(!blob){failed();return;}
             const link=document.createElement('a');
             const url=URL.createObjectURL(blob);
             link.href=url;link.download='mobot-1986-1987.png';link.hidden=true;
             document.body.append(link);link.click();link.remove();
             setTimeout(()=>URL.revokeObjectURL(url),30000);
-            png.disabled=false;status.textContent='Кадр PNG готов.';
+            pngBusy=false;updateActions();status.textContent='Кадр PNG готов.';
           },'image/png');
         }catch{failed();}
       });
     };
   }
-  motion.disabled=viewers.size!==2;
+  updateActions();
   motion.onclick=()=>{
+    if(motion.disabled)return;
     if(animation){stop();return;}
     const start=performance.now();let last=-Infinity;
     motion.textContent='Остановить движение';motion.setAttribute('aria-pressed','true');
@@ -247,7 +286,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   };
   onModalCleanup(()=>{
     disposed=true;stop();cancelAnimationFrame(scaleFrame);for(const view of viewers.values())view.dispose({models:true});
-    viewers.clear();models.clear();dialog.classList.remove('dual-dialog','profile-pair','dual-exhibit');
+    viewers.clear();models.clear();contextFallbacks.clear();dialog.classList.remove('dual-dialog','profile-pair','dual-exhibit');
     closed?.();
   });
 }
