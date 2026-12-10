@@ -87,11 +87,12 @@ export function createArchive({openModal, closeModal, compare, overlay}) {
     if ($('galleryMarks')) $('galleryMarks').onclick=()=>{openPhoto(year,index,!marked);$('galleryMarks').focus()};
     if ($('galleryCompare')) $('galleryCompare').onclick=()=>{closeModal();compare(year,index,marked)};
   }
-  dialog.addEventListener('close',()=>{gallery=null;announcement.textContent=''});
+  dialog.addEventListener('close',()=>{if(dialog.open&&$('nextPhoto'))return;gallery=null;announcement.textContent=''});
   dialog.addEventListener('keydown',e=>{
     if (!gallery || !dialog.open || e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const target={ArrowLeft:'prevPhoto',ArrowRight:'nextPhoto'}[e.key];
-    if (target) { e.preventDefault(); $(target)?.click(); }
+    const button = target && $(target);
+    if (button) { e.preventDefault(); button.click(); }
   });
 
   function renderComparison({year,index,marks,live,select,toggle,restore}) {
