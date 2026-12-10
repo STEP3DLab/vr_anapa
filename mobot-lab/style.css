@@ -328,6 +328,9 @@ dialog.contact-dialog{width:min(1080px,calc(100% - 24px))}
 .dual-heading{padding:13px 17px}.dual-heading h3{margin:5px 0;font-size:20px}.dual-heading .mini{font-size:12px}
 .dual-surface{height:310px;position:relative;background:radial-gradient(ellipse at 50% 40%,#153d70,#081b3d 90%);overflow:hidden}
 .dual-surface canvas,.dual-surface img{display:block;width:100%;height:100%;object-fit:contain;touch-action:none}
+.dual-surface.context-paused canvas{visibility:hidden}
+.dual-context-poster{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.dual-context-poster span{padding:5px 8px;background:#0c2345;color:#fff;font-size:12px;text-align:center}
 .dual-card>button{margin:13px 17px;font-size:14px;min-height:38px}
 .dual-actions{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin-top:18px}.dual-actions button{font-size:14px;min-height:40px}
 .dual-actions p{flex:1;margin:0}

@@ -1916,6 +1916,7 @@ async function keyboardExport(browser){
     await explodedInspection(browser);
     await integratedVersionsAndCycles(browser);
     await directComparison(browser);
+    await require("./dual-context-recovery.browser.cjs")(browser,base);
     await require('./profile-browser.cjs')(browser,base);
     await loaderContactNotice(browser);
     await toolAuditScope(browser);
