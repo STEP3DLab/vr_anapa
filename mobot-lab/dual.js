@@ -73,7 +73,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   let scaleFrame=0;
   const snapshot=document.getElementById('dualSnapshot'), snapshotStatus=document.getElementById('dualSnapshotStatus');
   const png=document.getElementById('dualPNG');
-  let shareLink, drawnLink, pngExport=0, pngBusy=false;
+  let shareLink, drawnLink, pngExport=0, pngBusy=false, selectedPreset=cameras?'saved':'iso';
   if(cameras)sync.checked=cameras.sync;
   function renderQR(){
     if(!sharing.open||disposed||!shareLink||drawnLink===shareLink)return;
@@ -99,6 +99,23 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     motion.disabled=!ready;snapshot.disabled=!ready;
     if(png)png.disabled=!ready||pngBusy;
   }
+  function describeComparison(){
+    const guide=document.getElementById('dualGuide');
+    if(contextFallbacks.size){
+      if(guide)guide.textContent='Обзорные кадры имеют свой ракурс и масштаб. Выбранные настройки сохранятся для 3D.';
+      if(scale)scaleNote.textContent='Один масштаб применяется только к 3D, не к обзорным кадрам.';
+      return;
+    }
+    if(guide)guide.textContent=viewers.size===0?'3D недоступно. Ниже показаны кадры текущих реконструкций.':
+      selectedPreset==='saved'?'Открыты сохранённые ракурсы. Выберите узел, чтобы сменить вид.':
+      presetsGuide(selectedPreset);
+    if(scale)scaleNote.textContent=scale.checked?
+      'В обоих окнах одна единица цифровой модели занимает одинаковое число пикселей. Размеры оригиналов не подтверждены. Для ручного приближения выключите этот режим.':
+      'Каждая машина вписана в своё окно. Для сравнения размеров цифровых моделей включите один масштаб. Это не обмер оригиналов.';
+  }
+  function presetsGuide(key){
+    return key?guides[key]:'Свободный ракурс. Чтобы сравнить одинаковые стороны, выберите один из видов.';
+  }
   function fallbackImage(year,def){
     const poster=modelPoster(year,def.code), img=document.createElement('img');
     img.src=poster.src;img.alt='Обзорный кадр: '+def.title+' · '+poster.code;
@@ -114,7 +131,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     panel.append(fallbackImage(year,def),caption);
     contextFallbacks.set(year,panel);surface.classList.add('context-paused');surface.append(panel);
     canvas.tabIndex=-1;canvas.setAttribute('aria-hidden','true');
-    stop();pngExport++;pngBusy=false;updateActions();
+    stop();pngExport++;pngBusy=false;updateActions();describeComparison();
     status.textContent=contextFallbacks.size===2?
       'Оба 3D-вида временно недоступны. Показаны обзорные кадры.':
       'Один 3D-вид временно недоступен. Вместо него показан обзорный кадр.';
@@ -124,7 +141,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     if(!panel||disposed)return;
     contextFallbacks.delete(year);panel.remove();surface.classList.remove('context-paused');
     const canvas=surface.querySelector('canvas');
-    canvas.tabIndex=0;canvas.removeAttribute('aria-hidden');updateActions();
+    canvas.tabIndex=0;canvas.removeAttribute('aria-hidden');updateActions();describeComparison();
     status.textContent=contextFallbacks.size?
       'Один 3D-вид восстановлен. Второй пока показан обзорным кадром.':
       '3D снова доступно. Можно продолжить сравнение.';
@@ -188,8 +205,9 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   const guide=document.getElementById('dualGuide');
   function setPreset(key){
     if(!guide)return;
+    selectedPreset=key;
     for(const b of dialog.querySelectorAll('[data-dual-view]'))b.setAttribute('aria-pressed',String(b.dataset.dualView===key));
-    guide.textContent=key?guides[key]:'Свободный ракурс. Чтобы сравнить одинаковые стороны, выберите один из видов.';
+    describeComparison();
   }
   for(const button of dialog.querySelectorAll('[data-dual-view]')){
     if(exhibit)button.disabled=viewers.size===0;
@@ -205,9 +223,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   if(scale){
     scale.disabled=viewers.size!==2;
     const refreshScale=()=>{
-      scaleNote.textContent=scale.checked
-        ?'В обоих окнах одна единица цифровой модели занимает одинаковое число пикселей. Размеры оригиналов не подтверждены. Для ручного приближения выключите этот режим.'
-        :'Каждая машина вписана в своё окно. Для сравнения размеров цифровых моделей включите один масштаб. Это не обмер оригиналов.';
+      describeComparison();
       document.getElementById('dualKeyboard').textContent=scale.checked
         ?'С клавиатуры: Tab выбирает модель, стрелки поворачивают её, Home возвращает общий вид. Масштаб подбирается автоматически.'
         :'С клавиатуры: Tab выбирает модель, стрелки поворачивают её, + и − меняют масштаб, Home возвращает общий вид.';

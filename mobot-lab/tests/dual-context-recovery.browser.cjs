@@ -35,6 +35,8 @@ module.exports=async function dualContextRecovery(browser,base) {
     await context(1987,'loseContext');
     await readablePoster(1987,'v41');
     await page.locator('[data-dual-view="opposite"]').click();
+    assert.match(await page.locator('#dualGuide').textContent(),/свой ракурс и масштаб/);
+    assert.match(await page.locator('#dualScaleNote').textContent(),/только к 3D/);
     await context(1986,'restoreContext');
     await poster(1986).waitFor({state:'detached'});
     assert(await png.isDisabled());assert.equal(await poster(1987).count(),1);
@@ -44,6 +46,7 @@ module.exports=async function dualContextRecovery(browser,base) {
     assert.equal(await canvas(1986).getAttribute('tabindex'),'0');
     assert.equal(await canvas(1987).getAttribute('aria-hidden'),null);
     assert.equal(await page.locator('[data-dual-view="opposite"]').getAttribute('aria-pressed'),'true');
+    assert.match(await page.locator('#dualGuide').textContent(),/Обратный борт/);
     assert(!await motion.isDisabled());assert(!await png.isDisabled());
     const download=page.waitForEvent('download');
     await png.click();
