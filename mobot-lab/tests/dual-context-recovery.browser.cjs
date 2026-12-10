@@ -58,4 +58,47 @@ module.exports=async function dualContextRecovery(browser,base) {
     assert.deepEqual(errors,[]);
   }finally{await page.close();}
   console.log('Dual models remain visible with versioned posters during context loss; both recover with preset and PNG intact');
+  for(const width of [390,1366]){
+    const next=await browser.newPage({viewport:{width,height:900},hasTouch:width===390});
+    try{
+      await next.goto(base);
+      const compare=next.locator('#compareModels');
+      await compare.waitFor();await compare.focus();await next.keyboard.press('Enter');
+      await next.locator('#dualPNG').waitFor();
+      const result=await next.evaluate(()=>{
+        const dialog=document.querySelector('#dialog'),previous=document.querySelector('#dualPNG');
+        const afterClose=new Promise(resolve=>dialog.addEventListener('close',()=>requestAnimationFrame(()=>{
+          resolve({released:!previous.isConnected,open:dialog.open,view:dialog.classList.contains('dual-exhibit'),
+            canvases:dialog.querySelectorAll('.dual-surface canvas').length,focused:document.activeElement.id});
+        }),{once:true}));
+        document.querySelector('#closeDialog').click();document.querySelector('#compareModels').click();
+        return afterClose;
+      });
+      assert.deepEqual(result,{released:true,open:true,view:true,canvases:2,focused:'closeDialog'});
+      await next.locator('[data-dual-view="side"]').focus();await next.keyboard.press('Enter');
+      assert.equal(await next.locator('[data-dual-view="side"]').getAttribute('aria-pressed'),'true');
+      assert(await next.locator('#dualPNG').isEnabled());
+      await next.keyboard.press('Escape');
+      assert.equal(await next.evaluate(()=>document.activeElement.id),'compareModels');
+
+      const card=next.locator('.photo-card[data-gallery="1986"][data-index="1"]');
+      await card.waitFor();await card.focus();await next.keyboard.press('Enter');
+      await next.evaluate(()=>{
+        const dialog=document.querySelector('#dialog');
+        const done=new Promise(resolve=>dialog.addEventListener('close',()=>resolve(true),{once:true}));
+        document.querySelector('#closeDialog').click();
+        document.querySelector('.photo-card[data-gallery="1986"][data-index="1"]').click();
+        return done;
+      });
+      await next.locator('#galleryMarks').focus();await next.keyboard.press('Enter');
+      await next.keyboard.press('ArrowRight');
+      assert.equal(await next.evaluate(()=>document.activeElement.id),'nextPhoto');
+      await next.keyboard.press('ArrowLeft');
+      assert.equal(await next.evaluate(()=>document.activeElement.id),'prevPhoto');
+      assert.equal(await next.locator('#galleryMarks').getAttribute('aria-pressed'),'true');
+      await next.locator('#galleryCompare').focus();await next.keyboard.press('Enter');
+      assert.equal(await next.evaluate(()=>document.activeElement.id),'tab-photo');
+    }finally{await next.close();}
+  }
+  console.log('Rapidly reopened comparison and archive stay active; keyboard focus returns to the right control');
 };

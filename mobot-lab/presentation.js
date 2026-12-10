@@ -16,7 +16,14 @@ export function openModal(kind, html, label=kind) {
 }
 export function closeModal() { dialog.close(); }
 $('closeDialog').onclick=closeModal;
-dialog.addEventListener('close',()=>{cleanupModal();if(returnFocus?.isConnected && (document.activeElement===document.body || dialog.contains(document.activeElement))) returnFocus.focus({preventScroll:true})});
+dialog.addEventListener('close',()=>{
+  // Native close is queued. Opening another view has already cleaned up
+  // the old one; its delayed event must not dispose the new active view.
+  if(dialog.open)return;
+  cleanupModal();
+  const target=returnFocus;returnFocus=null;
+  if(target?.isConnected&&(document.activeElement===document.body||dialog.contains(document.activeElement)))target.focus({preventScroll:true});
+});
 dialog.addEventListener('click',e=>{
   if (e.target!==dialog) return;
   const b=dialog.getBoundingClientRect();
