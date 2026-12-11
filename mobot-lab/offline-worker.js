@@ -1,6 +1,6 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-11.151-dialog-reopen';
+const cacheName=prefix+'2026-12-11.152-five-static-views';
 const files=[
   'photo-check.html',
   'joint-audit.html','camera-study.html','camera-study-ui.js','models/exhibit-headlights.js','models/scoop-face-study.js','camera-evidence-panel.js','camera-evidence-panel.css','models/ktp63-study.js','models/boom-continuity.js','models/camera-mount-study.js',
@@ -115,6 +115,7 @@ const files=[
   'engine/exporters/GLTFExporter.js','engine/THREE-LICENSE.txt',
   'data/1986-passport.json','data/1986-pose-audit.txt','data/chassis-camera-check.json','data/1987-passport.json','data/release-data.json',
   'data/operations.json','data/photo-observations.json',
+  'media/five-views/1986-v29a-iso.webp','media/five-views/1987-v41-iso.webp','media/five-views/1986-v29a-side.webp','media/five-views/1987-v41-side.webp','media/five-views/1986-v29a-opposite.webp','media/five-views/1987-v41-opposite.webp','media/five-views/1986-v29a-front.webp','media/five-views/1987-v41-front.webp','media/five-views/1986-v29a-top.webp','media/five-views/1987-v41-top.webp',
   'downloads/mobot-compare-offline.html','downloads/','downloads/index.html','downloads/download.js','downloads/README-RU.txt','downloads/manifest.json',
   'engine/three.core.min.js','engine/three.module.min.js','engine/controls/OrbitControls.js',
   'engine/orthographic-raster.js','engine/qr.js',

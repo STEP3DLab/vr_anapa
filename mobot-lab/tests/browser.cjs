@@ -1449,15 +1449,24 @@ async function versionMatchedFallback(browser) {
       assert(response.fromServiceWorker());
       const dialog=page.locator('#dialog');
       await dialog.waitFor({state:'visible'});
-      for(let i=0;i<files.length;i++){
-        const still=dialog.locator('#dual-'+(1986+i)+' img');
-        assert.equal(await still.getAttribute('src'),'./media/posters/'+files[i]+'.webp');
-        assert.equal(await still.evaluate(async el=>{await el.decode();return el.naturalWidth}),suffix?960:[817,847][i]);
+      const views=suffix?['iso']:['iso','side','opposite','front','top'];
+      for(const view of views){
+        if(!suffix){
+          const preset=dialog.locator('[data-dual-view="'+view+'"]');
+          await preset.focus();await page.keyboard.press('Enter');
+          assert.equal(await preset.getAttribute('aria-pressed'),'true');
+        }
+        for(let i=0;i<files.length;i++){
+          const still=dialog.locator('#dual-'+(1986+i)+' img');
+          const expected=suffix?'./media/posters/'+files[i]+'.webp':'./media/five-views/'+files[i]+'-'+view+'.webp';
+          assert.equal(await still.getAttribute('src'),expected);
+          assert.equal(await still.evaluate(async el=>{await el.decode();return el.naturalWidth}),suffix?960:789);
+        }
       }
       assert(await dialog.locator('#dualMotion').isDisabled());
     }
   }finally{await context.close()}
-  console.log('Offline static comparison matches current, baseline and experimental versions');
+  console.log('Five current comparison views and version-matched baseline/experimental posters work offline');
 }
 
 async function moduleStartupFallback(browser) {

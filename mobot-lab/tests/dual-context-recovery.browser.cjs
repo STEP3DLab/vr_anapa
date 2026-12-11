@@ -35,8 +35,12 @@ module.exports=async function dualContextRecovery(browser,base) {
     await context(1987,'loseContext');
     await readablePoster(1987,'v41');
     await page.locator('[data-dual-view="opposite"]').click();
-    assert.match(await page.locator('#dualGuide').textContent(),/свой ракурс и масштаб/);
+    assert.match(await page.locator('#dualGuide').textContent(),/Стоп-кадры не в одном масштабе/);
     assert.match(await page.locator('#dualScaleNote').textContent(),/только к 3D/);
+    for(const year of [1986,1987]){
+      assert.match(await poster(year).getAttribute('src'),/-opposite[.]webp$/);
+      await poster(year).evaluate(img=>img.decode());
+    }
     await context(1986,'restoreContext');
     await poster(1986).waitFor({state:'detached'});
     assert(await png.isDisabled());assert.equal(await poster(1987).count(),1);
