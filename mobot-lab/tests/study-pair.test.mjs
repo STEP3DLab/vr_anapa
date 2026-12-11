@@ -33,6 +33,16 @@ test('Comparison snapshots keep two independent views, their zoom and the pair',
   const bad=new URL(shared);bad.searchParams.set(key,value);
   assert.equal(initial(bad.search).dualCameras,null);
  }
+ for(const preset of ['iso','side','opposite','front','top']){
+  const named=new URL(comparisonURL(url,'archive-audit',{...cameras,preset}));
+  assert.equal(named.searchParams.get('preset'),preset);
+  assert.equal(initial(named.search).dualCameras.preset,preset);
+  assert.deepEqual(initial(named.search).dualCameras[1987],two);
+ }
+ assert.equal(initial(shared.search).dualCameras.preset,undefined);
+ const invalid=new URL(shared);invalid.searchParams.set('preset','constructor');
+ assert.equal(initial(invalid.search).dualCameras.preset,undefined);
+ assert.equal(initial('compare=1&preset=front').dualCameras,null);
  shared.searchParams.delete('compare');
  assert.equal(initial(shared.search).dualCameras,null);
 });
