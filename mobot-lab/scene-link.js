@@ -77,7 +77,7 @@ export function readScene(params, def, photos, parts) {
   const cycle = mode==='drive' && cycleIds.includes(params.get('cycle')) ? params.get('cycle') : null;
   const dual=params.get('compare')==='1'||params.get('dual')==='1';
   const dualStudy=resolveComparisonPair(params,dual);
-  return {cycle,explosion,version,photoOverlay,dual,dualStudy,dualCameras:dual?readComparisonCameras(params):null,contact:year===1987&&mode==='drive'&&params.get('contact')==='loader',mode,photo,part,pose,tool:tools.includes(params.get('tool')) ? params.get('tool') : 'gripper',camera,marks:params.get('marks')==='1',isolated:mode==='parts'&&params.get('isolate')==='1'};
+  return {cycle,explosion,version,photoOverlay,dual,dualStudy,dualCameras:dual?readComparisonCameras(params,dualStudy===CURRENT_EDITION):null,contact:year===1987&&mode==='drive'&&params.get('contact')==='loader',mode,photo,part,pose,tool:tools.includes(params.get('tool')) ? params.get('tool') : 'gripper',camera,marks:params.get('marks')==='1',isolated:mode==='parts'&&params.get('isolate')==='1'};
 }
 
 // Keep two independent, bounded camera views without locking the fit to a
@@ -90,13 +90,21 @@ function comparisonView(p, year) {
   if(Math.hypot(...cross)<5e-7)return null;
   return {direction,up,zoom};
 }
-export function readComparisonCameras(p) {
+export function readComparisonCameras(p,allowFixedView=false) {
   const a=comparisonView(p,1986), b=comparisonView(p,1987);
-  const preset=p.get('preset');
+  const preset=p.get('preset'), fixed=p.get('view');
+  // Short exhibit links describe only a fixed viewpoint, with no claim
+  // about zoom or matching scale. A broken full snapshot remains invalid.
+  if(allowFixedView&&comparisonPresets.includes(fixed)&&
+    !['d1986','u1986','z1986','d1987','u1987','z1987','sync','scale','preset'].some(key=>p.has(key)))
+    return {preset:fixed,fixedView:true,sync:true};
   return a&&b?{1986:a,1987:b,sync:p.get('sync')!=='0',...(p.get('scale')==='shared'?{sharedScale:true}:{}),...(comparisonPresets.includes(preset)?{preset}:{})}:null;
 }
-function writeComparisonCameras(p,cameras) {
-  if(!cameras?.[1986]||!cameras?.[1987])return;
+function writeComparisonCameras(p,cameras,allowFixedView=false) {
+  if(!cameras?.[1986]||!cameras?.[1987]){
+    if(allowFixedView&&cameras?.fixedView===true&&comparisonPresets.includes(cameras.preset))p.set('view',cameras.preset);
+    return;
+  }
   for(const year of [1986,1987]){
     const {direction,up,zoom}=cameras[year];
     p.set('d'+year,direction.map(n=>Number(n.toFixed(6))).join(','));
@@ -112,7 +120,7 @@ function writeComparisonCameras(p,cameras) {
 export function comparisonURL(base, study=false,cameras=null) {
   const url=new URL(base);url.search='';url.hash='';url.searchParams.set('compare','1');
   writeComparisonPair(url.searchParams,study);
-  writeComparisonCameras(url.searchParams,cameras);
+  writeComparisonCameras(url.searchParams,cameras,!study||study===CURRENT_EDITION);
   return url.href;
 }
 
@@ -129,7 +137,7 @@ export function sceneURL(base, {year,def,version='baseline',mode,photo,part,pose
   const p = url.searchParams; p.set('model',year);
   if(validVersion(year,version))p.set('version',version);
   if (dual === true) {p.set('compare','1');writeComparisonPair(p,dualStudy);}
-  if(dual===true)writeComparisonCameras(p,dualCameras);
+  if(dual===true)writeComparisonCameras(p,dualCameras,!dualStudy||dualStudy===CURRENT_EDITION);
   if (contact===true&&year===1987&&mode==='drive'&&!dual) p.set('contact','loader');
   if (mode !== 'drive') p.set('mode',mode);
   if (mode==='drive'&&!dual&&!contact&&cycleIds.includes(cycle)) p.set('cycle',cycle);

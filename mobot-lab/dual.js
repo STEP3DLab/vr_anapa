@@ -81,7 +81,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     '<div class="dual-actions"><button class="secondary" id="dualMotion" aria-pressed="false">Движение обоих роботов</button>'+(exhibit?'<button class="secondary" id="dualPNG" type="button" disabled>Скачать кадр PNG</button>':'')+'<p id="dualStatus" role="status"></p></div>'+
     (exhibit?'<p class="evidence-note dual-exhibit-links"><a href="./variants-audit.html#archive-audit">Архивная сверка и оценки</a> · <a href="./joint-audit.html">Грейфер и опора крупным планом</a> · <a href="./showcase.html">Карточка показа без 3D</a></p>':'')+
     '<p class="evidence-note" id="dualScaleNote">'+(exhibit?'Каждая машина вписана в своё окно. Для сравнения размеров цифровых моделей включите один масштаб. Это не обмер оригиналов.':'Каждая машина вписана в своё окно. Размеры на экране не задают общий физический масштаб.')+'</p>'+
-    '<details class="dual-sharing" id="dualShare"><summary>Ссылка на два робота</summary><div class="transfer"><canvas id="dualQR" aria-label="QR-код для открытия двух роботов"></canvas><div><strong>Обе машины на одном экране</strong><p>По умолчанию обе модели откроются в общем виде. Чтобы показать выбранную деталь, сохраните текущие углы и масштаб. Положение механизмов в ссылку не входит.</p></div></div>'+
+    '<details class="dual-sharing" id="dualShare"><summary>Ссылка на два робота</summary><div class="transfer"><canvas id="dualQR" aria-label="QR-код для открытия двух роботов"></canvas><div><strong>Обе машины на одном экране</strong><p id="dualShareHelp">По умолчанию обе модели откроются в общем виде. Чтобы показать выбранную деталь, сохраните текущие углы и масштаб. Положение механизмов в ссылку не входит.</p></div></div>'+
     '<button id="dualSnapshot" class="secondary" type="button" hidden>Сохранить ракурсы в ссылке</button><p id="dualSnapshotStatus" class="evidence-note" role="status"></p><label class="select-title" for="dualURL">Адрес двух моделей</label><input id="dualURL" class="url-field" type="url" readonly><button id="dualCopy" class="modal-action">Скопировать ссылку</button><p id="dualCopyStatus" role="status"></p></details>', title);
   const dialog=document.getElementById('dialog');dialog.classList.add('dual-dialog');dialog.classList.toggle('profile-pair',fieldPair);dialog.classList.toggle('dual-exhibit',exhibit);
   const status=document.getElementById('dualStatus'), motion=document.getElementById('dualMotion');
@@ -90,7 +90,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   const scale=document.getElementById('dualScale'), scaleNote=document.getElementById('dualScaleNote');
   let scaleFrame=0;
   const snapshot=document.getElementById('dualSnapshot'), snapshotStatus=document.getElementById('dualSnapshotStatus');
-  const png=document.getElementById('dualPNG');
+  const png=document.getElementById('dualPNG'), shareHelp=document.getElementById('dualShareHelp');
   let shareLink, drawnLink, pngExport=0, pngBusy=false, selectedPreset=initialPreset;
   if(cameras)sync.checked=cameras.sync;
   function renderQR(){
@@ -105,16 +105,24 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     setupLinkSharing(shareLink,{input:document.getElementById('dualURL'),copy:document.getElementById('dualCopy'),status:copyStatus});
     renderQR();
   }
-  if(cameras)snapshotStatus.textContent='Ссылка содержит сохранённые ракурсы.';
+  if(cameras)snapshotStatus.textContent=cameras.fixedView?'Ссылка открывает выбранный вид без сохранения масштаба.':'Ссылка содержит сохранённые ракурсы.';
   share(cameras);
   sharing.addEventListener('toggle',renderQR);
   function stop() {
     cancelAnimationFrame(animation);animation=0;
     motion.textContent='Движение обоих роботов';motion.setAttribute('aria-pressed','false');
   }
+  const livePair=()=>viewers.size===2&&contextFallbacks.size===0;
+  const canShareFixed=()=>exhibit&&staticPanes.size>0&&Object.hasOwn(guides,selectedPreset);
   function updateActions(){
-    const ready=viewers.size===2&&contextFallbacks.size===0;
-    motion.disabled=!ready;snapshot.disabled=!ready;
+    const ready=livePair(), fixed=canShareFixed();
+    motion.disabled=!ready;
+    snapshot.disabled=!ready&&!fixed;
+    snapshot.hidden=viewers.size!==2&&!(exhibit&&staticPanes.size>0);
+    snapshot.textContent=fixed?'Сохранить выбранный вид':'Сохранить ракурсы в ссылке';
+    shareHelp.textContent=exhibit&&staticPanes.size
+      ?'Выберите один из пяти видов и сохраните его в ссылке. Масштаб и положение механизмов не сохраняются.'
+      :'По умолчанию обе модели откроются в общем виде. Чтобы показать выбранную деталь, сохраните текущие углы и масштаб. Положение механизмов в ссылку не входит.';
     if(png)png.disabled=pngBusy||!years.every(year=>staticPanes.has(year)
       ?readyStill(staticPanes.get(year)):viewers.has(year));
   }
@@ -232,6 +240,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
       canvas.setAttribute('aria-describedby','dualKeyboard');
       viewers.set(year,view);syncing=true;view.select(model,def);
       if(cameras?.[year])view.frame(null,cameras[year]);
+      else if(exhibit&&cameras?.fixedView)framePreset(year,view,selectedPreset);
       syncing=false;
     } catch(error) {
       view?.dispose({models:true});viewers.delete(year);models.delete(year);
@@ -240,21 +249,23 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     } finally {syncing=false;}
   }
   const guide=document.getElementById('dualGuide');
+  function framePreset(year,view,key){
+    if(key==='opposite')view.frame(key,{direction:[0,.007,-definitions[year].side]});
+    else view.frame(key);
+  }
   function setPreset(key){
     if(!guide)return;
     selectedPreset=key;
     for(const b of dialog.querySelectorAll('[data-dual-view]'))b.setAttribute('aria-pressed',String(b.dataset.dualView===key));
     for(const year of staticPanes.keys())paintStatic(year);
-    describeComparison();
+    updateActions();describeComparison();
   }
   for(const button of dialog.querySelectorAll('[data-dual-view]')){
     if(exhibit)button.disabled=viewers.size===0&&staticPanes.size!==2;
     button.onclick=()=>{
       const key=button.dataset.dualView;
-      syncing=true;try{for(const [year,view] of viewers){
-        if(key==='opposite')view.frame(key,{direction:[0,.007,-definitions[year].side]});
-        else view.frame(key);
-      }}finally{syncing=false;}
+      syncing=true;try{for(const [year,view] of viewers)framePreset(year,view,key);}
+      finally{syncing=false;}
       setPreset(key);
     };
   }
@@ -271,16 +282,21 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     scale.addEventListener('change',refreshScale);
     if(cameras?.sharedScale&&!scale.disabled){scale.checked=true;refreshScale();}
   }
-  if(staticPanes.size)describeComparison();
+  if(staticPanes.size||cameras?.fixedView)describeComparison();
   document.getElementById('dualSync').onchange=e=>{if(e.target.checked&&viewers.has(1986))follow(1986,viewers.get(1986).capture());};
   for(const button of dialog.querySelectorAll('[data-dual-open]')){
     const year=+button.dataset.dualOpen;
     button.setAttribute('aria-label','Управлять этой машиной: '+machines[year].title+', '+year+' год');
     button.onclick=()=>select(year,poses.get(year));
   }
-  snapshot.hidden=viewers.size!==2;
   snapshot.onclick=()=>{
     if(snapshot.disabled)return;
+    if(!livePair()&&canShareFixed()){
+      const views={preset:selectedPreset,fixedView:true,sync:true};
+      share(views);onSnapshot?.(views);
+      snapshotStatus.textContent='Вид сохранён. Можно скопировать ссылку или отсканировать QR-код.';
+      return;
+    }
     const views={sync:sync.checked,...(scale?.checked?{sharedScale:true}:{}),...(exhibit&&Object.hasOwn(guides,selectedPreset)?{preset:selectedPreset}:{}),1986:viewers.get(1986).capture(),1987:viewers.get(1987).capture()};
     if(views.sharedScale)for(const year of years)views[year].zoom=1;
     share(views);onSnapshot?.(views);

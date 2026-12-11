@@ -48,6 +48,23 @@ test('Comparison snapshots keep two independent views, their zoom and the pair',
 });
 
 
+test('A fixed exhibit link opens the same named view with or without 3D',()=>{
+ const fixed={preset:'opposite',fixedView:true,sync:true};
+ const pair='archive-audit';
+ for(const preset of ['iso','side','opposite','front','top']){
+  const views={...fixed,preset};
+  const link=new URL(comparisonURL(url,pair,views));
+  assert.equal(link.search,'?compare=1&pair=archive-audit&view='+preset);
+  assert.deepEqual(initial(link.search).dualCameras,views);
+  const scene=sceneURL(url,{year:1987,def:machines[1987],pose:machines[1987].initial,mode:'drive',dual:true,dualStudy:pair,dualCameras:views});
+  assert.deepEqual(initial(new URL(scene).search).dualCameras,views);
+ }
+ assert.equal(new URL(comparisonURL(url,'baseline',fixed)).searchParams.has('view'),false);
+ for(const invalid of ['compare=1&pair=baseline&view=front','compare=1&view=constructor','compare=1&view=front&d1986=invalid','compare=1&view=front&scale=shared','view=top']){
+  assert.equal(initial(invalid).dualCameras,null);
+ }
+});
+
 test('Default and explicit editions stay distinct for both machines',()=>{
  for(const y of [1986,1987]){
   const read=params=>readScene(new URLSearchParams('model='+y+'&'+params),machines[y],[],[]);
