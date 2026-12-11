@@ -42,8 +42,11 @@ function comparisonImage(years,viewers,definitions,sharedScale) {
 export function openDual({openModal, onModalCleanup, select, getLink, cameras, onSnapshot, closed, definitions=machines, study=false}) {
   const years=[1986,1987], viewers=new Map(), models=new Map(), poses=new Map(), contextFallbacks=new Map();
   let syncing=false, disposed=false, animation=0;
+  const staticPanes=new Map();
   const fieldPair=['profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit'].includes(study);
   const exhibit=study==='archive-audit';
+  // These exact versions were rendered for the five-view offline exhibit.
+  const stillCodes={1986:'v29a',1987:'v41'};
   const title=exhibit?'Два «Мобота» рядом':study?'Две опытные версии рядом':'Два робота рядом';
   const guides={
     iso:'Сравните силуэт первой машины с решётчатой стрелой и второй с широким передним ковшом.',
@@ -101,9 +104,9 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   }
   function describeComparison(){
     const guide=document.getElementById('dualGuide');
-    if(contextFallbacks.size){
-      if(guide)guide.textContent='Обзорные кадры имеют свой ракурс и масштаб. Выбранные настройки сохранятся для 3D.';
-      if(scale)scaleNote.textContent='Один масштаб применяется только к 3D, не к обзорным кадрам.';
+    if(staticPanes.size){
+      if(guide)guide.textContent=(guides[selectedPreset]||'Для стоп-кадров доступно пять фиксированных ракурсов.')+' Стоп-кадры не в одном масштабе. '+(viewers.size?'Настройки 3D сохранятся.':'Выберите ракурс выше.');
+      if(scale)scaleNote.textContent='Один масштаб применяется только к 3D, не к стоп-кадрам.';
       return;
     }
     if(guide)guide.textContent=viewers.size===0?'3D недоступно. Ниже показаны кадры текущих реконструкций.':
@@ -121,29 +124,47 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     img.src=poster.src;img.alt='Обзорный кадр: '+def.title+' · '+poster.code;
     return img;
   }
+  function paintStatic(year){
+    const entry=staticPanes.get(year);if(!entry)return;
+    const {img,caption,def}=entry, ordinary=modelPoster(year,def.code);
+    const key=Object.hasOwn(guides,selectedPreset)?selectedPreset:'iso';
+    const code=ordinary.code.replace('-lab',''), fixed=exhibit&&code===stillCodes[year];
+    const label=fixed?views.find(([id])=>id===key)[1]:'Обзорный кадр';
+    img.alt=label+': '+def.title+' · '+ordinary.code;
+    caption.textContent=fixed?'Стоп-кадр · '+label:'Обзорный кадр';
+    const src=fixed?'./media/five-views/'+year+'-'+code+'-'+key+'.webp':ordinary.src;
+    img.onerror=fixed?()=>{img.onerror=null;img.alt='Обзорный кадр: '+def.title+' · '+ordinary.code;caption.textContent='Обзорный кадр';img.src=ordinary.src;}:null;
+    if(img.getAttribute('src')!==src)img.src=src;
+  }
+  function addStatic(year,def){
+    const panel=document.createElement('div'),caption=document.createElement('span');
+    panel.className='dual-context-poster';
+    const img=fallbackImage(year,def);
+    panel.append(img,caption);
+    staticPanes.set(year,{img,caption,def});
+    paintStatic(year);
+    return panel;
+  }
   function showContextFallback(year,surface,def){
     if(disposed||contextFallbacks.has(year))return;
     const canvas=surface.querySelector('canvas');
     if([canvas,motion,png,snapshot].includes(document.activeElement))sync.focus({preventScroll:true});
-    const panel=document.createElement('div'), caption=document.createElement('span');
-    panel.className='dual-context-poster';
-    caption.textContent='Обзорный кадр';
-    panel.append(fallbackImage(year,def),caption);
+    const panel=addStatic(year,def);
     contextFallbacks.set(year,panel);surface.classList.add('context-paused');surface.append(panel);
     canvas.tabIndex=-1;canvas.setAttribute('aria-hidden','true');
     stop();pngExport++;pngBusy=false;updateActions();describeComparison();
     status.textContent=contextFallbacks.size===2?
-      'Оба 3D-вида временно недоступны. Показаны обзорные кадры.':
-      'Один 3D-вид временно недоступен. Вместо него показан обзорный кадр.';
+      'Оба 3D-вида временно недоступны. Показаны стоп-кадры.':
+      'Один 3D-вид временно недоступен. Вместо него показан стоп-кадр.';
   }
   function clearContextFallback(year,surface){
     const panel=contextFallbacks.get(year);
     if(!panel||disposed)return;
-    contextFallbacks.delete(year);panel.remove();surface.classList.remove('context-paused');
+    contextFallbacks.delete(year);staticPanes.delete(year);panel.remove();surface.classList.remove('context-paused');
     const canvas=surface.querySelector('canvas');
     canvas.tabIndex=0;canvas.removeAttribute('aria-hidden');updateActions();describeComparison();
-    status.textContent=contextFallbacks.size?
-      'Один 3D-вид восстановлен. Второй пока показан обзорным кадром.':
+    status.textContent=staticPanes.size?
+      'Один 3D-вид восстановлен. Второй пока показан стоп-кадром.':
       '3D снова доступно. Можно продолжить сравнение.';
     applyScale();
   }
@@ -198,8 +219,8 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
       syncing=false;
     } catch(error) {
       view?.dispose({models:true});viewers.delete(year);models.delete(year);
-      surface.replaceChildren(fallbackImage(year,def));
-      status.textContent='3D недоступно. Вместо него показаны подписанные обзорные кадры.';
+      surface.replaceChildren(addStatic(year,def));
+      status.textContent='3D недоступно. Вместо него показаны подписанные стоп-кадры.';
     } finally {syncing=false;}
   }
   const guide=document.getElementById('dualGuide');
@@ -207,10 +228,11 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     if(!guide)return;
     selectedPreset=key;
     for(const b of dialog.querySelectorAll('[data-dual-view]'))b.setAttribute('aria-pressed',String(b.dataset.dualView===key));
+    for(const year of staticPanes.keys())paintStatic(year);
     describeComparison();
   }
   for(const button of dialog.querySelectorAll('[data-dual-view]')){
-    if(exhibit)button.disabled=viewers.size===0;
+    if(exhibit)button.disabled=viewers.size===0&&staticPanes.size!==2;
     button.onclick=()=>{
       const key=button.dataset.dualView;
       syncing=true;try{for(const [year,view] of viewers){
@@ -233,7 +255,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     scale.addEventListener('change',refreshScale);
     if(cameras?.sharedScale&&!scale.disabled){scale.checked=true;refreshScale();}
   }
-  if(guide&&viewers.size===0)guide.textContent='3D недоступно. Ниже показаны кадры текущих реконструкций.';
+  if(staticPanes.size)describeComparison();
   document.getElementById('dualSync').onchange=e=>{if(e.target.checked&&viewers.has(1986))follow(1986,viewers.get(1986).capture());};
   for(const button of dialog.querySelectorAll('[data-dual-open]')){
     const year=+button.dataset.dualOpen;
