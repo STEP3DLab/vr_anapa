@@ -5,12 +5,13 @@ import {escapeHTML as h} from './archive.js';
 import {orientComparisonCamera} from './scene-link.js';
 import {setupLinkSharing,putQR} from './presentation.js';
 
-function comparisonImage(years,viewers,definitions,sharedScale) {
+function comparisonImage(years,viewers,staticPanes,definitions,sharedScale) {
   const views=years.map(year=>{
     const panel=document.getElementById('dual-'+year);
-    return {year,width:panel.clientWidth,height:panel.clientHeight,view:viewers.get(year)};
+    const still=staticPanes.get(year);
+    return {year,width:panel.clientWidth,height:panel.clientHeight,view:still?null:viewers.get(year),still};
   });
-  if(views.some(v=>!v.width||!v.height||!v.view))return null;
+  if(views.some(v=>!v.width||!v.height||(!v.view&&!readyStill(v.still))))return null;
   const width=1640,padding=48,gap=24,top=139,panelWidth=(width-2*padding-gap)/2;
   const factor=Math.min(panelWidth/Math.max(...views.map(v=>v.width)),650/Math.max(...views.map(v=>v.height)));
   const panelHeight=Math.ceil(factor*Math.max(...views.map(v=>v.height)));
@@ -29,14 +30,27 @@ function comparisonImage(years,viewers,definitions,sharedScale) {
     bg.addColorStop(0,'#1d416f');bg.addColorStop(1,'#0c1b38');
     c.fillStyle=bg;c.fillRect(x,top,panelWidth,panelHeight);
     const w=v.width*factor,h=v.height*factor;
-    if(!v.view.copyFrame(c,x+(panelWidth-w)/2,top+(panelHeight-h)/2,w,h))return null;
+    if(v.still){
+      const img=v.still.img;
+      const fit=Math.min(panelWidth/img.naturalWidth,panelHeight/img.naturalHeight);
+      const iw=img.naturalWidth*fit,ih=img.naturalHeight*fit;
+      c.drawImage(img,x+(panelWidth-iw)/2,top+(panelHeight-ih)/2,iw,ih);
+    }else if(!v.view.copyFrame(c,x+(panelWidth-w)/2,top+(panelHeight-h)/2,w,h))return null;
+    if(staticPanes.size){
+      const note=v.still?v.still.caption.textContent:'Интерактивная 3D-модель';
+      c.font='bold 17px system-ui,sans-serif';
+      c.fillStyle='#10274c';c.fillRect(x+12,top+12,Math.min(c.measureText(note).width+22,panelWidth-24),29);
+      c.fillStyle='#ffffff';c.fillText(note,x+23,top+33,panelWidth-43);
+    }
   }
   c.fillStyle='#284260';c.font='20px system-ui,sans-serif';
-  c.fillText(sharedScale?'Один масштаб цифровых моделей. Размеры оригиналов не подтверждены.':'Каждая 3D-модель вписана в своё окно. Масштаб изображений может различаться.',padding,top+panelHeight+39,width-2*padding);
+  c.fillText(staticPanes.size?'Есть стоп-кадры. На этом изображении общий масштаб не применяется.':sharedScale?'Один масштаб цифровых моделей. Размеры оригиналов не подтверждены.':'Каждая 3D-модель вписана в своё окно. Масштаб изображений может различаться.',padding,top+panelHeight+39,width-2*padding);
   c.font='17px system-ui,sans-serif';
   c.fillText('Оригиналы: МВТУ им. Н. Э. Баумана · 3D: Технопарк РГСУ · step3dlab.github.io/vr_anapa/mobot-lab/',padding,top+panelHeight+67,width-2*padding);
   return canvas;
 }
+
+const readyStill=entry=>!!(entry?.img.complete&&entry.img.naturalWidth>0&&entry.img.naturalHeight>0);
 
 // Both panes reuse the main laboratory's selected factories and keep independent poses.
 export function openDual({openModal, onModalCleanup, select, getLink, cameras, onSnapshot, closed, definitions=machines, study=false}) {
@@ -100,7 +114,8 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   function updateActions(){
     const ready=viewers.size===2&&contextFallbacks.size===0;
     motion.disabled=!ready;snapshot.disabled=!ready;
-    if(png)png.disabled=!ready||pngBusy;
+    if(png)png.disabled=pngBusy||!years.every(year=>staticPanes.has(year)
+      ?readyStill(staticPanes.get(year)):viewers.has(year));
   }
   function describeComparison(){
     const guide=document.getElementById('dualGuide');
@@ -119,11 +134,6 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   function presetsGuide(key){
     return key?guides[key]:'Свободный ракурс. Чтобы сравнить одинаковые стороны, выберите один из видов.';
   }
-  function fallbackImage(year,def){
-    const poster=modelPoster(year,def.code), img=document.createElement('img');
-    img.src=poster.src;img.alt='Обзорный кадр: '+def.title+' · '+poster.code;
-    return img;
-  }
   function paintStatic(year){
     const entry=staticPanes.get(year);if(!entry)return;
     const {img,caption,def}=entry, ordinary=modelPoster(year,def.code);
@@ -133,13 +143,16 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     img.alt=label+': '+def.title+' · '+ordinary.code;
     caption.textContent=fixed?'Стоп-кадр · '+label:'Обзорный кадр';
     const src=fixed?'./media/five-views/'+year+'-'+code+'-'+key+'.webp':ordinary.src;
-    img.onerror=fixed?()=>{img.onerror=null;img.alt='Обзорный кадр: '+def.title+' · '+ordinary.code;caption.textContent='Обзорный кадр';img.src=ordinary.src;}:null;
+    img.onerror=fixed?()=>{img.onerror=null;img.alt='Обзорный кадр: '+def.title+' · '+ordinary.code;caption.textContent='Обзорный кадр';img.src=ordinary.src;updateActions();}:null;
     if(img.getAttribute('src')!==src)img.src=src;
+    updateActions();
   }
   function addStatic(year,def){
     const panel=document.createElement('div'),caption=document.createElement('span');
     panel.className='dual-context-poster';
-    const img=fallbackImage(year,def);
+    const img=document.createElement('img');
+    img.addEventListener('load',()=>{if(!disposed)updateActions();});
+    img.addEventListener('error',()=>{if(!disposed)updateActions();});
     panel.append(img,caption);
     staticPanes.set(year,{img,caption,def});
     paintStatic(year);
@@ -282,7 +295,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
       requestAnimationFrame(()=>{
         if(!valid())return;
         try{
-          const image=comparisonImage(years,viewers,definitions,!!scale.checked);
+          const image=comparisonImage(years,viewers,staticPanes,definitions,!!scale.checked);
           if(!image){failed();return;}
           image.toBlob(blob=>{
             if(!valid())return;
@@ -324,7 +337,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   };
   onModalCleanup(()=>{
     disposed=true;stop();cancelAnimationFrame(scaleFrame);for(const view of viewers.values())view.dispose({models:true});
-    viewers.clear();models.clear();contextFallbacks.clear();dialog.classList.remove('dual-dialog','profile-pair','dual-exhibit');
+    viewers.clear();models.clear();contextFallbacks.clear();staticPanes.clear();dialog.classList.remove('dual-dialog','profile-pair','dual-exhibit');
     closed?.();
   });
 }

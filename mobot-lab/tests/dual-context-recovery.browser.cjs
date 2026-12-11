@@ -1,6 +1,29 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 
+async function savedPNG(page,notes) {
+  await page.locator('#dualPNG:enabled').waitFor();
+  await page.evaluate(()=>{
+    window.pngLabels=[];
+    if(window.observePngLabels)return;
+    window.observePngLabels=true;
+    const native=CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText=function(value,...args){
+      if(this.canvas.width===1640)window.pngLabels.push(String(value));
+      return native.call(this,value,...args);
+    };
+  });
+  const download=page.waitForEvent('download');
+  await page.locator('#dualPNG').click();
+  const image=await download;
+  assert.equal(image.suggestedFilename(),'mobot-1986-1987.png');
+  const bytes=await fs.readFile(await image.path());
+  assert.equal(bytes.readUInt32BE(16),1640);
+  assert(bytes.length>50000);
+  const labels=await page.evaluate(()=>window.pngLabels);
+  for(const n of notes)assert(labels.some(s=>s.includes(n)),'missing PNG label: '+n);
+}
+
 module.exports=async function dualContextRecovery(browser,base) {
   const page=await browser.newPage({viewport:{width:390,height:850},hasTouch:true,acceptDownloads:true});
   const errors=[];
@@ -29,7 +52,8 @@ module.exports=async function dualContextRecovery(browser,base) {
     await readablePoster(1986,'v29a');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'dualSync');
     assert.equal(await poster(1987).count(),0);
-    assert(await motion.isDisabled());assert(await png.isDisabled());
+    assert(await motion.isDisabled());
+    await savedPNG(page,['Стоп-кадр','Интерактивная 3D-модель','общий масштаб не применяется']);
     assert.equal(await motion.getAttribute('aria-pressed'),'false');
     assert(await page.locator('#dualScale').isChecked());
     await context(1987,'loseContext');
@@ -41,9 +65,11 @@ module.exports=async function dualContextRecovery(browser,base) {
       assert.match(await poster(year).getAttribute('src'),/-opposite[.]webp$/);
       await poster(year).evaluate(img=>img.decode());
     }
+    await savedPNG(page,['Стоп-кадр · Другой борт','общий масштаб не применяется']);
+    assert.equal((await page.evaluate(()=>window.pngLabels)).filter(s=>s.includes('Стоп-кадр · Другой борт')).length,2);
     await context(1986,'restoreContext');
     await poster(1986).waitFor({state:'detached'});
-    assert(await png.isDisabled());assert.equal(await poster(1987).count(),1);
+    assert(await png.isEnabled());assert.equal(await poster(1987).count(),1);
     await context(1987,'restoreContext');
     await poster(1987).waitFor({state:'detached'});
     assert.match(await status.innerText(),/3D снова доступно/);
@@ -52,16 +78,26 @@ module.exports=async function dualContextRecovery(browser,base) {
     assert.equal(await page.locator('[data-dual-view="opposite"]').getAttribute('aria-pressed'),'true');
     assert.match(await page.locator('#dualGuide').textContent(),/Обратный борт/);
     assert(!await motion.isDisabled());assert(!await png.isDisabled());
-    const download=page.waitForEvent('download');
-    await png.click();
-    const image=await download;
-    assert.equal(image.suggestedFilename(),'mobot-1986-1987.png');
-    const bytes=await fs.readFile(await image.path());
-    assert.equal(bytes.readUInt32BE(16),1640);
-    assert(bytes.length>50000);
+    await savedPNG(page,['Один масштаб цифровых моделей']);
     assert.deepEqual(errors,[]);
   }finally{await page.close();}
   console.log('Dual models remain visible with versioned posters during context loss; both recover with preset and PNG intact');
+  for(const width of [390,1366]){
+    const flat=await browser.newPage({viewport:{width,height:850},hasTouch:width===390,acceptDownloads:true});
+    try{
+      await flat.addInitScript(()=>{
+        const normal=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(k,...args){
+          return /^webgl/.test(k)||(k==='2d'&&this.width!==1640)?null:normal.call(this,k,...args);
+        };
+      });
+      await flat.goto(base+'?compare=1&pair=archive-audit');
+      await flat.locator('[data-dual-view="top"]').click();
+      await savedPNG(flat,['Стоп-кадр · Камеры · сверху','общий масштаб не применяется']);
+      assert.equal((await flat.evaluate(()=>window.pngLabels)).filter(s=>s.includes('Стоп-кадр · Камеры · сверху')).length,2);
+      assert(await flat.locator('#dualMotion').isDisabled());
+    }finally{await flat.close();}
+  }
   for(const width of [390,1366]){
     const next=await browser.newPage({viewport:{width,height:900},hasTouch:width===390});
     try{
