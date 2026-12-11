@@ -70,9 +70,10 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     top:'Сравните, где на моделях размещены телекамеры. Конструкция креплений восстановлена по снимкам.'
   };
   const views=exhibit?[['iso','Общий вид'],['side','Стрела · сбоку'],['opposite','Другой борт'],['front','Ковш · спереди'],['top','Камеры · сверху']]:[['iso','Общий'],['side','Сбоку'],['front','Спереди'],['top','Сверху']];
+  const initialPreset=cameras?(exhibit&&Object.hasOwn(guides,cameras.preset)?cameras.preset:'saved'):'iso';
   openModal(study?'ОПЫТНЫЕ ВЕРСИИ':'ДВЕ МАШИНЫ', '<h2>'+title+'</h2>'+(exhibit?'<p class="dual-exhibit-intro">Ч-ХВ, 1986 и Ч-ХВ-2, 1987. Выберите узел, чтобы увидеть обе машины с одной стороны.</p>':fieldPair?'<p>'+(study==='archive-audit'?'Сравните закраины подвеса Ч-ХВ и колёса цеховой машины Ч-ХВ-2. ':study==='joint-marks'?'У Ч-ХВ видны стержень и нижняя планка за стойкой. На ближнем рычаге Ч-ХВ-2 можно рассмотреть шесть светлых отметок. ':study==='outer-hardware'?'У Ч-ХВ виден наружный корпус за стойкой в двух позах с опущенной стрелой. У Ч-ХВ-2 можно рассмотреть наружные торцы рёбер ближней гусеницы. ':study==='lift-surfaces'?'Ч-ХВ показывает рельеф двух полос над стрелой. У Ч-ХВ-2 видны гильза привода у ковша, верхняя крышка и наружный провод. ':study==='support-frames'?'Ч-ХВ v25a показывает диски правых катков и петлю у оголовка. У Ч-ХВ-2 v37 уточнены ближний рычаг ковша и опорные полки. ':study==='outer-faces'?'У Ч-ХВ v24 видна задняя крышка ходовой, у Ч-ХВ-2 v36 — наружный торец цапфы ковша. ':study==='folds-frame'?'На Ч-ХВ v23a сверены сгибы листов грейфера и ширина втулки. На Ч-ХВ-2 v35 видны четыре головки на полке стойки и закругление окна. ':study==='photo-details'?'Ч-ХВ v22 — 70,26 из 100 по 57 позициям. Ч-ХВ-2 v34 — 70,29 из 100 по 63 позициям. Сравните рёбра закрытого грейфера, скос губок и рисунок на верхней крышке. ':study==='boom-lift'?'Слева опыт зазора пяты v21-exp. Движение стрелы условно. Справа полевая комплектация v33. ':study==='plate-edges'?'Ч-ХВ v20 · 70,26 % по 57 из 61 позиции. Ч-ХВ-2 v33 · 70,25 % по 63 из 66. Сравните верх боковины ковша первой машины и нижний скос губки второй. ':'У Ч-ХВ показаны подвес и концевые щёки стрелы. Ч-ХВ-2 представлен с грейфером и ковшом в комплектации перед отправкой. ')+'<a href="./variants-audit.html#'+study+'">Рендеры до и после, источники и оценки</a>.</p>':study?'<p>У Ч-ХВ видны высокая стойка и бортовой привод погрузчика. У Ч-ХВ-2 молоток закреплён вдоль щеки ковша, грейфер остаётся на стреле.</p>':'')+(exhibit?'':'<p>Поверните любую модель. При связанных ракурсах вторая повторит направление осмотра.</p>')+
     '<div class="dual-toolbar"><label><input id="dualSync" type="checkbox" checked> Связать ракурсы</label>'+(exhibit?'<label><input id="dualScale" type="checkbox" aria-describedby="dualScaleNote"> Один масштаб</label>':'')+'<div role="group" aria-label="Общий ракурс">'+
-    views.map(([key,label])=>'<button class="text-btn" data-dual-view="'+key+'"'+(exhibit?' aria-pressed="'+(!cameras&&key==='iso')+'"':'')+'>'+label+'</button>').join('')+'</div></div>'+
+    views.map(([key,label])=>'<button class="text-btn" data-dual-view="'+key+'"'+(exhibit?' aria-pressed="'+(key===initialPreset)+'"':'')+'>'+label+'</button>').join('')+'</div></div>'+
     (exhibit?'<p id="dualGuide" class="dual-guide" role="status">'+(cameras?'Открыты сохранённые ракурсы. Выберите узел, чтобы сменить вид.':guides.iso)+'</p>':'')+
     '<p id="dualKeyboard" class="evidence-note'+(exhibit?' dual-keyboard-compact':'')+'">С клавиатуры: Tab выбирает модель, стрелки поворачивают её, + и − меняют масштаб, Home возвращает общий вид.</p>'+
     '<div class="dual-grid">'+years.map(year=>'<article class="dual-card"><div class="dual-heading"><div><span class="mini">'+year+' · '+h(definitions[year].code)+'</span><h3>'+h(definitions[year].title)+'</h3></div></div>'+
@@ -90,7 +91,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   let scaleFrame=0;
   const snapshot=document.getElementById('dualSnapshot'), snapshotStatus=document.getElementById('dualSnapshotStatus');
   const png=document.getElementById('dualPNG');
-  let shareLink, drawnLink, pngExport=0, pngBusy=false, selectedPreset=cameras?'saved':'iso';
+  let shareLink, drawnLink, pngExport=0, pngBusy=false, selectedPreset=initialPreset;
   if(cameras)sync.checked=cameras.sync;
   function renderQR(){
     if(!sharing.open||disposed||!shareLink||drawnLink===shareLink)return;
@@ -120,7 +121,9 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   function describeComparison(){
     const guide=document.getElementById('dualGuide');
     if(staticPanes.size){
-      if(guide)guide.textContent=(guides[selectedPreset]||'Для стоп-кадров доступно пять фиксированных ракурсов.')+' Стоп-кадры не в одном масштабе. '+(viewers.size?'Настройки 3D сохранятся.':'Выберите ракурс выше.');
+      const stillGuide=selectedPreset==='front'?'Сравните форму передних ковшей.':guides[selectedPreset];
+      const fallback=cameras&&['saved',null].includes(selectedPreset)?'Сохранённый ракурс недоступен для стоп-кадра. Показан общий вид.':'Для стоп-кадров доступно пять фиксированных ракурсов.';
+      if(guide)guide.textContent=(stillGuide||fallback)+' Стоп-кадры не в одном масштабе. '+(viewers.size?'Настройки 3D сохранятся.':'Выберите ракурс выше.');
       if(scale)scaleNote.textContent='Один масштаб применяется только к 3D, не к стоп-кадрам.';
       return;
     }
@@ -278,7 +281,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   snapshot.hidden=viewers.size!==2;
   snapshot.onclick=()=>{
     if(snapshot.disabled)return;
-    const views={sync:sync.checked,...(scale?.checked?{sharedScale:true}:{}),1986:viewers.get(1986).capture(),1987:viewers.get(1987).capture()};
+    const views={sync:sync.checked,...(scale?.checked?{sharedScale:true}:{}),...(exhibit&&Object.hasOwn(guides,selectedPreset)?{preset:selectedPreset}:{}),1986:viewers.get(1986).capture(),1987:viewers.get(1987).capture()};
     if(views.sharedScale)for(const year of years)views[year].zoom=1;
     share(views);onSnapshot?.(views);
     snapshotStatus.textContent='Ракурсы сохранены. Можно скопировать ссылку или отсканировать QR-код.';

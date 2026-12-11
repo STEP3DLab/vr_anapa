@@ -6,6 +6,7 @@ export function resolveSceneVersion(params, year) {
   if(requested===null || requested==='' || requested==='latest')return CURRENT_EDITION;
   return validVersion(year,requested)?requested:'baseline';
 }
+const comparisonPresets=['iso','side','opposite','front','top'];
 const comparisonPairs=['baseline','profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks',CURRENT_EDITION];
 function resolveComparisonPair(params, dual) {
   if(!dual)return false;
@@ -91,7 +92,8 @@ function comparisonView(p, year) {
 }
 export function readComparisonCameras(p) {
   const a=comparisonView(p,1986), b=comparisonView(p,1987);
-  return a&&b?{1986:a,1987:b,sync:p.get('sync')!=='0',...(p.get('scale')==='shared'?{sharedScale:true}:{})}:null;
+  const preset=p.get('preset');
+  return a&&b?{1986:a,1987:b,sync:p.get('sync')!=='0',...(p.get('scale')==='shared'?{sharedScale:true}:{}),...(comparisonPresets.includes(preset)?{preset}:{})}:null;
 }
 function writeComparisonCameras(p,cameras) {
   if(!cameras?.[1986]||!cameras?.[1987])return;
@@ -103,6 +105,7 @@ function writeComparisonCameras(p,cameras) {
   }
   if(cameras.sync===false)p.set('sync','0');
   if(cameras.sharedScale===true)p.set('scale','shared');
+  if(comparisonPresets.includes(cameras.preset))p.set('preset',cameras.preset);
 }
 
 // The normal and experimental pairs use distinct, shareable addresses.
