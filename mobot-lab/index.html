@@ -29,6 +29,10 @@
     .static-exhibit {margin:12px 0 44px}
     .static-exhibit p {max-width:64ch;margin:0 0 16px}
     .static-exhibit a {text-decoration:underline;text-underline-offset:.16em}
+    .static-actions {display:flex;flex-wrap:wrap;gap:8px 12px;margin:0 0 18px}
+    .static-actions .home-button {min-height:44px;text-decoration:none}
+    .static-actions .home-button:focus-visible {outline:3px solid currentColor;outline-offset:3px}
+    @media(max-width:480px){.static-actions {flex-direction:column;align-items:stretch}}
     .static-models {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
     .static-models figure {margin:0;overflow:hidden;border:1px solid #ced9e8;border-radius:6px;background:#fff}
     .static-models img {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#e9f0fa}
@@ -81,6 +85,10 @@
       <h2 id="staticExhibitTitle" tabindex="-1">Обзор обеих моделей</h2>
       <p class="startup-note">Интерактивная сцена не загрузилась. Можно обновить страницу или посмотреть снимки ниже.</p>
       <noscript><p>Для вращения моделей, управления механизмами и 3D-сверки с архивными кадрами включите JavaScript.</p></noscript>
+      <div class="static-actions" role="group" aria-label="Сравнение без интерактивной сцены">
+        <a class="home-button primary" href="./downloads/mobot-compare-offline.html">Открыть пять ракурсов без 3D</a>
+        <a class="home-button" href="./downloads/mobot-compare-offline.html" download>Скачать для показа без интернета</a>
+      </div>
       <div class="static-models">
         <figure><img src="./media/posters/1986-v29a.webp" loading="lazy" alt="Общий вид цифровой модели Мобот-Ч-ХВ"><figcaption>1986 · Мобот-Ч-ХВ · v29a</figcaption></figure>
         <figure><img src="./media/posters/1987-v41.webp" loading="lazy" alt="Общий вид цифровой модели Мобот-Ч-ХВ-2"><figcaption>1987 · Мобот-Ч-ХВ-2 · v41</figcaption></figure>
