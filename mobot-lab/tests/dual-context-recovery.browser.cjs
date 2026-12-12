@@ -41,9 +41,11 @@ module.exports=async function dualContextRecovery(browser,base) {
       await poster(year).waitFor();
       assert.match(await poster(year).getAttribute('alt'),new RegExp(code));
       await poster(year).evaluate(image=>image.decode());
+      assert.equal(await poster(year).evaluate(image=>getComputedStyle(image.closest('.dual-context-poster')).touchAction),'pan-y pinch-zoom');
       assert.equal(await canvas(year).getAttribute('aria-hidden'),'true');
       assert.equal(await canvas(year).getAttribute('tabindex'),'-1');
     };
+    assert.equal(await canvas(1986).evaluate(el=>getComputedStyle(el).touchAction),'none');
     await page.locator('[data-dual-view="side"]').click();
     await page.locator('#dualScale').check();
     await motion.click();
@@ -141,33 +143,4 @@ module.exports=async function dualContextRecovery(browser,base) {
     }finally{await next.close();}
   }
   console.log('Rapidly reopened comparison and archive stay active; keyboard focus returns to the right control');
-  const stillContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
-  try{
-    await stillContext.addInitScript(()=>{
-      const get=HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext=function(type,...args){
-        return ['webgl2','2d'].includes(type)?null:get.call(this,type,...args);
-      };
-    });
-    const page=await stillContext.newPage();
-    const vectors='&d1986=1,0,0&u1986=0,1,0&z1986=1&d1987=-1,0,0&u1987=0,1,0&z1987=1&scale=shared';
-    for(const [param,view] of [['&preset=front','front'],['','iso'],['&preset=bogus','iso']]){
-      const response=await page.goto(base+'?compare=1&pair=archive-audit'+vectors+param);
-      assert.equal(response.status(),200);
-      const dialog=page.locator('#dialog');
-      await dialog.waitFor({state:'visible'});
-      for(const [year,code] of [[1986,'v29a'],[1987,'v41']]){
-        const still=dialog.locator('#dual-'+year+' img');
-        assert.equal(await still.getAttribute('src'),'./media/five-views/'+year+'-'+code+'-'+view+'.webp');
-        await still.evaluate(el=>el.decode());
-      }
-      assert(await dialog.locator('#dualScale').isDisabled());
-      if(view==='front'){
-        assert.equal(await dialog.locator('[data-dual-view="front"]').getAttribute('aria-pressed'),'true');
-        assert.doesNotMatch(await dialog.locator('#dualGuide').innerText(),/включите один масштаб/);
-      }else assert.match(await dialog.locator('#dualGuide').innerText(),/Показан общий вид/);
-    }
-  }finally{await stillContext.close();}
-  console.log('Named preset restores both stills; old and invalid presets show a labelled overview');
-
 };

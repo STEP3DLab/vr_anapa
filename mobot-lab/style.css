@@ -327,7 +327,10 @@ dialog.contact-dialog{width:min(1080px,calc(100% - 24px))}
 .dual-card{min-width:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#eaf1fb}
 .dual-heading{padding:13px 17px}.dual-heading h3{margin:5px 0;font-size:20px}.dual-heading .mini{font-size:12px}
 .dual-surface{height:310px;position:relative;background:radial-gradient(ellipse at 50% 40%,#153d70,#081b3d 90%);overflow:hidden}
-.dual-surface canvas,.dual-surface img{display:block;width:100%;height:100%;object-fit:contain;touch-action:none}
+.dual-surface canvas,.dual-surface img{display:block;width:100%;height:100%;object-fit:contain}
+/* Static preview has no drag handler: swiping it should scroll the comparison. */
+.dual-surface canvas{touch-action:none}
+.dual-context-poster{touch-action:pan-y pinch-zoom}
 .dual-surface.context-paused canvas{visibility:hidden}
 .dual-context-poster{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
 .dual-context-poster span{padding:5px 8px;background:#0c2345;color:#fff;font-size:12px;text-align:center}
