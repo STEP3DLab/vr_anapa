@@ -316,7 +316,8 @@ dialog.contact-dialog{width:min(1080px,calc(100% - 24px))}
 #dialogBody .dual-guide{margin:0 0 12px;padding:8px 11px;border-left:3px solid #2456b4;background:#edf3ff;color:#1a3769;font-size:14px;line-height:1.4}
 .dual-exhibit .dual-heading .mini{color:#143e86;font-weight:800;letter-spacing:.05em}
 .dual-exhibit .dual-exhibit-links a{text-decoration:underline;text-underline-offset:.15em}
-.dual-keyboard-compact:not(:focus-within){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dual-exhibit:not(:has(.dual-surface canvas[tabindex="0"])) .dual-keyboard-compact{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#dialogBody .dual-keyboard-compact{font-size:13px;line-height:1.4;margin:0 0 10px}
 @media(max-width:480px){.dual-exhibit .dual-toolbar [role=group]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.dual-exhibit .dual-toolbar button{font-size:12px;padding:6px}.dual-exhibit .dual-surface{height:clamp(120px,42vw,200px)}}
 .dual-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0}
 .dual-toolbar label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
@@ -330,6 +331,7 @@ dialog.contact-dialog{width:min(1080px,calc(100% - 24px))}
 .dual-surface canvas,.dual-surface img{display:block;width:100%;height:100%;object-fit:contain}
 /* Static preview has no drag handler: swiping it should scroll the comparison. */
 .dual-surface canvas{touch-action:none}
+.rgsu-themed .dual-surface canvas:focus-visible{outline:3px solid #7bdcff;outline-offset:-4px}
 .dual-context-poster{touch-action:pan-y pinch-zoom}
 .dual-surface.context-paused canvas{visibility:hidden}
 .dual-context-poster{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
