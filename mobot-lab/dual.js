@@ -148,13 +148,23 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   function paintStatic(year){
     const entry=staticPanes.get(year);if(!entry)return;
     const {img,caption,def}=entry, ordinary=modelPoster(year,def.code);
+    const unavailable=()=>{
+      img.onerror=null;img.remove();
+      caption.textContent='Для '+def.code+' нет стоп-кадра. Для этой версии нужен 3D.';
+      caption.classList.add('dual-unrendered');
+      updateActions();
+    };
+    // Do not place a different reconstruction beneath the requested revision's heading.
+    if(ordinary.code!==def.code){unavailable();return;}
+    if(!img.parentNode&&caption.parentNode)caption.before(img);
+    caption.classList.remove('dual-unrendered');
     const key=Object.hasOwn(guides,selectedPreset)?selectedPreset:'iso';
     const code=ordinary.code.replace('-lab',''), fixed=exhibit&&code===stillCodes[year];
-    const label=fixed?views.find(([id])=>id===key)[1]:'Обзорный кадр';
+    const label=fixed?views.find(([id])=>id===key)[1]:(def.code==='v21-exp'?'Опытная реконструкция · v21-exp':'Обзорный кадр');
     img.alt=label+': '+def.title+' · '+ordinary.code;
-    caption.textContent=fixed?'Стоп-кадр · '+label:'Обзорный кадр';
+    caption.textContent=fixed?'Стоп-кадр · '+label:label;
     const src=fixed?'./media/five-views/'+year+'-'+code+'-'+key+'.webp':ordinary.src;
-    img.onerror=fixed?()=>{img.onerror=null;img.alt='Обзорный кадр: '+def.title+' · '+ordinary.code;caption.textContent='Обзорный кадр';img.src=ordinary.src;updateActions();}:null;
+    img.onerror=fixed?()=>{img.onerror=unavailable;img.alt='Обзорный кадр: '+def.title+' · '+ordinary.code;caption.textContent='Обзорный кадр';img.src=ordinary.src;updateActions();}:unavailable;
     if(img.getAttribute('src')!==src)img.src=src;
     updateActions();
   }
