@@ -58,3 +58,11 @@ select{min-height:42px;background:#f6f7ef;border:1px solid var(--rule);border-ra
 .startup-fallback p{margin:.25rem 0}.startup-fallback p:empty{display:none}
 .startup-fallback a{display:inline-block;padding:.25rem 0;line-height:1.45;color:#24483a;text-decoration:underline;text-underline-offset:.18em}
 .startup-fallback[hidden]{display:none}
+
+/* Keep the lamp controls next to the camera image, including in compact layouts. */
+.visual .lighting-control{margin:0;padding:7px 10px;background:#273a30;border-top:1px solid #596e61}
+.visual .lighting-control .state{color:#e5ead9}
+@media (max-width:760px) and (max-height:520px) and (orientation:landscape){
+  #stage{aspect-ratio:auto;height:min(55dvh,260px)}
+}
+.visual .lighting-control button{color:#20362d}
