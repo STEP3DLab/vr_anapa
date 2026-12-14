@@ -343,7 +343,7 @@ dialog.contact-dialog{width:min(1080px,calc(100% - 24px))}
 .dual-sharing{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .dual-sharing summary{font-size:14px;font-weight:600;cursor:pointer;min-height:40px;padding:8px 0}
 .dual-sharing[open] summary{margin-bottom:12px}
-.dual-sharing .transfer{margin-bottom:16px}
+.dual-sharing .transfer{margin-bottom:16px;flex-wrap:wrap;align-items:flex-start}.dual-sharing .transfer canvas{width:min(276px,100%);height:auto}.dual-sharing .transfer>div{flex:1 1 200px;min-width:0}
 .dual-sharing .transfer p{font-size:16px}
 .dual-sharing .select-title{font-size:14px}
 .dual-sharing .url-field{box-sizing:border-box;width:100%;min-width:0;font-size:16px}
