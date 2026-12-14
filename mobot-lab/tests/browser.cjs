@@ -673,6 +673,7 @@ async function offlineStartup(browser) {
       return [response.ok,(await response.arrayBuffer()).byteLength];
     })));
     assert(resources.every(([ok,bytes])=>ok&&bytes>1000),'The four published resources should download offline');
+    await require('./model-pair.browser.cjs').verifyOfflineModelPair(page,base);
   } finally {release(); await page.close();}
   console.log('At 320px the offline copy restores research, the selected 3D edition, personal notes, attachments and project files');
 }
@@ -1944,6 +1945,7 @@ async function keyboardExport(browser){
     await vrAvailability(browser);
     await sharingClipboard(browser);
     await consolidatedSceneTransitions(browser);
+    await require('./model-pair.browser.cjs').rejectCorruptModelPair(browser,base);
     await offlineStartup(browser);
     await offlineUpdate(browser);
   } finally {await browser.close()}
