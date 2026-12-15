@@ -35,9 +35,10 @@ ol{margin:.25rem 0 .7rem;padding-left:1.4rem}li{margin:.35rem 0}a{color:#234f3e;
 .sheet:target figure img{height:clamp(130px,43vh,650px);aspect-ratio:auto}
 .sheet:target figcaption strong{font-size:clamp(.95rem,2.7vw,2rem);line-height:1.12}
 .sheet:target .screen-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1.1rem;margin-top:.8rem}
-.screen-actions a{display:inline-block;padding:.42rem .55rem}
+.screen-actions a{display:inline-flex;align-items:center;min-height:44px;padding:.42rem .55rem}
 .screen-actions .screen-primary{padding:.42rem .8rem;background:#234f3e;color:#fff;border-radius:.35rem;font-weight:700}
 .sheet:target .screen-credit{display:block;margin:.6rem 0 0;color:var(--sub);font-size:.88rem}
+@media(max-height:650px) and (min-width:701px){.sheet:target figure img{height:clamp(120px,37vh,280px)}.sheet:target h1{font-size:clamp(1.85rem,5vw,2.7rem)}}
 @media(max-width:700px){.sheet:target{width:calc(100% - 20px)}.sheet:target figure img{height:auto;aspect-ratio:16/9}}
 }
 @page{size:A4 portrait;margin:13mm}
@@ -50,7 +51,7 @@ ol{margin:.25rem 0 .7rem;padding-left:1.4rem}li{margin:.35rem 0}a{color:#234f3e;
 }
 </style>
 </head>
-<body><main class="sheet" id="ekran">
+<body><main class="sheet" id="ekran" tabindex="-1">
 <div class="brand"><img src="./mark.svg" alt="">Лаборатория «Мобот»</div>
 <h1>Два «Мобота»</h1>
 <p class="intro">Цифровые реконструкции двух машин, созданных для работы на Чернобыльской АЭС. На этой странице показаны изображения 3D-моделей, не архивные фотографии.</p>
@@ -62,7 +63,9 @@ ol{margin:.25rem 0 .7rem;padding-left:1.4rem}li{margin:.35rem 0}a{color:#234f3e;
 </div>
 <nav class="screen-actions" aria-label="Управление показом">
 <a class="screen-primary" href="./?compare=1&amp;pair=archive-audit">Открыть 3D-сравнение</a>
-<a href="./photo-check.html">Показать сверку с архивом</a>
+<a href="./downloads/mobot-compare-offline.html">Пять ракурсов без 3D</a>
+<a href="./operator-stills.html">Фары обеих машин</a>
+<a href="./photo-check.html">Сверка с архивом</a>
 <a href="./downloads/mobot-compare-offline.html" download>Скачать офлайн-сравнение</a>
 <a href="./showcase.html">Выйти из режима проектора</a>
 </nav>
