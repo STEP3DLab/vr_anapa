@@ -27,7 +27,7 @@ ol{margin:.25rem 0 .7rem;padding-left:1.4rem}li{margin:.35rem 0}a{color:#234f3e;
 .download{margin:.4rem 0 1rem;font-weight:650}.download a{display:inline-block;padding:.25rem 0}
 .foot{margin:.5rem 0 .15rem;color:var(--sub);font-size:.85rem}
 @media(max-width:520px){.sheet{width:calc(100% - 20px);margin:10px auto}.grid{gap:7px}figcaption{padding:.48rem}.qr-line svg{width:77px;height:77px}}
-.screen-actions,.screen-credit{display:none}
+.screen-actions,.screen-offline,.screen-credit{display:none}
 @media screen{
 .sheet:target{width:min(100% - 40px,1500px);margin:8px auto;padding:clamp(12px,2.5vw,30px)}
 .sheet:target .intro,.sheet:target .download,.sheet:target .screen-entry,.sheet:target h2,.sheet:target ol,.sheet:target .qr-line,.sheet:target .foot,.sheet:target figcaption span{display:none}
@@ -37,6 +37,9 @@ ol{margin:.25rem 0 .7rem;padding-left:1.4rem}li{margin:.35rem 0}a{color:#234f3e;
 .sheet:target .screen-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1.1rem;margin-top:.8rem}
 .screen-actions a{display:inline-flex;align-items:center;min-height:44px;padding:.42rem .55rem}
 .screen-actions .screen-primary{padding:.42rem .8rem;background:#234f3e;color:#fff;border-radius:.35rem;font-weight:700}
+.sheet:target .screen-offline{display:flex;align-items:center;flex-wrap:wrap;gap:0 .8rem;margin-top:.3rem;padding-top:.3rem;border-top:1px solid var(--line);color:var(--sub)}
+.screen-offline a{display:inline-flex;align-items:center;min-height:44px}
+.screen-offline strong{font-size:.88rem}
 .sheet:target .screen-credit{display:block;margin:.6rem 0 0;color:var(--sub);font-size:.88rem}
 @media(max-height:650px) and (min-width:701px){.sheet:target figure img{height:clamp(120px,37vh,280px)}.sheet:target h1{font-size:clamp(1.85rem,5vw,2.7rem)}}
 @media(max-width:700px){.sheet:target{width:calc(100% - 20px)}.sheet:target figure img{height:auto;aspect-ratio:16/9}}
@@ -66,8 +69,12 @@ ol{margin:.25rem 0 .7rem;padding-left:1.4rem}li{margin:.35rem 0}a{color:#234f3e;
 <a href="./downloads/mobot-compare-offline.html">Пять ракурсов без 3D</a>
 <a href="./operator-stills.html">Фары обеих машин</a>
 <a href="./photo-check.html">Сверка с архивом</a>
-<a href="./downloads/mobot-compare-offline.html" download>Скачать офлайн-сравнение</a>
 <a href="./showcase.html">Выйти из режима проектора</a>
+</nav>
+<nav class="screen-offline" aria-label="Скачать для показа без интернета">
+<strong>Без интернета:</strong>
+<a href="./downloads/mobot-compare-offline.html" download>Скачать пять ракурсов</a>
+<a href="./downloads/mobot-headlights-offline.html" download>Скачать переключатель фар</a>
 </nav>
 <p class="screen-credit">Цифровая реконструкция: Технопарк РГСУ. Исторические машины: МВТУ им. Н. Э. Баумана.</p>
 <h2>Порядок показа</h2>
