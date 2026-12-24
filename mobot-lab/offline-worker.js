@@ -1,6 +1,6 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-24.operator-v42.2';
+const cacheName=prefix+'2026-12-24.167-operator-v42';
 const files=[
   'model.js','console3d.js','1987.html','exhibit42.js',
   'photo-check.html',
