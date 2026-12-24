@@ -66,3 +66,8 @@ select{min-height:42px;background:#f6f7ef;border:1px solid var(--rule);border-ra
   #stage{aspect-ratio:auto;height:min(55dvh,260px)}
 }
 .visual .lighting-control button{color:#20362d}
+
+.labLinks{display:flex;align-items:center;gap:clamp(14px,2.3vw,32px)}
+.labLinks .back:last-child{color:#e2f2bb;font-weight:700}
+@media (max-width:480px){.brand span{display:none}.labLinks .back{font-size:.74rem}.labLinks{gap:12px}.mast>div{gap:6px}.brand{letter-spacing:.03em}}
+@media (max-width:340px){.labLinks .back{font-size:.68rem}.brand{gap:4px;font-size:.86rem}.labLinks{gap:7px}}

@@ -1,5 +1,7 @@
 import * as T from './engine/three.module.min.js';
 import {createOperatorState,keyCommands} from './operator-controls.js';
+import {createV42,archive} from './model.js';
+import {modelDefinition} from './variants.js';
 import {createRoom} from './operator-room.js';
 import {createYard} from './operator-yard.js';
 import {specificationsHTML} from './technical-specs.js';
@@ -29,7 +31,12 @@ $('retryOperator').onclick=()=>location.reload();
 
 function start() {
   const params=new URLSearchParams(location.search);
-  const controls=createOperatorState(params.get('model')==='1987'?1987:1986);
+  const base=modelDefinition(1987,'archive-audit');
+  // Keep the archived model and its original registrations available to the rest of the lab.
+  const modern={...base,code:'v42',initial:{...archive.hero,yaw:T.MathUtils.euclideanModulo(archive.hero.yaw+180,360)-180},
+    revision:{id:'v42-snow',code:'v42'},create:createV42,
+    pose:(m,p)=>m.adjust('hero',{...p})};
+  const controls=createOperatorState(params.get('model')==='1987'?1987:1986,modern);
   const state=controls.state,headlightsByYear=new Map([[controls.state.year,params.get('lamps')==='on']]);
   let dusk=params.get('light')==='dusk';
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -51,21 +58,20 @@ function start() {
   const feedMaterial=new T.MeshBasicMaterial({map:yard.targets[2].texture,toneMapped:false,depthTest:false});
   const feedImage=new T.Mesh(new T.PlaneGeometry(2,2),feedMaterial);
   feedScene.add(feedImage);
-  let direct=feedNames.includes(params.get('feed'));
+  let direct=feedNames.includes(params.get('feed')),panelZoom=false;
   const ray=new T.Raycaster(),handDirection=new T.Vector3(),handOrigin=new T.Vector3(),pointer=new T.Vector2();
   const hover=new Map(),handObjects=[];
   let session=null,entering=false,needsSeat=false,dirty=true,feedDirty=true,focused='desk',lastFeed=-Infinity;
   let suspended=false,stickArmed=false,mechanismArmed=false,trackingLost=false,lastInputTime=performance.now(),tapTimer=0;
 
   function resize(){
-    if(session)return;
+    if(session||renderer.xr.isPresenting)return;
     const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
     renderer.setSize(w,h,false);camera.aspect=w/h;
     const fit=camera.aspect/(4/3);
     feedImage.scale.set(Math.min(1,1/fit),Math.min(1,fit),1);
-    const z=1.30+Math.max(0,1.56-camera.aspect)*1.28;
-    camera.position.set(.145,1.65,z);
-    camera.lookAt(0,focused==='desk'?1.12:1.31,-.66);camera.updateProjectionMatrix();camera.updateMatrixWorld();dirty=true;
+    room.frame(camera,panelZoom?'panel':focused);
+    dirty=true;
   }
   new ResizeObserver(resize).observe(stage);
   function status(){
@@ -106,6 +112,8 @@ function start() {
   }
   $('operatorDusk').onclick=toggleDusk;
   function setView(view){
+    panelZoom=false;
+    $('consoleClose').setAttribute('aria-pressed','false');
     if(view==='desk')direct=false;
     focused=view;room.focus(view);
     for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
@@ -115,6 +123,17 @@ function start() {
     if(direct)feedMaterial.map=yard.targets[Number(view)].texture;
     resize();dirty=true;syncViewUrl();refreshShare();
   }
+  function showPanel(){
+    const close=!panelZoom;
+    setView('desk');
+    if(!close)return;
+    panelZoom=true;
+    $('consoleClose').setAttribute('aria-pressed','true');
+    document.querySelector('[data-view=desk]').setAttribute('aria-pressed','false');
+    canvas.setAttribute('aria-label','Рычаги и переключатели пульта. Кнопка «Весь пост» возвращает телевизоры.');
+    resize();syncViewUrl();refreshShare();
+  }
+  $('consoleClose').onclick=showPanel;
   $('directFeed').onclick=()=>{
     direct=!direct;
     over('mouse',null);
@@ -125,6 +144,7 @@ function start() {
   function shareLink(){
     const url=new URL(location.pathname,location.origin);
     url.searchParams.set('model',state.year);
+    if(panelZoom)url.searchParams.set('view','panel');
     if(focused!=='desk')url.searchParams.set(direct?'feed':'view',feedNames[Number(focused)]);
     if(dusk)url.searchParams.set('light','dusk');
     if(state.headlights)url.searchParams.set('lamps','on');
@@ -168,8 +188,8 @@ function start() {
     showSpecs(year);$('year').value=year;$('joint').replaceChildren(...state.joints.map(([,title])=>new Option(title)));
     $('joint').selectedIndex=state.jointIndex;
     $('stationTitle').textContent=state.definition.short+' / '+year+' · '+state.definition.code;
-    $('historicLimit').textContent=year===1986?'У Ч-ХВ можно поворачивать стойку, поднимать стрелу, работать грейфером и ковшом. Подъём стрелы 0–32° реализован отдельной учебной схемой; исторические ось и привод не подтверждены архивом.':'У Ч-ХВ-2 отдельно управляются стрела, головка, захват, подъём рычагов и наклон ковша. Для проверки обеих осей погрузчика нужен боковой чертёж или два кадра с одного борта, в нижней и поднятой позах, с видимыми пальцами рычага и ковша.';
-    document.querySelector('.back').href='./?model='+year+'&version='+(year===1986?'boom-demo':'archive-audit')+'#modelView';
+    $('historicLimit').textContent=year===1986?'У Ч-ХВ можно поворачивать стойку, поднимать стрелу, работать грейфером и ковшом. Подъём стрелы 0–32° реализован отдельной учебной схемой; исторические ось и привод не подтверждены архивом.':'В тренажёре используется реконструкция v42 по архивным снимкам. У Ч-ХВ-2 отдельно управляются стрела, головка, захват, подъём рычагов и наклон ковша. Для проверки обеих осей погрузчика нужен боковой чертёж или два кадра с одного борта, в нижней и поднятой позах, с видимыми пальцами рычага и ковша.';
+    document.querySelector('.labLinks .back').href='./?model='+year+'#modelView';
     // Bind the new feeds only after all three have been painted. In a headset
     // or a cold offline load the next animation frame can be late.
     syncDusk();syncHeadlights();yard.sync(state);yard.drawFeeds(renderer);room.bindTextures(yard.targets);room.focus(focused);
@@ -184,6 +204,13 @@ function start() {
   }
   function press(src,command){
     if(!command||suspended||trackingLost)return;
+    if(command.startsWith('joint/')){
+      const [,key,action]=command.split('/');
+      const index=state.joints.findIndex(j=>j[0]===key);
+      if(index<0)return;
+      if(index!==state.jointIndex){mechanismArmed=false;setJoint(index)}
+      command=action;
+    }
     if(command==='headlights'){toggleOperatorHeadlights();return}
     if(command==='dusk'){toggleDusk();return}
     if(command==='year'){switchYear(state.year===1986?1987:1986);return}
@@ -234,7 +261,7 @@ function start() {
     if(hover.get(id)===action)return;
     if(action)hover.set(id,action);else hover.delete(id);status();
   }
-  canvas.addEventListener('pointermove',e=>{const id=fromMouse(e);canvas.style.cursor=id?'pointer':'default';over('mouse',id)});
+  canvas.addEventListener('pointermove',e=>{const id=fromMouse(e);canvas.style.cursor=id?'pointer':'default';canvas.title=room.tooltip(id);over('mouse',id)});
   canvas.addEventListener('pointerleave',()=>over('mouse',null));
   canvas.addEventListener('pointerdown',e=>{
     if(e.button!==0)return;
@@ -264,7 +291,7 @@ function start() {
     const transform=pose.transform;
     const q=new T.Quaternion().copy(transform.orientation),dir=new T.Vector3(0,0,-1).applyQuaternion(q);
     room.station.rotation.y=Math.atan2(-dir.x,-dir.z);
-    const offset=new T.Vector3(0,1.49,.50).applyQuaternion(room.station.quaternion);
+    const offset=new T.Vector3(.025,1.295,1.165).applyQuaternion(room.station.quaternion);
     room.station.position.copy(transform.position).sub(offset);
     room.station.updateMatrixWorld(true);needsSeat=false;
   }
@@ -289,7 +316,7 @@ function start() {
   function ended(){
     room.guide.visible=false;stop();session=null;suspended=false;trackingLost=false;needsSeat=false;room.station.position.set(0,0,0);room.station.rotation.set(0,0,0);
     room.station.updateMatrixWorld(true);renderer.xr.enabled=false;$('enterVR').disabled=false;
-    setView('desk');resize();lastInputTime=performance.now();feedDirty=true;
+    setView('desk');requestAnimationFrame(resize);lastInputTime=performance.now();feedDirty=true;
   }
   $('enterVR').onclick=async()=>{
     if(entering||session)return;
@@ -346,7 +373,7 @@ function start() {
   canvas.addEventListener('webglcontextrestored',()=>{suspended=false;stills(false,state.year);resize();feedDirty=true;dirty=true;announce('')});
   const requestedFeed=feedNames.indexOf(direct?params.get('feed'):params.get('view'));
   switchYear(state.year,requestedFeed<0?null:String(requestedFeed));
-  stills(false,state.year);resize();
+  stills(false,state.year);if(params.get('view')==='panel'&&!direct)showPanel();resize();
 }
 try{start()}catch(error){
   console.error(error);stills(true,new URLSearchParams(location.search).get('model')==='1987'?1987:1986);

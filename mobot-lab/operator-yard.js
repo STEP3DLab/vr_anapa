@@ -78,7 +78,7 @@ function differentialTracks(model,year){
   return (distance,heading,force=false)=>{
     if(!force&&distance===previousDistance&&heading===previousHeading)return;
     previousDistance=distance;previousHeading=heading;
-    const along=z=>(year===1986?distance:-distance)+z*heading;
+    const along=z=>(year===1986?distance:-distance)+z*(model.hull?.scale.z??1)*heading;
     phase(along(sides[0].position.z));
     if(heading){
       for(const {node,buffer} of saved)buffer.set(node.instanceMatrix.array);
@@ -95,6 +95,23 @@ export function createYard(definition,year) {
   const sun=new T.DirectionalLight(0xfff1d4,2.35);sun.position.set(5,9,3);scene.add(sun);
   const solids=yardGeometry(scene);
   const model=definition.create(T),kit=installExhibitHeadlights(T,model,year,definition.revision.id);
+  if(model.hull) {
+    definition.gaugeFactor=model.hull.scale.z;
+    // The v42 bucket moves around the photographed side pin. The legacy
+    // ground test assumes a fixed lifting-frame origin and is offset here.
+    // The guard calls this after setting the candidate pose, so measure the
+    // visible pan in that pose, including its edge and the near cheek.
+    const k=model.mechanisms, pan=k.scoopShell, xyz=new T.Vector3(), faces=[];
+    pan.traverseVisible(o=>{if(o.isMesh)faces.push(o)});
+    k.bucketGround.clearance=()=>{
+      let bottom=Infinity;
+      for(const o of faces) {
+        const positions=o.geometry.attributes.position;
+        for(let i=0;i<positions.count;i++)bottom=Math.min(bottom,xyz.fromBufferAttribute(positions,i).applyMatrix4(o.matrixWorld).y);
+      }
+      return bottom-definition.ground;
+    };
+  }
   const lights=createLightDisplay(T,scene,{pools:true});
   const batch=createExhibit(model.root),vehicle=new T.Group(),body=new T.Group();
   const sourceMounts=kit.lamps.map(lamp=>{

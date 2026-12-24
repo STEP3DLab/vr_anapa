@@ -105,7 +105,13 @@ async function headset(page){
         assert.equal(await page.locator(`[data-view="${channel}"]`).getAttribute('aria-pressed'),'true');
         await page.locator('[data-view=desk]').click();
       }
-      await page.locator('[data-view=desk]').click();await page.selectOption('#year','1987');assert.match(await page.locator('#stationTitle').textContent(),/v41/);
+      await page.locator('[data-view=desk]').click();await page.selectOption('#year','1987');assert.match(await page.locator('#stationTitle').textContent(),/v42/);
+      await page.locator('#consoleClose').click();
+      await page.waitForFunction(()=>new URL(location.href).searchParams.get('view')==='panel');
+      const lever=await position(page,'joint/arm/more');
+      if(mobile)await page.touchscreen.tap(lever.x,lever.y);else await page.mouse.click(lever.x,lever.y);
+      await page.waitForFunction(()=>document.querySelector('#joint').selectedOptions[0].textContent==='Подъём стрелы');
+      await page.locator('[data-view=desk]').click();
       await page.selectOption('#joint',{label:'Подъём ковша'});const at=await page.locator('#angle').textContent();
       const priorLift=await pixels(page);const button=page.locator('[data-command=more]');if(mobile)await button.tap();else await button.click();
       await page.waitForFunction(old=>document.querySelector('#angle').textContent!==old,at);

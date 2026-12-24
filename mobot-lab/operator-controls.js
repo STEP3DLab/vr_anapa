@@ -22,7 +22,7 @@ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const approach=(value,target,delta)=>value+clamp(target-value,-delta,delta);
 const free=()=>true;
 
-export function createOperatorState(year=1986) {
+export function createOperatorState(year=1986,modern=null) {
   const inputs=new Map(),saved=new Map(),state={};
   let port=0,starboard=0,blockedDrive=null,jogTarget=null;
   function halt(){
@@ -32,8 +32,16 @@ export function createOperatorState(year=1986) {
     if(!jointLists[value])throw new RangeError('Неизвестная машина');
     halt();
     if(state.year)saved.set(state.year,{pose:{...state.pose},x:state.x,z:state.z,heading:state.heading,distance:state.distance,jointIndex:state.jointIndex,rate:state.rate});
-    const definition=modelDefinition(value,value===1986?'boom-demo':'archive-audit');
-    Object.assign(state,{year:value,definition,joints:jointLists[value],x:0,z:0,heading:0,distance:0,jointIndex:0,rate:1,
+    const definition=value===1987&&modern?modern:modelDefinition(value,value===1986?'boom-demo':'archive-audit');
+    // The stand and the snow machine have different loader poses.
+    const joints=value===1987&&modern?jointLists[value].map(j=>{
+      const [key,title,low,high,sign]=j;
+      if(key==='bucket')return [key,title,-8,27,sign];
+      if(key==='claw')return [key,title,-6,high,sign];
+      if(key==='yaw')return [key,title,-180,180,sign];
+      return [key,title,low,high,sign];
+    }):jointLists[value];
+    Object.assign(state,{year:value,definition,joints,x:0,z:0,heading:0,distance:0,jointIndex:0,rate:1,
       pose:{...definition.initial},limit:''},saved.get(value));
   }
   function chooseJoint(index) {
@@ -96,7 +104,7 @@ export function createOperatorState(year=1986) {
       const dl=(port+nextPort)*step/(2*metresPerUnit),dr=(starboard+nextStarboard)*step/(2*metresPerUnit);
       port=nextPort;starboard=nextStarboard;
       if(!dl&&!dr)continue;
-      const along=(dl+dr)/2,yaw=(dr-dl)/trackGauge[state.year];
+      const along=(dl+dr)/2,yaw=(dr-dl)/(trackGauge[state.year]*(state.definition.gaugeFactor??1));
       const middle=state.heading+yaw/2;
       const chord=along*(Math.abs(yaw)>1e-9?Math.sin(yaw/2)/(yaw/2):1);
       const x=state.x-chord*Math.sin(middle),z=state.z-chord*Math.cos(middle),heading=state.heading+yaw;
