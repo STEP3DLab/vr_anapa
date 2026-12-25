@@ -22,7 +22,8 @@ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const approach=(value,target,delta)=>value+clamp(target-value,-delta,delta);
 const free=()=>true;
 
-export function createOperatorState(year=1986,modern=null) {
+// Omitted definitions keep the historical test bench and archived pose studies reproducible.
+export function createOperatorState(year=1986,modern=null,early=null) {
   const inputs=new Map(),saved=new Map(),state={};
   let port=0,starboard=0,blockedDrive=null,jogTarget=null;
   function halt(){
@@ -32,7 +33,7 @@ export function createOperatorState(year=1986,modern=null) {
     if(!jointLists[value])throw new RangeError('Неизвестная машина');
     halt();
     if(state.year)saved.set(state.year,{pose:{...state.pose},x:state.x,z:state.z,heading:state.heading,distance:state.distance,jointIndex:state.jointIndex,rate:state.rate});
-    const definition=value===1987&&modern?modern:modelDefinition(value,value===1986?'boom-demo':'archive-audit');
+    const definition=(value===1986?early:modern)??modelDefinition(value,value===1986?'boom-demo':'archive-audit');
     // The stand and the snow machine have different loader poses.
     const joints=value===1987&&modern?jointLists[value].map(j=>{
       const [key,title,low,high,sign]=j;

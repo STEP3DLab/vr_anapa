@@ -24,7 +24,7 @@ test('A comparison link preserves the underlying drive, photo and isolated-part 
     assert.equal(direct.searchParams.get('compare'),'1');
     assert.equal(direct.searchParams.has('dual'),false);
     assert.equal(restored.dual,true);
-    assert.equal(restored.dualStudy,'archive-audit');
+    assert.equal(restored.dualStudy,'v30-v43');
     assert.deepEqual({...restored,dual:false,dualStudy:false},underlying);
     assert.equal(restored.mode,mode);
     assert.deepEqual(restored.pose,state.pose);

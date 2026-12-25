@@ -1,7 +1,6 @@
 import * as T from './engine/three.module.min.js';
 import {createOperatorState,keyCommands} from './operator-controls.js';
-import {createV42,archive} from './model.js';
-import {modelDefinition} from './variants.js';
+import {modelDefinition} from './editions.js';
 import {createRoom} from './operator-room.js';
 import {createYard} from './operator-yard.js';
 import {specificationsHTML} from './technical-specs.js';
@@ -31,12 +30,8 @@ $('retryOperator').onclick=()=>location.reload();
 
 function start() {
   const params=new URLSearchParams(location.search);
-  const base=modelDefinition(1987,'archive-audit');
-  // Keep the archived model and its original registrations available to the rest of the lab.
-  const modern={...base,code:'v42',initial:{...archive.hero,yaw:T.MathUtils.euclideanModulo(archive.hero.yaw+180,360)-180},
-    revision:{id:'v42-snow',code:'v42'},create:createV42,
-    pose:(m,p)=>m.adjust('hero',{...p})};
-  const controls=createOperatorState(params.get('model')==='1987'?1987:1986,modern);
+  const early=modelDefinition(1986),modern=modelDefinition(1987);
+  const controls=createOperatorState(params.get('model')==='1987'?1987:1986,modern,early);
   const state=controls.state,headlightsByYear=new Map([[controls.state.year,params.get('lamps')==='on']]);
   let dusk=params.get('light')==='dusk';
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -188,8 +183,13 @@ function start() {
     showSpecs(year);$('year').value=year;$('joint').replaceChildren(...state.joints.map(([,title])=>new Option(title)));
     $('joint').selectedIndex=state.jointIndex;
     $('stationTitle').textContent=state.definition.short+' / '+year+' · '+state.definition.code;
-    $('historicLimit').textContent=year===1986?'У Ч-ХВ можно поворачивать стойку, поднимать стрелу, работать грейфером и ковшом. Подъём стрелы 0–32° реализован отдельной учебной схемой; исторические ось и привод не подтверждены архивом.':'В тренажёре используется реконструкция v42 по архивным снимкам. У Ч-ХВ-2 отдельно управляются стрела, головка, захват, подъём рычагов и наклон ковша. Для проверки обеих осей погрузчика нужен боковой чертёж или два кадра с одного борта, в нижней и поднятой позах, с видимыми пальцами рычага и ковша.';
-    document.querySelector('.labLinks .back').href='./?model='+year+'#modelView';
+    $('historicLimit').textContent=year===1986?'У Ч-ХВ можно поворачивать стойку, поднимать стрелу, работать грейфером и ковшом. Подъём стрелы 0–32° реализован отдельной учебной схемой; исторические ось и привод не подтверждены архивом.':'В тренажёре используется реконструкция v43 по архивным снимкам. У Ч-ХВ-2 отдельно управляются стрела, головка, захват, подъём рычагов и наклон ковша. Для проверки обеих осей погрузчика нужен боковой чертёж или два кадра с одного борта, в нижней и поднятой позах, с видимыми пальцами рычага и ковша.';
+    const [labLink,modelLink]=document.querySelectorAll('.labLinks .back');
+    labLink.href='./?model='+year+'#modelView';
+    if(modelLink){
+      modelLink.href='./1987.html?model='+year;
+      modelLink.textContent=state.definition.short+' · 3D ↗';
+    }
     // Bind the new feeds only after all three have been painted. In a headset
     // or a cold offline load the next animation frame can be late.
     syncDusk();syncHeadlights();yard.sync(state);yard.drawFeeds(renderer);room.bindTextures(yard.targets);room.focus(focused);

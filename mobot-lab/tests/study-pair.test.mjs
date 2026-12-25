@@ -7,7 +7,7 @@ const initial=p=>readScene(new URLSearchParams(p),machines[1987],[],[]);
 test('Unqualified comparisons show the current pair; historical pairs remain explicit',()=>{
  assert.equal(comparisonURL(url),'https://example.org/lab/?compare=1');
  assert.equal(comparisonURL(url,true),'https://example.org/lab/?compare=1&pair=study');
- for(const [query,d,s] of [['pair=study',false,false],['dual=1',true,'archive-audit'],['compare=1',true,'archive-audit'],['compare=1&pair=baseline',true,'baseline'],['compare=1&pair=study',true,true],['compare=1&pair=random',true,'archive-audit']]){
+ for(const [query,d,s] of [['pair=study',false,false],['dual=1',true,'v30-v43'],['compare=1',true,'v30-v43'],['compare=1&pair=archive-audit',true,'archive-audit'],['compare=1&pair=baseline',true,'baseline'],['compare=1&pair=study',true,true],['compare=1&pair=random',true,'v30-v43']]){
   assert.deepEqual([initial(query).dual,initial(query).dualStudy],[d,s]);
  }
  assert.equal(new URL(comparisonURL(url,'baseline')).searchParams.get('pair'),'baseline');
@@ -68,8 +68,13 @@ test('A fixed exhibit link opens the same named view with or without 3D',()=>{
 test('Default and explicit editions stay distinct for both machines',()=>{
  for(const y of [1986,1987]){
   const read=params=>readScene(new URLSearchParams('model='+y+'&'+params),machines[y],[],[]);
-  assert.equal(read('').version,'archive-audit');
-  assert.equal(read('version=latest').version,'archive-audit');
+  const current=y===1986?'v30':'v43';
+  assert.equal(read('').version,current);
+  assert.equal(read('version=latest').version,current);
+  assert.equal(read('version=archive-audit').version,'archive-audit');
+  assert.equal(read('mode=parts').version,'archive-audit');
+  const currentLink=sceneURL(url,{year:y,def:machines[y],pose:machines[y].initial,version:current,mode:'drive'});
+  assert.equal(read(new URL(currentLink).searchParams.toString()).version,current);
   assert.equal(read('version=baseline').version,'baseline');
   assert.equal(read('version=joint-marks').version,'joint-marks');
   assert.equal(read('mode=photo').version,'baseline');

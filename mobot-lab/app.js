@@ -1,12 +1,12 @@
 import {installExhibitHeadlights,exhibitHeadlights} from './models/exhibit-headlights.js';
 import * as T from './engine/three.module.min.js';
 import {insertIcons,icon} from './icons.js';
-import {modelPoster,machines,demonstrations,workshopLoaderPose} from './catalog.js';
+import {machines,demonstrations,workshopLoaderPose} from './catalog.js';
 import {inspections} from './inspection.js';
 import {registrations,loadedScoop1986} from './registrations.js';
 import {evidence} from './evidence.js';
 import {createViewer} from './viewer.js';
-import {photoKey,readScene,photographedBoomPose,sceneURL,comparisonURL,normalizePhotoOverlay,CURRENT_EDITION,resolveSceneVersion,tools as workTools} from './scene-link.js';
+import {photoKey,readScene,photographedBoomPose,sceneURL,comparisonURL,normalizePhotoOverlay,CURRENT_EDITION,currentVersion,resolveSceneVersion,tools as workTools} from './scene-link.js';
 import {createArchive,escapeHTML as h} from './archive.js';
 import {openModal,closeModal,setupPresentation,onModalCleanup} from './presentation.js';
 import {createIsolation} from './isolation.js';
@@ -15,7 +15,7 @@ import {openDual} from './dual.js';
 import {researchPassport,setupResearch} from './research-ui.js';
 import {assessPose,assess1986Pose} from './pose-check.js';
 import {createMechanicalGuard,limitManualJoint} from './motion-guard.js';
-import {variants,getVariant,modelDefinition} from './variants.js';
+import {variants,getVariant,modelDefinition,modelPoster} from './editions.js';
 import {cyclesFor,sampleCycle,phaseProgress} from './cycles.js';
 import {exportSnapshot,encodeSnapshot} from './export-model.js';
 import {openContactInspection,loaderContactExample} from './contact-inspection.js';
@@ -42,7 +42,7 @@ const archive=createArchive({openModal,closeModal,compare:compareFromGallery,ove
 const part=()=>inspections[year].find(p=>p.id===partId);
 const photo=()=>evidence[year].photos[photoIndex];
 const unit=k=>k==='track'?'%':'°';
-const hasMotionGuard=id=>id==='joint-marks'||id==='archive-audit'||id==='boom-demo';
+const hasMotionGuard=id=>id===currentVersion(year)||id==='joint-marks'||id==='archive-audit'||id==='boom-demo';
 function canUse(key) {
   if(year===1986 && ['photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','yoke-trial'].includes(version) && key==='boom')return false;
   return year!==1987 || key!=='claw' || tool==='gripper' ||
@@ -81,7 +81,7 @@ function setTool(value) {
 function chooseTool(value) {
   if(!workTools.includes(value)||year!==1987)return;
   stopDemo();setTool(value);
-  pose={...(value==='breaker-loader'&&['workshop','profile','profile-docking','cheek-profile','exterior','plate-edges','photo-details','snow-details','folds-frame','frame-snow','outer-faces','faces-snow','support-frames','supports-snow','lift-surfaces','outer-hardware','joint-marks','archive-audit','lift-surfaces-snow'].includes(version)?workshopLoaderPose:demonstrations[value].start)};makeCycles();apply();storeView();
+  pose={...(value==='breaker-loader'&&['v43','workshop','profile','profile-docking','cheek-profile','exterior','plate-edges','photo-details','snow-details','folds-frame','frame-snow','outer-faces','faces-snow','support-frames','supports-snow','lift-surfaces','outer-hardware','joint-marks','archive-audit','lift-surfaces-snow'].includes(version)?workshopLoaderPose:demonstrations[value].start)};makeCycles();apply();storeView();
   if(value==='breaker-loader' && model?.mechanisms.loaderCarriesBucketAndGrab)tell('Молоток установлен вдоль наружной щеки ковша. Грейфер остаётся на стреле, как на стендовом снимке ТАСС.');
   else tell(value==='breaker-loader'?'Молоток установлен на поднятый погрузчик. Форма крепления восстановлена приближённо.':'');
 }
@@ -117,6 +117,7 @@ function inspectContact() {
 }
 function openContactExample() {
   if(!viewer||year!==1987||mode!=='drive')return;
+  if(version==='v43')selectVersion('archive-audit');
   stopDemo();setTool('gripper');markManualPose();pose={...loaderContactExample};apply();
   viewer.frame('iso');storeView();inspectPose();
   tell('Открыта контрольная поза из исследования приводов. Можно осмотреть найденное пересечение.');
@@ -213,7 +214,7 @@ function seekCycle(progress) {
   pose=updateCycle(progress).pose;apply();fitCycle();storeView();stopDemo();
 }
 function makeCycles(preferred=null) {
-  const items=cyclesFor(year,tool,version),selector=$('cycleSelect');
+  const items=cyclesFor(year,tool,version==='v43'?'archive-audit':version),selector=$('cycleSelect');
   selector.replaceChildren(...items.map(item=>new Option(item.title,item.id)));
   cycle=items.find(item=>item.id===preferred)||items[0];
   selector.value=cycle.id;
@@ -260,7 +261,7 @@ function makeJoints() {
     const el=document.createElement('div');el.className='joint';
     if(key==='boom' && ['plate-edges','heel-trial','photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit','yoke-trial'].includes(version))name='Стрела · условный угол';
     if(key==='boom' && ['photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','yoke-trial'].includes(version))name='Положение стрелы по снимку';
-    if(key==='boom'&&['archive-audit','boom-demo'].includes(version))name='Подъём стрелы · учебный';
+    if(key==='boom'&&['archive-audit','boom-demo','v30'].includes(version))name='Подъём стрелы · учебный';
     el.innerHTML='<div class="joint-line"><label for="j-'+key+'">'+name+'</label><output id="o-'+key+'" class="range-value" for="j-'+key+'"></output></div>'+
       '<input type="range" id="j-'+key+'" min="'+min+'" max="'+max+'" step="'+(hasMotionGuard(version)&&key!=='track'?'.5':version==='bucket'&&['bucket','tip'].includes(key)?'.25':'1')+'">';
     const input=el.querySelector('input');input.disabled=!viewer||!canUse(key);
@@ -301,13 +302,20 @@ function setExplosion(amount,{fit=true,announce=true}={}) {
   if(announce)tell(explosion.active?'Узлы разнесены для осмотра. Это условная схема расположения.':'Машина собрана. Поза механизмов и выбранный инструмент сохранены.');
 }
 function showVersion() {
+  for(const link of document.querySelectorAll('[data-photo-entry]'))link.href='./1987.html?view=compare&model='+year;
   for(const link of document.querySelectorAll('[data-operator-entry]'))link.href='./operator.html?model='+year;
   const selector=$('versionSelect');
   const editions=variants[year];
-  selector.replaceChildren(...[editions.find(item=>item.id===CURRENT_EDITION),...editions.filter(item=>item.id!==CURRENT_EDITION)].map(item=>new Option(item.id===CURRENT_EDITION?'Актуальная · '+item.code:item.label,item.id)));
+  selector.replaceChildren(...editions.map(item=>new Option(item.id===currentVersion(year)?'Актуальная · '+item.code:item.label,item.id)));
   selector.value=version;selector.disabled=!viewer;
   $('editionCode').textContent=def.code;
   $('versionNote').textContent=mode==='photo'?'Фотосверка привязана к базовой '+machines[year].code+'. Выберите любую другую версию в списке — автоматически откроется режим управления.':def.revision.description;
+  if(mode!=='photo'&&version===currentVersion(year)){
+    const link=document.createElement('a');
+    link.href='./1987.html?view=compare&model='+year;
+    link.textContent='Сравнить с фотографиями';
+    $('versionNote').append(' ',link);
+  }
   if(year===1986 && mode!=='photo' && ['plate-edges','heel-trial','photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit','yoke-trial'].includes(version)){
     const note=$('versionNote'), link=document.createElement('a');
     note.append(version==='archive-audit'?' Ползунок подъёма открывает отдельную учебную кинематическую схему с подвижным приводом. ':version!=='heel-trial'?' При подъёме пояса стрелы пересекают стойку. ':' ');
@@ -326,7 +334,7 @@ function showVersion() {
   if(mode!=='photo' && (version==='baseline' || def.revision.rating || version==='lift-surfaces-snow')){
     const link=document.createElement('a');
     if(version==='baseline'){
-      const latest=getVariant(year,CURRENT_EDITION);
+      const latest=getVariant(year,currentVersion(year));
       link.href='./?model='+year+'&version='+latest.id+'#modelView';
       link.textContent='Открыть актуальную '+latest.code;
     }else{
@@ -397,7 +405,7 @@ function setYear(next,{revision}={}) {
     camera:mode==='photo'||viewer?.xr?.active?saved.get(year)?.camera:viewer?.capture()});
   year=next;joint=0;ready=false;
   const prev=saved.get(year);
-  version=getVariant(year,revision??prev?.version??CURRENT_EDITION).id;def=modelDefinition(year,version);
+  version=getVariant(year,revision??prev?.version??currentVersion(year)).id;def=modelDefinition(year,version);
   pose=photographedBoomPose(year,version,{...(prev?.pose||def.initial)});tool=prev?.tool||'gripper';
   partId=prev?.partId||inspections[year][0].id;photoIndex=prev?.photoIndex??0;marks=prev?.marks??false;
   const poster=modelPoster(year,def.code);
@@ -588,7 +596,7 @@ function focusJoint(key,{reveal=false}={}) {
 }
 const getState=()=>{
   const [key,name]=def.joints[joint];
-  return {root:model?.root,name:def.title,year,ground:model?.groundY??def.ground,jointName:key==='boom'&&['archive-audit','boom-demo'].includes(version)?'Подъём стрелы · учебный':name,
+  return {root:model?.root,name:def.title,year,ground:model?.groundY??def.ground,jointName:key==='boom'&&['archive-audit','boom-demo','v30'].includes(version)?'Подъём стрелы · учебный':name,
     value:Math.round(pose[key]*10)/10+unit(key)+(stoppedJoint?.key===key?(stoppedJoint.reason==='плоскость опоры'?' · опора':' · контакт'):''),toolName:$('tool').selectedOptions[0]?.textContent||''};
 };
 const callbacks={
@@ -627,7 +635,7 @@ partId=initial.part;photoIndex=initial.photo;marks=initial.marks;
 if(!registrations[photoKey(photo())]&&initial.mode==='photo')photoIndex=0;
 setMode(initial.mode);
 const requestedCycle=!initial.dual&&!initial.contact&&viewer&&initial.cycle&&
-  cyclesFor(year,year===1987?initial.tool:'gripper',version).some(item=>item.id===initial.cycle);
+  cyclesFor(year,year===1987?initial.tool:'gripper',version==='v43'?'archive-audit':version).some(item=>item.id===initial.cycle);
 if(initial.pose||requestedCycle)setTool(initial.tool);
 else if(year===1987&&initial.mode==='drive'&&params.has('tool'))chooseTool(initial.tool);
 if(requestedCycle){
@@ -703,6 +711,7 @@ function openPassport(requestedYear=year) {
 }
 $('passport').onclick=()=>openPassport();
 const studyEditions=new Map([
+  [CURRENT_EDITION,{button:'compareModels',1986:currentVersion(1986),1987:currentVersion(1987)}],
   [true,{button:'compareStudy',1986:'workshop',1987:'workshop'}],
   ['profile',{button:'compareProfile',1986:'profile',1987:'profile'}],
   ['contour',{button:'compareContour',1986:'profile',1987:'cheek-profile'}],
@@ -740,8 +749,6 @@ function compareModels(study=CURRENT_EDITION,cameras=null) {
   });
   dual=true;dualStudy=study;dualCameras=cameras;storeView();
 }
-$('compareModels').onclick=()=>compareModels();
-$('compareModels').hidden=false;
 for(const [pair,edition] of studyEditions){
   const anchor=$(edition.button);
   anchor.hidden=false;

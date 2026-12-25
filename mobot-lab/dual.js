@@ -1,8 +1,9 @@
 import * as T from './engine/three.module.min.js';
-import {machines, demonstrations, workshopLoaderPose, modelPoster} from './catalog.js';
+import {machines, demonstrations, workshopLoaderPose} from './catalog.js';
+import {modelPoster} from './editions.js';
 import {createViewer} from './viewer.js';
 import {escapeHTML as h} from './archive.js';
-import {orientComparisonCamera} from './scene-link.js';
+import {orientComparisonCamera,CURRENT_EDITION} from './scene-link.js';
 import {setupLinkSharing,putQR} from './presentation.js';
 
 function comparisonImage(years,viewers,staticPanes,definitions,sharedScale) {
@@ -57,10 +58,11 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   const years=[1986,1987], viewers=new Map(), models=new Map(), poses=new Map(), contextFallbacks=new Map();
   let syncing=false, disposed=false, animation=0;
   const staticPanes=new Map();
-  const fieldPair=['profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit'].includes(study);
-  const exhibit=study==='archive-audit';
+  const current=study===CURRENT_EDITION;
+  const fieldPair=current||['profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit'].includes(study);
+  const exhibit=current||study==='archive-audit';
   // These exact versions were rendered for the five-view offline exhibit.
-  const stillCodes={1986:'v29a',1987:'v41'};
+  const stillCodes=current?{1986:'v30',1987:'v43'}:{1986:'v29a',1987:'v41'};
   const title=exhibit?'Два «Мобота» рядом':study?'Две опытные версии рядом':'Два робота рядом';
   const guides={
     iso:'Сравните силуэт первой машины с решётчатой стрелой и второй с широким передним ковшом.',
@@ -79,7 +81,7 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
     '<div class="dual-grid">'+years.map(year=>'<article class="dual-card"><div class="dual-heading"><div><span class="mini">'+year+' · '+h(definitions[year].code)+'</span><h3>'+h(definitions[year].title)+'</h3></div></div>'+
       '<div id="dual-'+year+'" class="dual-surface" aria-label="Модель '+year+' года"></div><button class="secondary" data-dual-open="'+year+'">Управлять этой машиной</button></article>').join('')+'</div>'+
     '<div class="dual-actions"><button class="secondary" id="dualMotion" aria-pressed="false">Движение обоих роботов</button>'+(exhibit?'<button class="secondary" id="dualPNG" type="button" disabled>Скачать кадр PNG</button>':'')+'<p id="dualStatus" role="status"></p></div>'+
-    (exhibit?'<p class="evidence-note dual-exhibit-links"><a href="./variants-audit.html#archive-audit">Архивная сверка и оценки</a> · <a href="./joint-audit.html">Грейфер и опора крупным планом</a> · <a href="./showcase.html">Карточка показа без 3D</a></p>':'')+
+    (current?'<p class="evidence-note dual-exhibit-links"><a href="./1987.html?view=compare&amp;model=1986">Ч-ХВ · фото и 3D</a> · <a href="./1987.html?view=compare&amp;model=1987">Ч-ХВ-2 · фото и 3D</a> · <a href="./?compare=1&amp;pair=archive-audit">Ранние версии v29a и v41</a></p>':exhibit?'<p class="evidence-note dual-exhibit-links"><a href="./variants-audit.html#archive-audit">Архивная сверка и оценки</a> · <a href="./joint-audit.html">Грейфер и опора крупным планом</a> · <a href="./showcase.html">Карточка показа без 3D</a></p>':'')+
     '<p class="evidence-note" id="dualScaleNote">'+(exhibit?'Каждая машина вписана в своё окно. Для сравнения размеров цифровых моделей включите один масштаб. Это не обмер оригиналов.':'Каждая машина вписана в своё окно. Размеры на экране не задают общий физический масштаб.')+'</p>'+
     '<details class="dual-sharing" id="dualShare"><summary>Ссылка на два робота</summary><div class="transfer"><canvas id="dualQR" aria-label="QR-код для открытия двух роботов"></canvas><div><strong>Обе машины на одном экране</strong><p id="dualShareHelp">По умолчанию обе модели откроются в общем виде. Чтобы показать выбранную деталь, сохраните текущие углы и масштаб. Положение механизмов в ссылку не входит.</p></div></div>'+
     '<button id="dualSnapshot" class="secondary" type="button" hidden>Сохранить ракурсы в ссылке</button><p id="dualSnapshotStatus" class="evidence-note" role="status"></p><label class="select-title" for="dualURL">Адрес двух моделей</label><input id="dualURL" class="url-field" type="url" readonly><button id="dualCopy" class="modal-action">Скопировать ссылку</button><p id="dualCopyStatus" role="status"></p></details>', title);
@@ -352,7 +354,8 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
       if(now-last>50||t===1){
         for(const year of years){
           const def=definitions[year];
-          const path=year===1986?{start:def.initial,end:def.demo}:study===true?
+          const path=year===1986?{start:def.initial,end:def.demo}:current?
+            {start:def.initial,end:{...def.initial,yaw:-120,arm:-12,wrist:82,claw:18,bucket:19,tip:3,track:75}}:study===true?
             {start:workshopLoaderPose,end:demonstrations.gripper.end}:demonstrations.gripper;
           const pose=Object.fromEntries(Object.entries(path.end).map(([key,value])=>[key,path.start[key]+(value-path.start[key])*mix]));
           if(year===1986 && ['photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit'].includes(study))pose.boom=path.start.boom;

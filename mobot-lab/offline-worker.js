@@ -1,7 +1,10 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-24.168-operator-v42';
+const cacheName=prefix+'2026-12-25.169-dual-restored';
 const files=[
+  'showroom.js','studio.js','first30.js','second43.js','editions.js',
+  'media/posters/1986-v30.webp','media/five-views/1986-v30-iso.webp','media/five-views/1986-v30-front.webp','media/five-views/1986-v30-side.webp','media/five-views/1986-v30-opposite.webp','media/five-views/1986-v30-top.webp',
+  'media/posters/1987-v43.webp','media/five-views/1987-v43-iso.webp','media/five-views/1987-v43-front.webp','media/five-views/1987-v43-side.webp','media/five-views/1987-v43-opposite.webp','media/five-views/1987-v43-top.webp',
   'model.js','console3d.js','1987.html','exhibit42.js',
   'photo-check.html',
   'joint-audit.html','camera-study.html','camera-study-ui.js','models/exhibit-headlights.js','models/scoop-face-study.js','camera-evidence-panel.js','camera-evidence-panel.css','models/ktp63-study.js','models/boom-continuity.js','models/camera-mount-study.js',

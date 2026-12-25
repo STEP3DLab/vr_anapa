@@ -1,13 +1,16 @@
-export const CURRENT_EDITION='archive-audit';
-const validVersion=(year,id)=>id==='baseline'||id==='trial'||(year===1986&&['cover','cover-only','rim-tone','cover-ring','camera-cheek','hood-silhouette','jaw-marks','front-equipment','heel-trial','workshop','profile','exterior','plate-edges','photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit','boom-demo','yoke-trial'].includes(id))||(year===1987&&['jaw','bucket','jaw-only','docking','workshop','profile','profile-docking','cheek-profile','exterior','plate-edges','photo-details','snow-details','folds-frame','frame-snow','outer-faces','faces-snow','support-frames','supports-snow','lift-surfaces','outer-hardware','joint-marks','archive-audit','lift-surfaces-snow'].includes(id));
+export const CURRENT_EDITION='v30-v43';
+export const currentVersion=year=>year===1986?'v30':'v43';
+const isExhibit=pair=>pair===CURRENT_EDITION||pair==='archive-audit';
+const validVersion=(year,id)=>id===currentVersion(year)||id==='baseline'||id==='trial'||(year===1986&&['cover','cover-only','rim-tone','cover-ring','camera-cheek','hood-silhouette','jaw-marks','front-equipment','heel-trial','workshop','profile','exterior','plate-edges','photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit','boom-demo','yoke-trial'].includes(id))||(year===1987&&['jaw','bucket','jaw-only','docking','workshop','profile','profile-docking','cheek-profile','exterior','plate-edges','photo-details','snow-details','folds-frame','frame-snow','outer-faces','faces-snow','support-frames','supports-snow','lift-surfaces','outer-hardware','joint-marks','archive-audit','lift-surfaces-snow'].includes(id));
 export function resolveSceneVersion(params, year) {
   if(params.get('mode')==='photo')return 'baseline';
   const requested=params.get('version');
-  if(requested===null || requested==='' || requested==='latest')return CURRENT_EDITION;
+  if(!requested&&(params.get('mode')==='parts'||params.get('contact')==='loader'))return 'archive-audit';
+  if(!requested || requested==='latest')return currentVersion(year);
   return validVersion(year,requested)?requested:'baseline';
 }
 const comparisonPresets=['iso','side','opposite','front','top'];
-const comparisonPairs=['baseline','profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks',CURRENT_EDITION];
+const comparisonPairs=['baseline','profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit',CURRENT_EDITION];
 function resolveComparisonPair(params, dual) {
   if(!dual)return false;
   const pair=params.get('pair');
@@ -77,7 +80,7 @@ export function readScene(params, def, photos, parts) {
   const cycle = mode==='drive' && cycleIds.includes(params.get('cycle')) ? params.get('cycle') : null;
   const dual=params.get('compare')==='1'||params.get('dual')==='1';
   const dualStudy=resolveComparisonPair(params,dual);
-  return {cycle,explosion,version,photoOverlay,dual,dualStudy,dualCameras:dual?readComparisonCameras(params,dualStudy===CURRENT_EDITION):null,contact:year===1987&&mode==='drive'&&params.get('contact')==='loader',mode,photo,part,pose,tool:tools.includes(params.get('tool')) ? params.get('tool') : 'gripper',camera,marks:params.get('marks')==='1',isolated:mode==='parts'&&params.get('isolate')==='1'};
+  return {cycle,explosion,version,photoOverlay,dual,dualStudy,dualCameras:dual?readComparisonCameras(params,isExhibit(dualStudy)):null,contact:year===1987&&mode==='drive'&&params.get('contact')==='loader',mode,photo,part,pose,tool:tools.includes(params.get('tool')) ? params.get('tool') : 'gripper',camera,marks:params.get('marks')==='1',isolated:mode==='parts'&&params.get('isolate')==='1'};
 }
 
 // Keep two independent, bounded camera views without locking the fit to a
@@ -120,7 +123,7 @@ function writeComparisonCameras(p,cameras,allowFixedView=false) {
 export function comparisonURL(base, study=false,cameras=null) {
   const url=new URL(base);url.search='';url.hash='';url.searchParams.set('compare','1');
   writeComparisonPair(url.searchParams,study);
-  writeComparisonCameras(url.searchParams,cameras,!study||study===CURRENT_EDITION);
+  writeComparisonCameras(url.searchParams,cameras,!study||isExhibit(study));
   return url.href;
 }
 
@@ -137,7 +140,7 @@ export function sceneURL(base, {year,def,version='baseline',mode,photo,part,pose
   const p = url.searchParams; p.set('model',year);
   if(validVersion(year,version))p.set('version',version);
   if (dual === true) {p.set('compare','1');writeComparisonPair(p,dualStudy);}
-  if(dual===true)writeComparisonCameras(p,dualCameras,!dualStudy||dualStudy===CURRENT_EDITION);
+  if(dual===true)writeComparisonCameras(p,dualCameras,!dualStudy||isExhibit(dualStudy));
   if (contact===true&&year===1987&&mode==='drive'&&!dual) p.set('contact','loader');
   if (mode !== 'drive') p.set('mode',mode);
   if (mode==='drive'&&!dual&&!contact&&cycleIds.includes(cycle)) p.set('cycle',cycle);

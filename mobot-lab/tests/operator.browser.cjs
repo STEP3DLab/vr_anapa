@@ -87,6 +87,8 @@ async function headset(page){
       const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
       page.on('console',e=>{if(e.type()==='error'&&/shader|GL_INVALID|WebGLProgram/.test(e.text()))errors.push(e.text())});
       await page.goto(base+'operator.html?model=1986');await page.waitForSelector('#stage canvas');await observe(page);
+      assert.match(await page.locator('#stationTitle').textContent(),/1986 · v30$/);
+      assert.equal(await page.locator('.labLinks .back').last().getAttribute('href'),'./1987.html?model=1986');
       const initial=await pixels(page);assert.equal(new Set(initial).size,3);const [course,grip]=initial;
       await page.keyboard.down('KeyE');await page.waitForTimeout(420);await page.keyboard.up('KeyE');await page.waitForTimeout(150);
       const changed=await pixels(page);assert.equal(course,changed[0]);assert.notEqual(grip,changed[1]);
@@ -105,7 +107,8 @@ async function headset(page){
         assert.equal(await page.locator(`[data-view="${channel}"]`).getAttribute('aria-pressed'),'true');
         await page.locator('[data-view=desk]').click();
       }
-      await page.locator('[data-view=desk]').click();await page.selectOption('#year','1987');assert.match(await page.locator('#stationTitle').textContent(),/v42/);
+      await page.locator('[data-view=desk]').click();await page.selectOption('#year','1987');assert.match(await page.locator('#stationTitle').textContent(),/1987 · v43$/);
+      assert.equal(await page.locator('.labLinks .back').last().getAttribute('href'),'./1987.html?model=1987');
       await page.locator('#consoleClose').click();
       await page.waitForFunction(()=>new URL(location.href).searchParams.get('view')==='panel');
       const lever=await position(page,'joint/arm/more');

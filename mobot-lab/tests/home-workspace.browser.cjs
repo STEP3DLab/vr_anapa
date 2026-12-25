@@ -16,7 +16,14 @@ async function homeWorkspace(browser, base) {
       const scene = await page.locator('#surface canvas').boundingBox();
       assert(scene.width > 270 && scene.height > 110 && scene.y + scene.height <= height,
         'The whole live canvas should be visible before scrolling at ' + width + 'px');
+      assert.equal(await page.locator('#versionSelect').inputValue(),'v30');
+      assert.equal(await page.locator('[data-photo-entry]').getAttribute('href'),'./1987.html?view=compare&model=1986');
       await page.locator('.model-switch [data-year="1987"]').click();
+      assert.equal(await page.locator('#versionSelect').inputValue(),'v43');
+      assert.match(await page.locator('#sceneId').innerText(),/1987 · v43/);
+      assert.equal(await page.locator('[data-photo-entry]').getAttribute('href'),'./1987.html?view=compare&model=1987');
+      // The numerical audit and clearance limits refer to the workshop machine.
+      await page.goto(base+'?model=1987&version=archive-audit');
       await page.waitForFunction(() => document.querySelector('#versionSelect')?.value === 'archive-audit'
         && document.querySelector('#sceneId')?.textContent.includes('1987 · v41-lab'));
       await page.locator('#surface canvas').waitFor();

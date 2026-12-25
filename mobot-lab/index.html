@@ -77,7 +77,7 @@
       <p class="lead">Две машины МВТУ им. Н. Э. Баумана для расчистки кровли ЧАЭС.</p>
     </div>
     <div class="entry-actions" style="max-width:min(100%,485px)">
-      <a class="home-button primary" href="./1987.html">Ч-ХВ-2 · 1987 · v42 <i data-i="arrowUpRight"></i></a>
+      <a class="home-button primary" href="./1987.html?view=compare&amp;model=1986" data-photo-entry>Фото · До и после <i data-i="arrowUpRight"></i></a>
       <a class="home-button" href="./1987.html?view=desk&amp;near=1">Пульт крупно</a>
       <a class="home-button" href="./operator.html" data-operator-entry>Пост в VR <i data-i="arrowUpRight"></i></a>
       <button id="compareModels" class="home-button" hidden><i data-i="box"></i>Сравнить машины</button>
@@ -97,7 +97,7 @@
         <figure><img src="./media/posters/1986-v29a.webp" loading="lazy" alt="Общий вид цифровой модели Мобот-Ч-ХВ"><figcaption>1986 · Мобот-Ч-ХВ · v29a</figcaption></figure>
         <figure><img src="./media/posters/1987-v41.webp" loading="lazy" alt="Общий вид цифровой модели Мобот-Ч-ХВ-2"><figcaption>1987 · Мобот-Ч-ХВ-2 · v41</figcaption></figure>
       </div>
-      <nav class="static-actions" aria-label="Скачать актуальные модели и сравнение">
+      <nav class="static-actions" aria-label="Скачать исследовательские версии и сравнение">
         <a class="home-button" href="./downloads/mobot-1986-v29a.glb" download>Ч-ХВ · v29a (GLB)</a>
         <a class="home-button" href="./downloads/mobot-1987-v41.glb" download>Ч-ХВ-2 · v41 (GLB)</a>
         <a class="home-button" href="./downloads/mobot-compare-offline.html" download>Сравнение без интернета (HTML)</a>
@@ -109,7 +109,7 @@
     <div class="bench-toolbar">
       <div class="model-switch" role="group" aria-label="Выбор робота"><button data-year="1986" aria-pressed="true"><strong>Ч-ХВ</strong><span>1986</span></button><button data-year="1987" aria-pressed="false"><strong>Ч-ХВ-2</strong><span>1987</span></button></div>
       <label class="edition-picker" for="versionSelect">
-        <span class="edition-caption">Версия</span> <span id="editionCode" aria-hidden="true">v29a-lab</span><i data-i="down"></i>
+        <span class="edition-caption">Версия</span> <span id="editionCode" aria-hidden="true">v30</span><i data-i="down"></i>
         <select id="versionSelect" disabled aria-label="Версия реконструкции" aria-describedby="versionNote"></select>
       </label>
       <div class="launch">
@@ -120,7 +120,7 @@
     <div class="bench" id="modelView" tabindex="-1">
       <section class="viewblock" aria-label="Область просмотра">
         <div id="stage" class="stage">
-          <div class="screen" id="surface"></div><img id="poster" alt="Обзорная реконструкция Мобот-Ч-ХВ" src="./media/posters/1986-v29a.webp">
+          <div class="screen" id="surface"></div><img id="poster" alt="Обзорная реконструкция Мобот-Ч-ХВ" src="./media/posters/1986-v30.webp">
           <div id="markers" hidden aria-label="Узлы на модели"></div>
           <div class="glass head"><div><span class="stage-tag"><span class="live-dot"></span><span id="renderMode">РЕКОНСТРУКЦИЯ</span></span><h2 id="modelTitle">Мобот-Ч-ХВ</h2></div>
             <button class="icon glass-btn" id="fullscreen" aria-label="На весь экран" title="На весь экран"><i data-i="expand"></i></button></div>
@@ -128,7 +128,7 @@
             <button data-view="iso" aria-pressed="true" title="Общий вид"><i data-i="box"></i>Общий</button><button data-view="side" aria-pressed="false">Сбоку</button><button data-view="front" aria-pressed="false">Спереди</button><button data-view="top" aria-pressed="false">Сверху</button>
           </div><div class="zoom"><button id="out" aria-label="Отдалить" title="Отдалить"><i data-i="minus"></i></button><button id="fit" aria-label="Вписать модель" title="Вписать модель"><i data-i="focus"></i></button><button id="in" aria-label="Приблизить" title="Приблизить"><i data-i="plus"></i></button></div></div>
         </div>
-        <div class="stage-foot"><span><i data-i="orbit"></i><span id="hint">Перетащите для вращения · Колесо для масштаба</span></span><span class="scene-id" id="sceneId">Ч-ХВ / 1986 · v29a-lab</span></div>
+        <div class="stage-foot"><span><i data-i="orbit"></i><span id="hint">Перетащите для вращения · Колесо для масштаба</span></span><span class="scene-id" id="sceneId">Ч-ХВ / 1986 · v30</span></div>
         <nav class="viewer-navigation" aria-label="Переходы внутри лаборатории" hidden><a href="#modelView" data-lab-jump>К модели</a><a href="#labControls" data-lab-jump>К управлению</a></nav>
         <p id="graphicsStatus" class="graphics-status" role="status"></p>
         <p id="keyboardHelp" class="keyboard-help" hidden>Клавиатура: стрелки — поворот, + и − — масштаб, Home — общий вид.</p>
@@ -254,7 +254,7 @@
     <div class="resource-links"><a href="./prototypes.html">Опытные 3D-модели</a><a href="./release.html">Показ и проверка версий</a><a href="./parameter-study.html">Параметрическая сверка</a></div>
   </div>
   <div id="researchContent"></div>
-  <noscript><p><a href="./data/1986-passport.json">Архивный паспорт 1986 · v7</a> · <a href="./data/1987-passport.json">Архивный паспорт 1987 · v23</a> · <a href="./research/archive-audit-release.json">Отчёт по актуальным v29a и v41 (JSON)</a></p><p><a href="./downloads/?file=mobot-research-sources.zip">Blender и фотосверка · ZIP, 14,2 МБ</a> · <a href="./downloads/?file=mobot-photo-archive-20261114.zip">Фотоархив · ZIP, 29,9 МБ</a> (без JavaScript выберите загрузку по частям)</p><p>Blender-сцены относятся к раннему исследовательскому этапу и не являются экспортом актуальных v29a/v41. Масштаб и часть кинематики условны.</p></noscript>
+  <noscript><p><a href="./data/1986-passport.json">Архивный паспорт 1986 · v7</a> · <a href="./data/1987-passport.json">Архивный паспорт 1987 · v23</a> · <a href="./research/archive-audit-release.json">Отчёт по версиям v29a и v41 (JSON)</a></p><p><a href="./downloads/?file=mobot-research-sources.zip">Blender и фотосверка · ZIP, 14,2 МБ</a> · <a href="./downloads/?file=mobot-photo-archive-20261114.zip">Фотоархив · ZIP, 29,9 МБ</a> (без JavaScript выберите загрузку по частям)</p><p>Blender-сцены относятся к раннему исследовательскому этапу и не являются экспортом версий v29a/v41. Масштаб и часть кинематики условны.</p></noscript>
   <section class="release-shortcuts" id="versions" tabindex="-1" aria-labelledby="latestStudyTitle">
     <p id="latestStudyTitle"><strong>История опытных версий</strong></p>
     <ul>
