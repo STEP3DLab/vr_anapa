@@ -5,6 +5,8 @@ const validVersion=(year,id)=>id===currentVersion(year)||id==='baseline'||id==='
 export function resolveSceneVersion(params, year) {
   if(params.get('mode')==='photo')return 'baseline';
   const requested=params.get('version');
+  // Select the historical travel limits before reading poses in old comparison URLs.
+  if(!requested && (params.get('compare')==='1'||params.get('dual')==='1') && params.get('pair')==='baseline')return 'baseline';
   if(!requested&&(params.get('mode')==='parts'||params.get('contact')==='loader'))return 'archive-audit';
   if(!requested || requested==='latest')return currentVersion(year);
   return validVersion(year,requested)?requested:'baseline';

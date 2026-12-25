@@ -82,3 +82,14 @@ test('Default and explicit editions stay distinct for both machines',()=>{
   assert.equal(new URL(old).searchParams.get('version'),'baseline');
  }
 });
+
+test('A baseline comparison keeps the original loader travel on entry',()=>{
+ const query='model=1987&pair=baseline&tool=breaker-loader&pose=12,0,4,90,36,0,0';
+ for(const flag of ['compare=1','dual=1']){
+  const state=initial(query+'&'+flag);
+  assert.equal(state.version,'baseline');
+  assert.equal(state.pose.bucket,36);
+  assert.equal(initial(query+'&'+flag+'&version=v43').version,'v43');
+ }
+ assert.equal(initial(query).version,'v43');
+});

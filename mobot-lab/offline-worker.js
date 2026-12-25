@@ -1,6 +1,6 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-25.169-dual-restored';
+const cacheName=prefix+'2026-12-25.170-dual-poses';
 const files=[
   'showroom.js','studio.js','first30.js','second43.js','editions.js',
   'media/posters/1986-v30.webp','media/five-views/1986-v30-iso.webp','media/five-views/1986-v30-front.webp','media/five-views/1986-v30-side.webp','media/five-views/1986-v30-opposite.webp','media/five-views/1986-v30-top.webp',
