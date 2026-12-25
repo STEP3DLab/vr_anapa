@@ -1391,8 +1391,8 @@ async function staticRobots(browser) {
       const exhibit=page.getByRole('region',{name:'Обзор обеих моделей'});
       assert(await exhibit.isVisible(),'Both models need an in-page no-script alternative');
       assert.equal(await exhibit.locator('figure').count(),2);
-      assert.match(await exhibit.locator('figcaption').first().innerText(),/1986 · Мобот-Ч-ХВ · v29a$/);
-      assert.match(await exhibit.locator('figcaption').last().innerText(),/1987 · Мобот-Ч-ХВ-2 · v41$/);
+      assert.match(await exhibit.locator('figcaption').first().innerText(),/1986 · Мобот-Ч-ХВ · v30$/);
+      assert.match(await exhibit.locator('figcaption').last().innerText(),/1987 · Мобот-Ч-ХВ-2 · v43$/);
       for(const image of await exhibit.locator('img').all()) {
         await image.scrollIntoViewIfNeeded();
         await image.evaluate(el=>el.decode());

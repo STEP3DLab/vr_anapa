@@ -302,6 +302,7 @@ function setExplosion(amount,{fit=true,announce=true}={}) {
   if(announce)tell(explosion.active?'Узлы разнесены для осмотра. Это условная схема расположения.':'Машина собрана. Поза механизмов и выбранный инструмент сохранены.');
 }
 function showVersion() {
+  for(const link of document.querySelectorAll('[data-desk-entry]'))link.href='./1987.html?view=desk&near=1&model='+year;
   for(const link of document.querySelectorAll('[data-photo-entry]'))link.href='./1987.html?view=compare&model='+year;
   for(const link of document.querySelectorAll('[data-operator-entry]'))link.href='./operator.html?model='+year;
   const selector=$('versionSelect');
