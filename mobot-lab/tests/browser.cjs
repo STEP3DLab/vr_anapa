@@ -653,6 +653,29 @@ async function offlineStartup(browser) {
     await button.click();
     await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('сохранены'));
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    const savedURLs=async()=>page.evaluate(async()=>{
+      const names=(await caches.keys()).filter(n=>n.startsWith('mobot-lab:'));
+      return (await Promise.all(names.map(async n=>(await (await caches.open(n)).keys()).map(r=>r.url)))).flat();
+    });
+    const lite=await savedURLs();
+    assert(lite.some(url=>url.endsWith('/first31.js')));
+    assert(lite.some(url=>url.endsWith('/second44.js')));
+    assert(!lite.some(url=>url.endsWith('.glb')),'Default exhibition should not preload archival GLB files');
+    // The new educational route must open on both 3D scenes from the lightweight copy,
+    // before saving a single optional archived GLB.
+    await page.context().setOffline(true);
+    for(const year of ['1986','1987']){
+      const route=await page.goto(base+'1987.html?model='+year+'&view=desk&task=survey');
+      assert(route.fromServiceWorker(),'Current route must open from the core offline cache');
+      await page.locator('#routeMap').waitFor({state:'visible'});
+      assert(await page.getByText('Учебный маршрут',{exact:true}).isVisible());
+    }
+    await page.context().setOffline(false);
+    await page.goto(base);
+    await page.getByRole('button',{name:'Сохранить архив GLB (~82 МБ)',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('Архивные GLB также сохранены'));
+    const full=await savedURLs();
+    assert.equal(full.filter(url=>url.endsWith('.glb')).length,27);
     await page.locator('#personalNote').fill('Сверить рычаг');
     await page.locator('#personalFiles').setInputFiles({name:'рычаг.txt',mimeType:'text/plain',buffer:Buffer.from('вид сбоку')});
     await page.locator('#personalFileList li').waitFor();
@@ -687,7 +710,7 @@ async function offlineUpdate(browser) {
         const scriptURL=new URL('./offline-worker.js',location.href).href;
         function makeWorker(state){
           return Object.assign(new EventTarget(),{state,scriptURL,postMessage(message,[port]){
-            window.refreshes++;port.postMessage({saved:message==='refresh-exhibition'});port.close();
+            window.refreshes++;port.postMessage({saved:message==='refresh-exhibition',profile:'exhibition'});port.close();
           }});
         }
         const registration={active:scenario==='save-failed'?null:makeWorker('activated'),installing:null,waiting:null,async update(){
@@ -712,7 +735,7 @@ async function offlineUpdate(browser) {
       const expected={same:'сохранены',updated:'сохранены','update-failed':'Предыдущая автономная версия остаётся активной','save-failed':'Сохранение не завершено'}[scenario];
       await page.waitForFunction(text=>document.querySelector('#offlineStatus').textContent.includes(text),expected);
       assert(await page.locator('#offline').isEnabled());
-      assert.equal(await page.evaluate(()=>window.refreshes),scenario==='same'?1:0);
+      assert.equal(await page.evaluate(()=>window.refreshes),['same','updated'].includes(scenario)?1:0);
     }finally{await context.close()}
   }
   console.log('An updated offline copy is downloaded once; the same worker still refreshes on request');

@@ -3,19 +3,24 @@ const $=id=>document.getElementById(id);
 export function setupOffline() {
   const button=$('offline'), out=$('offlineStatus');
   if(!('serviceWorker' in navigator) || !window.isSecureContext){button.hidden=true;return}
-  let saving=false;
+  const archiveButton=document.createElement('button');
+  archiveButton.type='button';archiveButton.className=button.className;
+  archiveButton.innerHTML=icon('download')+'Сохранить архив GLB (~82 МБ)';
+  button.after(archiveButton);
+  let saving=false,renewDeadline=null;
   const script=new URL('./offline-worker.js',location.href).href;
   navigator.serviceWorker.addEventListener?.('message',event=>{
     const progress=event.data;
     if(saving&&event.source?.scriptURL===script&&progress?.type==='exhibition-cache-progress'){
       out.textContent='Сохраняются файлы · '+progress.done+' из '+progress.total;
+      renewDeadline?.();
     }
   });
-  async function prepare() {
+  async function prepare(archive=false) {
     if(saving)return;
     // Preserve keyboard focus so a failed save can be retried in place.
-    saving=true;button.setAttribute('aria-disabled','true');out.textContent='Сохраняются обе модели, пульт, паспорта и фотоархив…';
-    let previousWorker;
+    saving=true;button.setAttribute('aria-disabled','true');archiveButton.setAttribute('aria-disabled','true');out.textContent='Сохраняются обе модели, пульт, паспорта и фотоархив…';
+    let previousWorker,coreReady=false;
     try {
       previousWorker=(await navigator.serviceWorker.getRegistration('./').catch(()=>null))?.active;
       const registration=await navigator.serviceWorker.register('./offline-worker.js',{scope:'./',updateViaCache:'none'});
@@ -32,27 +37,36 @@ export function setupOffline() {
         }
         worker.addEventListener('statechange',changed);changed();
       });
-      // A newly activated worker has already downloaded the entire copy.
-      // Only refresh files explicitly when continuing with the same worker.
-      if(worker===previousWorker) await new Promise((resolve,reject)=>{
-        const channel=new MessageChannel();
-        const timeout=setTimeout(()=>finish(false),180000);
-        function finish(ok){clearTimeout(timeout);channel.port1.close();if(ok)resolve();else reject(Error('refresh'))}
-        channel.port1.onmessage=event=>finish(event.data?.saved===true);
-        worker.postMessage('refresh-exhibition',[channel.port2]);
-      });
+      // Verify the active worker supports the new split package. Already-cached
+      // assets are not downloaded again.
+      function requestCache(command,profile) {
+        return new Promise((resolve,reject)=>{
+          const channel=new MessageChannel();
+          let timeout;
+          function arm(){clearTimeout(timeout);timeout=setTimeout(()=>finish(false),180000)}
+          function finish(ok){clearTimeout(timeout);renewDeadline=null;channel.port1.close();if(ok)resolve();else reject(Error('refresh'))}
+          renewDeadline=arm;arm();
+          channel.port1.onmessage=event=>finish(event.data?.saved===true&&event.data?.profile===profile);
+          worker.postMessage(command,[channel.port2]);
+        });
+      }
+      await requestCache('refresh-exhibition','exhibition');
+      coreReady=true;
+      if(archive){out.textContent='Дополнительно сохраняются архивные GLB…';await requestCache('cache-archive-glb','archive-glb')}
       button.innerHTML=icon('download')+'Обновить копию';
-      out.textContent='Обе модели, пульт с фарами, паспорта и материалы сравнения сохранены. Открывайте их без интернета в этом же браузере. Внешние ссылки и ZIP-исходники не входят в копию.';
+      out.textContent='Обе модели, пульт с фарами, паспорта и материалы сравнения сохранены. Открывайте их без интернета в этом же браузере. '+(archive?'Архивные GLB также сохранены. ':'Архивные GLB можно сохранить отдельно. ')+'Внешние ссылки и ZIP-исходники не входят в копию.';
     } catch {
-      out.textContent=previousWorker?.scriptURL===new URL('./offline-worker.js',location.href).href && previousWorker.state==='activated'
+      out.textContent=coreReady&&archive?'Основной показ сохранён. Архив GLB сохранился не полностью; повторите попытку.':previousWorker?.scriptURL===new URL('./offline-worker.js',location.href).href && previousWorker.state==='activated'
         ? 'Обновление не завершено. Предыдущая автономная версия остаётся активной. Повторите попытку при устойчивом соединении.'
         : 'Сохранение не завершено. Проверьте соединение и повторите попытку.';
-    } finally {saving=false;button.removeAttribute('aria-disabled')}
+    } finally {saving=false;button.removeAttribute('aria-disabled');archiveButton.removeAttribute('aria-disabled')}
   }
-  button.onclick=prepare;
+  button.onclick=()=>prepare(false);
+  archiveButton.onclick=()=>prepare(true);
   button.innerHTML=icon('download')+'Сохранить без сети';
   button.disabled=false;
   navigator.serviceWorker.getRegistration('./').then(reg=>{
     if(reg?.active?.scriptURL===new URL('./offline-worker.js',location.href).href) button.innerHTML=icon('download')+'Обновить копию';
   }).catch(()=>{});
 }
+
