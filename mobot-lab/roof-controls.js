@@ -1,0 +1,98 @@
+import {Cleanup,disposal,obstacles} from './cleanup.js';
+import {createRoof} from './roof-scene.js';
+
+// Adapter between the vehicle's actual joints, the roof and the console.
+export function roofControls(T, first, yard, model) {
+  const work=new Cleanup(first);
+  let environment,open=false,animation=null;
+  const pin=first?model.grab:model.gripper;
+  const hand=new T.Vector3(),sign=first?1:-1;
+  const angles=first?{
+    claw:['grab',5,32],arm:['boom',0,17],bucket:['loader',0,13]
+  }:{
+    claw:['claw',-8,19],arm:['arm',4,-9],bucket:['bucket',-8.25,15]
+  };
+  function ratio(pose,key){
+    const [joint,a,b]=angles[key];
+    return (pose[joint]-a)/(b-a);
+  }
+  function set(pose,key,t){
+    const [joint,a,b]=angles[key];
+    pose[joint]=a+(b-a)*t;
+  }
+  function reset(pose){
+    animation=null;work.reset();
+    Object.assign(pose,{yaw:90,track:0,tip:first?-5:0},first?{grabAzimuth:0}:{wrist:90,roll:0});
+    set(pose,'bucket',1);set(pose,'claw',1);set(pose,'arm',0);
+  }
+  function enable(active){
+    open=active;animation=null;
+    if(active&&!environment){
+      environment=createRoof(T,work);
+      environment.root.scale.set(sign,1,-sign);
+      environment.root.position.y=first?.12:.136;
+      yard.add(environment.root);
+    }
+    for(const o of yard.children)o.visible=(o===environment?.root)===active;
+  }
+  function sync(pose){
+    if(!open)return;
+    pin.getWorldPosition(hand);
+    work.tool({x:sign*hand.x,z:-sign*hand.z,y:Math.max(0,hand.y-(first?2.09:1.79))},
+      ratio(pose,'claw'),ratio(pose,'arm'));
+    const f=work.frame,c=Math.cos(f.angle),s=Math.sin(f.angle);
+    yard.position.set(-sign*(f.x*c+f.z*s),0,sign*(f.z*c-f.x*s));
+    yard.rotation.y=-f.angle;
+    environment.update();
+  }
+  function state(pose){
+    if(work.done)return 'complete';
+    if(work.falling)return 'fall';
+    if(work.delivered)return ratio(pose,'bucket')>.12?'lower':'sweep';
+    if(!work.holding)return 'grab';
+    if(ratio(pose,'arm')<.9)return 'lift';
+    return work.overBin&&(!work.aligned||work.frame.x>=2.54)?'release':'carry';
+  }
+  function drive(pose,distance,turn){
+    if(work.done)return;
+    if(distance>0&&work.aligned){
+      const target=work.holding?2.55:7-work.lip;
+      if(((work.holding&&Math.abs(pose.yaw-90)<3)||work.delivered)&&work.frame.x<=target)
+        distance=Math.min(distance,target-work.frame.x);
+    }
+    pose.track+=work.drive(distance,turn,ratio(pose,'bucket')<.12)/.015;
+  }
+  function command(pose,kind){
+    const action={grab:['claw',0],lift:['arm',1],release:['claw',1],lower:['bucket',0]}[kind];
+    if(!action)return false;
+    animation={key:action[0],from:ratio(pose,action[0]),to:action[1],t:0};
+    return true;
+  }
+  function advance(pose,dt){
+    const fall=work.gravity(dt);
+    if(!animation)return fall;
+    const a=animation;
+    a.t=Math.min(1,a.t+dt/.95);
+    set(pose,a.key,a.from+(a.to-a.from)*a.t*a.t*(3-2*a.t));
+    if(a.t===1)animation=null;
+    return true;
+  }
+  return {work,reset,enable,sync,state,drive,command,advance,
+    cancel(){animation=null},get busy(){return !!animation},get active(){return open},
+    focus(){return hand.clone().add(new T.Vector3(0,first?-.95:-.77,0))}};
+}
+
+export function paintPlan(canvas,work){
+  const c=canvas.getContext('2d'),f=work.frame;
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);
+  c.translate(77,65);c.scale(12,12);
+  c.strokeStyle='#40566d';c.lineWidth=.07;
+  for(let x=-6;x<=10;x+=2)c.strokeRect(x,-5,2,10);
+  c.fillStyle='#637a8f';for(const [x,z,w,d] of obstacles)c.fillRect(x-w/2,z-d/2,w,d);
+  c.fillStyle='#c0872e';c.fillRect(disposal.min,-disposal.half,disposal.max-disposal.min,2*disposal.half);
+  c.fillStyle='#4bdef5';c.fillRect(work.bin.x-.45,work.bin.z-.45,.9,.9);
+  c.fillStyle='#fff';for(const p of work.rocks)c.fillRect(p.x-.15,p.z-.15,.3,.3);
+  c.fillStyle='#ffba4a';c.fillRect(work.load.x-.26,work.load.z-.26,.52,.52);
+  c.translate(f.x,f.z);c.rotate(f.angle);c.fillStyle='#83ffe1';
+  c.beginPath();c.moveTo(1,0);c.lineTo(-.7,.58);c.lineTo(-.42,0);c.lineTo(-.7,-.58);c.fill();
+}

@@ -284,6 +284,56 @@ header .pick{display:flex;padding:4px;gap:3px;background:#edf2f7;border-radius:1
 }
 #routeMap{position:static;cursor:default;flex-shrink:0;touch-action:pan-y}
 @media(max-width:370px){#routeBox{gap:3px;padding:4px 8px}#panel.training{padding:5px 10px 24px}#routeLog{font-size:11px}#guidance{font-size:11px}}
+#panel #clearRoof{order:-2;background:#123453;color:white;font-size:14px}
+#panel.training .dose{display:none}
+#player{display:flex;align-items:center;gap:7px;order:-6;font-size:12px}
+#player #showAuto{background:#123453;color:white;flex:1}
+#player #restartTask{padding:7px 10px}
+#panel #roofCard{order:-3;background:#eff4fa;padding:9px 13px;border:1px solid #d5e0eb;border-radius:14px}
+.roofTop,.roofRow{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.roofTop{font-size:12px;color:#415b74}
+.roofTop strong{color:#102f4c;font-size:14px}
+#panel .roofTop button{min-height:34px;background:transparent;color:#1853a4;border:none;font-size:13px;padding:4px}
+#plan{position:static;cursor:auto;width:40%;height:auto;aspect-ratio:216/130;border-radius:9px;background:#142b45}
+.roofRow div{flex:1}
+#roofHint{font-size:13px;line-height:1.35}
+#panel #roofAction{background:#1655c4;color:white;font-size:13px;padding:6px;min-height:42px;width:100%;margin-top:5px}
+#roofAction:disabled{opacity:.64}
+#roofNote{display:none}
+.clearing #roofNote{display:block;color:#546679;font-size:12px;line-height:1.55}
+#panel.clearing>.row{display:none}
+#timerLabel:empty{display:none}
+#panel.training #train,#panel.training #clearRoof{display:none}
+#panel.training .divider{order:-2}
+@media(max-width:900px){
+ #panel #roofCard{padding:4px 10px}
+ #panel.training{gap:7px}
+ #panel #player button{padding:4px 9px;min-height:39px;font-size:13px}
+ #panel #roofHint{font-size:12px}
+ #panel .roofTop button{font-size:12px}
+ #panel #roofAction{min-height:39px}
+ .layout[data-mode=desk]:has(.training) .field{height:45%}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .layout[data-mode=desk]:has(.training) .field{height:100%}
+ #panel #player{flex-wrap:wrap}
+}
+#watchBox{order:-3;background:#edf3fa;border:1px solid #d5e0eb;padding:12px;border-radius:12px}
+#watchBox div{display:flex;gap:7px;margin-top:8px}
+#watchBox select{flex:1;min-width:0;padding:7px}
+#panel #watchNow{color:white;background:#1655c4}
+#panel.training #watchBox{display:none}
+#panel.training .keys button{min-width:0}
+#player button{white-space:nowrap}
+#player{flex-wrap:wrap}
+#panel.training #player button{padding:5px 9px}
+#panel.training #timerLabel{font-variant-numeric:tabular-nums}
+#panel.training #showAuto{font-size:13px}
+@media(max-width:620px){
+#panel #watchBox{padding:8px 10px}
+#panel #watchBox div{margin-top:5px}
+#panel #watchBox select{font-size:14px}
+}
 </style></head>
 <body><header><a class="brand" href="https://step3dlab.github.io/vr_anapa/mobot-lab/"><img src="./media/rgsu.png" alt=""><span>Технопарк РГСУ<small>Лаборатория «Мобот»</small></span></a><nav aria-label="Режим просмотра"><button data-mode="model"><i data-icon="cube"></i>3D-модель</button><button data-mode="compare"><i data-icon="compare"></i>Фото и 3D</button><button data-mode="desk"><i data-icon="desk"></i>Пульт</button></nav><div class="pick" role="group" aria-label="Год выпуска"><button data-machine="1986">1986</button><button data-machine="1987">1987</button></div><a class="brand" href="https://sktbpr.ru/content/mrk-mobot-ch-hv-2" target="_blank" rel="noopener"><span><strong>СКТБ ПР</strong>Архивные материалы</span><img src="./media/sktbpr.png" alt="СКТБ ПР"></a></header><main class="layout"><section class="field"><div class="heading"><div><div class="eyebrow" id="eyebrow">Чернобыльская АЭС · 1987</div><h1 id="title">Мобот-Ч-ХВ-2</h1></div><div class="actions"><div class="tool" id="tools"></div><button id="full" title="Полный экран" aria-label="Переключить полный экран"><i data-icon="full"></i></button></div><div role="status" id="notice"></div></div><div id="stage"><div id="viewport"></div><div id="comparison" hidden><figure><img alt="Архивный снимок" id="photo"><figcaption id="pcap">Архив</figcaption></figure><figure id="pre"><img id="before" alt="Предыдущая модель"><figcaption id="bcap"></figcaption></figure><figure><div id="photoRender"></div><figcaption id="mcap">Реконструкция</figcaption></figure><div hidden class="wipe-track" id="wipeTrack" tabindex="0" role="slider" aria-label="Граница фотографии и модели" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span>Архив</span><span id="wipeLabel">3D</span></div></div><div id="loading">Загрузка модели…</div></div><div class="hud"><div id="buttons" class="buttons"></div><div id="caption"></div></div></section>
 <aside id="panel"></aside></main>

@@ -1,3 +1,4 @@
+import {roofControls,paintPlan} from './roof-controls.js';
 import {Survey, marks, TRACK_SCALE} from './survey.js';
 import * as T from './engine/three.module.min.js';
 import {OrbitControls} from './engine/controls/OrbitControls.js';
@@ -109,6 +110,7 @@ function measure(){
 const exercise = new Survey();
 let reading = 0;
 function orientYard(){
+ if(roof.active){roof.sync(pose);routeGroup.visible=false;return}
  const side=first?-1:1;
  yard.position.x=side*(exercise.forward*Math.cos(exercise.heading)+exercise.left*Math.sin(exercise.heading));
  yard.position.z=side*(exercise.forward*Math.sin(exercise.heading)-exercise.left*Math.cos(exercise.heading));
@@ -126,7 +128,7 @@ function arrangeRoute(){
   release();exercise.on=on;
   if(on){reset();selectAction('track');setDeskView('2')}
   else{exercise.turning=false;setDeskView('wide')}
-  syncMode();needsFeeds=true;dirty();shareState();p.scrollTop=0
+  syncMode();playerUI();needsFeeds=true;dirty();shareState();p.scrollTop=0
  }
  function syncMode(){
   box.hidden=!exercise.on;start.hidden=exercise.on;dose.hidden=exercise.on;
@@ -204,7 +206,7 @@ function drawCourse(){
 
 function readMeter(){
  if(!desk)return;
- const n=desk.setDose(exercise.forward,exercise.left);reading=n;exercise.observe(n);drawCourse();
+ const n=roof.active?desk.setDose(roof.work.frame.x,roof.work.frame.z):desk.setDose(exercise.forward,exercise.left);reading=n;exercise.observe(n);drawCourse();
  if(mode==='desk'&&$('radiation')){$('radiation').textContent=n+' Р/ч';$('doseBar').value=n}
 }
 function deskCamera(){
@@ -217,9 +219,13 @@ function apply(guard=true){
   if(pose.yaw<39&&pose.bucket>13)pose.bucket=13;
   if(pose.yaw>144&&pose.yaw<220&&pose.arm>3.4)pose.arm=3.4
  }
- if(first)self.setPose(pose);else self.adjust(variant==='measure'?'hero':variant,pose);values();readMeter();if(!first&&mode==='model'){clearTimeout(pendingMeasure);pendingMeasure=setTimeout(measure,110)}needsFeeds=true;dirty();
+ if(first)self.setPose(pose);else self.adjust(variant==='measure'?'hero':variant,pose);values();if(roof.active){roof.sync(pose);updateRoof()}readMeter();if(!first&&mode==='model'){clearTimeout(pendingMeasure);pendingMeasure=setTimeout(measure,110)}needsFeeds=true;dirty();
 }
 function control(id,v,abs=false){
+ if(roof.active&&(id==='track'||id==='turn')){
+  roof.drive(pose,id==='track'?v*.042:0,id==='turn'?v*.029:0);
+  apply();return
+ }
 
  if(first&&!abs){if(id==='arm')v=-v;id=({arm:'boom',claw:'grab',bucket:'loader',wrist:'grabAzimuth'})[id]||id}
  const j=joints.find(a=>a[0]===id);if(j)pose[id]=bounds(abs?v:pose[id]+v,j[2],j[3]);else if(id==='track'){
@@ -243,17 +249,183 @@ for(const [x,z] of marks){
  ring.rotation.x=-Math.PI/2;ring.position.set(first?x:-x,.143,first?-z:z);routeGroup.add(ring)
 }
 const robotBackground=new T.Color(0xc7d1d3);
-function feeds(){
- S.background=robotBackground;yard.visible=true;shade.visible=false;R.shadowMap.enabled=false;
- orientYard();robot.updateMatrixWorld(true);
+const roof=roofControls(T,first,yard,k);
+const autoplay={on:false,paused:false,wait:0,elapsed:0};
+const roofTexts={
+ grab:['Захватить обломок','Сомкните захват на отмеченном фрагменте.'],
+ lift:['Поднять стрелу','Поднимите обломок перед движением.'],
+ carry:['Вперёд к приёмнику','Двигайтесь прямо до голубой площадки.'],
+ release:['Разжать захват','Опустите груз в голубую зону.'],
+ fall:['Выгрузка…','Дождитесь остановки обломка.'],
+ lower:['Опустить ковш','Подведите режущую кромку к кровле.'],
+ sweep:['Толкать ковшом','Переместите девять обломков в жёлтую зону.'],
+ complete:['Повторить задание','Крупный фрагмент доставлен. Полоса расчищена.']
+};
+let shownLever=null;
+function animateLever(action,dir=1){
+ const next=desk?.controls.find(o=>o.action===action);
+ if(shownLever&&shownLever!==next){
+  shownLever.pivot.position.set(0,0,0);shownLever.pivot.rotation.set(0,0,0);dirty()
+ }
+ shownLever=next;
+ if(next){
+  const g=next.pivot;
+  if(next.kind==='slider')g.position.z=-dir*19;
+  else if(action==='turn')g.rotation.z=dir*.43;
+  else g.rotation.x=-dir*.45;
+  selectAction(action);dirty()
+ }
+}
+function playerUI(){
+ const a=autoplay;
+ if(!$('player'))return;
+ $('player').hidden=!(roof.active||exercise.on);
+ $('watchBox').hidden=!$('player').hidden;
+ if(!a.on)animateLever(null);
+ $('showAuto').textContent=!a.on?'Автопоказ':a.paused?'▶ Продолжить':'Ⅱ Пауза';
+ $('manual').hidden=!a.on;
+ const label=a.on?Math.floor(a.elapsed)+' с':'';
+ if($('timerLabel').textContent!==label)$('timerLabel').textContent=label;
+}
+function manual(){
+ autoplay.on=autoplay.paused=false;animateLever(null);
+ exercise.turning=false;
+ playerUI()
+}
+function playScenario(){
+ if(autoplay.on){autoplay.paused=!autoplay.paused;release();playerUI();return}
+ const previous=feedNumber<0?deskView:String(feedNumber);
+ if(roof.active)startRoof();
+ else if(exercise.on){reset();setDeskView('2')}
+ setDeskView(previous);
+ Object.assign(autoplay,{on:true,paused:false,wait:1,elapsed:0});
+ playerUI()
+}
+function startRoof(){
+ manual();release();exercise.on=false;roof.enable(true);reset();
+ $('panel').classList.add('training','clearing');
+ $('train').hidden=$('clearRoof').hidden=$('routeBox').hidden=true;
+ $('panel').querySelector('.dose').hidden=true;
+ $('roofCard').hidden=false;
+ $('eyebrow').textContent=first?'Зона Н  /  1986':'Зона М  /  1987';
+ $('title').textContent='Расчистка кровли';
+ $('panel').scrollTop=0;selectAction('claw');
+ setDeskView('2');playerUI();updateRoof();
+}
+function updateRoof(){
+ if(!roof.active||!$('roofCard'))return;
+ const w=roof.work,state=roof.state(pose),[action,hint]=roofTexts[state];
+ const label=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v};
+ label('roofAction',action);
+ $('roofAction').disabled=roof.busy||w.falling;
+ label('roofHint',w.blocked||(autoplay.on&&!autoplay.paused?({grab:'Смыкание захвата',lift:'Подъём груза',carry:'Перевозка к приёмнику',release:'Разгрузка',lower:'Опускание ковша',sweep:'Перемещение обломков'})[state]:null)||hint);
+ label('roofScore',(w.delivered?'✓ Доставлен':w.holding?'В захвате':'Груз на кровле')+'  ·  '+w.count+' / 9');
+ label('hitCount','Столкновения  '+w.hits);
+ paintPlan($('plan'),w);
+}
+function roofAction(){
+ const s=roof.state(pose);
+ release();
+ if(s==='complete'){startRoof();return}
+ if(s==='carry'||s==='sweep'){roof.drive(pose,.16,0);apply();return}
+ roof.command(pose,s);
+ updateRoof()
+}
+function scenarioUI(){
+ const p=$('panel');
+ p.querySelector('.row').insertAdjacentHTML('afterend',
+  '<section id="watchBox"><strong>Автопоказ на пульте</strong><div><select id="demoTask" aria-label="Сценарий"><option value="clear">Расчистка кровли</option><option value="survey">Разведка</option></select><button id="watchNow">'+svg('play')+'Пуск</button></div></section>');
+ $('train').insertAdjacentHTML('afterend',
+ '<button id="clearRoof">Расчистить кровлю</button>'+
+ '<div id="player" hidden><button id="showAuto">▶ Автопоказ</button><button id="manual">Вручную</button><span id="timerLabel"></span><button id="restartTask" aria-label="Начать заново">'+svg('home')+'</button></div>'+
+ '<section id="roofCard" hidden><div class="roofTop"><strong id="roofScore"></strong><button id="exitRoof">Выйти</button></div><div class="roofRow"><canvas id="plan" width="216" height="130" aria-label="План рабочего участка"></canvas><div><div id="roofHint" role="status"></div><button id="roofAction"></button></div></div><div class="roofTop"><span id="hitCount"></span><button id="panorama">Обзор кровли</button></div></section>');
+ p.insertAdjacentHTML('beforeend','<small id="roofNote">Учебная реконструкция. Планировка, размеры участка и взаимодействие с грузом условны. <a href="./operations.html">История работ</a></small>');
+ $('watchNow').onclick=()=>{
+  if($('demoTask').value==='clear')startRoof();else $('train').click();
+  setDeskView('wide');playScenario()
+ };
+ $('clearRoof').onclick=startRoof;
+ $('exitRoof').onclick=()=>go('desk');
+ $('roofAction').onclick=()=>{manual();roofAction()};
+ $('showAuto').onclick=playScenario;
+ $('restartTask').onclick=()=>{manual();if(roof.active)startRoof();else $('reset').click()};
+ $('manual').onclick=()=>{manual();roof.cancel();updateRoof();drawCourse()};
+ $('panorama').onclick=()=>{setDeskView(feedNumber===3?'2':'3')};
+ for(const id of ['leaveRoute','routeAction','reset'])$(id).addEventListener('click',()=>manual(),true);
+ playerUI()
+}
+function scenarioTick(dt){
+ const a=autoplay;
+ if(mode!=='desk'||a.paused)return;
+ if(a.on){
+   const seconds=Math.floor(a.elapsed);
+   a.elapsed+=dt;
+   if(seconds!==Math.floor(a.elapsed))playerUI()
+ }
+ if(roof.active&&roof.advance(pose,dt)){
+   if(!roof.busy)animateLever(null);
+   apply();return
+ }
+ if(!a.on)return;
 
+ if((a.wait-=dt)>0)return;
+ if(roof.active){
+   const state=roof.state(pose);
+   if(state==='complete'||roof.work.blocked){manual();return}
+   if(state==='fall'||roof.busy)return;
+   if(state==='carry'||state==='sweep'){
+     animateLever('track');roof.drive(pose,Math.min(dt,.1)*.92,0);
+     if(roof.state(pose)!==state){animateLever(null);a.wait=.85}
+     apply();return
+   }
+   const [id,dir]={grab:['claw',-1],lift:['arm',1],release:['claw',1],lower:['bucket',-1]}[state];
+   animateLever(id,dir);roofAction();a.wait=1.6;
+ }else if(exercise.on){
+   if(exercise.done){manual();return}
+   if(exercise.turning){animateLever('turn',Math.sign(exercise.error));return}
+   if(exercise.arrived){animateLever(null);exercise.record(reading);readMeter();needsFeeds=true;dirty();a.wait=1.3;return}
+   if(exercise.action==='align'){exercise.turning=true;return}
+   animateLever('track');control('track',Math.min(dt,.12)*32);
+   if(exercise.arrived)a.wait=1.25
+ }
+}
+
+let orbitAngle=0,orbitDrag=null;
+const panorama=new T.PerspectiveCamera(54,4/3,.08,110);
+function setCameras(){
  const side=first?-1:1;
+ if(roof.active){
+   const goal=roof.focus();
+   cams[0].position.set(-.84*side,1.68,-1.47);
+   cams[0].lookAt(-2.36*side,.22,0);
+   cams[1].position.copy(goal).add(V(1.7*side,.85,1.25));
+   cams[1].lookAt(goal);
+   cams[2].position.set(3.6*side,3.55,5.25);
+   cams[2].lookAt(-.66*side,.92,.16);
+   panorama.position.copy(V(10.7*side,4.65,8.7*side).applyAxisAngle(V(0,1,0),orbitAngle)).add(V(-4*side,3,0));
+   panorama.lookAt(-4*side,3,0);
+   return
+ }
+
  cams[0].position.set(.82*side,1.53,-1.33*side);cams[0].lookAt(-1.52*side,.46,0);
  const pin=(first?k.grab:k.gripper).getWorldPosition(V()),offset=V(-.4,.14,-1.5*side).applyAxisAngle(V(0,1,0),(pose.yaw-(first?0:180))*deg);
  cams[1].position.copy(pin).add(offset);cams[1].lookAt(pin.clone().add(V(0,first?-.59:-.435,0)));cams[1].fov=42;cams[1].updateProjectionMatrix();
  cams[2].position.set(-2.85*side,2.06,-3.75*side);cams[2].lookAt(-.21,1.02,0);
+
+}
+function feeds(direct=false,w=0,h=0){
+ S.background=robotBackground;yard.visible=true;shade.visible=false;R.shadowMap.enabled=false;
+ orientYard();robot.updateMatrixWorld(true);
+ setCameras();
+ if(roof.active)S.fog=new T.Fog(0xc7d1d3,8,47);
+ if(direct){
+  const cam=feedNumber===3?panorama:cams[feedNumber];
+  cam.aspect=w/h;cam.updateProjectionMatrix();R.render(S,cam);
+  cam.aspect=4/3;cam.updateProjectionMatrix();
+  S.fog=null;S.background=null;yard.visible=false;return
+ }
  for(let i=0;i<3;i++){R.setRenderTarget(targets[i]);R.render(S,cams[i])}
- R.setRenderTarget(null);S.background=null;yard.visible=false;needsFeeds=false;
+ R.setRenderTarget(null);S.fog=null;S.background=null;yard.visible=false;needsFeeds=false;
 }
 function ensureDesk(){
  if(desk)return;
@@ -301,7 +473,7 @@ function paint(){
  needsPaint=false;let [W,H]=[$('viewport').clientWidth,$('viewport').clientHeight];
  let fc=frames[frame];if(mode==='compare')matchScale();
  if(mode==='compare'){let slot=$('photoRender'),a=fc[2]/fc[3];W=Math.min(slot.clientWidth,slot.clientHeight*a);H=W/a}
- if(mode==='desk'&&feedNumber>=0){const w=W,h=H;W=Math.min(w,h*4/3);H=W*.75}
+ if(mode==='desk'&&feedNumber>=0&&!roof.active){const w=W,h=H;W=Math.min(w,h*4/3);H=W*.75}
  W=Math.max(2,Math.round(W));H=Math.max(2,Math.round(H));
  const nativeRatio=Math.min(devicePixelRatio,R.isCanvasFallback?1.12:1.85);
  const targetRatio=mode==='compare'?Math.min(3.2,Math.max(nativeRatio,(closeup?1560:1100)/Math.max(W,H))):nativeRatio;
@@ -314,7 +486,7 @@ function paint(){
  }else if(mode==='compare'&&!isDeskFrame()){
   R.render(S,cameraFor(frame))
  }else{
-  ensureDesk();if(needsFeeds)feeds();
+  ensureDesk();if(roof.active&&feedNumber>=0){feeds(true,W,H);return}if(needsFeeds)feeds();
   if(mode==='desk'&&feedNumber>=0){quad.material.map=targets[feedNumber].texture;R.render(monitor,flatCam);return}
   let cam=deskCamera();
   if(mode==='compare'){
@@ -338,7 +510,7 @@ function stop(){
 }
 function reset(){
  if(desk){for(const item of desk.controls){item.pivot.rotation.set(0,0,0);item.pivot.position.set(0,0,0)}}
- release();exercise.reset();fast=false;stop();pose={...archive.hero};variant='hero';apply(false);if(mode==='model')selectView('iso');
+ release();exercise.reset();fast=false;stop();pose={...archive.hero};variant='hero';if(roof.active)roof.reset(pose);apply(false);if(mode==='model')selectView('iso');
  info('');all('[data-pose]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.pose===variant+''))
 }
 function play(){
@@ -432,7 +604,7 @@ function matchScale(){
 function shareState(){
  if(location.protocol==='file:')return;
  const url=new URL(location.href);
- if(mode==='desk'&&exercise.on)url.searchParams.set('task','survey');else url.searchParams.delete('task');
+ if(roof.active)url.searchParams.set('task','clear');else if(mode==='desk'&&exercise.on)url.searchParams.set('task','survey');else url.searchParams.delete('task');
  url.searchParams.set('model',year);url.searchParams.set('view',mode);
  for(const p of ['photo','layer','detail','near','play','old'])url.searchParams.delete(p);
  if(mode==='compare'){
@@ -525,7 +697,9 @@ function showDesk(){
  for(const e of all('[data-key],[data-dir]')){e.onpointerdown=ev=>{e.setPointerCapture(ev.pointerId);e.classList.add('pressed');if(e.dataset.key)runKey(e.dataset.key);else engage(currentCommand,Number(e.dataset.dir))};e.onlostpointercapture=e.onpointercancel=()=>{e.classList.remove('pressed');release()};e.onkeydown=ev=>{if(['Enter',' '].includes(ev.key))e.onpointerKey=true};e.onclick=ev=>{if(e.onpointerKey||!ev.detail){e.onpointerKey=false;e.dataset.key?runKey(e.dataset.key):engage(currentCommand,+e.dataset.dir);release()}}}
  $('doseZoom').onclick=()=>setDeskView(deskView==='meter'?'wide':'meter');readMeter();selectAction(currentCommand);setDeskView(deskView)
 }
-function setDeskView(key){release();feedNumber=/^\d$/.test(key)?+key:-1;if(feedNumber<0)deskView=key;shareState();
+function setDeskView(key){release();feedNumber=/^\d$/.test(key)?+key:-1;if(feedNumber<0)deskView=key;
+ if($('panorama'))$('panorama').textContent=feedNumber===3?'К роботу':'Обзор кровли';
+ shareState();
  for(const b of all('[data-cam]'))b.setAttribute('aria-pressed',key===b.dataset.cam+'');syncViews();dirty()}
 function selectAction(id){
  if(!cmdDefs[id])return;
@@ -542,6 +716,7 @@ function moveCmd(dt){
 }
 function engage(id,dir,obj){
  if(!cmdDefs[id])return;
+ if(autoplay.on)manual();if(roof.active)roof.cancel();
  exercise.turning=false;
  if(active?.obj&&active.obj!==obj){active.obj.pivot.rotation.set(0,0,0);active.obj.pivot.position.set(0,0,0)}
  active={id,dir,obj:obj||desk?.controls.find(o=>o.action===id)};selectAction(id);moveCmd(.085)
@@ -559,13 +734,21 @@ function pick(e){
 }
 cvs.onpointerdown=e=>{
  if(mode==='model'){if(spin)stop();return}
- if(mode!=='desk')return;if(feedNumber>=0){setDeskView('wide');return}
+ if(mode!=='desk')return;if(feedNumber===3){
+   orbitDrag={x:e.clientX,angle:orbitAngle};
+   cvs.setPointerCapture(e.pointerId);return
+ }
+ if(feedNumber>=0){setDeskView('wide');return}
  const o=pick(e);if(!o)return;if(o.meter){setDeskView(deskView==='meter'?'wide':'meter');return}if(o.screen!==undefined){setDeskView(''+o.screen);return}
  if(o.action==='mode'){fast=!fast;info(fast?'Ускоренный показ':'Обычная скорость');o.pivot.rotation.y=fast?1:0;o.pivot.rotation.x=fast?.4:0;dirty();return}
- if(o.action==='reset'){reset();return}
+ if(o.action==='reset'){manual();reset();return}
  selectAction(o.action);info(o.name+' · потяните рычаг');press={o,x:e.clientX,y:e.clientY};cvs.setPointerCapture(e.pointerId)
 };
 cvs.onpointermove=e=>{
+ if(orbitDrag){
+   orbitAngle=orbitDrag.angle+(orbitDrag.x-e.clientX)*.009;
+   needsFeeds=true;dirty();return
+ }
  if(mode!=='desk')return;if(press){
    let dy=press.y-e.clientY,dx=e.clientX-press.x,dist=Math.abs(dx)>Math.abs(dy)?-dx:dy;
    if(Math.abs(dist)>4){if(!active||active.dir!==Math.sign(dist))engage(press.o.action,Math.sign(dist),press.o)}
@@ -573,7 +756,7 @@ cvs.onpointermove=e=>{
  const item=pick(e);cvs.style.cursor=item||feedNumber>=0?'pointer':'default';
  if(item!==hover&&!active){hover=item;info(item?.name??(item?.screen!==undefined?'Канал '+(item.screen+1):''))}
 };
-cvs.onlostpointercapture=cvs.onpointercancel=()=>release();
+cvs.onlostpointercapture=cvs.onpointercancel=()=>{orbitDrag=null;release()};
 document.addEventListener('keydown',e=>{
  if(mode!=='desk'||e.repeat||e.ctrlKey||e.metaKey)return;
  const key=({ArrowLeft:'a',ArrowRight:'d',ArrowDown:'s',ArrowUp:'w',KeyA:'a',KeyD:'d',KeyW:'w',KeyS:'s',KeyQ:'q',KeyE:'e'})[e.code];
@@ -705,7 +888,7 @@ function workspace(){
   const pics=all('[data-frame]'),i=pics.findIndex(p=>p.dataset.frame===frame);
   pics[(i+d+pics.length)%pics.length].click();$(id).focus({preventScroll:true})
  };
- if(mode==='desk')arrangeRoute();else panel.classList.remove('training');
+ if(mode==='desk'){arrangeRoute();scenarioUI()}else panel.classList.remove('training');
  if(!offline){
   const link=document.createElement('button');link.id='copyView';link.title='Копировать ссылку на режим';link.setAttribute('aria-label',link.title);link.innerHTML=symbol('share');
   link.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('notice').textContent='Ссылка скопирована';setTimeout(()=>$('notice').textContent='',2300)}catch{prompt('Ссылка на вид',location.href)}};
@@ -739,8 +922,11 @@ function syncViews(){
 }
 
 function go(to,near='wide'){
+ manual();
+ if(roof.active){roof.enable(false);$('panel').classList.remove('clearing','training');reset()}
+
  if(to!=='compare'&&mode==='compare')priorFrame='';
- if(mode==='desk'&&to!=='desk'&&exercise.on){exercise.on=false;reset()}
+ if(mode==='desk'&&exercise.on){exercise.on=false;reset()}
 
  stop();release();mode=to;let cmp=to==='compare';$('comparison').hidden=!cmp;$('viewport').hidden=cmp;
  $(cmp?'photoRender':'viewport').appendChild(cvs);cvs.style.opacity=1;cvs.style.cursor='';orbit.enabled=to==='model';
@@ -759,13 +945,15 @@ new ResizeObserver(dirty).observe($('stage'));window.addEventListener('resize',d
 function tick(t){
  let dt=Math.min(R.isCanvasFallback ? .24 : .09,Math.max(0,t-lastTime)*.001);lastTime=t;
  if(timer)cycle(t);if(spin){let delta=ortho.position.clone().sub(orbit.target);delta.applyAxisAngle(V(0,1,0),dt*.44);ortho.position.copy(orbit.target).add(delta);orbit.update();dirty()}
- if(mode==='desk' && exercise.steer(dt))apply(false);if(active)moveCmd(dt);
+ scenarioTick(dt);if(mode==='desk' && !autoplay.paused && exercise.steer(dt))apply(false);if(active)moveCmd(dt);
  if(needsPaint)paint();requestAnimationFrame(tick);
 }
 go(['desk','compare'].includes(param.get('view'))?param.get('view'):'model',param.get('near')==='meter'?'meter':param.get('near')?'near':'wide');
 if(mode==='model'&&['camera','lens','lower'].includes(param.get('focus'))&&first){selectView(param.get('focus'));shareState()}
 if(mode==='model'&&param.get('focus')==='size'&&!first){all('[data-pose]').find(b=>b.dataset.pose==='measure').onclick();document.querySelector('.sections button:last-child').click();measure();shareState()}
 if(mode==='desk'&&param.get('task')==='survey')$('train').click();
+if(mode==='desk'&&param.get('task')==='clear')startRoof();
+if(mode==='desk'&&param.get('auto')==='1'&&(exercise.on||roof.active)){if(param.get('post')==='1')setDeskView('wide');playScenario()}
 $('loading').hidden=true;
 if(param.has('play')&&mode==='model')play();
 window.viewLab=window.view42={year,rev,plate,go,paint,archive,model:self,get desk(){return desk},get pose(){return pose},get camera(){return ortho},get canvas(){return cvs},get selected(){return currentCommand},setDeskView,reset};
