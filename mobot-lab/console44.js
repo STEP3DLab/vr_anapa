@@ -340,12 +340,35 @@ export function makeConsole(T,screenMaps=[]) {
   box(meter,0,135,66,177,92,19,panelEdge,3.5);
   box(meter,0,136,76,173,83,4,enamel,1.5);
   box(meter,7,133,78,118,43,4,ebony,1.5);
-  const meterTex=canvas(720,240,(c,w,h)=>{
-    c.fillStyle='#131418';c.fillRect(0,0,w,h);c.fillStyle='#d6d0c9';type(c,'ПОРОГ',33,57,16,600,'left');
-    type(c,'МОЩНОСТЬ ДОЗЫ',424,57,16,600);type(c,'СЕТЬ',33,196,16,600,'left');
-    c.fillStyle='#1b1820';c.fillRect(232,88,378,112);
-  });
-  decal(meter,7,133,80.3,116,40,mat(0xffffff,.33,.05,{map:meterTex}),false);
+  const meterTex=canvas(720,240,()=>{});meterTex.userData.liveDose=true;
+  const display=decal(meter,7,133,80.3,116,40,new T.MeshBasicMaterial({map:meterTex,toneMapped:false}),false);
+  display.name='Мощность экспозиционной дозы, Р/ч · учебная модель';
+  const meterCamera=new T.PerspectiveCamera(29,1.4,.01,10);
+  root.updateMatrixWorld(true);
+  meterCamera.position.copy(meter.localToWorld(new V(8,153,565)));
+  meterCamera.lookAt(meter.localToWorld(new V(4,110,72)));
+  meterCamera.userData.initial=29;
+  let previous=-1;
+  function setDose(x=0,z=0){
+    // Scenario only. No measurements or claims about a historical event.
+    const spot=(a,b,s)=>Math.exp(-((x-a)**2+(z-b)**2)/s);
+    const n=Math.round(4+185*spot(1.46,0,.68)+48*spot(-1.24,.15,.4)+78*spot(0,1.5,.51));
+    if(n===previous)return n;previous=n;
+    const c=meterTex.image.getContext('2d');
+    c.fillStyle='#111619';c.fillRect(0,0,720,240);
+    c.textAlign='center';c.fillStyle='#dddccd';c.font='bold 33px Arial';c.fillText('МОЩНОСТЬ ДОЗЫ',360,40);
+    c.fillStyle='#221617';c.fillRect(260,54,436,164);
+    c.fillStyle='#ff7847';c.font='bold 144px monospace';c.fillText(String(n).padStart(3,'0'),418,184);
+    c.font='bold 60px Arial';c.fillText('Р/ч',620,165);
+    c.fillStyle='#eee4c9';c.fillRect(22,65,215,132);
+    for(let i=0;i<=10;i++){
+      const a=i*.17-.85;c.strokeStyle='#1f2c37';c.lineWidth=3;c.beginPath();c.moveTo(129+110*Math.sin(a),189-110*Math.cos(a));c.lineTo(129+98*Math.sin(a),189-98*Math.cos(a));c.stroke();
+    }
+    const a=1.7*Math.min(n/200,1)-.85;c.strokeStyle='#b93116';c.lineWidth=6;c.beginPath();c.moveTo(129,186);c.lineTo(129+103*Math.sin(a),186-103*Math.cos(a));c.stroke();
+    c.font='bold 23px Arial';c.fillStyle='#172738';c.fillText('0',48,155);c.fillText('200',205,155);
+    meterTex.needsUpdate=true;return n;
+  }
+  setDose();
   for(let y of [121,143]){faceCyl(meter,-66,y,80,8.5,6,metal,7.8);box(meter,-66,y,83.2,12,1,.8,dark).rotation.z=y===121?1.4:.1}
   for(let i=0;i<4;i++){
     const x=-52+i*34;
@@ -453,5 +476,5 @@ export function makeConsole(T,screenMaps=[]) {
     }
   });
   studio.mapping=T.EquirectangularReflectionMapping;scene.environment=studio;scene.environmentIntensity=.6;
-  scene.updateMatrixWorld(true);return {scene,camera,closeCamera,controls,screens,root};
+  scene.updateMatrixWorld(true);return {scene,camera,closeCamera,controls,screens,root,meter,meterCamera,setDose};
 }

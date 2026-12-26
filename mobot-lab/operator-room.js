@@ -49,7 +49,7 @@ import {makeConsole} from './console44.js';
 export function createRoom(textures) {
   // Keep the reconstruction separate from all training overlays. The XR seat
   // moves every table, its cables, shadows and the operator controls together.
-  const {scene:studio,screens,controls:levers,closeCamera}=makeConsole(T,textures);
+  const {scene:studio,setDose,screens,controls:levers,closeCamera}=makeConsole(T,textures);
   const scene=new T.Scene(),station=new T.Group();scene.name='Пост оператора';
   scene.background=new T.Color(0x46534d);scene.add(station);
   for(const o of [...studio.children])if(o.isLight)scene.add(o);else station.add(o);
@@ -140,6 +140,9 @@ export function createRoom(textures) {
   }
   function setActiveYear(value){setYear(value);proxies.forEach(p=>p.userData.update())}
   function update(state,active,hover,contact){
+    const dose=setDose(-state.z,state.x);
+    const indicator=document.getElementById('doseLive');
+    if(indicator)indicator.textContent=dose+' Р/ч · учебное поле';
     const [key,title]=state.joints[state.jointIndex],angle=Math.round(state.pose[key]),speed=(Math.abs(state.speed)*60).toFixed(1).replace('.',',');
     const next=state.year===1986?1987:1986;
     jointLabel(title);labels.year('К '+next);labels.exit(guide.visible?'Выход VR':'Весь пост');

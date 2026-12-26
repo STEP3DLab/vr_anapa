@@ -159,5 +159,24 @@ export function refine87(T,m){
    root.updateMatrixWorld(true)
  };
  m.meshes.length=0;root.traverse(o=>{if(o.isMesh)m.meshes.push(o)});
+ // A scale estimate from P015, in metres per scene unit. The original posture is unspecified.
+ const physical=.747;
+ root.userData.metersPerUnit=physical;
+ root.userData.reference='P015 · Мобот-Ч-2 · 2,2 × 1,1 × 1,4 м. Поза на карточке не указана. Оценочный масштаб.';
+ P.cable.traverse(o=>{if(o.isMesh&&/Свободная наружная ветвь|Вторая наружная ветвь/.test(o.name))o.userData.trailing=true});
+ m.envelope=()=>{
+  root.updateMatrixWorld(true);
+  const a=new T.Box3(),v=new T.Vector3(),w=new T.Matrix4(),local=new T.Matrix4();
+  root.traverseVisible(o=>{
+   if(!o.isMesh||o.userData.trailing||o.material.opacity===0||o.material.colorWrite===false)return;
+   const p=o.geometry.attributes.position;
+   for(let j=0;j<(o.isInstancedMesh?o.count:1);j++){
+    w.copy(o.matrixWorld);
+    if(o.isInstancedMesh){o.getMatrixAt(j,local);w.multiply(local)}
+    for(let i=0;i<p.count;i++)a.expandByPoint(v.fromBufferAttribute(p,i).applyMatrix4(w));
+   }
+  });
+  const d=a.getSize(v).multiplyScalar(physical);return [d.x,d.z,d.y]
+ };
  m.meshCount=m.meshes.length;m.adjust('hero');return m;
 }

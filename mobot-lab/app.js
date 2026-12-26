@@ -693,7 +693,12 @@ exportButton.onclick=async()=>{
   const metadata={year,code:def.code,version,tool,exhibitLight:headlightsOn,pose:{...pose},isolated,part:isolated?partId:null,explosion:explosion?.amount||0,sceneURL:link()};
   tell('Готовится GLB: '+def.title+' · '+def.code+(isolated?' · выбранный узел':'')+'…');
   try {
-    const data=await encodeSnapshot(exportSnapshot(model.root,metadata));
+    const snapshot=exportSnapshot(model.root,metadata);
+    if(year===1987&&version==='v44'&&model.root.userData.metersPerUnit){
+      snapshot.children[0].scale.multiplyScalar(model.root.userData.metersPerUnit);
+      snapshot.userData.reconstruction.coordinateUnits='Estimated metres from P015. Posture on source card unknown.';
+    }
+    const data=await encodeSnapshot(snapshot);
     const blob=new Blob([data],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');
     anchor.href=url;anchor.download='Mobot-'+metadata.year+'-'+metadata.code+(metadata.explosion?'-exploded':'')+(metadata.isolated?'-'+metadata.part:'')+'.glb';
     document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);

@@ -25,33 +25,80 @@ export function refine86(T,m){
  function wire(p,xyz,r,a,n){
    return part(p,new T.TubeGeometry(new T.CatmullRomCurve3(xyz.map(x=>V(...x))),xyz.length*5,r,8,false),a,[0,0,0],n);
  }
- // Mount: an offset fork supported on a separate circular seat. Attach the
- // upper lead to the movable mount, the lower portion to the column.
+ // Upper television camera. Two straight shells meet at the central trunnion
+ // band (side view C3-1). The yoke never pitches with the housing.
  const c=s['Верхний цилиндрический корпус камеры'];
+ c.clear();c.removeFromParent();c.scale.setScalar(1);
  const pivot=add(turn,new T.Group(),[.091,1.245,0],'Поворот камеры на опорном стакане');
- root.updateMatrixWorld(true);
- for(const o of [...turn.children]){
-   if([c.name,'Монтажный короб','Основание поворотной вилки','Крепёж'].includes(o.name))pivot.attach(o);
-   if(o.name==='Кабель')o.visible=false;
- }
- for(const o of pivot.children)o.position.add(V(-.193,.09,-.126));
- const cap=pivot.getObjectByName('Монтажный короб');
- cap.material=light;
- cyl(pivot,[0,.012,0],.109,.028,dark,'Поворотная обойма','y');
- cyl(pivot,[0,.029,0],.114,.008,machined,'Полка обоймы','y');
- box(pivot,[-.13,.064,-.08],[.38,.07,.243],dark,'Выносная плита опоры');
+ for(const o of turn.children)if(['Монтажный короб','Основание поворотной вилки','Крепёж','Кабель'].includes(o.name))o.visible=false;
+ box(pivot,[-.288,.097,-.165],[.188,.02,.218],rim,'Седло поворотной вилки');
+ const fork=add(pivot,new T.Group(),[-.302,0,-.173],'Опорная вилка');
+ fork.rotation.y=-1.05;
+ fork.add(c);c.position.set(0,.408,0);c.rotation.set(0,0,-.565,'YXZ');
+ k.television=c;
+ const warm=paint('Эмаль кожуха',0xece3d6,.18,.49);
+ const glass=paint('Защитное стекло',0x16161b,.19,.26);
+ cyl(pivot,[0,.018,0],.113,.036,dark,'Поворотная обойма','y');
+ cyl(pivot,[0,.04,0],.118,.009,machined,'Фланец','y');
+ box(pivot,[-.147,.057,-.09],[.478,.054,.283],light,'Монтажный короб');
+ box(pivot,[-.147,.087,-.09],[.486,.011,.293],rim,'Крышка привода');
+ box(fork,[0,.109,0],[.151,.022,.366],dark,'Траверса');
  for(const t of sides){
-   panel(pivot,[[-.24,.059],[-.051,.059],[-.028,.105],[-.131,.135],[-.23,.131]],-.16+t*.105,.012,rim,'Боковина опоры');
-   cyl(pivot,[-.082,.091,-.16+t*.115],.013,.011,dark,'Болт опоры','z',6);
+  panel(fork,[[-.116,.105],[.045,.105],[.038,.405],[.024,.434],[-.021,.437],[-.045,.405]],t*.172,.018,dark,'Щека неподвижной вилки');
+  cyl(fork,[0,.408,t*.172],.043,.044,dark,'Цапфа');
+  cyl(fork,[0,.408,t*.197],.026,.009,machined,'Шайба');
+  cyl(fork,[0,.408,t*.205],.011,.012,black,'Гайка','z',6);
+  cyl(fork,[.007,.137,t*.187],.015,.009,rim,'Болт основания');
  }
- wire(pivot,[[-.265,.28,-.291],[-.369,.234,-.265],[-.344,.119,-.224],[-.229,.028,-.136],[-.07,.009,-.058]],.007,black,'Петля питания камеры');
+ // Racetrack section, offset objective and open D-shaped sun hood.
+ function cameraCase(body,upper){
+  const hood=paint('Воронёный козырёк',0x1b1b20,.16,.68);
+  const lens=paint('Стекло',0x18272a,.28,.14);
+  function skin(sh,start,len,mat,name,bevel=.002){
+   const g=new T.ExtrudeGeometry(sh,{depth:len,bevelEnabled:bevel>0,bevelSize:bevel,bevelThickness:bevel,bevelSegments:3,curveSegments:26});
+   g.rotateY(Math.PI/2);return part(body,g,mat,[start,0,0],name)
+  }
+  function shell(r,w){
+   const sh=new T.Shape();sh.moveTo(-w,-r);sh.lineTo(w,-r);sh.absarc(w,0,r,-Math.PI/2,Math.PI/2,false);sh.lineTo(-w,r);sh.absarc(-w,0,r,Math.PI/2,Math.PI*1.5,false);sh.closePath();return sh
+  }
+  skin(shell(.106,.044),-.375,.563,warm,'Овальный корпус КТП-63',.004);
+  skin(shell(.106,.044),-.382,.006,black,'Уплотнение крышки');
+  skin(shell(.107,.044),-.395,.011,warm,'Тыльная крышка',.003);
+  const cheek=new T.Shape();cheek.moveTo(-.044,-.106);cheek.lineTo(-.01,-.106);cheek.lineTo(-.01,.106);cheek.lineTo(-.044,.106);cheek.absarc(-.044,0,.106,Math.PI/2,1.5*Math.PI,false);cheek.closePath();
+  skin(cheek,.185,.126,warm,'Боковой выступ объектива',.003);
+  const sh=new T.Shape();sh.moveTo(-.007,-.11);sh.lineTo(.044,-.11);sh.absarc(.044,0,.11,-Math.PI/2,Math.PI/2,false);sh.lineTo(-.007,.11);sh.lineTo(-.007,.104);sh.lineTo(.044,.104);sh.absarc(.044,0,.104,Math.PI/2,-Math.PI/2,true);sh.lineTo(-.007,-.104);sh.closePath();
+  skin(sh,.191,.124,hood,'Открытый козырёк объектива',.0006);
+  box(body,[.251,0,.006],[.124,.216,.005],hood,'Прямая стенка козырька');
+  for(const [x,r,h,a,n] of [[.194,.072,.008,black,'Фланец оправы'],[.207,.065,.022,dark,'Оправа'],[.221,.056,.008,rim,'Резьбовое кольцо'],[.226,.049,.004,black,'Внутреннее кольцо'],[.229,.042,.003,lens,'Линза']])cyl(body,[x,0,-.071],r,h,a,n,'x',56);
+  part(body,new T.TorusGeometry(.043,.0018,8,48),machined,[.231,0,-.071],'Кромка линзы').rotation.y=Math.PI/2;
+  for(const t of sides)cyl(body,[-.4,0,t*.127],.009,.008,rim,'Винт крышки','x',12);
+  box(body,[-.41,0,.027],[.026,.092,.057],black,'Корпус разъёма');
+  cyl(body,[-.428,-.008,.026],.022,.028,dark,'Кабельный ввод','x');
+  box(body,[-.400,.04,-.067],[.004,.016,.067],dark,'Табличка камеры');
+  if(upper){
+    skin(shell(.118,.046),-.046,.082,light,'Опорная обойма');
+    skin(shell(.125,.046),-.032,.02,dark,'Пояс поворотной опоры');
+    skin(shell(.123,.045),.024,.012,rim,'Кант обоймы');
+  }
+ }
+ cameraCase(c,true);
+ const lead=wire(fork,[[-.34,.62,0],[-.48,.5,.04],[-.46,.32,.05],[-.24,.249,.06],[-.065,.131,.075]],.005,black,'Петля питания камеры');
+ let lastPitch;
+ function incline(degrees){
+   if(lastPitch===degrees)return;lastPitch=degrees;c.rotation.z=degrees*Math.PI/180;
+   const start=V(-.442,-.008,.026).applyQuaternion(c.quaternion).add(c.position);
+   const path=new T.CatmullRomCurve3([start,start.clone().add(V(-.06,.004,0)),V(-.447,.384,.04),V(-.32,.236,.062),V(-.065,.131,.075)]);
+   const geo=new T.TubeGeometry(path,25,.005,8,false);
+   lead.geometry.attributes.position.copyArray(geo.attributes.position.array);lead.geometry.attributes.normal.copyArray(geo.attributes.normal.array);
+   lead.geometry.attributes.position.needsUpdate=lead.geometry.attributes.normal.needsUpdate=true;
+   lead.geometry.computeBoundingSphere();lead.geometry.computeBoundingBox();geo.dispose()
+ }
  wire(turn,[[.068,1.215,-.097],[.073,1.101,-.203],[.155,1.014,-.26],[.268,.816,-.254],[.25,.573,-.237],[.207,.21,-.205]],.009,black,'Жгут на стойке');
- // Split the tapered shell at its roll seams. The original LatheGeometry
- // contains a normal discontinuity where the cylindrical collar meets the cone.
- const shell=c.getObjectByName('Профилированный корпус верхней камеры');
- const profile=[[-.312,.003],[-.308,.086],[-.295,.129],[-.279,.152],[-.257,.157],[-.116,.157],[-.101,.165],[-.093,.165],[-.086,.145],[-.068,.137],[-.018,.117],[.034,.105],[.056,.102],[.213,.101],[.258,.112],[.331,.145],[.36,.149],[.366,.148],[.366,.128],[.326,.122]];
- shell.geometry=new T.LatheGeometry(profile.map(([x,r])=>new T.Vector2(r,x)),56);
- shell.scale.set(1,1,1);shell.position.set(0,.007,0);shell.rotation.z=-Math.PI/2;
+ const chassisEye=s['Оборудование на конце у ковша'];
+ for(const o of chassisEye.children)if(Math.abs(o.position.z+.45)<.001&&o.position.y>.90)o.visible=false;
+ const lower=add(chassisEye,new T.Group(),[.725,.937,-.462],'Ходовая телекамера');
+ lower.scale.setScalar(.68);cameraCase(lower,false);k.lowerEye=lower;
+ wire(chassisEye,[[.425,.932,-.444],[.38,.896,-.44],[.416,.802,-.445],[.566,.758,-.417],[.65,.751,-.407]],.006,black,'Питание ходовой камеры');
  // Keep the original suspension length, jaw pivots and driven links. Only
  // the stationary side and lower members are reprofiled.
  const swivel=k.grab.getObjectByName('Посадка рамки на подвес');
@@ -108,10 +155,10 @@ export function refine86(T,m){
  wire(body,[[-1.031,.666,.435],[-1.119,.634,.435],[-1.205,.429,.435],[-1.285,.213,.412],[-1.458,.149,.395],[-1.65,.137,.312]],.011,black,'Наружный кабель связи');
  const set=m.setPose.bind(m);
  m.setPose=(pose={})=>{
-   const {tvPan,grabAzimuth,...mechanismPose}=pose;
+   const {tvPan,grabAzimuth,tvTilt,...mechanismPose}=pose;
    const out=set(mechanismPose);
    const fig9=pose.yaw===160&&pose.boom===29.514;
-   pivot.rotation.y=(tvPan??(fig9?-73:0))*Math.PI/180;
+   incline(tvTilt??(fig9?-37:-34));pivot.rotation.y=(tvPan??(fig9?-73:0))*Math.PI/180;
    swivel.rotation.y=(grabAzimuth??(fig9?10:48))*Math.PI/180;
    root.updateMatrixWorld(true);return out;
  };

@@ -8,6 +8,8 @@ import {setupOffline} from './offline-save.js';
 
 const $=id=>document.getElementById(id);
 setupOffline();
+const meterLine=document.createElement('span');meterLine.id='doseLive';meterLine.style.cssText='display:block;color:inherit;font-weight:600;font-variant-numeric:tabular-nums';
+$('stateLine').after(meterLine);
 function showSpecs(year){
   $('specsYear').textContent='· '+year;
   $('specsBody').innerHTML=specificationsHTML(year);

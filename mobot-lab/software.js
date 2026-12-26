@@ -11,7 +11,7 @@ export function makeCanvasRenderer(T) {
    if(images.has(map))return images.get(map);
    const tex=map.image;
    if(!tex?.getContext)return null;
-   if(!maps.has(tex))maps.set(tex,tex.getContext('2d').getImageData(0,0,tex.width,tex.height));
+   if(map.userData?.liveDose||!maps.has(tex))maps.set(tex,tex.getContext('2d').getImageData(0,0,tex.width,tex.height));
    return maps.get(tex);
  };
  function draw(scene,camera,W,H){
