@@ -105,9 +105,131 @@ function measure(){
  const dimensions=self.envelope().map(x=>x.toFixed(2).replace('.',',')).join(' × ');
  $('actualSize').textContent='≈ '+dimensions+' м';
 }
+// Planar coordinates in the training yard, forward and left from the starting point.
+const marks=[[1.10,0,'А'],[0,1.48,'Б'],[0,0,'База']];
+const exercise={on:false,step:0,log:[],trail:[[0,0]],turning:false,peak:0,limit:false};
+let lateral=0,reading=0;
+const goal=()=>marks[exercise.step];
+const distance=()=>goal()?Math.hypot(goal()[0]-drift,goal()[1]-lateral):0;
+const bearing=()=>Math.atan2(goal()[1]-lateral,goal()[0]-drift);
+const angularError=()=>Math.atan2(Math.sin(bearing()-rot),Math.cos(bearing()-rot));
+function restartRoute(){
+ lateral=0;
+ Object.assign(exercise,{step:0,log:[],trail:[[0,0]],turning:false,peak:0,limit:false});
+}
+function travel(amount){
+ const e=exercise;
+ if(e.on&&distance()<=.115000001)return;
+ // Intersect the actual path segment with the checkpoint circle, even on a slow frame.
+ if(e.on&&amount){
+  const tx=goal()[0]-drift,tz=goal()[1]-lateral;
+  const along=Math.sign(amount)*(tx*Math.cos(rot)+tz*Math.sin(rot));
+  const cross=tz*Math.cos(rot)-tx*Math.sin(rot);
+  if(along>0&&Math.abs(cross)<=.115){
+   const entry=along-Math.sqrt(Math.max(0,.115**2-cross**2));
+   amount=Math.sign(amount)*Math.min(Math.abs(amount),entry+1e-8)
+  }
+ }
+ const dx=Math.cos(rot)*amount,dz=Math.sin(rot)*amount;
+ let fraction=1;
+ for(const [p,d] of [[drift,dx],[lateral,dz]])if(d)fraction=Math.min(fraction,(Math.sign(d)*1.8-p)/d);
+ fraction=bounds(fraction,0,1);
+ e.limit=fraction<.99999;
+ drift+=dx*fraction;lateral+=dz*fraction;
+ pose.track=(pose.track||0)+amount*fraction/.015;
+ if(e.on){
+  const [x,z]=e.trail.at(-1);
+  if(Math.hypot(x-drift,z-lateral)>.035){e.trail.push([drift,lateral]);if(e.trail.length>600)e.trail.shift()}
+ }
+}
+function orientYard(){
+ const side=first?-1:1;
+ yard.position.x=side*(drift*Math.cos(rot)+lateral*Math.sin(rot));
+ yard.position.z=side*(drift*Math.sin(rot)-lateral*Math.cos(rot));
+ yard.rotation.y=-rot;
+ if(routeGroup)routeGroup.visible=exercise.on&&mode==='desk';
+}
+function steer(dt){
+ if(!exercise.turning||mode!=='desk')return;
+ const delta=angularError(),step=dt*1.72;
+ if(Math.abs(delta)<=step){rot=bearing();exercise.turning=false}
+ else rot+=Math.sign(delta)*step;
+ apply(false)
+}
+function arrangeRoute(){
+ const p=$('panel'),box=document.createElement('section');box.id='routeBox';
+ box.innerHTML='<div class="routeTop"><strong>Учебный маршрут</strong><button id="leaveRoute">Завершить</button></div><div class="routeBody"><canvas width="320" height="320" id="routeMap" aria-label="Схема движения робота"></canvas><div class="routeStep"><div id="phase" role="status"></div><strong id="liveDose"></strong><div id="guidance"></div><button id="routeAction"></button></div></div><div id="routeLog"></div><button hidden id="surveyReport">Сохранить отчёт · TXT</button>';
+ const dose=p.querySelector('.dose');
+ dose.before(box);
+ const start=document.createElement('button');start.id='train';start.innerHTML=symbol('meter')+'Пройти маршрут'+svg('next');
+ p.querySelector('.row').after(start);
+ function toggle(on){
+  release();exercise.on=on;
+  if(on){reset();selectAction('track');setDeskView('2')}
+  else{exercise.turning=false;setDeskView('wide')}
+  syncMode();needsFeeds=true;dirty();shareState();p.scrollTop=0
+ }
+ function syncMode(){
+  box.hidden=!exercise.on;start.hidden=exercise.on;dose.hidden=exercise.on;
+  p.classList.toggle('training',exercise.on);
+  $('reset').title=exercise.on?'Начать маршрут заново':'Сбросить';
+  readMeter()
+ }
+ $('surveyReport').onclick=()=>{
+  if(exercise.step!==3)return;
+  const lines=['Лаборатория «Мобот»  /  Технопарк РГСУ',name+' · '+year,'Учебный маршрут пройден','',
+    ...exercise.log.map((v,i)=>marks[i][2]+'   '+v+' Р/ч'),
+    'Максимум за маршрут   '+exercise.peak+' Р/ч','',
+    'Показания получены в симуляторе. Они не отражают реальную радиационную обстановку.'];
+  const href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));
+  const link=document.createElement('a');link.download='Mobot-'+year+'-survey.txt';link.href=href;link.click();setTimeout(()=>URL.revokeObjectURL(href),30000)
+ };
+ start.onclick=()=>toggle(true);
+ $('leaveRoute').onclick=()=>toggle(false);
+ $('routeAction').onclick=()=>{
+  const e=exercise;release();
+  if(!goal()){toggle(true);return}
+  if(distance()<=.115000001){
+   e.log.push(reading);e.step++;e.turning=false;e.limit=false;
+   readMeter();needsFeeds=true;dirty()
+  }else if(Math.abs(angularError())>.035){e.turning=!e.turning;drawCourse()}
+  else{e.turning=false;engage('track',1);release();drawCourse()}
+ };
+ $('reset').onclick=()=>{release();reset();setDeskView(exercise.on?'2':'wide');p.scrollTop=0};
+ syncMode()
+}
+function drawCourse(){
+ const e=exercise;
+ if(!e.on||mode!=='desk'||!$('routeMap'))return;
+ const done=!goal(),here=distance()<=.115000001;
+ e.peak=Math.max(e.peak,reading);
+ const delta=done?0:angularError(),straight=Math.abs(delta)<=.035;
+ const msg=done?'Робот на базе':here?'Остановка в точке':e.turning?'Поворот к цели…':e.limit?'Граница. Смените курс':straight?'Удерживайте ↑ для движения':(delta>0?'Влево на ':'Вправо на ')+Math.round(Math.abs(delta)/deg)+'°';
+ const action=done?'Пройти ещё раз':here?e.step===2?'Завершить заезд':'Записать замер':e.turning?'Стоп':straight?'Шаг вперёд':'Курс на цель';
+ const set=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t};
+ set('phase',done?'Маршрут пройден':(e.step+1)+' / 3  ·  '+(e.step===2?'Возврат на базу':'Точка '+goal()[2]));
+ set('liveDose',reading+' Р/ч');set('guidance',msg);set('routeAction',action);
+ set('routeLog',(e.log.length?e.log.map((v,i)=>marks[i][2]+'  '+v).join('   ·   ')+'   ·   Пик  '+e.peak+' Р/ч':'Два замера и возврат на базу. Данные учебные.'));
+ $('surveyReport').hidden=!done;
+ $('leaveRoute').textContent=done?'К пульту':'Выйти';
+ const c=$('routeMap').getContext('2d'),X=z=>160-z*76,Y=x=>160-x*76;
+ c.clearRect(0,0,320,320);c.lineWidth=2;c.strokeStyle='#2c4864';
+ for(let i=24;i<300;i+=34){c.beginPath();c.moveTo(i,24);c.lineTo(i,296);c.moveTo(24,i);c.lineTo(296,i);c.stroke()}
+ c.lineWidth=4;c.strokeStyle='#62d6da';c.beginPath();for(const [x,z] of e.trail)c.lineTo(X(z),Y(x));c.lineTo(X(lateral),Y(drift));c.stroke();
+ if(!done){c.setLineDash([8,8]);c.strokeStyle='#ffcb73';c.beginPath();c.moveTo(X(lateral),Y(drift));c.lineTo(X(goal()[1]),Y(goal()[0]));c.stroke();c.setLineDash([])}
+ marks.forEach(([x,z,l],i)=>{
+  const active=i===e.step;
+  routeGroup.children[i].material.color.setHex(active?0xffab2e:i<e.step?0x33bca2:0xbccbdd);
+  c.fillStyle=active?'#ffbf57':i<e.step?'#62d6da':'#b1c6dd';
+  c.beginPath();c.arc(X(z),Y(x),active?17:11,0,Math.PI*2);c.fill();
+  c.fillStyle='#fff';c.font='bold 30px sans-serif';c.fillText(l,X(z)+21,Y(x)+11)
+ });
+ c.save();c.translate(X(lateral),Y(drift));c.rotate(-rot);c.beginPath();c.moveTo(0,-21);c.lineTo(15,15);c.lineTo(0,8);c.lineTo(-15,15);c.closePath();c.fillStyle='white';c.fill();c.strokeStyle='#1165ca';c.stroke();c.restore()
+}
+
 function readMeter(){
  if(!desk)return;
- const n=desk.setDose(drift*Math.cos(rot),drift*Math.sin(rot));
+ const n=desk.setDose(drift,lateral);reading=n;drawCourse();
  if(mode==='desk'&&$('radiation')){$('radiation').textContent=n+' Р/ч';$('doseBar').value=n}
 }
 function deskCamera(){
@@ -125,7 +247,7 @@ function apply(guard=true){
 function control(id,v,abs=false){
 
  if(first&&!abs){if(id==='arm')v=-v;id=({arm:'boom',claw:'grab',bucket:'loader',wrist:'grabAzimuth'})[id]||id}
- const j=joints.find(a=>a[0]===id);if(j)pose[id]=bounds(abs?v:pose[id]+v,j[2],j[3]);else if(id==='track'){pose.track+=v;drift=bounds(drift+v*.015,-1.8,1.8)}else if(id==='turn')rot+=v*.015;apply()
+ const j=joints.find(a=>a[0]===id);if(j)pose[id]=bounds(abs?v:pose[id]+v,j[2],j[3]);else if(id==='track'){travel(v*.015)}else if(id==='turn'){rot+=v*.015;exercise.limit=false}apply()
 }
 const feedWidth=R.isCanvasFallback?336:window.innerWidth<650?384:640;
 const targets=[0,1,2].map(()=>new T.WebGLRenderTarget(feedWidth,feedWidth*.75,{depthBuffer:true}));
@@ -137,10 +259,15 @@ function yardBlock(sz,xyz,color){
 for(let i=-8;i<=8;i++)for(let j=-3;j<=3;j++)yardBlock([1.49,.12,1.49],[1.5*i,.077,1.5*j],(i+j)%2?0x949696:0xa1a19e);
 for(let side of [-1,1]){yardBlock([27,.58,.32],[0,.415,side*3.45],0x8c9297);for(let i=-7;i<=7;i++)yardBlock([.08,.052,.018],[i*1.6,.545,side*3.28],0x2f3738)}
 for(let i=0;i<15;i++){let rock=yardBlock([.22,.14,.31],[-2.5-Math.floor(i/5)*1.2,.23,(i%5)*.43-.72],0x555655);rock.rotation.set(.29,.87*i,.18)}
+const routeGroup=new T.Group();yard.add(routeGroup);
+for(const [x,z] of marks){
+ const ring=new T.Mesh(new T.RingGeometry(.19,.27,32),new T.MeshBasicMaterial({color:0xffab2e,side:T.DoubleSide}));
+ ring.rotation.x=-Math.PI/2;ring.position.set(first?x:-x,.143,first?-z:z);routeGroup.add(ring)
+}
 const robotBackground=new T.Color(0xc7d1d3);
 function feeds(){
  S.background=robotBackground;yard.visible=true;shade.visible=false;R.shadowMap.enabled=false;
- yard.position.x=drift;yard.rotation.y=rot;robot.updateMatrixWorld(true);
+ orientYard();robot.updateMatrixWorld(true);
 
  const side=first?-1:1;
  cams[0].position.set(.82*side,1.53,-1.33*side);cams[0].lookAt(-1.52*side,.46,0);
@@ -188,7 +315,7 @@ function throughCamera(w,h){
  robot.updateMatrixWorld(true);
  optical.position.copy(tube.localToWorld(V(.326,0,-.071)));
  optical.lookAt(tube.localToWorld(V(1,0,-.071)));optical.aspect=w/h;
- optical.updateProjectionMatrix();yard.position.x=drift;yard.rotation.y=rot;
+ optical.updateProjectionMatrix();orientYard();
  S.background=robotBackground;yard.visible=true;shade.visible=false;R.shadowMap.enabled=false;
  R.render(S,optical);S.background=null;yard.visible=false;
 }
@@ -233,7 +360,7 @@ function stop(){
 }
 function reset(){
  if(desk){for(const item of desk.controls){item.pivot.rotation.set(0,0,0);item.pivot.position.set(0,0,0)}}
- fast=false;stop();rot=drift=0;pose={...archive.hero};variant='hero';apply(false);if(mode==='model')selectView('iso');
+ release();restartRoute();fast=false;stop();rot=drift=0;pose={...archive.hero};variant='hero';apply(false);if(mode==='model')selectView('iso');
  info('');all('[data-pose]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.pose===variant+''))
 }
 function play(){
@@ -327,6 +454,7 @@ function matchScale(){
 function shareState(){
  if(location.protocol==='file:')return;
  const url=new URL(location.href);
+ if(mode==='desk'&&exercise.on)url.searchParams.set('task','survey');else url.searchParams.delete('task');
  url.searchParams.set('model',year);url.searchParams.set('view',mode);
  for(const p of ['photo','layer','detail','near','play','old'])url.searchParams.delete(p);
  if(mode==='compare'){
@@ -436,6 +564,7 @@ function moveCmd(dt){
 }
 function engage(id,dir,obj){
  if(!cmdDefs[id])return;
+ exercise.turning=false;
  if(active?.obj&&active.obj!==obj){active.obj.pivot.rotation.set(0,0,0);active.obj.pivot.position.set(0,0,0)}
  active={id,dir,obj:obj||desk?.controls.find(o=>o.action===id)};selectAction(id);moveCmd(.085)
 }
@@ -470,9 +599,9 @@ cvs.onlostpointercapture=cvs.onpointercancel=()=>release();
 document.addEventListener('keydown',e=>{
  if(mode!=='desk'||e.repeat||e.ctrlKey||e.metaKey)return;
  const key=({ArrowLeft:'a',ArrowRight:'d',ArrowDown:'s',ArrowUp:'w',KeyA:'a',KeyD:'d',KeyW:'w',KeyS:'s',KeyQ:'q',KeyE:'e'})[e.code];
- if(key&&e.target.tagName!=='SELECT'){e.preventDefault();runKey(key)}
+ if(key&&e.target.tagName!=='SELECT'){e.preventDefault();runKey(key);document.querySelector('[data-key="'+key+'"]')?.classList.add('pressed')}
 });
-document.addEventListener('keyup',e=>{if(e.code.startsWith('Arrow')||/^Key[WASDQE]$/.test(e.code))release()});window.addEventListener('blur',release);
+document.addEventListener('keyup',e=>{if(e.code.startsWith('Arrow')||/^Key[WASDQE]$/.test(e.code))release()});window.addEventListener('blur',()=>{exercise.turning=false;release();drawCourse()});
 // For the export snapshot only, after expanding instanced objects.
 // Re-index each mesh that contains triangles of zero area. Preserve the
 // source geometry, normals, UV seams and the draw groups of other objects.
@@ -598,6 +727,7 @@ function workspace(){
   const pics=all('[data-frame]'),i=pics.findIndex(p=>p.dataset.frame===frame);
   pics[(i+d+pics.length)%pics.length].click();$(id).focus({preventScroll:true})
  };
+ if(mode==='desk')arrangeRoute();else panel.classList.remove('training');
  if(!offline){
   const link=document.createElement('button');link.id='copyView';link.title='Копировать ссылку на режим';link.setAttribute('aria-label',link.title);link.innerHTML=symbol('share');
   link.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('notice').textContent='Ссылка скопирована';setTimeout(()=>$('notice').textContent='',2300)}catch{prompt('Ссылка на вид',location.href)}};
@@ -632,6 +762,7 @@ function syncViews(){
 
 function go(to,near='wide'){
  if(to!=='compare'&&mode==='compare')priorFrame='';
+ if(mode==='desk'&&to!=='desk'&&exercise.on){exercise.on=false;reset()}
 
  stop();release();mode=to;let cmp=to==='compare';$('comparison').hidden=!cmp;$('viewport').hidden=cmp;
  $(cmp?'photoRender':'viewport').appendChild(cvs);cvs.style.opacity=1;cvs.style.cursor='';orbit.enabled=to==='model';
@@ -650,12 +781,13 @@ new ResizeObserver(dirty).observe($('stage'));window.addEventListener('resize',d
 function tick(t){
  let dt=Math.min(R.isCanvasFallback ? .24 : .09,Math.max(0,t-lastTime)*.001);lastTime=t;
  if(timer)cycle(t);if(spin){let delta=ortho.position.clone().sub(orbit.target);delta.applyAxisAngle(V(0,1,0),dt*.44);ortho.position.copy(orbit.target).add(delta);orbit.update();dirty()}
- if(active)moveCmd(dt);
+ steer(dt);if(active)moveCmd(dt);
  if(needsPaint)paint();requestAnimationFrame(tick);
 }
 go(['desk','compare'].includes(param.get('view'))?param.get('view'):'model',param.get('near')==='meter'?'meter':param.get('near')?'near':'wide');
 if(mode==='model'&&['camera','lens','lower'].includes(param.get('focus'))&&first){selectView(param.get('focus'));shareState()}
 if(mode==='model'&&param.get('focus')==='size'&&!first){all('[data-pose]').find(b=>b.dataset.pose==='measure').onclick();document.querySelector('.sections button:last-child').click();measure();shareState()}
+if(mode==='desk'&&param.get('task')==='survey')$('train').click();
 $('loading').hidden=true;
 if(param.has('play')&&mode==='model')play();
 window.viewLab=window.view42={year,rev,plate,go,paint,archive,model:self,get desk(){return desk},get pose(){return pose},get camera(){return ortho},get canvas(){return cvs},get selected(){return currentCommand},setDeskView,reset};

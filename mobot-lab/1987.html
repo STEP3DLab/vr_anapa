@@ -247,6 +247,43 @@ header .pick{display:flex;padding:4px;gap:3px;background:#edf2f7;border-radius:1
  .layout .hud{gap:7px;padding-bottom:13px}
 }
 #panel .range input:focus-visible{outline:2px solid #e57716;outline-offset:3px}
+#panel #train{order:-2;background:#184eb3;color:white;gap:12px;font-size:14px;min-height:44px}
+.layout[data-mode=desk] #panel>.row{order:-4}
+#routeBox{order:-3;border:1px solid #d5e0ec;padding:12px 14px;background:#f2f6fb;border-radius:16px;display:grid;gap:10px}
+.routeTop,.routeBody{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#panel #leaveRoute{border:0;min-height:32px;padding:4px 8px;background:transparent;color:#2255a7}
+#routeMap{display:block;width:40%;max-width:148px;height:auto;aspect-ratio:1;border-radius:12px;background:#142b45}
+.routeStep{display:grid;flex:1;gap:4px;line-height:1.28}
+#phase{font-weight:680;font-size:13px;color:#23486c}
+#liveDose{font-size:21px;font-variant-numeric:tabular-nums}
+#guidance,#routeLog{font-size:12px;color:#3d566e}
+#routeLog{font-weight:550}
+#panel #routeAction{padding:5px 7px;background:#1655c4;color:white;font-size:13px;min-height:40px}
+#panel.training .divider{order:-2;border:0;padding:0}
+#panel.training .keys{display:flex;gap:6px;max-width:none;width:100%}
+#panel.training .keys span{display:none}
+#panel.training .keys button{flex:1;touch-action:none}
+#panel.training .keys button[data-key=a]{order:-1}
+#panel.training .keys button[data-key=s]{order:2}
+#panel.training .keys button[data-key=d]{order:3}
+#panel.training .keys button.pressed{background:#164fba!important;color:white!important}
+#panel.training legend{margin-bottom:5px}
+@media(max-width:900px){
+ .layout[data-mode=desk]:has(.training) .field{height:48%}
+ #panel.training{gap:8px;padding:8px 12px 24px}
+ #panel.training>.row{display:none}
+ #routeBox{gap:5px;padding:5px 10px 9px}
+ #routeMap{width:36%;max-width:125px}
+ #panel.training legend{display:none}
+ #panel.training #leaveRoute{min-height:34px}
+}
+@media(max-width:900px) and (orientation:landscape) and (max-height:520px){
+ .layout[data-mode=desk]:has(.training) .field{height:100%}
+ #routeBox{padding:4px 6px}.routeTop{font-size:12px;gap:3px}
+ #panel #routeAction{font-size:12px;padding:3px}
+}
+#routeMap{position:static;cursor:default;flex-shrink:0;touch-action:pan-y}
+@media(max-width:370px){#routeBox{gap:3px;padding:4px 8px}#panel.training{padding:5px 10px 24px}#routeLog{font-size:11px}#guidance{font-size:11px}}
 </style></head>
 <body><header><a class="brand" href="https://step3dlab.github.io/vr_anapa/mobot-lab/"><img src="./media/rgsu.png" alt=""><span>Технопарк РГСУ<small>Лаборатория «Мобот»</small></span></a><nav aria-label="Режим просмотра"><button data-mode="model"><i data-icon="cube"></i>3D-модель</button><button data-mode="compare"><i data-icon="compare"></i>Фото и 3D</button><button data-mode="desk"><i data-icon="desk"></i>Пульт</button></nav><div class="pick" role="group" aria-label="Год выпуска"><button data-machine="1986">1986</button><button data-machine="1987">1987</button></div><a class="brand" href="https://sktbpr.ru/content/mrk-mobot-ch-hv-2" target="_blank" rel="noopener"><span><strong>СКТБ ПР</strong>Архивные материалы</span><img src="./media/sktbpr.png" alt="СКТБ ПР"></a></header><main class="layout"><section class="field"><div class="heading"><div><div class="eyebrow" id="eyebrow">Чернобыльская АЭС · 1987</div><h1 id="title">Мобот-Ч-ХВ-2</h1></div><div class="actions"><div class="tool" id="tools"></div><button id="full" title="Полный экран" aria-label="Переключить полный экран"><i data-icon="full"></i></button></div><div role="status" id="notice"></div></div><div id="stage"><div id="viewport"></div><div id="comparison" hidden><figure><img alt="Архивный снимок" id="photo"><figcaption id="pcap">Архив</figcaption></figure><figure id="pre"><img id="before" alt="Предыдущая модель"><figcaption id="bcap"></figcaption></figure><figure><div id="photoRender"></div><figcaption id="mcap">Реконструкция</figcaption></figure><div hidden class="wipe-track" id="wipeTrack" tabindex="0" role="slider" aria-label="Граница фотографии и модели" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span>Архив</span><span id="wipeLabel">3D</span></div></div><div id="loading">Загрузка модели…</div></div><div class="hud"><div id="buttons" class="buttons"></div><div id="caption"></div></div></section>
 <aside id="panel"></aside></main>
