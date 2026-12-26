@@ -1,5 +1,11 @@
 // МОБОТ. Reconstructed from the Batanov album, plates 032–034.
 // All construction units below are nominal millimetres. Control assignments are illustrative.
+export function trainingDose(x, z) {
+    // Scenario only. No measurements or claims about a historical event.
+    const spot=(a,b,s)=>Math.exp(-((x-a)**2+(z-b)**2)/s);
+    return Math.round(4+185*spot(1.46,0,.68)+48*spot(-1.24,.15,.4)+78*spot(0,1.5,.51));
+}
+
 export function makeConsole(T,screenMaps=[]) {
   const scene=new T.Scene(),root=new T.Group(),screens=[],controls=[],V=T.Vector3;
   scene.add(root);root.scale.setScalar(.001);root.name='Пост оператора • реконструкция по P032–034';
@@ -350,9 +356,7 @@ export function makeConsole(T,screenMaps=[]) {
   meterCamera.userData.initial=29;
   let previous=-1;
   function setDose(x=0,z=0){
-    // Scenario only. No measurements or claims about a historical event.
-    const spot=(a,b,s)=>Math.exp(-((x-a)**2+(z-b)**2)/s);
-    const n=Math.round(4+185*spot(1.46,0,.68)+48*spot(-1.24,.15,.4)+78*spot(0,1.5,.51));
+    const n=trainingDose(x,z);
     if(n===previous)return n;previous=n;
     const c=meterTex.image.getContext('2d');
     c.fillStyle='#111619';c.fillRect(0,0,720,240);

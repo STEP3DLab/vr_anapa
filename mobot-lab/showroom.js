@@ -1,3 +1,4 @@
+import {Survey, marks, TRACK_SCALE} from './survey.js';
 import * as T from './engine/three.module.min.js';
 import {OrbitControls} from './engine/controls/OrbitControls.js';
 import {makeMobot1986V29a} from './models/mobot-ch-hv-1986-v29a-sleeve.js';
@@ -82,7 +83,7 @@ contact(-.05,0,3.1,1.92,.28);for(let z of [-.42,.42])contact(.02,z,2.15,.41,.58)
 if(first)shade.position.y=-.02;
 const ortho=new T.OrthographicCamera(-2,2,1,-1,.02,40);
 const orbit=new OrbitControls(ortho,cvs);orbit.minZoom=.48;orbit.maxZoom=7;orbit.minPolarAngle=.01;orbit.maxPolarAngle=Math.PI*.546;orbit.enableDamping=false;orbit.zoomToCursor=true;
-let mode='model',pose={...archive.hero},variant='hero',frame=Object.hasOwn(frames,param.get('photo'))?param.get('photo'):Object.keys(frames)[0],isOld=false,over=false,mix=.72,view='iso',timer=null,desk=null,deskView='wide',needsPaint=true,needsFeeds=true,feedNumber=-1,fast=false,spin=false,hover=null,press=null,active=null,lastTime=0,rot=0,drift=0;
+let mode='model',pose={...archive.hero},variant='hero',frame=Object.hasOwn(frames,param.get('photo'))?param.get('photo'):Object.keys(frames)[0],isOld=false,over=false,mix=.72,view='iso',timer=null,desk=null,deskView='wide',needsPaint=true,needsFeeds=true,feedNumber=-1,fast=false,spin=false,hover=null,press=null,active=null,lastTime=0;
 const dirty=()=>{needsPaint=true};orbit.addEventListener('change',dirty);
 const bounds=(v,a,b)=>Math.max(a,Math.min(v,b)),deg=Math.PI/180;
 
@@ -105,56 +106,14 @@ function measure(){
  const dimensions=self.envelope().map(x=>x.toFixed(2).replace('.',',')).join(' × ');
  $('actualSize').textContent='≈ '+dimensions+' м';
 }
-// Planar coordinates in the training yard, forward and left from the starting point.
-const marks=[[1.10,0,'А'],[0,1.48,'Б'],[0,0,'База']];
-const exercise={on:false,step:0,log:[],trail:[[0,0]],turning:false,peak:0,limit:false};
-let lateral=0,reading=0;
-const goal=()=>marks[exercise.step];
-const distance=()=>goal()?Math.hypot(goal()[0]-drift,goal()[1]-lateral):0;
-const bearing=()=>Math.atan2(goal()[1]-lateral,goal()[0]-drift);
-const angularError=()=>Math.atan2(Math.sin(bearing()-rot),Math.cos(bearing()-rot));
-function restartRoute(){
- lateral=0;
- Object.assign(exercise,{step:0,log:[],trail:[[0,0]],turning:false,peak:0,limit:false});
-}
-function travel(amount){
- const e=exercise;
- if(e.on&&distance()<=.115000001)return;
- // Intersect the actual path segment with the checkpoint circle, even on a slow frame.
- if(e.on&&amount){
-  const tx=goal()[0]-drift,tz=goal()[1]-lateral;
-  const along=Math.sign(amount)*(tx*Math.cos(rot)+tz*Math.sin(rot));
-  const cross=tz*Math.cos(rot)-tx*Math.sin(rot);
-  if(along>0&&Math.abs(cross)<=.115){
-   const entry=along-Math.sqrt(Math.max(0,.115**2-cross**2));
-   amount=Math.sign(amount)*Math.min(Math.abs(amount),entry+1e-8)
-  }
- }
- const dx=Math.cos(rot)*amount,dz=Math.sin(rot)*amount;
- let fraction=1;
- for(const [p,d] of [[drift,dx],[lateral,dz]])if(d)fraction=Math.min(fraction,(Math.sign(d)*1.8-p)/d);
- fraction=bounds(fraction,0,1);
- e.limit=fraction<.99999;
- drift+=dx*fraction;lateral+=dz*fraction;
- pose.track=(pose.track||0)+amount*fraction/.015;
- if(e.on){
-  const [x,z]=e.trail.at(-1);
-  if(Math.hypot(x-drift,z-lateral)>.035){e.trail.push([drift,lateral]);if(e.trail.length>600)e.trail.shift()}
- }
-}
+const exercise = new Survey();
+let reading = 0;
 function orientYard(){
  const side=first?-1:1;
- yard.position.x=side*(drift*Math.cos(rot)+lateral*Math.sin(rot));
- yard.position.z=side*(drift*Math.sin(rot)-lateral*Math.cos(rot));
- yard.rotation.y=-rot;
+ yard.position.x=side*(exercise.forward*Math.cos(exercise.heading)+exercise.left*Math.sin(exercise.heading));
+ yard.position.z=side*(exercise.forward*Math.sin(exercise.heading)-exercise.left*Math.cos(exercise.heading));
+ yard.rotation.y=-exercise.heading;
  if(routeGroup)routeGroup.visible=exercise.on&&mode==='desk';
-}
-function steer(dt){
- if(!exercise.turning||mode!=='desk')return;
- const delta=angularError(),step=dt*1.72;
- if(Math.abs(delta)<=step){rot=bearing();exercise.turning=false}
- else rot+=Math.sign(delta)*step;
- apply(false)
 }
 function arrangeRoute(){
  const p=$('panel'),box=document.createElement('section');box.id='routeBox';
@@ -176,7 +135,7 @@ function arrangeRoute(){
   readMeter()
  }
  $('surveyReport').onclick=()=>{
-  if(exercise.step!==3)return;
+  if(!exercise.done)return;
   const lines=['Лаборатория «Мобот»  /  Технопарк РГСУ',name+' · '+year,'Учебный маршрут пройден','',
     ...exercise.log.map((v,i)=>marks[i][2]+'   '+v+' Р/ч'),
     'Максимум за маршрут   '+exercise.peak+' Р/ч','',
@@ -187,13 +146,22 @@ function arrangeRoute(){
  start.onclick=()=>toggle(true);
  $('leaveRoute').onclick=()=>toggle(false);
  $('routeAction').onclick=()=>{
-  const e=exercise;release();
-  if(!goal()){toggle(true);return}
-  if(distance()<=.115000001){
-   e.log.push(reading);e.step++;e.turning=false;e.limit=false;
-   readMeter();needsFeeds=true;dirty()
-  }else if(Math.abs(angularError())>.035){e.turning=!e.turning;drawCourse()}
-  else{e.turning=false;engage('track',1);release();drawCourse()}
+  release();
+  switch(exercise.action){
+   case 'restart': toggle(true); break;
+   case 'record':
+    exercise.record(reading);
+    readMeter(); needsFeeds=true; dirty();
+    break;
+   case 'stop':
+   case 'align':
+    exercise.turning=!exercise.turning;
+    drawCourse();
+    break;
+   case 'advance':
+    engage('track',1); release(); drawCourse();
+    break;
+  }
  };
  $('reset').onclick=()=>{release();reset();setDeskView(exercise.on?'2':'wide');p.scrollTop=0};
  syncMode()
@@ -201,22 +169,29 @@ function arrangeRoute(){
 function drawCourse(){
  const e=exercise;
  if(!e.on||mode!=='desk'||!$('routeMap'))return;
- const done=!goal(),here=distance()<=.115000001;
- e.peak=Math.max(e.peak,reading);
- const delta=done?0:angularError(),straight=Math.abs(delta)<=.035;
- const msg=done?'Робот на базе':here?'Остановка в точке':e.turning?'Поворот к цели…':e.limit?'Граница. Смените курс':straight?'Удерживайте ↑ для движения':(delta>0?'Влево на ':'Вправо на ')+Math.round(Math.abs(delta)/deg)+'°';
- const action=done?'Пройти ещё раз':here?e.step===2?'Завершить заезд':'Записать замер':e.turning?'Стоп':straight?'Шаг вперёд':'Курс на цель';
+ const {done,goal,step,action,error}=e;
+ const finalPoint=step===marks.length-1;
+ const guidance={
+  restart:'Робот на базе',record:'Остановка в точке',stop:'Поворот к цели…',
+  advance:'Удерживайте ↑ для движения',
+  align:(error>0?'Влево на ':'Вправо на ')+Math.round(Math.abs(error)/deg)+'°'
+ };
+ const actions={
+  restart:'Пройти ещё раз',record:finalPoint?'Завершить заезд':'Записать замер',
+  stop:'Стоп',advance:'Шаг вперёд',align:'Курс на цель'
+ };
+ const msg=e.limit?'Граница. Смените курс':guidance[action];
  const set=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t};
- set('phase',done?'Маршрут пройден':(e.step+1)+' / 3  ·  '+(e.step===2?'Возврат на базу':'Точка '+goal()[2]));
- set('liveDose',reading+' Р/ч');set('guidance',msg);set('routeAction',action);
+ set('phase',done?'Маршрут пройден':(step+1)+' / '+marks.length+'  ·  '+(finalPoint?'Возврат на базу':'Точка '+goal[2]));
+ set('liveDose',reading+' Р/ч');set('guidance',msg);set('routeAction',actions[action]);
  set('routeLog',(e.log.length?e.log.map((v,i)=>marks[i][2]+'  '+v).join('   ·   ')+'   ·   Пик  '+e.peak+' Р/ч':'Два замера и возврат на базу. Данные учебные.'));
  $('surveyReport').hidden=!done;
  $('leaveRoute').textContent=done?'К пульту':'Выйти';
  const c=$('routeMap').getContext('2d'),X=z=>160-z*76,Y=x=>160-x*76;
  c.clearRect(0,0,320,320);c.lineWidth=2;c.strokeStyle='#2c4864';
  for(let i=24;i<300;i+=34){c.beginPath();c.moveTo(i,24);c.lineTo(i,296);c.moveTo(24,i);c.lineTo(296,i);c.stroke()}
- c.lineWidth=4;c.strokeStyle='#62d6da';c.beginPath();for(const [x,z] of e.trail)c.lineTo(X(z),Y(x));c.lineTo(X(lateral),Y(drift));c.stroke();
- if(!done){c.setLineDash([8,8]);c.strokeStyle='#ffcb73';c.beginPath();c.moveTo(X(lateral),Y(drift));c.lineTo(X(goal()[1]),Y(goal()[0]));c.stroke();c.setLineDash([])}
+ c.lineWidth=4;c.strokeStyle='#62d6da';c.beginPath();for(const [x,z] of e.trail)c.lineTo(X(z),Y(x));c.lineTo(X(exercise.left),Y(exercise.forward));c.stroke();
+ if(!done){c.setLineDash([8,8]);c.strokeStyle='#ffcb73';c.beginPath();c.moveTo(X(exercise.left),Y(exercise.forward));c.lineTo(X(goal[1]),Y(goal[0]));c.stroke();c.setLineDash([])}
  marks.forEach(([x,z,l],i)=>{
   const active=i===e.step;
   routeGroup.children[i].material.color.setHex(active?0xffab2e:i<e.step?0x33bca2:0xbccbdd);
@@ -224,12 +199,12 @@ function drawCourse(){
   c.beginPath();c.arc(X(z),Y(x),active?17:11,0,Math.PI*2);c.fill();
   c.fillStyle='#fff';c.font='bold 30px sans-serif';c.fillText(l,X(z)+21,Y(x)+11)
  });
- c.save();c.translate(X(lateral),Y(drift));c.rotate(-rot);c.beginPath();c.moveTo(0,-21);c.lineTo(15,15);c.lineTo(0,8);c.lineTo(-15,15);c.closePath();c.fillStyle='white';c.fill();c.strokeStyle='#1165ca';c.stroke();c.restore()
+ c.save();c.translate(X(exercise.left),Y(exercise.forward));c.rotate(-exercise.heading);c.beginPath();c.moveTo(0,-21);c.lineTo(15,15);c.lineTo(0,8);c.lineTo(-15,15);c.closePath();c.fillStyle='white';c.fill();c.strokeStyle='#1165ca';c.stroke();c.restore()
 }
 
 function readMeter(){
  if(!desk)return;
- const n=desk.setDose(drift,lateral);reading=n;drawCourse();
+ const n=desk.setDose(exercise.forward,exercise.left);reading=n;exercise.observe(n);drawCourse();
  if(mode==='desk'&&$('radiation')){$('radiation').textContent=n+' Р/ч';$('doseBar').value=n}
 }
 function deskCamera(){
@@ -247,7 +222,10 @@ function apply(guard=true){
 function control(id,v,abs=false){
 
  if(first&&!abs){if(id==='arm')v=-v;id=({arm:'boom',claw:'grab',bucket:'loader',wrist:'grabAzimuth'})[id]||id}
- const j=joints.find(a=>a[0]===id);if(j)pose[id]=bounds(abs?v:pose[id]+v,j[2],j[3]);else if(id==='track'){travel(v*.015)}else if(id==='turn'){rot+=v*.015;exercise.limit=false}apply()
+ const j=joints.find(a=>a[0]===id);if(j)pose[id]=bounds(abs?v:pose[id]+v,j[2],j[3]);else if(id==='track'){
+   pose.track=(pose.track||0)+exercise.travel(v*TRACK_SCALE)/TRACK_SCALE;
+ }else if(id==='turn')exercise.rotate(v*.015);
+ apply()
 }
 const feedWidth=R.isCanvasFallback?336:window.innerWidth<650?384:640;
 const targets=[0,1,2].map(()=>new T.WebGLRenderTarget(feedWidth,feedWidth*.75,{depthBuffer:true}));
@@ -360,7 +338,7 @@ function stop(){
 }
 function reset(){
  if(desk){for(const item of desk.controls){item.pivot.rotation.set(0,0,0);item.pivot.position.set(0,0,0)}}
- release();restartRoute();fast=false;stop();rot=drift=0;pose={...archive.hero};variant='hero';apply(false);if(mode==='model')selectView('iso');
+ release();exercise.reset();fast=false;stop();pose={...archive.hero};variant='hero';apply(false);if(mode==='model')selectView('iso');
  info('');all('[data-pose]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.pose===variant+''))
 }
 function play(){
@@ -379,7 +357,7 @@ function cycle(time){
  let t=(time-timer)/1000,j=clip.findIndex(x=>x[0]>=t);if(j<0){reset();return}if(!j)return;
  let a=clip[j-1],b=clip[j],u=.5-.5*Math.cos(Math.PI*(t-a[0])/(b[0]-a[0]));
  const vals=first?['yaw','boom','grab','loader','tip','track']:['yaw','arm','wrist','claw','bucket','tip','roll','track'];vals.forEach((key,i)=>pose[key]=a[i+1]*(1-u)+b[i+1]*u);if(first){pose.tvPan=-Math.min(1,Math.max(0,(pose.yaw-12)/86))*64;pose.grabAzimuth=48+Math.sin(t/22*Math.PI)*-38}
- drift=pose.track*.015;apply(false);
+ exercise.forward=pose.track*TRACK_SCALE;apply(false);
 }
 function button(id,icon,text,tip){return '<button id="'+id+'" title="'+(tip||text)+'" aria-label="'+(tip||text)+'">'+(icon?svg(icon):'')+text+'</button>'}
 function choices(list,attr='view'){return list.map(([val,s])=>'<button data-'+attr+'="'+val+'">'+s+'</button>').join('')}
@@ -781,7 +759,7 @@ new ResizeObserver(dirty).observe($('stage'));window.addEventListener('resize',d
 function tick(t){
  let dt=Math.min(R.isCanvasFallback ? .24 : .09,Math.max(0,t-lastTime)*.001);lastTime=t;
  if(timer)cycle(t);if(spin){let delta=ortho.position.clone().sub(orbit.target);delta.applyAxisAngle(V(0,1,0),dt*.44);ortho.position.copy(orbit.target).add(delta);orbit.update();dirty()}
- steer(dt);if(active)moveCmd(dt);
+ if(mode==='desk' && exercise.steer(dt))apply(false);if(active)moveCmd(dt);
  if(needsPaint)paint();requestAnimationFrame(tick);
 }
 go(['desk','compare'].includes(param.get('view'))?param.get('view'):'model',param.get('near')==='meter'?'meter':param.get('near')?'near':'wide');
