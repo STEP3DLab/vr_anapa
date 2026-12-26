@@ -84,9 +84,170 @@
 @media(max-height:520px) and (orientation:landscape){.layout[data-mode=compare] .field:has(.triple){height:100%;min-height:270px}}
  .dose,.dimensions{background:#edf3fa;border:1px solid #c8d7e9;padding:12px;border-radius:8px}.dose button{background:none;border:0;padding:0;display:flex;width:100%;justify-content:space-between;color:#143453;font-size:14px}.dose strong,.dimensions strong{font-variant-numeric:tabular-nums;font-size:18px}.dose progress{width:100%;height:9px;accent-color:#c56821;margin:8px 0}.dose small{display:block;color:#38536c}.layout .hud .buttons{flex-wrap:wrap}.layout[data-mode=desk] .hud #caption{display:none}
 @media(max-width:620px){.layout[data-mode=desk] #panel .dose{order:-2}.layout[data-mode=desk] .hud button,.layout[data-mode=model] .hud button{padding:4px 6px;font-size:11px;min-height:31px}.layout[data-mode=model] .hud #caption{display:none}.layout .hud{height:auto;min-height:48px}}
+/* Общее рабочее пространство */
+body{--ink:#15283e;--navy:#11253e;--blue:#1655c4;--gray:#53667b;--line:#dce4ec;--light:#eff3f8;--bar:76px;--pad:clamp(20px,2.4vw,48px)}
+header{height:var(--bar);padding:0 var(--pad);gap:clamp(16px,2.3vw,54px);border-bottom:1px solid var(--line);background:#fff}
+header img{height:46px}.brand{color:var(--ink)}.brand:last-child img{height:32px}.brand:last-child{padding-left:22px;border-left:1px solid var(--line)}
+header nav{background:none;color:var(--ink);height:100%;margin:auto;padding:0;gap:4px}
+header nav button{height:100%;color:#52657b;font-size:14px;padding:0 16px;font-weight:600}
+header nav button:hover,header nav button[aria-pressed=true]{color:var(--blue);background:#f3f7ff}
+header nav button[aria-pressed=true]:after{background:var(--blue)}
+header .pick{display:flex;padding:4px;gap:3px;background:#edf2f7;border-radius:12px}
+.pick button{border:0;min-height:36px;font-size:14px;padding:5px 16px;background:none;color:#52657b;font-weight:650;font-variant-numeric:tabular-nums}
+.pick button[aria-pressed=true]{background:var(--navy);color:white;box-shadow:0 2px 4px #172f5426}
+@media(min-width:901px){.layout,.layout[data-mode=compare]{height:calc(100dvh - var(--bar));grid-template-columns:minmax(0,1fr) clamp(340px,27vw,414px);min-height:490px}}
+.layout .field{background:radial-gradient(ellipse at 47% 40%,#fff 4%,#f2f6fa 57%,#e1e9f2)}
+.field:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(#7a93ae42 .85px,transparent 1px) center/20px 20px;mask-image:linear-gradient(180deg,transparent 3%,black 33%,black 72%,transparent 99%);z-index:-1}
+.heading{padding:var(--pad) var(--pad) 0;flex-wrap:nowrap}
+.heading h1,.layout[data-mode=compare] .heading h1{font:740 clamp(31px,3vw,54px)/1.1 Inter,Arial,sans-serif;letter-spacing:-.05em;margin-top:8px}
+.layout[data-mode=compare] .heading h1{font-size:clamp(24px,2.1vw,38px)}
+.eyebrow{letter-spacing:.11em;font-size:11px}.actions,.tool{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
+.actions{background:white;border:1px solid #d6e0ea;box-shadow:0 3px 12px #20345509;padding:4px;border-radius:14px}
+.actions button{border:0;min-width:40px;height:40px;padding:0 10px;color:var(--navy)}
+#full{display:flex;border-left:1px solid var(--line);border-radius:0 9px 9px 0}
+#notice:not(:empty){position:absolute;right:var(--pad);top:100%;color:#fff;background:#132b44;padding:8px 14px;border-radius:8px}
+.heading{position:relative}
+.layout .hud{justify-content:center;flex-direction:column;gap:12px;padding:10px 12px 22px}
+.layout .hud .buttons{justify-content:center;background:#ffffffed;border:1px solid #d8e1eb;box-shadow:0 6px 20px #142c4f0d;padding:5px;gap:3px;border-radius:16px}
+.layout .hud #buttons button{background:transparent;color:#425870;border:1px solid transparent;border-radius:11px;min-height:44px;font-size:13px;font-weight:570;padding:7px clamp(8px,1vw,19px);gap:6px}
+.layout .hud #buttons button:hover{background:#edf4ff;color:var(--blue)}
+.layout .hud #buttons button[aria-pressed=true]{background:var(--navy);color:white}
+.layout[data-mode=model] #buttons button,.layout[data-mode=desk] #buttons button{flex-direction:column;min-width:76px}
+#buttons button svg{height:21px;width:21px}
+#caption{order:-1}
+#panel{padding:22px clamp(16px,1.65vw,30px);gap:18px;scrollbar-color:#cdd8e4 transparent;overscroll-behavior:contain}
+#panel>*{flex-shrink:0}#panel h2{font-size:21px}
+#panel button,#panel select{min-height:42px;border-radius:10px}
+#panel #reset{font-size:13px;padding:5px}
+#panel #demo{min-height:46px;font-size:15px;box-shadow:0 3px 8px #1a52a21f;background:var(--blue);color:#fff}
+#panel #demo:hover{background:#17499e}
+#panel #demo[aria-pressed=true]{background:var(--navy)}
+.sections{display:flex;gap:4px;border-bottom:1px solid var(--line);justify-content:space-between}
+#panel .sections button{border:0;border-bottom:3px solid transparent;border-radius:0;flex:auto;padding:5px 2px 9px;color:var(--gray);font-size:13px}
+#panel .sections button[aria-pressed=true]{background:none;color:var(--blue);border-color:currentColor;font-weight:690}
+.sliders{gap:10px}.sliders label{font-size:14px;align-items:center}
+.sliders output{padding:3px 9px;border-radius:6px;background:#edf4ff;font-size:13px}
+.sliders input{border-top:10px solid transparent;border-bottom:10px solid transparent;background-clip:padding-box!important;height:24px;margin:2px 0;touch-action:pan-y}
+.sliders input::-webkit-slider-thumb{height:17px;width:17px}
+#panel .segments{display:grid;grid-template-columns:repeat(2,1fr);padding:5px;gap:4px}
+#panel .segments button{font-size:13px}
+.dimensions,.dose{background:#f3f7fc;border-color:#dde7f1;border-radius:14px;padding:16px;gap:13px}
+.dimensions strong{font-size:21px;letter-spacing:-.035em}.dose strong{color:#943b0d}
+#panel .sub,#panel .dose small{font-size:13px;line-height:1.5}
+#panel .bottom{gap:13px}#panel .cta{font-size:14px;padding:12px 15px}
+#panel .choice img{width:63px;height:43px;border-radius:6px}
+#panel .choice{padding:8px;color:var(--ink);font-size:13px}#panel .choice[aria-pressed=true]{background:#edf4ff;color:var(--blue)}
+#panel .keys button{min-height:46px;font-size:21px}
+#panel .keys{max-width:260px;margin:auto}
+@media(max-width:1210px){.brand:last-child span{display:none}header nav button{padding:0 10px}.brand:last-child{padding-left:12px}.layout .hud #buttons button{font-size:12px;padding:6px 8px;min-width:54px}}
+@media(max-width:1080px){.layout .hud #buttons button{flex-direction:row;min-width:auto}.layout .hud #buttons button svg{display:none}.brand:last-child{border:0;padding:0}.pick button{padding:6px 10px}}
+@media(max-width:900px) and (min-height:521px){
+ body{--bar:106px;--pad:16px}
+ header{display:grid;grid-template-columns:1fr auto auto;grid-template-rows:58px 48px;gap:0 12px;padding:0 14px}
+ header nav{grid-row:2;grid-column:1/-1;width:100%;min-height:0;gap:0}
+ header nav button{min-height:44px;flex:auto;justify-content:center;padding:0 5px;font-size:14px;gap:6px}
+ header nav button svg{display:block}
+ header img{height:39px}.brand{gap:7px;font-size:14px}.brand small{font-size:11px}
+ header .pick{margin:0;grid-column:3;grid-row:1;padding:3px}
+ header .brand:last-child{grid-row:1;grid-column:2}
+ header .brand:last-child img{height:25px;max-width:65px}
+ .layout{display:flex;flex-direction:column;height:calc(100dvh - var(--bar));min-height:440px;overflow:hidden}
+ .layout .field,.layout[data-mode=compare] .field,.layout[data-mode=compare] .field:has(.triple),.layout[data-mode=desk] .field{height:55%;min-height:0;flex-shrink:0}
+ .layout[data-mode=compare] .field,.layout[data-mode=compare] .field:has(.triple){height:64%}
+ #panel{flex:1;min-height:0;overflow:auto;gap:12px;padding:12px 18px calc(22px + env(safe-area-inset-bottom))}
+ .layout .hud{padding:5px 10px 10px;gap:3px;min-height:0}
+ .layout .hud .buttons{gap:2px;box-shadow:none;padding:3px;border-radius:12px}
+ .layout .hud #buttons button{padding:5px 9px;font-size:13px;min-height:40px}
+ #caption{display:none}
+ .heading{padding:13px 15px 3px;gap:6px}
+ .heading h1,.layout[data-mode=compare] .heading h1{font-size:clamp(20px,5.6vw,30px);margin-top:4px}
+ .eyebrow{font-size:10px;letter-spacing:.045em}
+ .actions,.tool{gap:0}.actions button{min-width:37px;min-height:38px;height:38px;padding:0 8px}
+ .actions{padding:2px}
+ #panel h2{font-size:18px}
+ #panel .sliders{grid-template-columns:1fr 1fr}
+ #panel .sliders label{font-size:13px}
+ #panel .keys{width:100%}
+ .layout[data-mode=desk] #panel .dose{order:0}
+ #panel .bottom{margin-top:6px}
+}
+@media(max-width:620px) and (min-height:521px){
+ .layout[data-mode=model] #tools button:last-child{display:none}
+ .layout[data-mode=model] #tools button#fit{display:flex}
+ .layout .hud .buttons{width:100%;justify-content:start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#b3c5da transparent;scroll-snap-type:x proximity}
+ .layout .hud #buttons button{flex:auto;white-space:nowrap;scroll-snap-align:start}
+ .layout[data-mode=compare] .hud #buttons{flex-wrap:wrap;justify-content:center}
+ .layout[data-mode=compare] .hud #buttons button{font-size:12px;padding:4px 6px}
+ .layout[data-mode=compare] .heading h1{font-size:17px}
+ .layout[data-mode=compare] .eyebrow{font-size:9px}
+ #panel .sliders,#panel #photos{grid-template-columns:1fr;gap:10px}
+ #panel .sliders label{font-size:14px}
+ #panel .sliders input{height:32px;border-width:14px 0}
+ .layout[data-mode=model] #panel>.row+.stack{display:flex;align-items:center}
+ #panel #demo{font-size:13px;min-height:42px;padding:5px 10px;flex:1}
+ #panel #spin,#panel #save{padding:6px 9px;font-size:12px}
+ #panel #spin svg{display:none}
+ #panel .sections{position:sticky;top:-12px;background:white;z-index:3}
+ #panel .sections button{font-size:14px}
+ .layout[data-mode=desk] #panel .divider{order:-1}
+ .layout[data-mode=desk] #panel>.row{order:-3}
+ .layout[data-mode=desk] #panel .dose{order:-2;padding:6px 12px}
+ .layout[data-mode=desk] #panel .dose progress{margin:0}
+ .layout[data-mode=desk] #panel .dose small{font-size:12px}
+ .layout[data-mode=desk] #panel .keys{display:flex;gap:6px;max-width:none}
+ #panel .keys button{flex:1}#panel .keys span{display:none}
+ .layout[data-mode=desk] #panel .divider{padding-top:0;border:0}
+ #panel legend{margin-bottom:6px}
+}
+@media(max-width:450px){header .brand:last-child{display:none}header{grid-template-columns:1fr auto;column-gap:4px}header nav{grid-column:1/-1}header .pick{grid-column:2}header .pick button{font-size:13px;padding:5px 11px}header nav button{font-size:13px}.eyebrow:before{display:none}}
+@media(max-width:365px){header nav button svg,.actions #less{display:none}header nav button{font-size:13px}.brand small{font-size:10px}header .pick button{padding:4px 8px}#panel{padding-left:12px;padding-right:12px}#panel .sections button{font-size:12px}#panel #save svg{display:none}}
+@media(max-height:520px) and (orientation:landscape){
+ body{--bar:50px;--pad:9px}
+ header{display:flex;gap:5px}header .brand{display:none}header nav{min-height:0;margin:0 auto 0 0}header nav button{min-height:40px;padding:5px 9px;font-size:12px}
+ .layout,.layout[data-mode=compare]{height:calc(100dvh - 50px);min-height:260px;grid-template-columns:minmax(0,1fr) 260px}
+ .heading h1,.layout[data-mode=compare] .heading h1{font-size:18px;margin:0}.heading{padding:4px 8px;gap:5px}.actions{padding:0;gap:0}.tool{gap:0}.actions button{min-height:32px;min-width:32px;height:32px;padding:5px}
+ .layout .hud{padding:2px 6px;min-height:0}.layout .hud #buttons{justify-content:start;padding:2px;flex-wrap:nowrap;overflow:auto}.layout .hud #buttons button{white-space:nowrap;font-size:12px;min-height:34px}#caption{display:none}
+ #panel{gap:9px;padding:10px}#panel .sections button{font-size:11px}#panel h2{font-size:15px}.sliders{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#notice:empty,#compactViews{display:none}
+.layout[data-mode=compare] .tool{display:flex}
+#panel #spin svg{display:block}
+#panel .flex button{white-space:nowrap}
+#panel .sections button{white-space:nowrap}
+@media(max-width:620px){
+ .layout:not([data-mode=compare]) .hud #buttons{display:none}
+ #compactViews{display:flex;align-items:center;width:100%;padding:4px;gap:3px;background:white;border-radius:14px;border:1px solid var(--line)}
+ #compactViews button{min-width:40px;height:40px;color:var(--ink);border:0;font-size:13px;border-radius:10px}
+ #compactViews select{min-width:0;flex:1;background:#edf3f9;border:0;height:40px;font-size:13px;font-weight:630;text-align:center;padding:0 6px}
+ #compactViews #quickView{background:var(--navy);color:white;padding:5px 12px}
+ #compactViews #quickView[aria-pressed=true]{background:var(--blue)}
+ .layout .actions #copyView{display:none}
+ .layout[data-mode=compare] #stage{margin:4px 10px}
+ .layout[data-mode=compare] .actions button{min-width:33px;padding:4px}
+ .layout[data-mode=compare] #panel .inspect{gap:4px}
+ .layout[data-mode=compare] #panel #photos{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #panel .choice{flex-direction:column;align-items:stretch}
+ #panel .choice img{width:100%;height:84px;object-fit:cover}
+ .layout[data-mode=desk] .heading h1{font-size:20px}
+}
+@media(max-width:370px){#quickView svg,#panel #spin svg{display:none}#compactViews #quickView{padding:5px 7px}.actions #full{min-width:32px}.layout[data-mode=compare] #full{display:none}}
+@media(max-height:520px) and (orientation:landscape){
+ .layout .hud #buttons{max-width:100%;justify-content:flex-start;scrollbar-width:thin}
+ .layout .hud{min-width:0;align-items:stretch}
+ .layout[data-mode=compare] #comparison.triple{height:100%;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr}
+}
+@media(min-width:1081px) and (max-width:1350px){
+ .layout[data-mode=model] .hud #buttons button{min-width:0;padding:7px 8px;font-size:12px}
+}
+@media(min-width:901px) and (max-height:820px){
+ body{--bar:64px;--pad:20px}
+ #panel{gap:12px;padding-top:14px}
+ .sliders{gap:5px}
+ .layout .hud{gap:7px;padding-bottom:13px}
+}
+#panel .range input:focus-visible{outline:2px solid #e57716;outline-offset:3px}
 </style></head>
-<body><header><a class="brand" href="https://step3dlab.github.io/vr_anapa/mobot-lab/"><img src="./media/rgsu.png" alt=""><span>Технопарк РГСУ<small>Лаборатория «Мобот»</small></span></a><a class="brand" href="https://sktbpr.ru/content/mrk-mobot-ch-hv-2" target="_blank" rel="noopener"><span><strong>СКТБ ПР</strong>Архивные материалы</span><img src="./media/sktbpr.png" alt="СКТБ ПР"></a></header>
-<nav><div class="pick" role="group" aria-label="Год выпуска"><button data-machine="1986">1986</button><button data-machine="1987">1987</button></div><button data-mode="model"><i data-icon="cube"></i>Модель</button><button data-mode="compare"><i data-icon="compare"></i>Фото и 3D</button><button data-mode="desk"><i data-icon="desk"></i>Пульт</button><div class="push"></div><a class="backsite" href="https://step3dlab.github.io/vr_anapa/mobot-lab/"><i data-icon="arrow"></i><span>Лаборатория</span></a><button id="full" title="Полный экран" aria-label="Переключить полный экран"><i data-icon="full"></i></button></nav>
-<main class="layout"><section class="field"><div class="heading"><div><div class="eyebrow" id="eyebrow">Чернобыльская АЭС · 1987</div><h1 id="title">Мобот-Ч-ХВ-2</h1></div><div class="tool" id="tools"></div></div><div id="stage"><div id="viewport"></div><div id="comparison" hidden><figure><img alt="Архивный снимок" id="photo"><figcaption id="pcap">Архив</figcaption></figure><figure id="pre"><img id="before" alt="Предыдущая модель"><figcaption id="bcap"></figcaption></figure><figure><div id="photoRender"></div><figcaption id="mcap">Реконструкция</figcaption></figure><div hidden class="wipe-track" id="wipeTrack" tabindex="0" role="slider" aria-label="Граница фотографии и модели" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span>Архив</span><span id="wipeLabel">3D</span></div></div><div id="loading">Загрузка модели…</div></div><div class="hud"><div id="buttons" class="buttons"></div><div id="caption"></div></div></section>
+<body><header><a class="brand" href="https://step3dlab.github.io/vr_anapa/mobot-lab/"><img src="./media/rgsu.png" alt=""><span>Технопарк РГСУ<small>Лаборатория «Мобот»</small></span></a><nav aria-label="Режим просмотра"><button data-mode="model"><i data-icon="cube"></i>3D-модель</button><button data-mode="compare"><i data-icon="compare"></i>Фото и 3D</button><button data-mode="desk"><i data-icon="desk"></i>Пульт</button></nav><div class="pick" role="group" aria-label="Год выпуска"><button data-machine="1986">1986</button><button data-machine="1987">1987</button></div><a class="brand" href="https://sktbpr.ru/content/mrk-mobot-ch-hv-2" target="_blank" rel="noopener"><span><strong>СКТБ ПР</strong>Архивные материалы</span><img src="./media/sktbpr.png" alt="СКТБ ПР"></a></header><main class="layout"><section class="field"><div class="heading"><div><div class="eyebrow" id="eyebrow">Чернобыльская АЭС · 1987</div><h1 id="title">Мобот-Ч-ХВ-2</h1></div><div class="actions"><div class="tool" id="tools"></div><button id="full" title="Полный экран" aria-label="Переключить полный экран"><i data-icon="full"></i></button></div><div role="status" id="notice"></div></div><div id="stage"><div id="viewport"></div><div id="comparison" hidden><figure><img alt="Архивный снимок" id="photo"><figcaption id="pcap">Архив</figcaption></figure><figure id="pre"><img id="before" alt="Предыдущая модель"><figcaption id="bcap"></figcaption></figure><figure><div id="photoRender"></div><figcaption id="mcap">Реконструкция</figcaption></figure><div hidden class="wipe-track" id="wipeTrack" tabindex="0" role="slider" aria-label="Граница фотографии и модели" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span>Архив</span><span id="wipeLabel">3D</span></div></div><div id="loading">Загрузка модели…</div></div><div class="hud"><div id="buttons" class="buttons"></div><div id="caption"></div></div></section>
 <aside id="panel"></aside></main>
 <script type="module" src="./showroom.js"></script></body></html>

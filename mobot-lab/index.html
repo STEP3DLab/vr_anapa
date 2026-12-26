@@ -74,13 +74,14 @@
     <div class="intro-copy">
       <p class="overline"><span class="line"></span>Чернобыльская АЭС <b>/</b> 1986–1987</p>
       <h1 id="title">Лаборатория <span>«Мобот»</span></h1>
-      <p class="lead">Две машины МВТУ им. Н. Э. Баумана для расчистки кровли ЧАЭС.</p>
+      <p class="lead">Два робота МВТУ им. Н. Э. Баумана для расчистки кровли ЧАЭС.</p>
     </div>
-    <div class="entry-actions" style="max-width:min(100%,485px)">
-      <a class="home-button primary" href="./1987.html?view=compare&amp;model=1986" data-photo-entry>Фото и 3D · До и после <i data-i="arrowUpRight"></i></a>
-      <a class="home-button" href="./1987.html?view=desk&amp;near=1&amp;model=1986" data-desk-entry>Пульт крупно</a>
-      <a class="home-button" href="./operator.html" data-operator-entry>Пост в VR <i data-i="arrowUpRight"></i></a>
+    <div class="entry-actions">
+      <a class="home-button primary" href="./1987.html?model=1986" data-viewer-entry><i data-i="box"></i>Открыть в 3D</a>
+      <a class="home-button" href="./1987.html?view=compare&amp;model=1986" data-photo-entry>Фото и 3D</a>
+      <a class="home-button" href="./1987.html?view=desk&amp;near=1&amp;model=1986" data-desk-entry>Пульт</a>
       <button id="compareModels" class="home-button" hidden><i data-i="box"></i>Сравнить машины</button>
+      <a class="home-button" href="./operator.html" data-operator-entry>Пост в VR <i data-i="arrowUpRight"></i></a>
       <a class="home-button" href="./downloads/mobot-compare-offline.html">5 ракурсов без 3D</a>
     </div>
   </div>
@@ -192,6 +193,11 @@
 </section>
 <section id="modes" class="home-modes" aria-labelledby="modesTitle" tabindex="-1">
   <div class="section-top"><h2 id="modesTitle">Режимы лаборатории</h2></div>
+  <nav class="lab-shortcuts" aria-label="Рассмотреть детали">
+    <a href="./1987.html?model=1986&amp;focus=camera"><span>Ч-ХВ · 1986</span>Устройство камеры <i data-i="arrowUpRight"></i></a>
+    <a href="./1987.html?model=1987&amp;focus=size"><span>Ч-ХВ-2 · 1987</span>Проверка габаритов <i data-i="arrowUpRight"></i></a>
+    <a href="./1987.html?model=1987&amp;view=desk&amp;near=meter"><span>Пост оператора</span>Дозиметр в работе <i data-i="arrowUpRight"></i></a>
+  </nav>
   <div class="mode-grid">
     <a class="mode-card" href="./operator.html" data-operator-entry>
       <img src="./media/modes/operator.webp" width="720" height="320" loading="lazy" alt="">

@@ -320,3 +320,36 @@
 .technical-specs dd{font-weight:600;padding-left:.75rem}
 .technical-specs sup{font-size:.67em;color:#576a7c}
 .technical-sources{padding-left:1.6rem;line-height:1.5}
+.mobot-home{--cobalt:#1655c4;--navy:#11253e;--bg:#f4f7fb;--rule:#d8e2ec}
+.mobot-home .intro{padding:22px 0 18px;gap:14px}
+.mobot-home .intro h1,.mobot-home .head h2,.mobot-home .section-top h2{font-family:var(--sans);letter-spacing:-.05em;line-height:1.13}
+.mobot-home .intro h1{font-size:clamp(30px,3.35vw,56px)}
+.mobot-home .intro .lead{font-size:14px}
+.entry-actions{display:grid;grid-template-columns:repeat(3,auto);gap:6px;max-width:100%;align-items:stretch}
+.entry-actions .home-button{font-size:13px;padding:8px 11px;gap:5px;border-radius:10px;border-color:#cddae8;min-height:44px}
+.entry-actions .home-button.primary{background:var(--cobalt);border-color:var(--cobalt);color:white;box-shadow:0 3px 8px #1a52a21f}
+.entry-actions .home-button.primary:hover{background:#12459c}
+.entry-actions .home-button:not(.primary):hover{background:#e8f0fd;color:var(--cobalt)}
+.mobot-home .viewblock,.mobot-home .panel{border-color:var(--rule);border-radius:16px;box-shadow:0 4px 16px #132f5008}
+.mobot-home .stage{background:radial-gradient(#bed1ee24 .8px,transparent 1px) center/20px 20px,radial-gradient(ellipse at 50% 35%,#385069,#1c334d 72%,#14283e)}
+.mobot-home .stage-foot{background:#fff}
+.mobot-home .model-switch button,.mobot-home .mode-tabs button{min-height:40px}
+.lab-shortcuts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 16px}
+.lab-shortcuts a{display:grid;grid-template-columns:1fr auto;align-items:center;text-decoration:none;color:var(--navy);font-size:16px;font-weight:650;background:white;border:1px solid var(--rule);border-radius:14px;padding:16px 18px;gap:4px}
+.lab-shortcuts a span{grid-column:1/-1;color:var(--cobalt);font-size:12px}
+.lab-shortcuts a:hover{border-color:var(--cobalt);color:var(--cobalt)}
+@media(max-width:1000px){.entry-actions .home-button{font-size:12px;padding:6px 8px}}
+@media(max-width:760px){
+ .mobot-home .intro{padding:12px 0;gap:9px}
+ .entry-actions{width:100%;gap:4px}
+ .mobot-home .intro h1{font-size:clamp(23px,6.6vw,36px);margin:5px 0}
+ .mobot-home .intro .lead{font-size:13px}
+ .entry-actions .home-button{font-size:12px;padding:5px 3px;letter-spacing:-.02em;min-height:41px}
+ .entry-actions .home-button .ico{display:none}
+ .lab-shortcuts{grid-template-columns:1fr;gap:6px}
+ .lab-shortcuts a{padding:10px 14px;font-size:15px}
+}
+@media(max-width:370px){.entry-actions .home-button{font-size:11px}}
+.mobot-home .glass.head>div:first-child{background:#10263eee;border:1px solid #ffffff33;border-radius:11px;padding:8px 13px;color:white}
+.mobot-home .glass.head h2{color:#fff;text-shadow:none}
+@media(max-width:760px){.mobot-home .glass.head>div:first-child{padding:5px 9px}.mobot-home .glass.head h2{font-size:17px}}
