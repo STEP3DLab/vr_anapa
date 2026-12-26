@@ -1,6 +1,6 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-26.176-optics';
+const cacheName=prefix+'2026-12-26.177-offline-choice';
 const files=[
   'console44.js',
   'first31.js',
@@ -149,6 +149,8 @@ const files=[
   'media/observations/1987-before-dispatch.jpg','media/observations/1987-snow-side.jpg'
 ];
 const assets=new Set(files.map(file=>new URL(file,self.registration.scope).href));
+const archiveAssets=new Set([...assets].filter(url=>new URL(url).pathname.endsWith('.glb')));
+const coreAssets=new Set([...assets].filter(url=>!archiveAssets.has(url)));
 const entry=new URL('index.html',self.registration.scope).href;
 async function addBatch(cache,urls) {
   const load=()=>cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})));
@@ -157,26 +159,30 @@ async function addBatch(cache,urls) {
     await load();
   }
 }
-async function installCopy() {
-  // This version is inaccessible to clients until activation. Completed batches
-  // survive an interrupted install, while the previous active copy keeps serving.
+async function fillMissing(target,batchSize) {
   const cache=await caches.open(cacheName);
   const saved=new Set((await cache.keys()).map(request=>request.url));
-  const missing=[...assets].filter(url=>!saved.has(url));
-  for(let offset=0;offset<missing.length;offset+=24){
-    const batch=missing.slice(offset,offset+24);
+  const missing=[...target].filter(url=>!saved.has(url));
+  for(let offset=0;offset<missing.length;offset+=batchSize){
+    const batch=missing.slice(offset,offset+batchSize);
     await addBatch(cache,batch);
-    const done=assets.size-missing.length+offset+batch.length;
+    const done=target.size-missing.length+offset+batch.length;
     for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true})){
-      client.postMessage({type:'exhibition-cache-progress',done,total:assets.size});
+      client.postMessage({type:'exhibition-cache-progress',done,total:target.size});
     }
   }
 }
+async function installCopy() {
+  // The current exhibition is the default. Older downloadable GLB files are
+  // explicitly optional and stay available online when not saved.
+  await fillMissing(coreAssets,16);
+}
 self.addEventListener('message',event=>{
-  if(event.data!=='refresh-exhibition'||!event.ports[0])return;
-  // Refreshing an already active copy must replace all entries atomically.
-  event.waitUntil(caches.open(cacheName).then(cache=>addBatch(cache,[...assets])).then(
-    ()=>event.ports[0].postMessage({saved:true}),
+  if(!event.ports[0])return;
+  const target=event.data==='refresh-exhibition'?coreAssets:event.data==='cache-archive-glb'?archiveAssets:null;
+  if(!target)return;
+  event.waitUntil(fillMissing(target,target===archiveAssets?2:16).then(
+    ()=>event.ports[0].postMessage({saved:true,profile:target===archiveAssets?'archive-glb':'exhibition'}),
     ()=>event.ports[0].postMessage({saved:false})
   ));
 });
@@ -203,3 +209,4 @@ self.addEventListener('fetch',event=>{
     return (await cache.match(key))||fetch(request);
   })());
 });
+
