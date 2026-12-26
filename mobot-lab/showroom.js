@@ -203,7 +203,7 @@ function paint(){
  }
 }
 function selectView(v){
- view=v;let t=first?V(.095,1.286,0):V(-.094,1.13,0),d={iso:[-4.12,2.08,-7.45],side:[0,.17,-8],other:[0,.17,8],top:[-.01,8,-.01],head:[-3,1,-7],wheel:[-1,1,-7]}[v];
+ view=v;let t=first?V(.095,1.286,0):V(-.094,1.13,0),d={iso:[-4.12,2.08,-7.45],side:[0,.17,-8],other:[0,.17,8],top:[0,8,-.01],head:[-3,1,-7],wheel:[-1,1,-7]}[v];
 
  if(first)d=[-d[0],d[1],-d[2]];
  ortho.zoom=1;if(v==='head'){t=(first?k.grab:k.gripper).getWorldPosition(V()).add(V(0,first?-.59:-.42,0));ortho.zoom=1.94}
