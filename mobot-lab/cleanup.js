@@ -1,3 +1,4 @@
+import {Tracks,gravityMS} from './traction.js';
 // Planar, swept collision model for the teaching scene. Units match the meshes,
 // not surveyed metres. Forward is +x and the left side of the robot is +z.
 export const roofBounds = [-6, 10, -5, 5];
@@ -19,7 +20,7 @@ function relative(frame,p){
   const c=Math.cos(frame.angle),s=Math.sin(frame.angle);
   return {x:(p.x-frame.x)*c+(p.z-frame.z)*s,z:(p.z-frame.z)*c-(p.x-frame.x)*s};
 }
-function contact(p,r){
+function roofContact(p,r){
   const [x0,x1,z0,z1]=roofBounds;
   if(p.x-r<=x0||p.x+r>=x1||p.z-r<=z0||p.z+r>=z1)return 'Парапет';
   for(const [x,z,w,d,label] of obstacles){
@@ -29,7 +30,8 @@ function contact(p,r){
   return '';
 }
 export class Cleanup {
-  constructor(first){
+  constructor(first,metresPerUnit=1){
+    this.metres=metresPerUnit;
     this.first=first;
     this.width=first?.8:.56;
     this.lip=first?1.83:1.62;
@@ -38,6 +40,10 @@ export class Cleanup {
     this.reset();
   }
   reset(){
+    this.motor=new Tracks(this.first);
+    this.loadKg=64;
+    this.clawOpen=true;
+    this.pushed=0;
     this.frame={x:0,z:0,angle:0};
     this.load={...this.pickup,y:0};
     this.holding=false;
@@ -47,7 +53,7 @@ export class Cleanup {
     this.blocked='';
     this.hits=0;
     this.rocks=Array.from({length:9},(_,i)=>({
-      x:4.62+Math.floor(i/3)*.52,z:(i%3-1)*.34,r:.125+(i%4)*.009
+      mass:10+2*(i%4),spin:0,x:4.62+Math.floor(i/3)*.52,z:(i%3-1)*.34,r:.125+(i%4)*.009
     }));
   }
   get count(){return this.rocks.filter(inStrip).length}
@@ -62,15 +68,21 @@ export class Cleanup {
       this.falling=true;
       this.velocity=0;
     }
-    if(!this.delivered&&!this.holding&&!this.falling&&opening<.32&&lift<.22&&dist(this.load,at)<.2){
-      this.holding=true;
+    if(opening>.55)this.clawOpen=true;
+    if(this.clawOpen&&opening<.32){
+      this.clawOpen=false;
+      if(!this.delivered&&!this.holding&&!this.falling&&lift<.22&&dist(this.load,at)<.2){
+        if(this.loadKg>this.motor.capacity){this.blocked='Превышена грузоподъёмность';return}
+        this.blocked='';
+        this.holding=true;
+      }
     }
     if(this.holding)Object.assign(this.load,at,{y:Math.max(0,pin.y)});
   }
   gravity(dt){
     if(!this.falling)return false;
-    this.velocity+=dt*6.8;
-    this.load.y-=dt*this.velocity;
+    this.load.y-=dt*(this.velocity+.5*gravityMS*dt/this.metres);
+    this.velocity+=dt*gravityMS/this.metres;
     if(this.load.y<=0){
       this.load.y=0;this.falling=false;
       this.delivered=this.overBin;
@@ -83,14 +95,14 @@ export class Cleanup {
     for(const z of [-1,0,1])probes.push([this.lip-.24,z*(this.width-.23),.31]);
     for(const [x,z,r] of probes){
       const p=localPoint(next,x,z);
-      const hit=contact(p,r);
+      const hit=roofContact(p,r);
       if(hit)return hit;
       if(!this.holding&&!this.delivered&&dist(this.load,p)<r+.17)return 'Крупный обломок';
       if(dist(p,this.bin)<r+.31)return 'Приёмная площадка';
     }
     if(this.holding){
       const offset=relative(this.frame,this.load);
-      const hit=contact(localPoint(next,offset.x,offset.z),.22);
+      const hit=roofContact(localPoint(next,offset.x,offset.z),.22);
       if(hit)return hit;
       if(this.load.y<.09)return 'Сначала поднимите стрелу';
     }
@@ -101,6 +113,7 @@ export class Cleanup {
     return '';
   }
   push(next){
+    let pushed=0;
     const pieces=this.rocks.map(p=>({...p}));
     // Project the leading edge and resolve the contacts along the direction
     // of travel. A blocked pile rejects the entire step, including the chassis.
@@ -114,11 +127,33 @@ export class Cleanup {
         if(Math.abs(dz)<gap)a.x=Math.max(a.x,b.x+Math.sqrt(gap*gap-dz*dz));
       }
       const result=localPoint(next,a.x,a.z);
-      if(contact(result,a.p.r)||dist(result,this.bin)<.38)return false;
+      if(roofContact(result,a.p.r)||dist(result,this.bin)<.38)return false;
+      const travel=dist(result,a.p);
+      if(travel>1e-8){
+        pushed+=a.p.mass;
+        a.p.spin+=travel*.46/a.p.r;
+      }
       Object.assign(a.p,result);
     }
-    this.rocks=pieces;
+    this.rocks=pieces;this.pushed=pushed;
     return true;
+  }
+  // Limit substeps even under accelerated playback. No accumulated energy
+  // is released on moving away from a wall.
+  move(dt,throttle,steer,bladeDown,stopAt=Infinity){
+    const n=Math.max(1,Math.ceil(dt*60));
+    let total=0;
+    for(let i=0;i<n;i++){
+      if(!bladeDown||throttle<=0)this.pushed=0;
+      const {distance:metres,angle}=this.motor.step(dt/n,throttle,steer,this.holding?this.loadKg:0,this.pushed);
+      const distance=metres/this.metres;
+      if(!distance&&!angle)continue;
+      const remaining=stopAt-this.frame.x;
+      const braking=distance>0&&remaining<=distance+1e-8;
+      total+=this.drive(braking?Math.max(0,remaining):distance,angle,bladeDown);
+      if(this.blocked||braking||this.done){this.motor.stop();break}
+    }
+    return total;
   }
   drive(distance,turn,bladeDown){
     const steps=Math.max(1,Math.ceil(Math.abs(distance)/.035),Math.ceil(Math.abs(turn)/.018));

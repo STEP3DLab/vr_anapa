@@ -2,8 +2,8 @@ import {Cleanup,disposal,obstacles} from './cleanup.js';
 import {createRoof} from './roof-scene.js';
 
 // Adapter between the vehicle's actual joints, the roof and the console.
-export function roofControls(T, first, yard, model) {
-  const work=new Cleanup(first);
+export function roofControls(T, first, yard, model, metresPerUnit) {
+  const work=new Cleanup(first,metresPerUnit);
   let environment,open=false,animation=null;
   const pin=first?model.grab:model.gripper;
   const hand=new T.Vector3(),sign=first?1:-1;
@@ -49,21 +49,22 @@ export function roofControls(T, first, yard, model) {
     if(work.done)return 'complete';
     if(work.falling)return 'fall';
     if(work.delivered)return ratio(pose,'bucket')>.12?'lower':'sweep';
-    if(!work.holding)return 'grab';
+    if(!work.holding)return work.clawOpen?'grab':'reopen';
     if(ratio(pose,'arm')<.9)return 'lift';
-    return work.overBin&&(!work.aligned||work.frame.x>=2.54)?'release':'carry';
+    return work.overBin&&(!work.aligned||work.frame.x>=2.55-1e-8)?'release':'carry';
   }
-  function drive(pose,distance,turn){
+  function drive(pose,dt,throttle,steer=0,assist=false){
     if(work.done)return;
-    if(distance>0&&work.aligned){
-      const target=work.holding?2.55:7-work.lip;
-      if(((work.holding&&Math.abs(pose.yaw-90)<3)||work.delivered)&&work.frame.x<=target)
-        distance=Math.min(distance,target-work.frame.x);
-    }
-    pose.track+=work.drive(distance,turn,ratio(pose,'bucket')<.12)/.015;
+    const target=assist&&work.aligned&&!steer?
+      (work.holding?2.55:7-work.lip):Infinity;
+    pose.track+=work.move(dt,throttle,steer,ratio(pose,'bucket')<.12,target)/.015;
   }
   function command(pose,kind){
-    const action={grab:['claw',0],lift:['arm',1],release:['claw',1],lower:['bucket',0]}[kind];
+    const action={reopen:['claw',1],grab:['claw',0],lift:['arm',1],release:['claw',1],lower:['bucket',0]}[kind];
+    if(kind==='carry'||kind==='sweep'){
+      animation={key:'travel',end:work.frame.x+.16,t:0};
+      return true;
+    }
     if(!action)return false;
     animation={key:action[0],from:ratio(pose,action[0]),to:action[1],t:0};
     return true;
@@ -72,7 +73,13 @@ export function roofControls(T, first, yard, model) {
     const fall=work.gravity(dt);
     if(!animation)return fall;
     const a=animation;
-    a.t=Math.min(1,a.t+dt/.95);
+    if(a.key==='travel'){
+      a.t+=dt;
+      pose.track+=work.move(dt,1,0,ratio(pose,'bucket')<.12,work.aligned?Math.min(a.end,work.holding?2.55:7-work.lip):Infinity)/.015;
+      if(a.t>4||!work.motor.speed||work.done){animation=null;work.motor.stop()}
+      return true;
+    }
+    a.t=Math.min(1,a.t+dt/({claw:3.2,arm:5,bucket:4}[a.key]));
     set(pose,a.key,a.from+(a.to-a.from)*a.t*a.t*(3-2*a.t));
     if(a.t===1)animation=null;
     return true;

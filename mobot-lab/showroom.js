@@ -222,11 +222,6 @@ function apply(guard=true){
  if(first)self.setPose(pose);else self.adjust(variant==='measure'?'hero':variant,pose);values();if(roof.active){roof.sync(pose);updateRoof()}readMeter();if(!first&&mode==='model'){clearTimeout(pendingMeasure);pendingMeasure=setTimeout(measure,110)}needsFeeds=true;dirty();
 }
 function control(id,v,abs=false){
- if(roof.active&&(id==='track'||id==='turn')){
-  roof.drive(pose,id==='track'?v*.042:0,id==='turn'?v*.029:0);
-  apply();return
- }
-
  if(first&&!abs){if(id==='arm')v=-v;id=({arm:'boom',claw:'grab',bucket:'loader',wrist:'grabAzimuth'})[id]||id}
  const j=joints.find(a=>a[0]===id);if(j)pose[id]=bounds(abs?v:pose[id]+v,j[2],j[3]);else if(id==='track'){
    pose.track=(pose.track||0)+exercise.travel(v*TRACK_SCALE)/TRACK_SCALE;
@@ -249,9 +244,11 @@ for(const [x,z] of marks){
  ring.rotation.x=-Math.PI/2;ring.position.set(first?x:-x,.143,first?-z:z);routeGroup.add(ring)
 }
 const robotBackground=new T.Color(0xc7d1d3);
-const roof=roofControls(T,first,yard,k);
+const roof=roofControls(T,first,yard,k,robot.userData.metersPerUnit||1);
+let timeScale=8,siteView=false;
 const autoplay={on:false,paused:false,wait:0,elapsed:0};
 const roofTexts={
+ reopen:['Раскрыть захват','Захват пуст. Раскройте его и наведите на обломок.'],
  grab:['Захватить обломок','Сомкните захват на отмеченном фрагменте.'],
  lift:['Поднять стрелу','Поднимите обломок перед движением.'],
  carry:['Вперёд к приёмнику','Двигайтесь прямо до голубой площадки.'],
@@ -295,7 +292,7 @@ function manual(){
 function playScenario(){
  if(autoplay.on){autoplay.paused=!autoplay.paused;release();playerUI();return}
  const previous=feedNumber<0?deskView:String(feedNumber);
- if(roof.active)startRoof();
+ if(roof.active){const tower=siteView;startRoof();siteView=tower}
  else if(exercise.on){reset();setDeskView('2')}
  setDeskView(previous);
  Object.assign(autoplay,{on:true,paused:false,wait:1,elapsed:0});
@@ -321,13 +318,15 @@ function updateRoof(){
  label('roofHint',w.blocked||(autoplay.on&&!autoplay.paused?({grab:'Смыкание захвата',lift:'Подъём груза',carry:'Перевозка к приёмнику',release:'Разгрузка',lower:'Опускание ковша',sweep:'Перемещение обломков'})[state]:null)||hint);
  label('roofScore',(w.delivered?'✓ Доставлен':w.holding?'В захвате':'Груз на кровле')+'  ·  '+w.count+' / 9');
  label('hitCount','Столкновения  '+w.hits);
+ const m=w.motor;
+ label('telemetry',Math.abs(m.speed*3.6).toFixed(2).replace('.',',')+' км/ч  ·  '+Math.round(m.force)+' Н  ·  '+(w.holding?w.loadKg:w.pushed)+' кг');
  paintPlan($('plan'),w);
 }
 function roofAction(){
  const s=roof.state(pose);
  release();
  if(s==='complete'){startRoof();return}
- if(s==='carry'||s==='sweep'){roof.drive(pose,.16,0);apply();return}
+
  roof.command(pose,s);
  updateRoof()
 }
@@ -338,8 +337,8 @@ function scenarioUI(){
  $('train').insertAdjacentHTML('afterend',
  '<button id="clearRoof">Расчистить кровлю</button>'+
  '<div id="player" hidden><button id="showAuto">▶ Автопоказ</button><button id="manual">Вручную</button><span id="timerLabel"></span><button id="restartTask" aria-label="Начать заново">'+svg('home')+'</button></div>'+
- '<section id="roofCard" hidden><div class="roofTop"><strong id="roofScore"></strong><button id="exitRoof">Выйти</button></div><div class="roofRow"><canvas id="plan" width="216" height="130" aria-label="План рабочего участка"></canvas><div><div id="roofHint" role="status"></div><button id="roofAction"></button></div></div><div class="roofTop"><span id="hitCount"></span><button id="panorama">Обзор кровли</button></div></section>');
- p.insertAdjacentHTML('beforeend','<small id="roofNote">Учебная реконструкция. Планировка, размеры участка и взаимодействие с грузом условны. <a href="./operations.html">История работ</a></small>');
+ '<section id="roofCard" hidden><div class="roofTop"><strong id="roofScore"></strong><button id="exitRoof">Выйти</button></div><div class="roofTop"><output id="telemetry"></output><button id="rate" title="Темп моделирования">×8</button></div><div class="roofRow"><canvas id="plan" width="216" height="130" aria-label="План рабочего участка"></canvas><div><div id="roofHint" role="status"></div><button id="roofAction"></button></div></div><div class="roofTop"><span id="hitCount"></span><button id="siteView">ВТ-2</button><button id="panorama">Обзор кровли</button></div></section>');
+ p.insertAdjacentHTML('beforeend','<small id="roofNote"><details><summary>Реконструкция и расчёт движения</summary><p>×1 — натуральный темп, ×4 и ×8 ускоряют механику. Приборы показывают скорость, расчётное сопротивление и массу груза или сдвигаемых обломков.</p><p>Кровли блока № 3 · <a href="https://www.ratical.org/radiation/Chernobyl/FromChernobylToFukushima2012.pdf#page=15" target="_blank" rel="noopener">схема на 25.07.1986</a>. Аппарели и сухотруб · <a href="https://djvu.online/file/XUecoCGMwlUKm" target="_blank" rel="noopener">Планетоходцы, рис. 9.10</a>.</p><p>ВТ-2 · 75,5 м от основания, шесть площадок. <a href="https://urdisc.com.ua/media/Shymanovsky_Visotnie_sooruzhenia_2015.pdf#page=55" target="_blank" rel="noopener">Описание и фото 1996 г., рис. 1.26</a>.</p><p>Скорость, масса шасси с оборудованием, предельная тяга и грузоподъёмность по <a href="https://rmebrk.kz/bilim/association/kulgildinov-kolik.pdf#page=155" target="_blank" rel="noopener">таблице 7.1</a>. Геометрия участков, положение башни, завалы, масса груза, сцепление и динамика приводов приближённые. Разметка учебная.</p></details> <a href="./operations.html">История работ</a></small>');
  $('watchNow').onclick=()=>{
   if($('demoTask').value==='clear')startRoof();else $('train').click();
   setDeskView('wide');playScenario()
@@ -350,7 +349,15 @@ function scenarioUI(){
  $('showAuto').onclick=playScenario;
  $('restartTask').onclick=()=>{manual();if(roof.active)startRoof();else $('reset').click()};
  $('manual').onclick=()=>{manual();roof.cancel();updateRoof();drawCourse()};
- $('panorama').onclick=()=>{setDeskView(feedNumber===3?'2':'3')};
+ $('rate').onclick=()=>{
+  timeScale=timeScale===8?1:timeScale===1?4:8;
+  $('rate').textContent='×'+timeScale;
+ };
+ $('siteView').onclick=()=>{siteView=true;orbitAngle=0;setDeskView('3')};
+ $('panorama').onclick=()=>{
+  const back=feedNumber===3&&!siteView;
+  siteView=false;orbitAngle=0;setDeskView(back?'2':'3')
+ };
  for(const id of ['leaveRoute','routeAction','reset'])$(id).addEventListener('click',()=>manual(),true);
  playerUI()
 }
@@ -362,7 +369,11 @@ function scenarioTick(dt){
    a.elapsed+=dt;
    if(seconds!==Math.floor(a.elapsed))playerUI()
  }
- if(roof.active&&roof.advance(pose,dt)){
+ if(roof.active&&!a.on&&!active&&!roof.busy&&
+    (roof.work.motor.left||roof.work.motor.right)){
+   roof.drive(pose,dt*timeScale,0);apply()
+ }
+ if(roof.active&&roof.advance(pose,dt*timeScale)){
    if(!roof.busy)animateLever(null);
    apply();return
  }
@@ -374,11 +385,11 @@ function scenarioTick(dt){
    if(state==='complete'||roof.work.blocked){manual();return}
    if(state==='fall'||roof.busy)return;
    if(state==='carry'||state==='sweep'){
-     animateLever('track');roof.drive(pose,Math.min(dt,.1)*.92,0);
+     animateLever('track');roof.drive(pose,dt*timeScale,1,0,true);
      if(roof.state(pose)!==state){animateLever(null);a.wait=.85}
      apply();return
    }
-   const [id,dir]={grab:['claw',-1],lift:['arm',1],release:['claw',1],lower:['bucket',-1]}[state];
+   const [id,dir]={reopen:['claw',1],grab:['claw',-1],lift:['arm',1],release:['claw',1],lower:['bucket',-1]}[state];
    animateLever(id,dir);roofAction();a.wait=1.6;
  }else if(exercise.on){
    if(exercise.done){manual();return}
@@ -391,7 +402,7 @@ function scenarioTick(dt){
 }
 
 let orbitAngle=0,orbitDrag=null;
-const panorama=new T.PerspectiveCamera(54,4/3,.08,110);
+const panorama=new T.PerspectiveCamera(54,4/3,.08,350);
 function setCameras(){
  const side=first?-1:1;
  if(roof.active){
@@ -402,6 +413,11 @@ function setCameras(){
    cams[1].lookAt(goal);
    cams[2].position.set(3.6*side,3.55,5.25);
    cams[2].lookAt(-.66*side,.92,.16);
+   if(siteView&&feedNumber===3){
+     const center=V(-6*side,31/roof.work.metres,-12*side);
+     panorama.position.copy(V(53*side,19,83*side).divideScalar(roof.work.metres).applyAxisAngle(V(0,1,0),orbitAngle)).add(center);
+     panorama.lookAt(center);return
+   }
    panorama.position.copy(V(10.7*side,4.65,8.7*side).applyAxisAngle(V(0,1,0),orbitAngle)).add(V(-4*side,3,0));
    panorama.lookAt(-4*side,3,0);
    return
@@ -417,9 +433,10 @@ function feeds(direct=false,w=0,h=0){
  S.background=robotBackground;yard.visible=true;shade.visible=false;R.shadowMap.enabled=false;
  orientYard();robot.updateMatrixWorld(true);
  setCameras();
- if(roof.active)S.fog=new T.Fog(0xc7d1d3,8,47);
+ if(roof.active)S.fog=feedNumber===3&&siteView?new T.Fog(0xc7d1d3,85/roof.work.metres,200/roof.work.metres):new T.Fog(0xc7d1d3,12,76);
  if(direct){
   const cam=feedNumber===3?panorama:cams[feedNumber];
+  if(cam===panorama)cam.fov=siteView&&w<h?64:54;
   cam.aspect=w/h;cam.updateProjectionMatrix();R.render(S,cam);
   cam.aspect=4/3;cam.updateProjectionMatrix();
   S.fog=null;S.background=null;yard.visible=false;return
@@ -510,7 +527,7 @@ function stop(){
 }
 function reset(){
  if(desk){for(const item of desk.controls){item.pivot.rotation.set(0,0,0);item.pivot.position.set(0,0,0)}}
- release();exercise.reset();fast=false;stop();pose={...archive.hero};variant='hero';if(roof.active)roof.reset(pose);apply(false);if(mode==='model')selectView('iso');
+ release();exercise.reset();fast=false;stop();pose={...archive.hero};variant='hero';if(roof.active){siteView=false;roof.reset(pose)}apply(false);if(mode==='model')selectView('iso');
  info('');all('[data-pose]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.pose===variant+''))
 }
 function play(){
@@ -698,7 +715,7 @@ function showDesk(){
  $('doseZoom').onclick=()=>setDeskView(deskView==='meter'?'wide':'meter');readMeter();selectAction(currentCommand);setDeskView(deskView)
 }
 function setDeskView(key){release();feedNumber=/^\d$/.test(key)?+key:-1;if(feedNumber<0)deskView=key;
- if($('panorama'))$('panorama').textContent=feedNumber===3?'К роботу':'Обзор кровли';
+ if($('panorama'))$('panorama').textContent=feedNumber===3&&!siteView?'К роботу':'Обзор кровли';
  shareState();
  for(const b of all('[data-cam]'))b.setAttribute('aria-pressed',key===b.dataset.cam+'');syncViews();dirty()}
 function selectAction(id){
@@ -709,14 +726,17 @@ function selectAction(id){
 function release(){if(active){let p=active.obj?.pivot;if(p){p.rotation.set(0,0,0);p.position.set(0,0,0)}dirty()}active=null;press=null;all('.pressed').forEach(b=>b.classList.remove('pressed'))}
 function moveCmd(dt){
  if(!active)return;let {id,dir,obj}=active;
- control(id,dir*dt*cmdDefs[id][3]*(fast?1.8:1));
+ if(roof.active&&(id==='track'||id==='turn')){
+   roof.drive(pose,dt*timeScale,id==='track'?dir:0,id==='turn'?dir:0);
+   apply()
+ }else control(id,dir*dt*cmdDefs[id][3]*(fast?1.8:1));
  if(obj){let g=obj.pivot;
  if(obj.kind==='slider')g.position.z=-dir*19;else if(['yaw','turn'].includes(id))g.rotation.z=dir*.43;else g.rotation.x=-dir*.45}
  info(cmdDefs[id][0]+' · '+cmdDefs[id][dir===1?2:1])
 }
 function engage(id,dir,obj){
  if(!cmdDefs[id])return;
- if(autoplay.on)manual();if(roof.active)roof.cancel();
+ if(autoplay.on)manual();if(roof.active){roof.cancel();if(id!=='track'&&id!=='turn')roof.work.motor.stop()}
  exercise.turning=false;
  if(active?.obj&&active.obj!==obj){active.obj.pivot.rotation.set(0,0,0);active.obj.pivot.position.set(0,0,0)}
  active={id,dir,obj:obj||desk?.controls.find(o=>o.action===id)};selectAction(id);moveCmd(.085)
@@ -952,7 +972,14 @@ go(['desk','compare'].includes(param.get('view'))?param.get('view'):'model',para
 if(mode==='model'&&['camera','lens','lower'].includes(param.get('focus'))&&first){selectView(param.get('focus'));shareState()}
 if(mode==='model'&&param.get('focus')==='size'&&!first){all('[data-pose]').find(b=>b.dataset.pose==='measure').onclick();document.querySelector('.sections button:last-child').click();measure();shareState()}
 if(mode==='desk'&&param.get('task')==='survey')$('train').click();
-if(mode==='desk'&&param.get('task')==='clear')startRoof();
+if(mode==='desk'&&param.get('task')==='clear'){
+ startRoof();
+ if(param.get('tempo')==='1'||param.get('tempo')==='4'){
+   timeScale=Number(param.get('tempo'));$('rate').textContent='×'+timeScale;
+ }
+ if(param.get('camera')==='tower')$('siteView').click();
+ if(param.get('camera')==='roof')$('panorama').click();
+}
 if(mode==='desk'&&param.get('auto')==='1'&&(exercise.on||roof.active)){if(param.get('post')==='1')setDeskView('wide');playScenario()}
 $('loading').hidden=true;
 if(param.has('play')&&mode==='model')play();

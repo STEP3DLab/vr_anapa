@@ -8,6 +8,7 @@ for(const first of [true,false]){
   const run=new Cleanup(first);
   run.tool({x:4,z:0,y:0},0,0);
   assert.equal(run.holding,false);
+  run.tool({...run.pickup,y:0},1,0);
   run.tool({...run.pickup,y:0},0,0);
   assert.ok(run.holding);
   assert.equal(run.drive(1,0,false),0);

@@ -78,27 +78,74 @@ export function createRoof(T, work) {
     const x=-5.5+rand()*15,z=(i%2?1:-1)*4.79;
     block(x,.035,z,.5,.13,.22,winter?snow:coal,0,0,stone);
   }
-  // External ventilation stack and braced support tower.
-  const X=7,Z=-9;
+  // VT-2: Shymanovskyi, Kondra & Kondra, pp. 55–56, fig. 1.26.
+  // Elevations relative to the shoe plane. Radii and offset are estimates.
+  const X=winter?6:14,Z=winter?-19:-24,base=winter?1:6;
+  const levels=[0,10.5,24.5,36.5,48.5,60.5,72.5].map(y=>y/work.metres);
+  const radius=[8.5,7,5.25,5.25,5.25,5.25,5.25].map(r=>r/work.metres);
+  const node=(i,j,dy=0,dr=0)=>{
+    const a=(j+.5)*Math.PI/4,r=radius[i]+dr;
+    return [X+r*Math.cos(a),base+levels[i]+dy,Z+r*Math.sin(a)];
+  };
+  block(X,base-10,Z,22,19.9,22,0x939594);
   for(let i=0;i<10;i++){
-    pipe(X,-3+i*2.7,Z,1.02,2.71,i%2?0xa64c37:0xd9d3c4);
-    pipe(X,-1.7+i*2.7,Z,1.045,.06,metal);
+    pipe(X,base+(i+.5)*7.55/work.metres,Z,3/work.metres,7.55/work.metres,i%2?0xa64c37:0xd9d3c4);
+    pipe(X,base+i*7.55/work.metres,Z,3.04/work.metres,.09,metal);
   }
-  for(let i=0;i<7;i++){
-    const y=-4+3.45*i,r=1.94-i*.08,t=r-.08;
-    for(const s of [-1,1]){
-      for(const q of [-1,1]){
-        beam([X+s*r,y,Z+q*r],[X+s*t,y+3.45,Z+q*t],.12,metal);
-        beam([X+s*r,y,Z+q*r],[X-s*t,y+3.45,Z+q*t],.064,metal);
-        beam([X+s*r,y,Z+q*r],[X+s*t,y+3.45,Z-q*t],.064,metal);
-      }
-      block(X,y,Z+s*r,r*2,.1,.11,metal);
-      block(X+s*r,y,Z,.11,.1,r*2,metal);
+  for(let i=1;i<levels.length;i++){
+    const y=base+levels[i],r=radius[i];
+    for(let j=0;j<8;j++){
+      const a=node(i-1,j),b=node(i,j),c=node(i,j+1);
+      beam(a,b,.426,metal);
+      beam(a,c,.203,metal);
+      beam(node(i-1,j+1),b,.168,metal);
+      beam(b,c,.209,metal);
+      beam(node(i,j,1),node(i,j+1,1),.065,metal);
+      beam(b,node(i,j,1),.07,metal);
+      for(let d=.22;d<r-3/work.metres;d+=.3)beam(node(i,j,0,-d),node(i,j+1,0,-d),.3,metal);
+      if(i===1)block(a[0],base+.16,a[2],.99,.53,.99,concrete);
+    }
+    const low=base+levels[i-1];
+    for(const dx of [-.32,.32])beam([X+dx,low,Z+3.45/work.metres],[X+dx,y,Z+3.45/work.metres],.055,metal);
+    for(let h=low;h<y;h+=.4)block(X,h,Z+3.45/work.metres,.68,.045,.06,metal);
+  }
+  // Fire main, lightning conductor, seams and weathered bituminous covering.
+  for(const s of [-1,1]){
+    pipe(2,.33,s*4.89,.072,15.95,rust,'x');
+    pipe(2,.12,s*4.73,.019,15.95,metal,'x');
+    for(let i=-5;i<10;i+=2)block(i,.15,s*4.89,.13,.29,.2,metal);
+    for(let i=0;i<100;i++){
+      const x=-5.85+rand()*15.7,z=s*(1.85+rand()*2.68);
+      block(x,.006,z,.03+rand()*.19,.01,.03+rand()*.13,winter?light:coal,0,rand()*3,stone);
     }
   }
-  for(const y of [2.94,9.82,16.72]){
-    block(X,y,Z,3.98,.14,3.98,metal);
-    for(const s of [-1,1])block(X,y+.42,Z+s*1.94,3.98,.04,.05,rust);
+  for(let i=0;i<175;i++){
+    const x=-5.7+rand()*15.4,z=-4.5+rand()*9;
+    block(x,.0005,z,.04+rand()*.29,.003,.035+rand()*.09,winter?0x96a6ae:0x656462,0,rand()*3);
+  }
+  // Lower roofs, an expansion joint and steel access ramps (fig. 9.10).
+  block(2,-4.55,9,16,6.6,8,concrete);
+  block(2,-1.23,9,16,.09,8,metal);
+  block(1,-.72,10,14,1,.26,concrete);
+  for(const x of [-3,4]){
+    for(const s of [-1,1]){
+      block(x,-.63,10+s*1.52,2.4,.09,3.2,light);
+      for(let j=0;j<=12;j++){
+        const d=j/4,y=-.13-d*.34;
+        block(x,y,10+s*d,2.44,.095,.26,metal);
+        for(const q of [-1,1])block(x+q*.87,y+.06,10+s*d,.4,.06,.24,light);
+      }
+    }
+  }
+  if(winter){
+    // Sandbag formwork along the edge under preparation.
+    for(let i=0;i<24;i++)for(let row=0;row<2;row++)
+      block(-5.65+i*.62+row*.16,.11+row*.18,4.43,.39,.148,.22,i%2?0x9e937a:0xb1a78f,0,rand()*.22,stone);
+  }else{
+    for(let i=0;i<9;i++){
+      const x=-5+i*1.45;
+      beam([x,.08,4.12],[x+.97,.18+rand()*.36,4.53],.052,rust);
+    }
   }
   // Adjacent elevations, industrial glazing, fourth unit and turbine hall.
   function hall(x,y,z,w,d){
@@ -113,11 +160,23 @@ export function createRoof(T, work) {
       for(let i=0;i<d;i+=1.2)block(x+sign*(w/2+.06),y-4,z-d/2+i,.09,8,.07,light);
     }
   }
-  hall(0,-3,14,57,12);hall(-14,3,-2,11,17);hall(1,-1.7,-13,15,12);
-  for(let i=-24;i<=24;i+=4)block(i,-2.52,14,1.8,.85,10,light);
-  hall(18,winter?4.7:1.55,-2,12,16);
+  // Common lower building mass and service roofs beneath the visible levels.
+  block(0,-41,0,96,60,62,0x787e81);
+  block(0,-52,46,116,59,60,0x666d71);
+  block(0,-7.7,-9,24,7,29,concrete);
+  block(4,-11,11,18,8,14,concrete);
+  block(30,-9,-18,36,9,21,metal);
+  block(-6,-71,0,430,.2,430,winter?0xadb5b7:0x727769);
+  hall(0,-22,46,116,60);hall(-24,3,-2,36,37);hall(1,-1.7,-20,16,30);
+  for(let i=-24;i<=24;i+=4)block(i,-21.52,46,1.8,.85,54,light);
+  hall(30,winter?4.7:1.55,0,36,15);
   if(winter){
-    for(let i=0;i<18;i++)block(17.9,5.22,-9.6+i*.89,12.6,.24,.87,0x58656a,.09);
+    for(let n=0;n<12;n++){
+      const x=13.45+n*3;
+      block(x,5.61,0,.24,.42,15.4,metal);
+      block(x,2,7.58,.22,7,.28,metal);
+    }
+    for(let i=0;i<18;i++)block(30,5.22,-7.3+i*.86,36,.24,.85,0x58656a,.025);
     for(let i=0;i<11;i++)block(11.9,1,-9+i*1.43,.55,8.35,.24,metal);
     for(let i=0;i<3;i++)block(11.62,1+i*1.37,-2,.42,.24,15.9,rust);
   }else{
@@ -131,6 +190,30 @@ export function createRoof(T, work) {
   for(let i=0;i<4;i++){
     const z=-20-i*3;
     beam([-32,-6,z],[32,-6,z],.33,metal);
+  }
+  // Low roof service runs, vents, partition walls and plant access walkways.
+  for(let n=0;n<12;n++){
+    const x=-40+n*3;
+    block(x,3.17,-2,.11,.14,36.8,light);
+    if(n%2)block(x,3.41,-12,1.3,.68,2.1,metal);
+  }
+  for(const z of [-24,-21,-18,-15]){
+    block(31,-4.21,z,32,.52,1.6,light);
+    for(let n=0;n<11;n++)block(16+n*3,-3.91,z,.16,.12,1.75,metal);
+  }
+  for(let n=0;n<13;n++){
+    const x=-42+7*n;
+    block(x,-10.51,22,4,.9,12,metal);
+    block(x,-10,22,4.24,.15,12.25,light);
+    block(x,-17,31,.38,12,.54,metal);
+  }
+  if(!winter){
+    debris(31,0,180,29,14,4,1.62);
+    for(let n=0;n<10;n++){
+      const x=18+2.9*n;
+      beam([x,1.6,-7],[x+rand()*2,4+rand()*7,-5],.26,metal);
+      beam([x,1.6,7],[x-rand()*3,2+rand()*5,1],.22,rust);
+    }
   }
   // Dashed exercise markings and low receiving tray.
   const {bin}=work;
@@ -151,8 +234,8 @@ export function createRoof(T, work) {
     const o=new T.Mesh(g,mat(color));o.position.set(...pos);o.scale.set(...size);parent.add(o);return o;
   }
   const h=work.first?1.13:1.03;
-  piece(load,unit,0x655f57,[0,h*.48,0],[.28,h*.94,.28]);
-  for(let j=0;j<5;j++)piece(load,stone,j===3?amber:0x938879,[0,.12+j*(h-.2)/4,0],[.21,.17,.2]).rotation.y=j*1.2;
+  piece(load,unit,0x655f57,[0,h*.48,0],[.18,h*.94,.18]);
+  for(let j=0;j<5;j++)piece(load,stone,j===3?amber:0x938879,[0,.12+j*(h-.2)/4,0],[.14,.17,.13]).rotation.y=j*1.2;
   for(const s of [-1,1])piece(load,unit,rust,[s*.09,h,0],[.018,.25,.018]).rotation.z=s*.25;
   const rocks=work.rocks.map((p,i)=>{
     const o=piece(root,stone,[0x474542,0x655e55,0x312f30][i%3],[0,0,0],[p.r*1.15,p.r*.92,p.r]);
@@ -161,7 +244,7 @@ export function createRoof(T, work) {
   const shadows=[load,...rocks].map(()=>piece(root,new T.CylinderGeometry(1,1,.005,12),0x56595a,[0,0,0],[.16,1,.15]));
   function update(){
     load.position.set(work.load.x,work.load.y+(work.delivered?.035:0),work.load.z);
-    work.rocks.forEach((p,i)=>rocks[i].position.set(p.x,p.r*.82,p.z));
+    work.rocks.forEach((p,i)=>{rocks[i].position.set(p.x,p.r*.82,p.z);rocks[i].rotation.z=-p.spin});
     [load,...rocks].forEach((o,i)=>shadows[i].position.set(o.position.x,.004,o.position.z));
   }
   update();return {root,update};
