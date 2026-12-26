@@ -8,25 +8,35 @@ import {archive} from './model.js';
 import {bucketGroundLimit} from './models/bucket-ground.js';
 import {currentVersion} from './scene-link.js';
 
+import {refine86} from './first31.js';
+import {refine87} from './second44.js';
+
 const releases={
+  1986:{label:'v31 · камера и подвес',create:T=>refine86(T,makeMobotV30(T)),
+    description:'Уточнены опора телекамеры, подвес грейфера, бортовые рычаги и кабельный ввод. Поворот камеры и грейфера можно проверить в режиме «Фото и 3D» на вкладке «Модель».'},
+  1987:{label:'v44 · оголовок и схват',create:T=>winterMachine(T,true),
+    description:'Зимнее исполнение. Уточнены форма створок схвата, накладки на конце стрелы, ходовая и кабель. Окраска и скрытые узлы реконструированы приблизительно.'}
+};
+const prior=year=>year===1986?'v30':'v43';
+const past={
   1986:{label:'v30 · рама, стрела и грейфер',create:makeMobotV30,
     description:'Детали рамы, стрелы и грейфера уточнены по архивным снимкам. Подъём стрелы от 0 до 32° показан по учебной схеме.'},
-  1987:{label:'v43 · зимняя машина',create:winterMachine,
+  1987:{label:'v43 · зимняя машина',create:T=>winterMachine(T,false),
     description:'Зимнее исполнение с прямоугольной фарой. Уточнены камеры, ковш и ходовая. Положение скрытых шарниров приблизительно.'}
 };
 export const variants=Object.fromEntries([1986,1987].map(year=>{
   const id=currentVersion(year);
-  return [year,[{id,code:id,...releases[year]},...history[year]]];
+  return [year,[{id,code:id,...releases[year]},{id:prior(year),code:prior(year),...past[year]},...history[year]]];
 }));
 export const getVariant=(year,id)=>variants[year].find(item=>item.id===id)||history[year][0];
-export const modelPoster=(year,code)=>code===currentVersion(year)
+export const modelPoster=(year,code)=>[currentVersion(year),prior(year)].includes(code)
   ?{code,src:'./media/posters/'+year+'-'+code+'.webp'}:historicalPoster(year,code);
 
 // On the winter machine the lift rotates about the pin in the side plate.
 // Offset the standard profile by the moving lift origin from model.adjust.
 // The manual guard samples each half-degree and stops at the first contact.
-function winterMachine(T){
-  const model=createV43(T),k=model.mechanisms,setTool=k.setWorkTool;
+function winterMachine(T,latest=false){
+  const model=latest?refine87(T,createV43(T)):createV43(T),k=model.mechanisms,setTool=k.setWorkTool;
   const profiles=new Map();
   k.setWorkTool=tool=>{
     const active=setTool(tool);
@@ -49,7 +59,7 @@ function winterMachine(T){
 }
 
 export function modelDefinition(year,id=currentVersion(year)){
-  if(id!==currentVersion(year))return researchDefinition(year,id);
+  if(id!==currentVersion(year)&&id!==prior(year))return researchDefinition(year,id);
   const revision=getVariant(year,id);
   const def={...researchDefinition(year,year===1986?'boom-demo':'archive-audit'),
     code:id,revision,create:revision.create};

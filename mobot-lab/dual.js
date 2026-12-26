@@ -58,11 +58,11 @@ export function openDual({openModal, onModalCleanup, select, getLink, cameras, o
   const years=[1986,1987], viewers=new Map(), models=new Map(), poses=new Map(), contextFallbacks=new Map();
   let syncing=false, disposed=false, animation=0;
   const staticPanes=new Map();
-  const current=study===CURRENT_EDITION;
+  const current=study===CURRENT_EDITION||study==='v30-v43';
   const fieldPair=current||['profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit'].includes(study);
   const exhibit=current||study==='archive-audit';
   // These exact versions were rendered for the five-view offline exhibit.
-  const stillCodes=current?{1986:'v30',1987:'v43'}:{1986:'v29a',1987:'v41'};
+  const stillCodes=study===CURRENT_EDITION?{1986:'v31',1987:'v44'}:current?{1986:'v30',1987:'v43'}:{1986:'v29a',1987:'v41'};
   const title=exhibit?'Два «Мобота» рядом':study?'Две опытные версии рядом':'Два робота рядом';
   const guides={
     iso:'Сравните силуэт первой машины с решётчатой стрелой и второй с широким передним ковшом.',

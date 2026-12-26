@@ -45,7 +45,7 @@ function glass(texture,geometryOverride=null){
     }`});
   return new T.Mesh(geometry,material);
 }
-import {makeConsole} from './console3d.js';
+import {makeConsole} from './console44.js';
 export function createRoom(textures) {
   // Keep the reconstruction separate from all training overlays. The XR seat
   // moves every table, its cables, shadows and the operator controls together.

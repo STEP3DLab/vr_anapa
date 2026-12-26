@@ -1,7 +1,7 @@
-export const CURRENT_EDITION='v30-v43';
-export const currentVersion=year=>year===1986?'v30':'v43';
-const isExhibit=pair=>pair===CURRENT_EDITION||pair==='archive-audit';
-const validVersion=(year,id)=>id===currentVersion(year)||id==='baseline'||id==='trial'||(year===1986&&['cover','cover-only','rim-tone','cover-ring','camera-cheek','hood-silhouette','jaw-marks','front-equipment','heel-trial','workshop','profile','exterior','plate-edges','photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit','boom-demo','yoke-trial'].includes(id))||(year===1987&&['jaw','bucket','jaw-only','docking','workshop','profile','profile-docking','cheek-profile','exterior','plate-edges','photo-details','snow-details','folds-frame','frame-snow','outer-faces','faces-snow','support-frames','supports-snow','lift-surfaces','outer-hardware','joint-marks','archive-audit','lift-surfaces-snow'].includes(id));
+export const CURRENT_EDITION='v31-v44';
+export const currentVersion=year=>year===1986?'v31':'v44';
+const isExhibit=pair=>pair===CURRENT_EDITION||pair==='v30-v43'||pair==='archive-audit';
+const validVersion=(year,id)=>id===currentVersion(year)||id===(year===1986?'v30':'v43')||id==='baseline'||id==='trial'||(year===1986&&['cover','cover-only','rim-tone','cover-ring','camera-cheek','hood-silhouette','jaw-marks','front-equipment','heel-trial','workshop','profile','exterior','plate-edges','photo-details','folds-frame','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit','boom-demo','yoke-trial'].includes(id))||(year===1987&&['jaw','bucket','jaw-only','docking','workshop','profile','profile-docking','cheek-profile','exterior','plate-edges','photo-details','snow-details','folds-frame','frame-snow','outer-faces','faces-snow','support-frames','supports-snow','lift-surfaces','outer-hardware','joint-marks','archive-audit','lift-surfaces-snow'].includes(id));
 export function resolveSceneVersion(params, year) {
   if(params.get('mode')==='photo')return 'baseline';
   const requested=params.get('version');
@@ -12,7 +12,7 @@ export function resolveSceneVersion(params, year) {
   return validVersion(year,requested)?requested:'baseline';
 }
 const comparisonPresets=['iso','side','opposite','front','top'];
-const comparisonPairs=['baseline','profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit',CURRENT_EDITION];
+const comparisonPairs=['baseline','profile','contour','exterior','plate-edges','photo-details','folds-frame','boom-lift','outer-faces','support-frames','lift-surfaces','outer-hardware','joint-marks','archive-audit','v30-v43',CURRENT_EDITION];
 function resolveComparisonPair(params, dual) {
   if(!dual)return false;
   const pair=params.get('pair');

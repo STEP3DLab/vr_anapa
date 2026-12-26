@@ -77,7 +77,7 @@
       <p class="lead">Две машины МВТУ им. Н. Э. Баумана для расчистки кровли ЧАЭС.</p>
     </div>
     <div class="entry-actions" style="max-width:min(100%,485px)">
-      <a class="home-button primary" href="./1987.html?view=compare&amp;model=1986" data-photo-entry>Фото · До и после <i data-i="arrowUpRight"></i></a>
+      <a class="home-button primary" href="./1987.html?view=compare&amp;model=1986" data-photo-entry>Фото и 3D · До и после <i data-i="arrowUpRight"></i></a>
       <a class="home-button" href="./1987.html?view=desk&amp;near=1&amp;model=1986" data-desk-entry>Пульт крупно</a>
       <a class="home-button" href="./operator.html" data-operator-entry>Пост в VR <i data-i="arrowUpRight"></i></a>
       <button id="compareModels" class="home-button" hidden><i data-i="box"></i>Сравнить машины</button>
@@ -89,27 +89,28 @@
       <p class="startup-note">Интерактивная сцена не загрузилась. Можно обновить страницу или посмотреть снимки ниже.</p>
       <noscript><p>JavaScript выключен. Кадры, PDF и скачивание моделей доступны. Для вращения моделей и переключения ракурсов в HTML включите JavaScript.</p></noscript>
       <div class="static-actions" role="group" aria-label="Сравнение без интерактивной сцены">
+        <a class="home-button" href="./1987.html?model=1986">Ч-ХВ в 3D</a><a class="home-button" href="./1987.html?model=1987">Ч-ХВ-2 в 3D</a>
         <a class="home-button primary" href="./downloads/mobot-compare-offline.html">Открыть пять ракурсов без 3D</a>
         <a class="home-button" href="./operator-stills.html">Фары: включены и выключены</a>
         <a class="home-button" href="./downloads/mobot-showcase-a4.pdf" download>Скачать карточку показа (PDF)</a>
       </div>
       <div class="static-models">
-        <figure><img src="./media/posters/1986-v30.webp" loading="lazy" alt="Общий вид цифровой модели Мобот-Ч-ХВ"><figcaption>1986 · Мобот-Ч-ХВ · v30</figcaption></figure>
-        <figure><img src="./media/posters/1987-v43.webp" loading="lazy" alt="Общий вид цифровой модели Мобот-Ч-ХВ-2"><figcaption>1987 · Мобот-Ч-ХВ-2 · v43</figcaption></figure>
+        <figure><img src="./media/posters/1986-v31.webp" loading="lazy" alt="Общий вид цифровой модели Мобот-Ч-ХВ"><figcaption>1986 · Мобот-Ч-ХВ · v31</figcaption></figure>
+        <figure><img src="./media/posters/1987-v44.webp" loading="lazy" alt="Общий вид цифровой модели Мобот-Ч-ХВ-2"><figcaption>1987 · Мобот-Ч-ХВ-2 · v44</figcaption></figure>
       </div>
       <nav class="static-actions" aria-label="Скачать исследовательские версии и сравнение">
         <a class="home-button" href="./downloads/mobot-1986-v29a.glb" download>Архив · Ч-ХВ · v29a (GLB)</a>
         <a class="home-button" href="./downloads/mobot-1987-v41.glb" download>Архив · Ч-ХВ-2 · v41 (GLB)</a>
         <a class="home-button" href="./downloads/mobot-compare-offline.html" download>Сравнение без интернета (HTML)</a>
       </nav>
-      <p>На кадрах показаны модели v30 и v43. Исследовательские версии v29a и v41 доступны для скачивания. История доработок сохранена в <a href="./release.html#before-after">сравнении «До / После»</a>, которому не нужен 3D. В архиве также доступны <a href="../mobot-ch-hv-1986-research-v7.html">1986 · v7</a> и <a href="../mobot-engineering-v23.html">1987 · v23</a>.</p>
+      <p>На кадрах показаны модели v31 и v44. Исследовательские версии v29a и v41 доступны для скачивания. История доработок сохранена в <a href="./release.html#before-after">сравнении «До / После»</a>, которому не нужен 3D. В архиве также доступны <a href="../mobot-ch-hv-1986-research-v7.html">1986 · v7</a> и <a href="../mobot-engineering-v23.html">1987 · v23</a>.</p>
       <p><a href="./showcase.html">Карточка для показа</a> · <a href="./motion-study.html">Стенд подъёма</a> · <a href="./photo-observations.html">Архивные снимки и разметка</a> · <a href="./downloads/#manualPartsIntro">Скачать архивы по частям</a> · <a href="https://sktbpr.ru/node/23">История машин у разработчика</a></p>
   </section>
   <div id="workbench">
     <div class="bench-toolbar">
       <div class="model-switch" role="group" aria-label="Выбор робота"><button data-year="1986" aria-pressed="true"><strong>Ч-ХВ</strong><span>1986</span></button><button data-year="1987" aria-pressed="false"><strong>Ч-ХВ-2</strong><span>1987</span></button></div>
       <label class="edition-picker" for="versionSelect">
-        <span class="edition-caption">Версия</span> <span id="editionCode" aria-hidden="true">v30</span><i data-i="down"></i>
+        <span class="edition-caption">Версия</span> <span id="editionCode" aria-hidden="true">v31</span><i data-i="down"></i>
         <select id="versionSelect" disabled aria-label="Версия реконструкции" aria-describedby="versionNote"></select>
       </label>
       <div class="launch">
@@ -120,7 +121,7 @@
     <div class="bench" id="modelView" tabindex="-1">
       <section class="viewblock" aria-label="Область просмотра">
         <div id="stage" class="stage">
-          <div class="screen" id="surface"></div><img id="poster" alt="Обзорная реконструкция Мобот-Ч-ХВ" src="./media/posters/1986-v30.webp">
+          <div class="screen" id="surface"></div><img id="poster" alt="Обзорная реконструкция Мобот-Ч-ХВ" src="./media/posters/1986-v31.webp">
           <div id="markers" hidden aria-label="Узлы на модели"></div>
           <div class="glass head"><div><span class="stage-tag"><span class="live-dot"></span><span id="renderMode">РЕКОНСТРУКЦИЯ</span></span><h2 id="modelTitle">Мобот-Ч-ХВ</h2></div>
             <button class="icon glass-btn" id="fullscreen" aria-label="На весь экран" title="На весь экран"><i data-i="expand"></i></button></div>
@@ -128,7 +129,7 @@
             <button data-view="iso" aria-pressed="true" title="Общий вид"><i data-i="box"></i>Общий</button><button data-view="side" aria-pressed="false">Сбоку</button><button data-view="front" aria-pressed="false">Спереди</button><button data-view="top" aria-pressed="false">Сверху</button>
           </div><div class="zoom"><button id="out" aria-label="Отдалить" title="Отдалить"><i data-i="minus"></i></button><button id="fit" aria-label="Вписать модель" title="Вписать модель"><i data-i="focus"></i></button><button id="in" aria-label="Приблизить" title="Приблизить"><i data-i="plus"></i></button></div></div>
         </div>
-        <div class="stage-foot"><span><i data-i="orbit"></i><span id="hint">Перетащите для вращения · Колесо для масштаба</span></span><span class="scene-id" id="sceneId">Ч-ХВ / 1986 · v30</span></div>
+        <div class="stage-foot"><span><i data-i="orbit"></i><span id="hint">Перетащите для вращения · Колесо для масштаба</span></span><span class="scene-id" id="sceneId">Ч-ХВ / 1986 · v31</span></div>
         <nav class="viewer-navigation" aria-label="Переходы внутри лаборатории" hidden><a href="#modelView" data-lab-jump>К модели</a><a href="#labControls" data-lab-jump>К управлению</a></nav>
         <p id="graphicsStatus" class="graphics-status" role="status"></p>
         <p id="keyboardHelp" class="keyboard-help" hidden>Клавиатура: стрелки — поворот, + и − — масштаб, Home — общий вид.</p>
@@ -226,8 +227,8 @@
     <section class="resource-shelf" id="project-files" aria-labelledby="resourceTitle" tabindex="-1">
       <h3 id="resourceTitle">Файлы проекта</h3>
       <ul class="file-catalog">
-        <li><a href="./1987.html?model=1986"><b>3D</b><span>Мобот-Ч-ХВ и пульт <small>1986 · v30 · экспорт GLB из сцены</small></span><i data-i="arrowUpRight"></i></a></li>
-        <li><a href="./1987.html?model=1987"><b>3D</b><span>Мобот-Ч-ХВ-2 и пульт <small>1987 · v43 · экспорт GLB из сцены</small></span><i data-i="arrowUpRight"></i></a></li>
+        <li><a href="./1987.html?model=1986"><b>3D</b><span>Мобот-Ч-ХВ и пульт <small>1986 · v31 · экспорт GLB из сцены</small></span><i data-i="arrowUpRight"></i></a></li>
+        <li><a href="./1987.html?model=1987"><b>3D</b><span>Мобот-Ч-ХВ-2 и пульт <small>1987 · v44 · экспорт GLB из сцены</small></span><i data-i="arrowUpRight"></i></a></li>
         <li><a href="./downloads/mobot-1986-v29a.glb" download><b>GLB</b><span>Архив · Ч-ХВ <small>1986 · v29a-lab · 2,4 МБ</small></span><i data-i="download"></i></a></li>
         <li><a href="./downloads/mobot-1987-v41.glb" download><b>GLB</b><span>Архив · Ч-ХВ-2 <small>1987 · v41-lab · 4,1 МБ</small></span><i data-i="download"></i></a></li>
         <li><a href="./data/archive-audit-revision.csv" download><b>CSV</b><span>Оценки по узлам <small>Контур, пропорции и детали обеих машин</small></span><i data-i="download"></i></a></li>

@@ -1,7 +1,23 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-25.172-comparison-detail';
+const cacheName=prefix+'2026-12-26.173-models';
 const files=[
+  'console44.js',
+  'first31.js',
+  'media/five-views/1986-v31-front.webp',
+  'media/five-views/1986-v31-iso.webp',
+  'media/five-views/1986-v31-opposite.webp',
+  'media/five-views/1986-v31-side.webp',
+  'media/five-views/1986-v31-top.webp',
+  'media/five-views/1987-v44-front.webp',
+  'media/five-views/1987-v44-iso.webp',
+  'media/five-views/1987-v44-opposite.webp',
+  'media/five-views/1987-v44-side.webp',
+  'media/five-views/1987-v44-top.webp',
+  'media/posters/1986-v31.webp',
+  'media/posters/1987-v44.webp',
+  'second44.js',
+  'software.js',
   'showroom.js','studio.js','first30.js','second43.js','editions.js',
   'media/posters/1986-v30.webp','media/five-views/1986-v30-iso.webp','media/five-views/1986-v30-front.webp','media/five-views/1986-v30-side.webp','media/five-views/1986-v30-opposite.webp','media/five-views/1986-v30-top.webp',
   'media/posters/1987-v43.webp','media/five-views/1987-v43-iso.webp','media/five-views/1987-v43-front.webp','media/five-views/1987-v43-side.webp','media/five-views/1987-v43-opposite.webp','media/five-views/1987-v43-top.webp',

@@ -27,9 +27,64 @@
 @media(max-height:520px) and (orientation:landscape){.layout[data-mode=compare] .field{height:100%;min-height:250px}.layout[data-mode=compare] .heading h1{font-size:24px}.layout[data-mode=compare] #stage{margin:0 4px}.layout[data-mode=compare] .hud{padding-bottom:6px}#comparison:not(.overlay) figcaption{font-size:10px;padding:3px 4px}}
 @media(max-width:385px){nav button{padding:0 5px}.pick button{padding:3px 5px}.pick{margin-right:1px}#full{padding:0 2px}.layout[data-mode=compare] .buttons button{padding:4px 5px;font-size:11px}}
 @media(max-width:349px){nav button{font-size:10px;padding:0 4px}#full{display:none}}
+#comparison{overflow:hidden;isolation:isolate}
+#comparison.overlay figure{overflow:hidden}
+#comparison .wipe-track{touch-action:none;position:absolute;inset:0;cursor:ew-resize;z-index:5;overflow:hidden;user-select:none}
+#wipeTrack:focus-visible{outline:2px solid #2966b7;outline-offset:-2px}
+#wipeTrack span{position:absolute;top:10px;font-size:12px;font-weight:650;background:#102c51ee;color:white;border-radius:4px;padding:5px 10px}
+#wipeTrack span:first-child{left:10px}
+#wipeTrack span:nth-child(2){right:10px}
+#wipeTrack:before,#wipeTrack:after{content:'';position:absolute;left:var(--cut);transform:translateX(-50%);background:var(--blue)}
+#wipeTrack:before{top:0;bottom:0;width:2px;box-shadow:0 0 0 1px #fff9}
+#wipeTrack:after{content:'‹  ›';white-space:pre;top:50%;transform:translate(-50%,-50%);font-size:20px;line-height:34px;text-align:center;width:34px;height:34px;border-radius:50%;box-shadow:0 2px 6px #102c5155;color:white;border:2px solid white}
+#comparison.wipe figure:last-of-type{background:linear-gradient(140deg,#fbfcfd,#dfe6ef);clip-path:inset(0 0 0 var(--cut))}
+#comparison.overlay figure:last-of-type{position:absolute;inset:0}
+#comparison figcaption{font-size:12px;border:1px solid #d5dee8;pointer-events:none}
+#comparison figure:last-of-type figcaption{background:var(--blue);color:white;border-color:transparent}
+#comparison img{pointer-events:none;user-select:none}
+#comparison.triple figure{min-width:0}
+#comparison.triple #pre,#comparison.triple figure{margin:0}
+#comparison:not(.overlay) figure{overflow:hidden;position:relative}
+#comparison.large figure:last-of-type{display:block}
+#comparison.large figure:first-of-type,#comparison.large #pre{display:none}
+#comparison:not(.overlay).triple{height:min(100%,36vw)}
+#photoRender,#before,#photo{transform-origin:center}
+.count{color:var(--gray);font-variant-numeric:tabular-nums;font-weight:600;font-size:12px}
+.inspect{border-top:1px solid var(--line);padding-top:14px}
+.revGroup{display:inline-flex;gap:4px;padding-left:9px;border-left:1px solid #bdcbdb}
+#buttons button{touch-action:manipulation}
+#buttons button[aria-pressed=true]{color:white;background:#1954ab;border-color:#1954ab}
+#buttons .revGroup button{min-width:52px}
+#panel .choice[aria-pressed=true]{box-shadow:inset 3px 0 0 var(--blue)}
+#stage .feedback{position:absolute;bottom:6px;left:10px;padding:3px 8px;font-size:11px;color:#516581;background:white;border-radius:5px}
+@media(min-width:901px){
+ .layout[data-mode=compare] #caption{font-size:11px;text-align:right;max-width:215px}
+ .layout[data-mode=compare] .buttons{flex-shrink:0}
+ .layout[data-mode=compare] .hud{padding-right:20px}
+ .layout[data-mode=compare] #stage{margin:12px 20px}
+ .layout[data-mode=compare] #comparison.triple.portrait{height:92%}
+}
+@media(max-width:1110px){.layout[data-mode=compare] #caption{display:none}}
+@media(max-width:900px){#comparison:not(.overlay).triple{height:96%}.inspect{padding-top:10px}}
+@media(max-width:620px){
+ .layout[data-mode=compare] .field{min-height:480px;height:65dvh}
+ .layout[data-mode=compare] .field:has(.triple){height:86dvh;min-height:630px}
+ #comparison:not(.overlay).triple{height:100%}
+ .layout[data-mode=compare] .hud button{font-size:11px;min-height:32px;padding:4px 6px}
+ .layout[data-mode=compare] #buttons{row-gap:5px}
+ .revGroup{padding-left:4px}
+ #buttons .revGroup button{min-width:32px}
+ .layout[data-mode=compare] aside{gap:12px}
+ #panel .inspect{order:-2;grid-template-columns:1fr;padding-top:0;border:0}
+ #panel #opacity{order:-3}
+ .layout[data-mode=compare] #panel:has(#opacity:not([hidden])) .inspect{display:grid}
+ #panel .inspect .sub{font-size:12px}
+ .layout[data-mode=model] .hud button{padding:5px 7px}
+}
+@media(max-height:520px) and (orientation:landscape){.layout[data-mode=compare] .field:has(.triple){height:100%;min-height:270px}}
 </style></head>
 <body><header><a class="brand" href="https://step3dlab.github.io/vr_anapa/mobot-lab/"><img src="./media/rgsu.png" alt=""><span>Технопарк РГСУ<small>Лаборатория «Мобот»</small></span></a><a class="brand" href="https://sktbpr.ru/content/mrk-mobot-ch-hv-2" target="_blank" rel="noopener"><span><strong>СКТБ ПР</strong>Архивные материалы</span><img src="./media/sktbpr.png" alt="СКТБ ПР"></a></header>
 <nav><div class="pick" role="group" aria-label="Год выпуска"><button data-machine="1986">1986</button><button data-machine="1987">1987</button></div><button data-mode="model"><i data-icon="cube"></i>Модель</button><button data-mode="compare"><i data-icon="compare"></i>Фото и 3D</button><button data-mode="desk"><i data-icon="desk"></i>Пульт</button><div class="push"></div><a class="backsite" href="https://step3dlab.github.io/vr_anapa/mobot-lab/"><i data-icon="arrow"></i><span>Лаборатория</span></a><button id="full" title="Полный экран" aria-label="Переключить полный экран"><i data-icon="full"></i></button></nav>
-<main class="layout"><section class="field"><div class="heading"><div><div class="eyebrow" id="eyebrow">Чернобыльская АЭС · 1987</div><h1 id="title">Мобот-Ч-ХВ-2</h1></div><div class="tool" id="tools"></div></div><div id="stage"><div id="viewport"></div><div id="comparison" hidden><figure><img alt="Архивный снимок" id="photo"><figcaption id="pcap">Архив</figcaption></figure><figure id="pre"><img id="before" alt="Предыдущая модель"><figcaption id="bcap"></figcaption></figure><figure><div id="photoRender"></div><figcaption id="mcap">Реконструкция</figcaption></figure></div><div id="loading">Загрузка модели…</div></div><div class="hud"><div id="buttons" class="buttons"></div><div id="caption"></div></div></section>
+<main class="layout"><section class="field"><div class="heading"><div><div class="eyebrow" id="eyebrow">Чернобыльская АЭС · 1987</div><h1 id="title">Мобот-Ч-ХВ-2</h1></div><div class="tool" id="tools"></div></div><div id="stage"><div id="viewport"></div><div id="comparison" hidden><figure><img alt="Архивный снимок" id="photo"><figcaption id="pcap">Архив</figcaption></figure><figure id="pre"><img id="before" alt="Предыдущая модель"><figcaption id="bcap"></figcaption></figure><figure><div id="photoRender"></div><figcaption id="mcap">Реконструкция</figcaption></figure><div hidden class="wipe-track" id="wipeTrack" tabindex="0" role="slider" aria-label="Граница фотографии и модели" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span>Архив</span><span id="wipeLabel">3D</span></div></div><div id="loading">Загрузка модели…</div></div><div class="hud"><div id="buttons" class="buttons"></div><div id="caption"></div></div></section>
 <aside id="panel"></aside></main>
 <script type="module" src="./showroom.js"></script></body></html>

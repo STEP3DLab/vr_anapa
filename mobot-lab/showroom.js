@@ -6,7 +6,11 @@ import {createV43} from './second43.js';
 import {createV42,archive as archive87,camFor} from './model.js';
 import {createPhotoCamera} from './photo-projection.js';
 import {studio,finish} from './studio.js';
-import {makeConsole} from './console3d.js';
+import {makeConsole as makeOldConsole} from './console3d.js';
+import {makeConsole} from './console44.js';
+import {refine86} from './first31.js';
+import {refine87} from './second44.js';
+import {makeCanvasRenderer} from './software.js';
 import {GLTFExporter} from './engine/exporters/GLTFExporter.js';
 const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)],param=new URLSearchParams(location.search);
 const offline=!!window.ARCHIVE_IMAGES;
@@ -15,7 +19,7 @@ const svg=s=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="cu
 for(const i of all('[data-icon]'))i.outerHTML=svg(i.dataset.icon);
 
 const first=param.get('model')==='1986'||['f6','f9'].includes(param.get('photo'));
-const [year,name,prev,rev]=first?['1986','Мобот-Ч-ХВ','v29a','v30']:['1987','Мобот-Ч-ХВ-2','v42','v43'];
+const [year,name,prev,rev]=first?['1986','Мобот-Ч-ХВ','v30','v31']:['1987','Мобот-Ч-ХВ-2','v43','v44'];
 document.title=name+' · '+year+' · Технопарк РГСУ';
 // Perspective approximation using the archival chassis and tool landmarks.
 // Both model revisions share the same extrusion-independent camera framing.
@@ -36,9 +40,12 @@ function createCamera9(T){
 
 const archive=first?{
  hero:{yaw:12,boom:4,grab:6,loader:0,tip:0,track:0},
- f6:{yaw:33.882,boom:0,grab:4,loader:0,tip:0,track:0},
+ f6:{yaw:45,boom:0,grab:4,loader:0,tip:0,track:0},
  f9
 }:archive87;
+if(first)for(const [id,p] of Object.entries(archive)){
+ p.tvPan=id==='f9'?-73:0;p.grabAzimuth=id==='f9'?10:48;
+}
 const frames={
  ...(first?{
  f6:['Рис. 6','Грейфер над кожухом',1277,1000,'1986-fig6.webp'],
@@ -51,14 +58,22 @@ const frames={
  ...(offline?{p32:['P032','Рабочее место',1600,1190,'P032.jpg'],p34:['P034','Панель крупно',1200,1082,'P034.jpg']}:{}),
 };
 const asset=n=>window.ARCHIVE_IMAGES?.[n]||'./media/'+n;
-function renderer(options){try{return new T.WebGLRenderer(options)}catch(err){$('loading').textContent='Для просмотра нужен WebGL 2. Откройте файл в Chrome или Edge с включённым аппаратным ускорением.';throw err}}
+function renderer(options){
+ try{
+  const c=document.createElement('canvas'),gl=c.getContext('webgl2',{...options,alpha:true,depth:true});
+  if(gl)return new T.WebGLRenderer({...options,canvas:c,context:gl})
+ }catch(err){console.warn('Запускаю просмотр через Canvas',err)}
+ const r=makeCanvasRenderer(T);
+ document.body.dataset.renderer='canvas';
+ return r
+}
 const S=new T.Scene(),V=(...a)=>new T.Vector3(...a),R=renderer({antialias:true,alpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});
-R.setPixelRatio(Math.min(devicePixelRatio,1.85));const cvs=R.domElement;cvs.setAttribute('aria-label','Трёхмерная модель с управлением мышью и касанием');$('viewport').appendChild(cvs);
+R.setPixelRatio(Math.min(devicePixelRatio,R.isCanvasFallback?1.12:1.85));const cvs=R.domElement;cvs.setAttribute('aria-label','Трёхмерная модель с управлением мышью и касанием');$('viewport').appendChild(cvs);
 
-const self=finish(T,first?makeMobotV30(T):createV43(T)),robot=self.root,k=self.mechanisms;
+const self=finish(T,first?refine86(T,makeMobotV30(T)):refine87(T,createV43(T))),robot=self.root,k=self.mechanisms;
 let base;
 function previousModel(){
- if(!base){base=first?makeMobot1986V29a(T):createV42(T);S.add(base.root);base.root.visible=false}
+ if(!base){base=finish(T,first?makeMobotV30(T):createV43(T));S.add(base.root);base.root.visible=false}
  return base
 }
 S.add(robot);studio(T,R,S);
@@ -76,13 +91,13 @@ contact(-.05,0,3.1,1.92,.28);for(let z of [-.42,.42])contact(.02,z,2.15,.41,.58)
 if(first)shade.position.y=-.02;
 const ortho=new T.OrthographicCamera(-2,2,1,-1,.02,40);
 const orbit=new OrbitControls(ortho,cvs);orbit.minZoom=.48;orbit.maxZoom=7;orbit.minPolarAngle=.01;orbit.maxPolarAngle=Math.PI*.546;orbit.enableDamping=false;orbit.zoomToCursor=true;
-let mode='model',pose={...archive.hero},variant='hero',frame=frames[param.get('photo')]?param.get('photo'):Object.keys(frames)[0],isOld=false,over=false,mix=.72,view='iso',timer=null,desk=null,deskView='wide',needsPaint=true,needsFeeds=true,feedNumber=-1,fast=false,spin=false,hover=null,press=null,active=null,lastTime=0,rot=0,drift=0;
+let mode='model',pose={...archive.hero},variant='hero',frame=Object.hasOwn(frames,param.get('photo'))?param.get('photo'):Object.keys(frames)[0],isOld=false,over=false,mix=.72,view='iso',timer=null,desk=null,deskView='wide',needsPaint=true,needsFeeds=true,feedNumber=-1,fast=false,spin=false,hover=null,press=null,active=null,lastTime=0,rot=0,drift=0;
 const dirty=()=>{needsPaint=true};orbit.addEventListener('change',dirty);
 const bounds=(v,a,b)=>Math.max(a,Math.min(v,b)),deg=Math.PI/180;
 
-let layer='triple';
+let layer=['overlay','wipe','large','triple'].includes(param.get('layer'))?param.get('layer'):'triple';
 const joints=first?[
- ['yaw','Поворот опоры',-160,160],['boom','Подъём стрелы',0,32],['grab','Раскрытие грейфера',0,32],['loader','Подъём ковша',0,16],['tip','Наклон ковша',-5,25]
+ ['yaw','Поворот опоры',-160,160],['boom','Подъём стрелы',0,32],['grab','Раскрытие грейфера',0,32],['loader','Подъём ковша',0,16],['tip','Наклон ковша',-5,25],['tvPan','Поворот камеры',-90,90],['grabAzimuth','Поворот грейфера',-90,90]
 ]:[
  ['yaw','Поворот опоры',-30,240],['arm','Подъём стрелы',-9,4],['wrist','Наклон кисти',78,105],['claw','Раскрытие схвата',-10.2,19],['bucket','Подъём ковша',-8.25,30],['tip','Наклон ковша',-12,15]];
 function styleInput(el){el.style.setProperty('--pos',(el.value-el.min)/(el.max-el.min)*100+'%')}
@@ -90,7 +105,7 @@ function values(){
  for(let [id,name,lo,hi] of joints){let el=$('s-'+id);if(!el)continue;
  const r=(pose[id]-lo)/(hi-lo);
  el.value=(id==='arm'?1-r:r)*100;
- styleInput(el);$('v-'+id).value=Math.round(el.value)+'%'}
+ styleInput(el);$('v-'+id).value=['tvPan','grabAzimuth'].includes(id)?Math.round(pose[id])+'°':Math.round(el.value)+'%'}
 }
 const info=s=>{if($('info'))$('info').textContent=s};
 function apply(guard=true){
@@ -104,10 +119,10 @@ function apply(guard=true){
 }
 function control(id,v,abs=false){
 
- if(first&&!abs){if(id==='arm')v=-v;id=({arm:'boom',claw:'grab',bucket:'loader',wrist:'tip'})[id]||id}
+ if(first&&!abs){if(id==='arm')v=-v;id=({arm:'boom',claw:'grab',bucket:'loader',wrist:'grabAzimuth'})[id]||id}
  const j=joints.find(a=>a[0]===id);if(j)pose[id]=bounds(abs?v:pose[id]+v,j[2],j[3]);else if(id==='track'){pose.track+=v;drift=bounds(drift+v*.015,-1.8,1.8)}else if(id==='turn')rot+=v*.015;apply()
 }
-const feedWidth=window.innerWidth<650?384:640;
+const feedWidth=R.isCanvasFallback?336:window.innerWidth<650?384:640;
 const targets=[0,1,2].map(()=>new T.WebGLRenderTarget(feedWidth,feedWidth*.75,{depthBuffer:true}));
 const cams=[0,1,2].map(()=>new T.PerspectiveCamera(38,4/3,.03,50));
 const yard=new T.Group();S.add(yard);yard.visible=false;
@@ -137,7 +152,7 @@ function ensureDesk(){
  desk.original=desk.camera.clone();desk.near=desk.closeCamera.clone();
 }
 function fixDeskCam(c,w,h,normal=1.65){
- c.aspect=w/h;c.fov=2*Math.atan(Math.tan(c.userData.initial*deg/2)*Math.max(.99,normal/c.aspect))/deg;c.updateProjectionMatrix();
+ c.aspect=w/h;c.fov=2*Math.atan(Math.tan(c.userData.initial*deg/2)*Math.max(1.025,normal/c.aspect))/deg;c.updateProjectionMatrix();
 }
 const monitor=new T.Scene(),flatCam=new T.OrthographicCamera(-1,1,1,-1,0,2),quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({toneMapped:false}));
 flatCam.position.z=1;monitor.add(quad);
@@ -150,7 +165,8 @@ function cameraFor(key){
 }
 function place(key,old){
  const m=old?previousModel():self;
- if(first)m.setPose({...archive[key]});else m.adjust(key);
+ if(first){const args={...archive[key]};if(old){delete args.tvPan;delete args.grabAzimuth}m.setPose(args)}
+ else m.adjust(key);
  robot.visible=!old;if(base)base.root.visible=old;
 }
 function plate(key,old=false,w=1240){
@@ -163,14 +179,14 @@ function plate(key,old=false,w=1240){
 }
 function paint(){
  needsPaint=false;let [W,H]=[$('viewport').clientWidth,$('viewport').clientHeight];
- let fc=frames[frame];
+ let fc=frames[frame];if(mode==='compare')matchScale();
  if(mode==='compare'){let slot=$('photoRender'),a=fc[2]/fc[3];W=Math.min(slot.clientWidth,slot.clientHeight*a);H=W/a}
  if(mode==='desk'&&feedNumber>=0){const w=W,h=H;W=Math.min(w,h*4/3);H=W*.75}
  W=Math.max(2,Math.round(W));H=Math.max(2,Math.round(H));
  if(cvs.style.width!==W+'px'||cvs.style.height!==H+'px'){R.setSize(W,H);cvs.style.left='50%';cvs.style.top='50%';cvs.style.transform='translate(-50%,-50%)'}
  R.shadowMap.enabled=mode==='model';shade.visible=mode==='model';
  if(mode==='model'){
-  const h=first?Math.max(2.84,4.16*H/W):Math.max(2.51,3.86*H/W);ortho.left=-h*W/H/2;ortho.right=-ortho.left;ortho.top=h/2;ortho.bottom=-h/2;ortho.updateProjectionMatrix();R.render(S,ortho)
+  const h=first?Math.max(3.13+Math.max(0,pose.boom-7)*.026,4.23*H/W):Math.max(2.62,4.22*H/W);ortho.left=-h*W/H/2;ortho.right=-ortho.left;ortho.top=h/2;ortho.bottom=-h/2;ortho.updateProjectionMatrix();R.render(S,ortho)
  }else if(mode==='compare'&&!isDeskFrame()){
   R.render(S,cameraFor(frame))
  }else{
@@ -178,22 +194,18 @@ function paint(){
   if(mode==='desk'&&feedNumber>=0){quad.material.map=targets[feedNumber].texture;R.render(monitor,flatCam);return}
   let cam=deskView==='wide'?desk.camera:desk.closeCamera;
   if(mode==='compare'){
-   // Reproject from the positions of the lever sockets, plate corners, and the three monitor frames.
-   const close=frame==='p34';
-   cam=new T.PerspectiveCamera(close?12.630693:19.149424,W/H,.01,25);
-   if(close){cam.position.set(-2.000717,2.105356,.145712);cam.quaternion.set(.2484421,.6854161,.2521591,-.6363152)}
-   else{cam.position.set(.751058,1.941132,4.236873);cam.quaternion.set(-.1017597,.0828646,.0141455,.9912509)}
-  }else fixDeskCam(cam,W,H,deskView==='wide'?1.53:1.38);
-  R.render(desk.scene,cam)
+   cam=deskPhotoCamera(frame,W/H)
+  }else fixDeskCam(cam,W,H,deskView==='wide'?1.67:1.38);
+  R.render(mode==='compare'&&isOld?oldConsole().scene:desk.scene,cam)
  }
 }
 function selectView(v){
- view=v;let t=first?V(.08,1.34,0):V(-.245,1.13,0),d={iso:[-4.12,2.08,-7.45],side:[0,.17,-8],other:[0,.17,8],top:[-.01,8,-.01],head:[-3,1,-7],wheel:[-1,1,-7]}[v];
+ view=v;let t=first?V(.095,1.286,0):V(-.094,1.13,0),d={iso:[-4.12,2.08,-7.45],side:[0,.17,-8],other:[0,.17,8],top:[-.01,8,-.01],head:[-3,1,-7],wheel:[-1,1,-7]}[v];
 
  if(first)d=[-d[0],d[1],-d[2]];
  ortho.zoom=1;if(v==='head'){t=(first?k.grab:k.gripper).getWorldPosition(V()).add(V(0,first?-.59:-.42,0));ortho.zoom=1.94}
  if(v==='wheel'){t=V(-.07,.428,0);ortho.zoom=1.57}
- ortho.position.copy(t).add(V(...d));orbit.target.copy(t);orbit.update();highlight();dirty()
+ if(first&&['iso','side','other'].includes(v))t.y+=Math.max(0,pose.boom-7)*.014;ortho.position.copy(t).add(V(...d));orbit.target.copy(t);orbit.update();highlight();dirty()
 }
 function highlight(){for(const el of all('[data-view]'))el.setAttribute('aria-pressed',el.dataset.view===view+'')}
 function stop(){
@@ -220,7 +232,8 @@ function cycle(time){
  [14,180,-4,93,-5,8,0,-6,19],[17,180,-1,93,4,24,5,-6,19],[19,180,-1,93,4,24,12,-6,19],[22,189,.9,94,-1,1.88,1.1,15,0]];
  let t=(time-timer)/1000,j=clip.findIndex(x=>x[0]>=t);if(j<0){reset();return}if(!j)return;
  let a=clip[j-1],b=clip[j],u=.5-.5*Math.cos(Math.PI*(t-a[0])/(b[0]-a[0]));
- const vals=first?['yaw','boom','grab','loader','tip','track']:['yaw','arm','wrist','claw','bucket','tip','roll','track'];vals.forEach((key,i)=>pose[key]=a[i+1]*(1-u)+b[i+1]*u);drift=pose.track*.015;apply(false);
+ const vals=first?['yaw','boom','grab','loader','tip','track']:['yaw','arm','wrist','claw','bucket','tip','roll','track'];vals.forEach((key,i)=>pose[key]=a[i+1]*(1-u)+b[i+1]*u);if(first){pose.tvPan=-Math.min(1,Math.max(0,(pose.yaw-12)/86))*64;pose.grabAzimuth=48+Math.sin(t/22*Math.PI)*-38}
+ drift=pose.track*.015;apply(false);
 }
 function button(id,icon,text,tip){return '<button id="'+id+'" title="'+(tip||text)+'" aria-label="'+(tip||text)+'">'+(icon?svg(icon):'')+text+'</button>'}
 function choices(list,attr='view'){return list.map(([val,s])=>'<button data-'+attr+'="'+val+'">'+s+'</button>').join('')}
@@ -228,12 +241,12 @@ function showModel(){
 
  $('eyebrow').textContent='Чернобыльская АЭС · '+year+' · '+rev;$('title').textContent=name;
  $('tools').innerHTML=button('less','minus','','Отдалить')+button('more','plus','','Приблизить')+button('fit','fit','','Исходный ракурс');
- $('buttons').innerHTML=choices([['iso','Общий вид'],['side','Профиль'],['other','Другой борт'],['head',first?'Грейфер':'Схват'],['wheel','Ходовая']]);
- $('caption').textContent='Потяните для поворота · Колесо для масштаба';
+ $('buttons').innerHTML=choices([['iso','Общий вид'],['side','Профиль'],['other','Другой борт'],['head',first?'Грейфер':'Схват'],['wheel','Ходовая'],['top','Сверху']]);
+ $('caption').textContent=R.isCanvasFallback?'Поворот перетаскиванием · Режим без WebGL':'Потяните для поворота · Колесо для масштаба';
  $('panel').innerHTML='<div class="row"><h2>Управление</h2><button class="reset" id="reset">'+svg('home')+'Сбросить</button></div><div class="stack">'+button('demo','play','Рабочий цикл')+'<div class="flex">'+button('spin',null,'Обзор 360°')+button('save','save','GLB')+'</div></div>'+
- '<fieldset class="divider"><legend>Положения машины</legend><div class="segments">'+choices(first?[['hero','Общий вид'],['f6','Рис. 6'],['f9','Рис. 9']]:[['hero','Общий вид'],['snow','На снегу'],['p14','Ковш поднят']],'pose')+'</div></fieldset>'+
+ '<fieldset class="divider"><legend>Положения машины</legend><div class="segments">'+choices(first?[['hero','Общий вид'],['f6','Рис. 6'],['f9','Рис. 9']]:[['hero','Общий вид'],['dispatch','Отправка'],['snow','На снегу'],['p14','Ковш поднят']],'pose')+'</div></fieldset>'+
  '<div class="sliders">'+joints.map(([key,n])=>'<div class="range"><label for="s-'+key+'">'+n+'<output id="v-'+key+'"></output></label><input type="range" min="0" max="100" step=".1" id="s-'+key+'"></div>').join('')+'</div>'+
- '<div class="bottom stack"><button class="cta" id="openDesk">'+svg('desk')+'Перейти к пульту '+svg('next')+'</button><p class="sub">Реконструкция по архивным фото. Проценты показывают положение регуляторов в демонстрационной модели.</p></div>';
+ '<div class="bottom stack"><button class="cta" id="openDesk">'+svg('desk')+'Перейти к пульту '+svg('next')+'</button><p class="sub">Реконструкция по архивным фото. Положения и углы показаны условно. Точные размеры приводов неизвестны.</p></div>';
  $('openDesk').onclick=()=>go('desk');$('save').onclick=()=>download(false);$('save').title='Сохранить текущую позу в формате GLB';
  $('less').onclick=()=>{ortho.zoom=Math.max(.5,ortho.zoom/1.24);ortho.updateProjectionMatrix();dirty()};
  $('more').onclick=()=>{ortho.zoom=Math.min(6,ortho.zoom*1.24);ortho.updateProjectionMatrix();dirty()};$('fit').onclick=()=>{stop();selectView('iso')};
@@ -248,60 +261,141 @@ function showModel(){
  apply(false);selectView('iso')
 }
 
-let priorFrame='';
+const details={
+ f6:['Грейфер',.207,.462,2.7,'Проверяйте ширину грейфера, форму его нижней рамки и зазор над кожухом.'],
+ f9:['Телекамера',.839,.314,2.85,'Камера и подвес повёрнуты независимо от стойки. Ракурс оценён по направлению объектива.'],
+ dispatch:['Схват',.833,.413,2.95,'Проследите сужение стрелы к пальцу и сравните наклон наружных щёк схвата.'],
+ snow:['Подвес',.166,.315,2.7,'Сравните раму подвеса и закрытые створки. Нижняя часть гусениц на снимке скрыта снегом.'],
+ a1:['Створки',.18,.413,2.7,'Рассмотрите боковой скос створок и их задние стенки. Цвета по снимку приблизительны.'],
+ p14:['Ходовая',.48,.797,2.12,'Сверьте ступицы, зазоры между башмаками и выход кабелей в кормовой части.'],
+ p32:['Мониторы',.51,.534,1.66,'Сравните посадку трёх мониторов и приборный блок. Сигнал на экранах формируют виртуальные камеры.'],
+ p34:['Рычаги',.485,.414,2.25,'Сверьте наклон трёх рукояток и положение тумблеров. Подписи и функции восстановлены условно.']
+};
+let priorFrame='', closeup=param.get('detail')==='1', divider=50, formerDesk;
+isOld=param.get('old')==='1';
+function deskPhotoCamera(key,aspect){
+ const close=key==='p34',cam=new T.PerspectiveCamera(close?12.630693:19.149424,aspect,.01,25);
+ if(close){cam.position.set(-2.000717,2.105356,.145712);cam.quaternion.set(.2484421,.6854161,.2521591,-.6363152)}
+ else{cam.position.set(.751058,1.941132,4.236873);cam.quaternion.set(-.1017597,.0828646,.0141455,.9912509)}
+ return cam;
+}
+function oldConsole(){
+ if(!formerDesk)formerDesk=makeOldConsole(T,targets.map(t=>t.texture));
+ return formerDesk;
+}
+function beforeDesk(w){
+ const f=frames[frame],h=Math.round(w*f[3]/f[2]),ratio=R.getPixelRatio();
+ if(needsFeeds)feeds();
+ R.setPixelRatio(1);R.setSize(w,h,false);R.shadowMap.enabled=false;
+ R.render(oldConsole().scene,deskPhotoCamera(frame,w/h));
+ const img=cvs.toDataURL();R.setPixelRatio(ratio);cvs.style.width='';dirty();return img
+}
+function matchScale(){
+ if(mode!=='compare')return;
+ const [,x,y,scale]=details[frame],f=frames[frame];
+ const mag=closeup?scale:1;
+ for(const node of [$('photo'),$('before'),$('photoRender')]){
+   let rect=node.parentElement;
+   let w=rect.clientWidth,h=rect.clientHeight;
+   if(!w||!h)continue;
+   const dw=Math.min(w,h*f[2]/f[3]),dh=dw*f[3]/f[2];
+   const tx=bounds((.5-x)*mag,-(mag-1)/2,(mag-1)/2)*dw;
+   const ty=bounds((.5-y)*mag,-(mag-1)/2,(mag-1)/2)*dh;
+   node.style.transform='translate('+tx+'px,'+ty+'px) scale('+mag+')'
+ }
+}
+function shareState(){
+ if(location.protocol==='file:')return;
+ const url=new URL(location.href);
+ url.searchParams.set('model',year);url.searchParams.set('view',mode);
+ for(const p of ['photo','layer','detail','near','play','old'])url.searchParams.delete(p);
+ if(mode==='compare'){
+  url.searchParams.set('photo',frame);url.searchParams.set('layer',layer);
+  if(closeup)url.searchParams.set('detail','1');
+  if(isOld)url.searchParams.set('old','1');
+ }else if(mode==='desk'&&deskView==='near')url.searchParams.set('near','1');
+ history.replaceState(null,'',url)
+}
 function showCompare(){
- const f=frames[frame],deskFrame=isDeskFrame();
- if(deskFrame){ensureDesk();deskView=frame==='p34'?'near':'wide';pose={...archive.hero};variant='hero';apply(false);isOld=false}
+ const f=frames[frame],deskFrame=isDeskFrame(),d=details[frame],cmp=$('comparison');
+ if(deskFrame){ensureDesk();deskView=frame==='p34'?'near':'wide';apply(false)}
+ const was=deskFrame?'Исходный пульт':prev,now=deskFrame?'Новый пульт':rev;
  $('title').textContent=f[1];$('eyebrow').textContent=(deskFrame?'Пост оператора':name+' · '+year)+' · '+f[0];
  $('tools').innerHTML='';
- $('panel').innerHTML='<div><h2>Архивные снимки</h2></div><div class="stack" id="photos">'+Object.entries(frames).map(([code,x])=>'<button data-frame="'+code+'" class="choice"><img alt="" src="'+asset(x[4])+'"><span>'+x[1]+'<small>'+x[0]+'</small></span></button>').join('')+'</div><div class="divider stack" id="opacity" hidden><label for="opacityControl" class="row">Видимость 3D <output id="percent"></output></label><input type="range" id="opacityControl" min="0" max="100" value="'+Math.round(100*mix)+'"></div>'+
- '<div class="bottom stack"><div class="sub" id="note"></div><button class="cta" id="takePose">'+svg(deskFrame?'desk':'cube')+(deskFrame?'Открыть пульт':'Рассмотреть в 3D')+svg('next')+'</button></div>';
-
- $('buttons').innerHTML=choices([['triple',deskFrame?'Рядом':'Все три'],['overlay','Наложение'],['large','Крупно']],'layer')+
- (deskFrame?'':choices([['old','До'],['new','После']],'rev'));
- $('photo').src=asset(f[4]);$('pcap').textContent='Архив · '+f[0];$('bcap').textContent='До · '+prev;
- $('note').textContent=deskFrame?'По фото восстановлена компоновка поста. Часть маркировки и функций условна.':
- (first?'Сравните подвес и створки грейфера, ферму, объектив и катки.':'Сравните башню, блок камеры, челюсти схвата и кромку ковша.')+' Обе модели показаны с одной точки. Цвета условны.';
- all('[data-frame]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.frame===frame+'');b.onclick=()=>{frame=b.dataset.frame;isOld=false;showCompare()}});
+ $('panel').innerHTML='<div class="row"><h2>Архивные снимки</h2><span class="count"></span></div><div class="stack" id="photos">'+Object.entries(frames).map(([code,x])=>'<button data-frame="'+code+'" class="choice"><img alt="" src="'+asset(x[4])+'"><span>'+x[1]+'<small>'+x[0]+'</small></span></button>').join('')+'</div>'+
+ '<div class="divider stack" id="opacity" hidden><label for="opacityControl" class="row">Видимость 3D <output id="percent"></output></label><input type="range" id="opacityControl" min="0" max="100" value="'+Math.round(100*mix)+'"></div>'+
+ '<div class="stack inspect"><button id="enlarge">'+svg('plus')+'Увеличить узел</button><div class="sub" id="note"></div></div>'+
+ '<div class="bottom stack"><button class="cta" id="takePose">'+svg(deskFrame?'desk':'cube')+(deskFrame?'Открыть пульт':'Рассмотреть в 3D')+svg('next')+'</button></div>';
+ $('buttons').innerHTML=choices([['triple','Все три'],['wipe','Шторка'],['overlay','Наложение'],['large','Крупно']],'layer')+
+ '<span class="revGroup">'+choices([['old','До'],['new','После']],'rev')+'</span>';
+ $('photo').src=asset(f[4]);$('photo').alt=f[1]+' · '+f[0];$('pcap').textContent='Архив · '+f[0];$('bcap').textContent=deskFrame?was:'До · '+was;
+ $('note').textContent=d[4];
+ const buttons=all('[data-frame]');
+ document.querySelector('.count').textContent=(Object.keys(frames).indexOf(frame)+1)+' / '+buttons.length;
+ for(const b of buttons){b.setAttribute('aria-pressed',b.dataset.frame===frame+'');b.onclick=()=>{
+  const top=$('panel').scrollTop;frame=b.dataset.frame;isOld=false;showCompare();$('panel').scrollTop=top;
+  if(window.innerWidth<=900)document.querySelector('.field').scrollIntoView({block:'start'});
+ }}
  $('takePose').onclick=()=>{if(!deskFrame){variant=frame;pose={...archive[variant]}}go(deskFrame?'desk':'model',deskFrame&&frame==='p34'?'near':'wide')};
+ const track=$('wipeTrack');
+ const changeCut=x=>{
+  divider=bounds(x,0,100);cmp.style.setProperty('--cut',divider+'%');
+  track.setAttribute('aria-valuenow',Math.round(divider));track.setAttribute('aria-valuetext','Архив '+Math.round(divider)+'%')
+ };
+ const slide=e=>{const box=track.getBoundingClientRect();changeCut((e.clientX-box.x)*100/box.width)};
+ track.onpointerdown=e=>{track.setPointerCapture(e.pointerId);slide(e)};
+ track.onpointermove=e=>{if(track.hasPointerCapture(e.pointerId))slide(e)};
+ track.onkeydown=e=>{
+  const q={ArrowLeft:divider-2,ArrowRight:divider+2,Home:0,End:100}[e.key];
+  if(q!==undefined){e.preventDefault();changeCut(q)}
+ };
  function layout(){
-  over=layer==='overlay';const triple=layer==='triple'&&!deskFrame;
+  over=layer==='overlay';const triple=layer==='triple',wipe=layer==='wipe';
   if(triple)isOld=false;
-  $('comparison').className=triple?'triple':over?'overlay':layer==='large'?'large':'';
-  $('pre').hidden=!triple;
-  if(triple&&priorFrame!==frame){$('before').src=plate(frame,true,Math.min(f[2],1000));priorFrame=frame}
+  cmp.className=triple?'triple':wipe?'overlay wipe':over?'overlay':layer==='large'?'large':'';
+  $('pre').hidden=!triple;track.hidden=!wipe;$('wipeLabel').textContent=isOld?was:now;changeCut(divider);
+  if(triple&&f[3]>f[2])cmp.classList.add('portrait');
+  if(triple&&priorFrame!==frame){
+   const w=Math.min(f[2],1280);
+   $('before').src=deskFrame?beforeDesk(w):plate(frame,true,w);priorFrame=frame
+  }
   if(!deskFrame)place(frame,isOld);
   $('opacity').hidden=!over;cvs.style.opacity=over?mix:1;
-  $('mcap').textContent=deskFrame?'Реконструкция':isOld?'До · '+prev:'После · '+rev;
-  $('caption').textContent=over?'Видимость модели регулируется ползунком':'';
-  all('[data-layer]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.layer===layer));
-  all('[data-rev]').forEach(e=>{e.hidden=triple;e.setAttribute('aria-pressed',(e.dataset.rev==='old')===isOld)});
-  $('percent').value=Math.round(mix*100)+'%';styleInput($('opacityControl'));dirty()
+  $('mcap').textContent=deskFrame?(isOld?was:now):isOld?'До · '+was:'После · '+now;
+  $('caption').textContent=wipe?'Перетащите границу между фото и моделью':over?'Регулируйте видимость модели':'';
+  $('enlarge').innerHTML=svg(closeup?'minus':'plus')+(closeup?'Весь кадр':'Увеличить · '+d[0].toLowerCase());
+  $('enlarge').setAttribute('aria-pressed',String(closeup));
+  all('[data-layer]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.layer===layer+''));
+  document.querySelector('.revGroup').hidden=triple;
+  all('[data-rev]').forEach(e=>{e.setAttribute('aria-pressed',(e.dataset.rev==='old')===isOld)});
+  $('percent').value=Math.round(mix*100)+'%';styleInput($('opacityControl'));matchScale();shareState();dirty()
  }
+ $('enlarge').onclick=()=>{closeup=!closeup;layout()};
  $('opacityControl').oninput=e=>{mix=e.target.value/100;cvs.style.opacity=mix;$('percent').value=Math.round(mix*100)+'%';styleInput(e.target)};
  all('[data-layer]').forEach(e=>e.onclick=()=>{layer=e.dataset.layer;layout()});
  all('[data-rev]').forEach(b=>b.onclick=()=>{isOld=b.dataset.rev==='old';layout()});
  layout()
 }
 const cmdDefs={track:['Ход','Назад','Вперёд',22],turn:['Поворот шасси','Вправо','Влево',28],yaw:['Поворот опоры','Вправо','Влево',28],arm:['Стрела','Вниз','Вверх',-6],claw:['Схват','Сжать','Раскрыть',12],bucket:['Ковш','Вниз','Вверх',14],tip:['Наклон ковша','На себя','От себя',10],wrist:['Кисть','На себя','От себя',13]};
+if(first){cmdDefs.wrist=['Поворот грейфера','Влево','Вправо',28];cmdDefs.claw[0]='Грейфер'}
 let currentCommand='claw';
 function showDesk(){
  ensureDesk();apply(false);feedNumber=-1;
 
  $('eyebrow').textContent=name+' · '+year+' · '+rev;$('title').textContent='Пост оператора';
  $('tools').innerHTML=button('save','save','GLB','Скачать 3D-модель поста');$('save').onclick=()=>download(true);
- $('buttons').innerHTML=choices([['wide','Весь пост'],['near','Пульт крупно'],['0','Ход'],['1','Схват'],['2','Общий вид']],'cam');
+ $('buttons').innerHTML=choices([['wide','Весь пост'],['near','Пульт крупно'],['0','Ход'],['1',first?'Грейфер':'Схват'],['2','Общий вид']],'cam');
  $('caption').textContent='';$('panel').innerHTML='<div class="row"><h2>Управление</h2><button id="reset" class="reset">'+svg('home')+'Сбросить</button></div><div class="stack"><p class="sub">Выберите рычаг на пульте. Потяните его вверх или вниз либо используйте кнопки под списком.</p><div class="stack"><select id="part" aria-label="Механизм">'+Object.entries(cmdDefs).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'</select><div class="flex"><button data-dir="-1" id="neg"></button><button data-dir="1" id="pos"></button></div></div><span id="info" aria-live="polite"></span></div>'+
  '<fieldset class="divider"><legend>Движение шасси</legend><div class="keys"><span></span><button aria-label="Вперёд" data-key="w">↑</button><span></span><button aria-label="Влево" data-key="a">←</button><button aria-label="Назад" data-key="s">↓</button><button aria-label="Вправо" data-key="d">→</button></div></fieldset>'+
  '<div class="sub">W A S D — шасси. Q и E — выбранный механизм. Нажмите на экран телевизора, чтобы развернуть изображение.</div>'+
- '<div class="bottom stack">'+(offline?button('compareDesk','compare','Сравнить с фото'):'<a class="cta" href="./operator.html?model=' +year+'">Пост в VR '+svg('next')+'</a>')+'<p class="sub">Панель восстановлена по фото P032–P034. Часть надписей, функции и ракурсы камер условны.</p></div>';
+ '<div class="bottom stack">'+(offline?button('compareDesk','compare','Сравнить с фото'):'<a class="cta" href="./operator.html?model=' +year+'">Пост в VR '+svg('next')+'</a>')+'<p class="sub">Пульт по снимкам 1987 года. Связь с моделью, функции переключателей и виды с камер условны.</p></div>';
  if($('compareDesk'))$('compareDesk').onclick=()=>{frame=deskView==='near'?'p34':'p32';layer='triple';go('compare')};
  $('reset').onclick=()=>{reset();setDeskView('wide')};$('part').onchange=()=>selectAction($('part').value);
  all('[data-cam]').forEach(b=>b.onclick=()=>setDeskView(b.dataset.cam));
  for(const e of all('[data-key],[data-dir]')){e.onpointerdown=ev=>{e.setPointerCapture(ev.pointerId);e.classList.add('pressed');if(e.dataset.key)runKey(e.dataset.key);else engage(currentCommand,Number(e.dataset.dir))};e.onlostpointercapture=e.onpointercancel=()=>{e.classList.remove('pressed');release()};e.onkeydown=ev=>{if(['Enter',' '].includes(ev.key))e.onpointerKey=true};e.onclick=ev=>{if(e.onpointerKey||!ev.detail){e.onpointerKey=false;e.dataset.key?runKey(e.dataset.key):engage(currentCommand,+e.dataset.dir);release()}}}
  selectAction(currentCommand);setDeskView(deskView)
 }
-function setDeskView(key){release();feedNumber=/^\d$/.test(key)?+key:-1;if(feedNumber<0)deskView=key;
+function setDeskView(key){release();feedNumber=/^\d$/.test(key)?+key:-1;if(feedNumber<0)deskView=key;shareState();
  for(const b of all('[data-cam]'))b.setAttribute('aria-pressed',key===b.dataset.cam+'');dirty()}
 function selectAction(id){
  if(!cmdDefs[id])return;
@@ -415,27 +509,29 @@ async function download(isDesk){
     parent.remove(a)
   }
   if(!isDesk)cleanExportGeometry(copy,T);
-  copy.updateMatrixWorld(true);const file=await new GLTFExporter().parseAsync(copy,{binary:true,onlyVisible:true,maxTextureSize:2048,trs:true});
-  let a=document.createElement('a');a.download=isDesk?'Mobot_Console.glb':'Mobot_'+year+'_'+rev+'.glb';a.href=URL.createObjectURL(new Blob([file],{type:'model/gltf-binary'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  copy.updateMatrixWorld(true);const file=await new GLTFExporter().parseAsync(copy,{binary:true,onlyVisible:true,maxTextureSize:4096,trs:true});
+  let a=document.createElement('a');a.download=isDesk?'Mobot_Console_1987.glb':'Mobot_'+year+'_'+rev+'.glb';a.href=URL.createObjectURL(new Blob([file],{type:'model/gltf-binary'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }catch(e){console.error(e);alert('Не удалось сохранить GLB. Повторите в Chrome или Edge.')}finally{for(const tex of stages)tex.dispose();b.disabled=false}
 }
 function go(to,near='wide'){
+ if(to!=='compare'&&mode==='compare')priorFrame='';
+
  stop();release();mode=to;let cmp=to==='compare';$('comparison').hidden=!cmp;$('viewport').hidden=cmp;
  $(cmp?'photoRender':'viewport').appendChild(cvs);cvs.style.opacity=1;cvs.style.cursor='';orbit.enabled=to==='model';
  document.querySelector('main').dataset.mode=to;for(const b of all('nav button[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===to+'');
  if(mode==='model')showModel();else if(cmp)showCompare();else{deskView=near;showDesk()}
- $('panel').scrollTop=0;dirty()
+ $('panel').scrollTop=0;shareState();dirty()
 }
 all('nav button[data-mode]').forEach(b=>b.onclick=()=>go(b.dataset.mode));
 
 for(const b of all('[data-machine]')){
  b.setAttribute('aria-pressed',b.dataset.machine===year);
- b.onclick=()=>{if(b.dataset.machine===year)return;const url=new URL(location.href);url.searchParams.set('model',b.dataset.machine);url.searchParams.set('view',mode);url.searchParams.delete('photo');url.searchParams.delete('play');location.href=url.href}
+ b.onclick=()=>{if(b.dataset.machine===year)return;const url=new URL(location.href);url.searchParams.set('model',b.dataset.machine);url.searchParams.set('view',mode);for(const p of ['photo','play','detail','old'])url.searchParams.delete(p);if(mode==='desk'&&deskView==='near')url.searchParams.set('near','1');location.href=url.href}
 }
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{document.body.classList.toggle('hideBrand');document.querySelector('header').hidden=document.body.classList.contains('hideBrand')}dirty()};
 new ResizeObserver(dirty).observe($('stage'));window.addEventListener('resize',dirty);
 function tick(t){
- let dt=Math.min(.09,Math.max(0,t-lastTime)*.001);lastTime=t;
+ let dt=Math.min(R.isCanvasFallback ? .24 : .09,Math.max(0,t-lastTime)*.001);lastTime=t;
  if(timer)cycle(t);if(spin){let delta=ortho.position.clone().sub(orbit.target);delta.applyAxisAngle(V(0,1,0),dt*.44);ortho.position.copy(orbit.target).add(delta);orbit.update();dirty()}
  if(active)moveCmd(dt);
  if(needsPaint)paint();requestAnimationFrame(tick);
