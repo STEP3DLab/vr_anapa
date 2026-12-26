@@ -183,6 +183,9 @@ function paint(){
  if(mode==='compare'){let slot=$('photoRender'),a=fc[2]/fc[3];W=Math.min(slot.clientWidth,slot.clientHeight*a);H=W/a}
  if(mode==='desk'&&feedNumber>=0){const w=W,h=H;W=Math.min(w,h*4/3);H=W*.75}
  W=Math.max(2,Math.round(W));H=Math.max(2,Math.round(H));
+ const nativeRatio=Math.min(devicePixelRatio,R.isCanvasFallback?1.12:1.85);
+ const targetRatio=mode==='compare'?Math.min(3.2,Math.max(nativeRatio,(closeup?1560:1100)/Math.max(W,H))):nativeRatio;
+ if(R.getPixelRatio()!==targetRatio){R.setPixelRatio(targetRatio);cvs.style.width=''}
  if(cvs.style.width!==W+'px'||cvs.style.height!==H+'px'){R.setSize(W,H);cvs.style.left='50%';cvs.style.top='50%';cvs.style.transform='translate(-50%,-50%)'}
  R.shadowMap.enabled=mode==='model';shade.visible=mode==='model';
  if(mode==='model'){

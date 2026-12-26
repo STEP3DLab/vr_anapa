@@ -512,7 +512,7 @@ async function consolidatedSceneTransitions(browser) {
     await page.locator('#dualShare > summary').click();
     await page.waitForFunction(()=>document.querySelector('#dualURL')?.value);
     const dualURL=new URL(await page.locator('#dualURL').inputValue());
-    assert.equal(dualURL.search,'?compare=1&pair=v30-v43','Inline sharing must preserve the current pair without unrelated scene state');
+    assert.equal(dualURL.search,'?compare=1&pair=v31-v44','Inline sharing must preserve the current pair without unrelated scene state');
     assert.equal(dualURL.hash,'');
     await page.waitForFunction(()=>document.querySelector('#dualQR')?.width>100 && document.querySelector('#dualQR').height===document.querySelector('#dualQR').width);
     await page.locator('#dualCopy').click();
@@ -779,8 +779,8 @@ async function exercise(browser, width, height, software) {
         await compare.click();
         assert.equal(await dialog.locator('.dual-card').count(),2);
         assert.equal(await dialog.locator('.dual-surface canvas').count(),2);
-        assert.match(await dialog.locator('.dual-card').first().innerText(),/1986 · v30/);
-        assert.match(await dialog.locator('.dual-card').last().innerText(),/1987 · v43/);
+        assert.match(await dialog.locator('.dual-card').first().innerText(),/1986 · v31/);
+        assert.match(await dialog.locator('.dual-card').last().innerText(),/1987 · v44/);
         const firstCanvas=dialog.locator('#dual-1986 canvas'), secondCanvas=dialog.locator('#dual-1987 canvas');
         assert.equal(await dialog.getByRole('img',{name:'3D-модель: Мобот-Ч-ХВ, 1986 год',exact:true}).count(),1);
         assert.equal(await dialog.getByRole('img',{name:'3D-модель: Мобот-Ч-ХВ-2, 1987 год',exact:true}).count(),1);
@@ -1391,8 +1391,8 @@ async function staticRobots(browser) {
       const exhibit=page.getByRole('region',{name:'Обзор обеих моделей'});
       assert(await exhibit.isVisible(),'Both models need an in-page no-script alternative');
       assert.equal(await exhibit.locator('figure').count(),2);
-      assert.match(await exhibit.locator('figcaption').first().innerText(),/1986 · Мобот-Ч-ХВ · v30$/);
-      assert.match(await exhibit.locator('figcaption').last().innerText(),/1987 · Мобот-Ч-ХВ-2 · v43$/);
+      assert.match(await exhibit.locator('figcaption').first().innerText(),/1986 · Мобот-Ч-ХВ · v31$/);
+      assert.match(await exhibit.locator('figcaption').last().innerText(),/1987 · Мобот-Ч-ХВ-2 · v44$/);
       for(const image of await exhibit.locator('img').all()) {
         await image.scrollIntoViewIfNeeded();
         await image.evaluate(el=>el.decode());
@@ -1445,7 +1445,7 @@ async function versionMatchedFallback(browser) {
     await page.locator('#offline').click();
     await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.querySelector('#offlineStatus').textContent.includes('сохранены'));
     await context.setOffline(true);
-    for(const [suffix,files] of [['',['1986-v30','1987-v43']],['&pair=baseline',['1986-v7','1987-v23']],['&pair=study',['1986-v17','1987-v29']]]){
+    for(const [suffix,files] of [['',['1986-v31','1987-v44']],['&pair=baseline',['1986-v7','1987-v23']],['&pair=study',['1986-v17','1987-v29']]]){
       const response=await page.goto(base+'?compare=1'+suffix);
       assert(response.fromServiceWorker());
       const dialog=page.locator('#dialog');

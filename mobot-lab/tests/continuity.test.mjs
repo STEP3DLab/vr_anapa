@@ -24,7 +24,7 @@ test('A comparison link preserves the underlying drive, photo and isolated-part 
     assert.equal(direct.searchParams.get('compare'),'1');
     assert.equal(direct.searchParams.has('dual'),false);
     assert.equal(restored.dual,true);
-    assert.equal(restored.dualStudy,'v30-v43');
+    assert.equal(restored.dualStudy,'v31-v44');
     assert.deepEqual({...restored,dual:false,dualStudy:false},underlying);
     assert.equal(restored.mode,mode);
     assert.deepEqual(restored.pose,state.pose);
@@ -176,4 +176,17 @@ test('Only an exact photo overlay entry flag activates safely parsed control par
   assert.deepEqual(restored.photoOverlay,{opacity:55,point:3,layer:'model',marks:true});
   assert.equal(restored.marks,false,'Overlay points are independent of the main archival marks');
   assert.deepEqual(read(photo+'&overlay=1&layer=unknown&points=true&marks=1',1986).photoOverlay,defaults);
+});
+
+test('Explicit 2026 pairs retain their identities when a shared scene is reopened',()=>{
+  for (const [year,edition] of [[1986,'v30'],[1987,'v43']]) {
+    const state=scene(year,'drive');
+    for (const pair of ['v30-v43','v31-v44']) {
+      const url=sceneURL(base,{...state,dual:true,dualStudy:pair,version:edition});
+      const restored=read(url,year);
+      assert.equal(restored.dualStudy,pair);
+      assert.equal(restored.version,edition);
+      assert.deepEqual(restored.pose,state.pose);
+    }
+  }
 });
