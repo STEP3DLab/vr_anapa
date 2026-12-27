@@ -100,7 +100,15 @@ function values(){
  el.value=(id==='arm'?1-r:r)*100;
  styleInput(el);$('v-'+id).value=['tvPan','tvTilt','grabAzimuth'].includes(id)?Math.round(pose[id])+'°':Math.round(el.value)+'%'}
 }
-const info=s=>{if($('info'))$('info').textContent=s};
+const setText=(el,v)=>{if(el&&el.textContent!==v)el.textContent=v};
+const info=s=>setText($('info'),s);
+// Keep numerical physics and dose observation on every step. Coalesce only
+// presentation of the two 2D maps, and force final/explicit interaction frames.
+const panelMapNext={roof:0,survey:0};
+function allowPanelMap(key,force=false,now=performance.now()){
+ if(!force&&now<panelMapNext[key])return false;
+ panelMapNext[key]=now+125;return true;
+}
 let pendingMeasure;
 function measure(){
  if(first||mode!=='model'||!$('actualSize'))return;
@@ -168,7 +176,7 @@ function arrangeRoute(){
  $('reset').onclick=()=>{release();reset();setDeskView(exercise.on?'2':'wide');p.scrollTop=0};
  syncMode()
 }
-function drawCourse(){
+function drawCourse(force=true){
  const e=exercise;
  if(!e.on||mode!=='desk'||!$('routeMap'))return;
  const {done,goal,step,action,error}=e;
@@ -187,8 +195,9 @@ function drawCourse(){
  set('phase',done?'Маршрут пройден':(step+1)+' / '+marks.length+'  ·  '+(finalPoint?'Возврат на базу':'Точка '+goal[2]));
  set('liveDose',reading+' Р/ч');set('guidance',msg);set('routeAction',actions[action]);
  set('routeLog',(e.log.length?e.log.map((v,i)=>marks[i][2]+'  '+v).join('   ·   ')+'   ·   Пик  '+e.peak+' Р/ч':'Два замера и возврат на базу. Данные учебные.'));
- $('surveyReport').hidden=!done;
- $('leaveRoute').textContent=done?'К пульту':'Выйти';
+ if($('surveyReport').hidden===done)$('surveyReport').hidden=!done;
+ setText($('leaveRoute'),done?'К пульту':'Выйти');
+ if(!allowPanelMap('survey',force))return;
  const c=$('routeMap').getContext('2d'),X=z=>160-z*76,Y=x=>160-x*76;
  c.clearRect(0,0,320,320);c.lineWidth=2;c.strokeStyle='#2c4864';
  for(let i=24;i<300;i+=34){c.beginPath();c.moveTo(i,24);c.lineTo(i,296);c.moveTo(24,i);c.lineTo(296,i);c.stroke()}
@@ -204,10 +213,10 @@ function drawCourse(){
  c.save();c.translate(X(exercise.left),Y(exercise.forward));c.rotate(-exercise.heading);c.beginPath();c.moveTo(0,-21);c.lineTo(15,15);c.lineTo(0,8);c.lineTo(-15,15);c.closePath();c.fillStyle='white';c.fill();c.strokeStyle='#1165ca';c.stroke();c.restore()
 }
 
-function readMeter(){
+function readMeter(force=true){
  if(!desk)return;
- const n=roof.active?desk.setDose(roof.work.frame.x,roof.work.frame.z):desk.setDose(exercise.forward,exercise.left);reading=n;exercise.observe(n);drawCourse();
- if(mode==='desk'&&$('radiation')){$('radiation').textContent=n+' Р/ч';$('doseBar').value=n}
+ const n=roof.active?desk.setDose(roof.work.frame.x,roof.work.frame.z):desk.setDose(exercise.forward,exercise.left);reading=n;exercise.observe(n);drawCourse(force);
+ if(mode==='desk'&&$('radiation')){setText($('radiation'),n+' Р/ч');if($('doseBar').value!==n)$('doseBar').value=n}
 }
 function deskCamera(){
  return deskView==='meter'?desk.meterCamera:deskView==='wide'?desk.camera:desk.closeCamera
@@ -219,7 +228,7 @@ function apply(guard=true){
   if(pose.yaw<39&&pose.bucket>13)pose.bucket=13;
   if(pose.yaw>144&&pose.yaw<220&&pose.arm>3.4)pose.arm=3.4
  }
- if(first)self.setPose(pose);else self.adjust(variant==='measure'?'hero':variant,pose);values();if(roof.active){roof.sync(pose);updateRoof()}readMeter();if(!first&&mode==='model'){clearTimeout(pendingMeasure);pendingMeasure=setTimeout(measure,110)}needsFeeds=true;dirty();
+ if(first)self.setPose(pose);else self.adjust(variant==='measure'?'hero':variant,pose);values();if(roof.active){roof.sync(pose);updateRoof(false)}readMeter(false);if(!first&&mode==='model'){clearTimeout(pendingMeasure);pendingMeasure=setTimeout(measure,110)}needsFeeds=true;dirty();
 }
 function control(id,v,abs=false){
  if(first&&!abs){if(id==='arm')v=-v;id=({arm:'boom',claw:'grab',bucket:'loader',wrist:'grabAzimuth'})[id]||id}
@@ -276,21 +285,22 @@ function animateLever(action,dir=1){
 function playerUI(){
  const a=autoplay;
  if(!$('player'))return;
- $('player').hidden=!(roof.active||exercise.on);
- $('watchBox').hidden=!$('player').hidden;
+ const hidden=!(roof.active||exercise.on);
+ if($('player').hidden!==hidden)$('player').hidden=hidden;
+ if($('watchBox').hidden===hidden)$('watchBox').hidden=!hidden;
  if(!a.on)animateLever(null);
- $('showAuto').textContent=!a.on?'Автопоказ':a.paused?'▶ Продолжить':'Ⅱ Пауза';
- $('manual').hidden=!a.on;
+ setText($('showAuto'),!a.on?'Автопоказ':a.paused?'▶ Продолжить':'Ⅱ Пауза');
+ if($('manual').hidden===a.on)$('manual').hidden=!a.on;
  const label=a.on?Math.floor(a.elapsed)+' с':'';
  if($('timerLabel').textContent!==label)$('timerLabel').textContent=label;
 }
 function manual(){
  autoplay.on=autoplay.paused=false;animateLever(null);needsFeeds=true;dirty();
  exercise.turning=false;
- playerUI();shareState()
+ playerUI();updateRoof();drawCourse();shareState()
 }
 function playScenario(){
- if(autoplay.on){autoplay.paused=!autoplay.paused;release();needsFeeds=true;dirty();playerUI();shareState();return}
+ if(autoplay.on){autoplay.paused=!autoplay.paused;release();needsFeeds=true;dirty();playerUI();updateRoof();drawCourse();shareState();return}
  const previous=feedNumber<0?deskView:String(feedNumber);
  if(roof.active){const tower=siteView;startRoof();siteView=tower}
  else if(exercise.on){reset();setDeskView('2')}
@@ -309,18 +319,19 @@ function startRoof(){
  $('panel').scrollTop=0;selectAction('claw');
  setDeskView('2');playerUI();updateRoof();
 }
-function updateRoof(){
+function updateRoof(force=true){
  if(!roof.active||!$('roofCard'))return;
  const w=roof.work,state=roof.state(pose),[action,hint]=roofTexts[state];
  const label=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v};
  label('roofAction',action);
- $('roofAction').disabled=roof.busy||w.falling;
+ const disabled=!!(roof.busy||w.falling);
+ if($('roofAction').disabled!==disabled)$('roofAction').disabled=disabled;
  label('roofHint',w.blocked||(autoplay.on&&!autoplay.paused?({grab:'Смыкание захвата',lift:'Подъём груза',carry:'Перевозка к приёмнику',release:'Разгрузка',lower:'Опускание ковша',sweep:'Перемещение обломков'})[state]:null)||hint);
  label('roofScore',(w.delivered?'✓ Доставлен':w.holding?'В захвате':'Груз на кровле')+'  ·  '+w.count+' / 9');
  label('hitCount','Столкновения  '+w.hits);
  const m=w.motor;
  label('telemetry',Math.abs(m.speed*3.6).toFixed(2).replace('.',',')+' км/ч  ·  '+Math.round(m.force)+' Н  ·  '+(w.holding?w.loadKg:w.pushed)+' кг');
- paintPlan($('plan'),w);
+ if(allowPanelMap('roof',force))paintPlan($('plan'),w);
 }
 function roofAction(){
  const s=roof.state(pose);
@@ -533,7 +544,7 @@ function stop(){
 function reset(){
  feedsInitialized=false;feedCursor=0;
  if(desk){for(const item of desk.controls){item.pivot.rotation.set(0,0,0);item.pivot.position.set(0,0,0)}}
- release();exercise.reset();fast=false;stop();pose={...archive.hero};variant='hero';if(roof.active){siteView=false;roof.reset(pose)}apply(false);if(mode==='model')selectView('iso');
+ release();exercise.reset();fast=false;stop();pose={...archive.hero};variant='hero';if(roof.active){siteView=false;roof.reset(pose)}apply(false);updateRoof();drawCourse();if(mode==='model')selectView('iso');
  info('');all('[data-pose]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.pose===variant+''))
 }
 function play(){
@@ -744,9 +755,9 @@ function setDeskView(key){release();feedNumber=/^\d$/.test(key)?+key:-1;if(feedN
 function selectAction(id){
  if(!cmdDefs[id])return;
  currentCommand=id;
- if($('part')){$('part').value=id;$('neg').textContent=cmdDefs[id][1];$('pos').textContent=cmdDefs[id][2]}
+ if($('part')){if($('part').value!==id)$('part').value=id;setText($('neg'),cmdDefs[id][1]);setText($('pos'),cmdDefs[id][2])}
 }
-function release(){if(active){let p=active.obj?.pivot;if(p){p.rotation.set(0,0,0);p.position.set(0,0,0)}needsFeeds=true;dirty()}active=null;press=null;all('.pressed').forEach(b=>b.classList.remove('pressed'))}
+function release(){const wasActive=!!active;if(active){let p=active.obj?.pivot;if(p){p.rotation.set(0,0,0);p.position.set(0,0,0)}needsFeeds=true;dirty()}active=null;press=null;all('.pressed').forEach(b=>b.classList.remove('pressed'));if(wasActive){updateRoof();drawCourse()}}
 function moveCmd(dt){
  if(!active)return;let {id,dir,obj}=active;
  if(roof.active&&(id==='track'||id==='turn')){
@@ -1007,7 +1018,7 @@ function tick(t){
  if(timer)cycle(t);if(spin){let delta=ortho.position.clone().sub(orbit.target);delta.applyAxisAngle(V(0,1,0),dt*.44);ortho.position.copy(orbit.target).add(delta);orbit.update();dirty()}
  scenarioTick(dt);if(mode==='desk' && !autoplay.paused && exercise.steer(dt))apply(false);if(active)moveCmd(dt);
  const moving=deskMotion();
- if(wasDeskMoving&&!moving){needsFeeds=true;dirty()}
+ if(wasDeskMoving&&!moving){needsFeeds=true;dirty();updateRoof();drawCourse()}
  wasDeskMoving=moving;
  if(needsPaint&&(!R.isCanvasFallback||performance.now()>=nextCanvasPaint)&&(!moving||performance.now()>=nextDeskPaint)){
   const start=performance.now();paint();const end=performance.now();
@@ -1040,3 +1051,4 @@ $('loading').hidden=true;
 if(param.has('play')&&mode==='model')play();
 window.viewLab=window.view42={year,rev,plate,go,paint,archive,model:self,get desk(){return desk},get pose(){return pose},get camera(){return ortho},get canvas(){return cvs},get selected(){return currentCommand},setDeskView,reset};
 requestAnimationFrame(tick);
+
