@@ -1,4 +1,4 @@
-import {search} from './directory.js';
+import {destinations,search} from './directory.js';
 
 const find=s=>document.querySelector(s);
 const mount=find('.rgsu-masthead');
@@ -87,11 +87,58 @@ window.addEventListener('keydown',e=>{
   }
 },true);
 
-// A direct link to the history should expose the list even when it is folded.
-const historyTitle=find('.release-shortcuts > summary#versions');
-if(historyTitle){
-  const showHistory=()=>{if(location.hash==='#versions')historyTitle.parentElement.open=true};
-  addEventListener('hashchange',showHistory);
-  find('.agent-nav a[href="#versions"]')?.addEventListener('click',()=>{historyTitle.parentElement.open=true});
-  showHistory();
+
+// Keep the page in place when navigating from the search dialog.
+const footer=find('.lab-footer');
+if(footer){
+  for(const link of footer.querySelectorAll('a[href^="#"]')){
+    const panel=document.getElementById(link.hash.slice(1));
+    if(panel?.classList.contains('footer-panel'))link.setAttribute('aria-controls',panel.id);
+  }
+  dialog.addEventListener('click',event=>{
+    const link=event.target.closest('a');
+    if(link?.hash && link.getAttribute('href').startsWith('./#'))link.setAttribute('href',link.hash);
+  });
+}
+
+// On small screens the model already has its own sticky controls. Pin the
+// section links only after leaving the workbench, so the two never overlap.
+if(footer && 'IntersectionObserver' in window){
+  const header=find('.rgsu-header');
+  const pin=new IntersectionObserver(([entry])=>{
+    header.classList.toggle('past-lab',entry.boundingClientRect.bottom<=100);
+  },{rootMargin:"-100px 0px 0px"});
+  pin.observe(find('#lab'));
+}
+if(stage){
+  const home=find('header a.brand');
+  const model=new URLSearchParams(location.search).get('model');
+  if(home&&['1986','1987'].includes(model))home.href='./?model='+model+'#modelView';
+}
+
+// Use the search directory for study pages too. Move the extra link row
+// out of the reading area without recreating the live operator link.
+if(document.body.matches('.rgsu-pages')&&!footer){
+  const main=find('main');
+  if(main){
+    const map=document.createElement('nav');
+    map.className='study-map';
+    map.setAttribute('aria-label','Разделы проекта');
+    main.after(map);
+    const groups=document.createElement('div');
+    groups.className='footer-map';
+    map.append(groups);
+    const crumbs=find('.rgsu-breadcrumbs');
+    if(crumbs?.querySelectorAll('a').length>1)map.append(crumbs);
+    const refresh=()=>{
+      const year=selectedYear()||new URLSearchParams(location.search).get('model');
+      const items=destinations(year==='1987'?'1987':'1986');
+      groups.innerHTML=items.map(([name,links])=>'<section><h3>'+name+'</h3>'+
+        links.map(([title,url])=>'<a href="'+url+'">'+title+'</a>').join('')+'</section>').join('');
+    };
+    refresh();
+    for(const choice of document.querySelectorAll('[data-ops-year]')){
+      new MutationObserver(refresh).observe(choice,{attributes:true,attributeFilter:['aria-pressed']});
+    }
+  }
 }

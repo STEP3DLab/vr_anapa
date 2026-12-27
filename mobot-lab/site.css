@@ -103,7 +103,7 @@ body:has(.mast) :is(.panel,.control-block select){background:white;border-color:
 body:has(.mast) :is(.visual,.panel){border-radius:15px}
 body:has(.mast) .heading{margin-block:20px}
 @media(prefers-reduced-motion:no-preference){
- .directory-toggle,#directory a,.mobot-home .home-button,.mobot-home .mode-card,.mobot-home .lab-shortcuts a{transition:background .16s,border-color .16s,box-shadow .16s,transform .16s}
+ .directory-toggle,#directory a,.mobot-home .home-button,.mobot-home .mode-card{transition:background .16s,border-color .16s,box-shadow .16s,transform .16s}
 }
 .mobot-home .stage .live-dot{background:#6be4cd}
 .mobot-home .panel .mode-tabs,.mobot-home .stage-foot{background:#f8fbff}
@@ -119,8 +119,8 @@ body:has(.mast) .heading{margin-block:20px}
 .scenario-choices a,#opsDrive{border-radius:10px;display:inline-flex;align-items:center;justify-content:center;min-height:45px;padding:10px 16px;white-space:nowrap;font:600 14px var(--lab-font);text-decoration:none;background:#fff;color:#10273e}
 .scenario-choices a:first-child{background:#a4f5de}
 .scenario-choices a:hover{background:#d3e6ff}
-.mobot-home .lab-shortcuts a,.mobot-home .mode-card{border:1px solid #d5e0ec;border-radius:14px;background:white}
-.mobot-home .lab-shortcuts a:hover,.mobot-home .mode-card:hover{box-shadow:0 4px 14px #14334c10;border-color:#7c9fcc;transform:translateY(-2px)}
+.mobot-home .mode-card{border:1px solid #d5e0ec;border-radius:14px;background:white}
+.mobot-home .mode-card:hover{box-shadow:0 4px 14px #14334c10;border-color:#7c9fcc;transform:translateY(-2px)}
 #archiveSearch:not([hidden]){display:flex;align-items:center;gap:14px;margin:12px 0 20px;color:#425870;font:500 14px var(--lab-font)}
 #archiveSearch input{width:min(380px,52vw);height:44px;background:white;color:#142942;border:1px solid #bbcbde;border-radius:10px;padding:0 13px;font:400 16px var(--lab-font)}
 .rgsu-pages main #opsDrive{background:#155bc6;color:#fff}
@@ -177,12 +177,7 @@ body.mobot-home{background:#f7f9fc}
 .mobot-home .model-resources{background:transparent;border:0;border-top:1px solid #dde4ec;border-radius:0;padding:12px 0;margin-top:0}
 .mobot-home .revision-info summary{font:500 14px var(--lab-font);cursor:pointer;color:#395471;padding-block:8px}
 .mobot-home .workspace-tools{display:flex;align-items:center;gap:14px;padding-block:15px;flex-wrap:wrap}
-.mobot-home .workspace-tools a{font:500 14px var(--lab-font);background:transparent;border:0;padding:6px;color:#234662}
-.mobot-home .workspace-tools a:hover{color:#144fb6;text-decoration:underline}
 .mobot-home .workspace-tools .launch{margin-left:auto}
-.mobot-home .lab-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}
-.mobot-home .lab-shortcuts a{background:transparent;box-shadow:none;border:0;border-bottom:1px solid #d6e0ea;border-radius:0;padding-inline:4px}
-.mobot-home .lab-shortcuts a:hover{box-shadow:none;background:#eef3f8}
 @media(min-width:1050px) and (min-height:690px){
  .mobot-home #workbench:not(:fullscreen):not(.full-window) .stage{height:clamp(350px,calc(100dvh - 322px),720px)}
 }
@@ -190,7 +185,6 @@ body.mobot-home{background:#f7f9fc}
  .mobot-home .intro{padding-block:18px}
  .mobot-home .intro .lead{font-size:13px}
  .mobot-home .entry-actions .home-button{padding-inline:13px;font-size:13px}
- .mobot-home .lab-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:760px){
  .mobot-home .intro{align-items:stretch;flex-direction:column;gap:14px;padding-block:16px}
@@ -200,16 +194,9 @@ body.mobot-home{background:#f7f9fc}
  .mobot-home .bench-toolbar{gap:6px;justify-content:space-between;margin-bottom:9px}
  .mobot-home #compareModels{font-size:13px;padding:5px}
  .mobot-home .workspace-tools{gap:5px;justify-content:space-between}
- .mobot-home .workspace-tools a{font-size:13px;padding-inline:3px}
- .mobot-home .workspace-tools .launch{margin:0}
  .mobot-home .intro .lead{max-width:48ch}
  .mobot-home .rgsu-header .rgsu-navigation-inner{min-height:44px}
  .mobot-home .rgsu-header .rgsu-masthead{padding-block:2px}
-}
-@media(max-width:540px){
- .mobot-home .lab-shortcuts{grid-template-columns:1fr}
- .mobot-home .lab-shortcuts a{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:10px 0;font-size:14px}
- .mobot-home .lab-shortcuts a span{font-size:11px;margin:0}
 }
 .layout #panel .manual-scenarios{display:flex;gap:8px;order:-2}
 .layout #panel:is(.training,.clearing) .manual-scenarios{display:none}
@@ -221,10 +208,103 @@ body.mobot-home{background:#f7f9fc}
 .layout #panel #watchBox #watchNow{background:#155bc6;color:white}
 .layout #panel #watchBox #watchNow:hover{background:#104598}
 .layout #panel #watchBox #demoTask{background:white;color:#163755;border-color:#c5d4e4}
-.mobot-home .release-shortcuts summary{cursor:pointer;font:600 16px var(--lab-font)}
-.mobot-home .release-shortcuts[open] summary{margin-bottom:14px}
 .mobot-home .release-shortcuts li{padding-block:10px;line-height:1.55}
 .mobot-home .release-shortcuts a{font:500 14px var(--lab-font);color:#24496e;text-decoration:none}
 .mobot-home .release-shortcuts a:hover{text-decoration:underline}
 .mobot-home .revision-info[open]{grid-column:1/-1}
 .mobot-home #workbench[data-exploded=true] .stage-tag{display:flex}
+/* The workbench keeps only scene-specific actions. */
+.mobot-home .workspace-tools .model-resources{order:1;border:0;padding:0;min-width:0}
+.mobot-home .workspace-tools .launch{order:2}
+.mobot-home .workspace-tools .model-resources:has(details[open],#archivePoseChoices:not([hidden])){order:3;flex:1 0 100%}
+.mobot-home .missions:not([hidden]){display:inline-flex;gap:3px;background:#e6edf5;padding:4px;border-radius:12px}
+.missions button{font:550 14px var(--lab-font);color:#445a73;padding:10px 18px;min-height:40px;border-radius:9px}
+.missions button[aria-pressed=true]{color:#102740;background:white;box-shadow:0 1px 5px #253d5e22}
+.missions button:hover{color:#1454af}
+.mobot-home .scenario-bar{margin-bottom:20px;min-height:180px}
+.mobot-home .mode-card{box-shadow:none}
+.mobot-home .archive{margin-bottom:56px}
+.mobot-home #modes .section-top{gap:16px}
+@media(min-width:1050px) and (min-height:650px){
+ .mobot-home .rgsu-header{position:sticky;top:0;z-index:10;background:#fffffff5;backdrop-filter:blur(16px)}
+ html:has(.mobot-home){scroll-padding-top:82px}
+ .mobot-home #workbench:not(:fullscreen):not(.full-window) .viewblock{top:84px}
+}
+@media(max-width:760px){
+ .mobot-home .workspace-tools .launch button span{display:block;position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .mobot-home .workspace-tools .launch button{min-width:42px;min-height:42px;justify-content:center}
+ .mobot-home .workspace-tools .launch{margin-left:auto;gap:4px}
+ .mobot-home .workspace-tools{gap:10px}
+ .mobot-home .missions:not([hidden]){flex:1;min-width:245px}
+ .mobot-home .missions button{flex:1;padding-inline:8px}
+ .mobot-home .entry-actions .home-button{flex:1;padding-inline:5px;font-size:clamp(11px,3.3vw,14px)}
+ .mobot-home .entry-actions .sim-go{flex:1.28;gap:6px}
+ .mobot-home .scenario-bar{margin-bottom:12px}
+}
+/* Full-width site map. Section links work with the keyboard, Back and direct URLs. */
+footer.lab-footer{background:#edf1f5;color:#3d5065;font:400 14px/1.5 var(--lab-font);border-top:1px solid #dfe5ec}
+.lab-footer .footer-heading,.lab-footer .credits-line{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.lab-footer .footer-heading{justify-content:space-between;padding:27px 0 19px}
+.lab-footer .footer-heading h2{color:#152f4c;letter-spacing:.03em;font:700 26px 'Bebas Neue',sans-serif;margin:0}
+.lab-footer .footer-map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px;padding-bottom:34px}
+.lab-footer .footer-map h3{margin:0 0 9px;color:#213951;font:650 15px/1.45 var(--lab-font)}
+.lab-footer .footer-map section{min-width:0}
+.lab-footer :is(.footer-heading,.footer-map,.footer-inner) :is(a,button){
+ font:400 13px/1.45 var(--lab-font);border:0;letter-spacing:normal;color:#40546a;text-decoration:none;background:none;box-shadow:none;
+ padding:6px 0;margin:0;text-align:left;border-radius:0;min-height:0;max-width:100%;overflow-wrap:anywhere;white-space:normal
+}
+.lab-footer .footer-map :is(a,button):not([hidden]){width:fit-content;display:block}
+.lab-footer .footer-map .download-grid{display:block;min-width:0;margin:0;padding:0}
+.lab-footer .footer-map .download-card:is(:hover,:focus-visible){transform:none;border:0;background:none;box-shadow:none}
+.lab-footer .footer-map #exportModel svg{display:none}
+.lab-footer :is(a,button):not(:disabled):hover{color:#104c9a;text-decoration:underline;text-underline-offset:3px}
+.lab-footer :is(a,button,summary):focus-visible{outline:2px solid #125abe;outline-offset:3px}
+.lab-footer .footer-inner{border-top:1px solid #d2dbe5;padding-block:16px;flex-wrap:wrap;gap:14px}
+.lab-footer .footer-inner :is(button,a,span){font-size:12px}
+.lab-footer .footer-inner .footer-actions{flex-wrap:wrap;gap:18px}
+.lab-footer .footer-inner button{display:inline-flex;align-items:center;gap:6px}
+.lab-footer #fileStatus:not(:empty){padding:12px;background:#fff;margin:0 0 16px}
+.lab-footer .footer-panel{display:none}
+.lab-footer .footer-panel:target{display:block;max-width:100%;background:#fff;margin:0 0 24px;padding:clamp(18px,3vw,36px);border:1px solid #d4dfeb;border-radius:12px;scroll-margin-top:16px}
+.lab-footer .footer-panel h3{font:650 21px/1.3 var(--lab-font);color:#122c48;margin:0 0 14px}
+.lab-footer .personal-folder:target{max-width:720px}
+.lab-footer .footer-panel .close-panel{display:inline-block;margin-top:18px;padding:8px 0;color:#16519a}
+.lab-footer #evidence .agent-materials{margin-bottom:20px}
+.lab-footer .file-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1120px){
+ .lab-footer .footer-map{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:690px){
+ .lab-footer .footer-map{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px;padding-bottom:20px}
+ .lab-footer .footer-map section{border-top:1px solid #d4dde6;padding-top:16px}
+ .lab-footer .footer-map :is(a,button):not([hidden]){display:flex;align-items:center;min-height:40px}
+ .lab-footer .footer-map h3{margin-bottom:4px}
+ .lab-footer .footer-heading{padding:14px 0}
+ .lab-footer .file-catalog{grid-template-columns:minmax(0,1fr)}
+ .lab-footer .credits-line{gap:4px 14px}
+ .lab-footer .footer-inner{gap:6px;align-items:start}
+ .lab-footer .footer-inner .credits-line span{order:3;flex-basis:100%}
+}
+.lab-footer .footer-inner>.credits-line{flex-direction:row;gap:6px 18px;align-items:center}
+.lab-footer .footer-inner .footer-actions{margin-left:auto}
+.lab-footer #fileStatus:empty{display:none}
+.lab-footer .footer-map .download-grid .download-card{font-weight:400;color:#40546a}
+@media(max-width:1049px) and (min-height:520px){
+ .mobot-home .rgsu-header.past-lab{position:sticky;top:-56px;z-index:10;background:white}
+ .mobot-home :is(#modes,#archive,#research,.footer-panel){scroll-margin-top:62px}
+}
+@media(max-width:760px) and (min-height:520px){
+ .mobot-home .rgsu-header.past-lab{top:-48px}
+}
+.study-map{background:#edf1f5;padding:32px max(5vw,(100vw - 1440px)/2);clear:both}
+.study-map .footer-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
+.study-map .footer-map section{margin:0;padding:0;box-shadow:none;background:none;border:0}
+.study-map .footer-map h3{margin:0 0 10px;color:#203852;font:650 15px/1.45 var(--lab-font)}
+.study-map .footer-map a{display:block;width:fit-content;padding:6px 0;color:#41566d;text-decoration:none;font:400 13px/1.45 var(--lab-font)}
+.study-map .footer-map a:hover{text-decoration:underline;color:#1456ad}
+.study-map .rgsu-breadcrumbs{padding-top:16px;border-top:1px solid #d2dbe5;margin:20px auto 0}
+@media(max-width:780px){
+ .study-map .footer-map{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
+ .study-map .footer-map a{padding:10px 0}
+}
+@media print{.study-map{display:none}}

@@ -47,6 +47,15 @@ async function homeWorkspace(browser, base) {
       await page.locator('.rgsu-navigation a[href="#modes"]').click();
       assert.equal(await page.locator('#modes [data-operator-entry]').getAttribute('href'), './operator.html?model=1987');
       await page.locator('#modes img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
+      await page.locator('[data-task-choice="survey"]').click();
+      const mission = new URL(await page.locator('#modes [data-run]').evaluate(a => a.href));
+      assert.equal(mission.searchParams.get('model'),'1987');
+      assert.equal(mission.searchParams.get('task'),'survey');
+      assert.equal(mission.searchParams.get('auto'),'1');
+      assert.match(await page.locator('[data-drive]').getAttribute('href'), /task=survey$/);
+      assert.match(await page.locator('.sim-go').getAttribute('href'), /task=clear&/);
+      assert.equal(await page.locator('footer .footer-map > section').count(),6);
+      assert.equal(await page.locator('#my-folder').isVisible(),false);
       await page.locator('.navresearch').click();
       assert.equal(new URL(page.url()).hash, '#research');
       await page.locator('a[href="#my-folder"]').click();

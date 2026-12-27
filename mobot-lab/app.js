@@ -301,11 +301,32 @@ function setExplosion(amount,{fit=true,announce=true}={}) {
   viewer.draw();markers();storeView();
   if(announce)tell(explosion.active?'Узлы разнесены для осмотра. Это условная схема расположения.':'Машина собрана. Поза механизмов и выбранный инструмент сохранены.');
 }
+const tasks={
+  clear:['Расчистка кровли ЧАЭС','Перенесите обломок на площадку и расчистите полосу ковшом.'],
+  survey:['Радиационная разведка','Проведите робота по маршруту и следите за показаниями дозиметра.']
+};
+let mission='clear';
+function updateMission(){
+  const target='./1987.html?model='+year+'&view=desk&task='+mission;
+  $('missionRobot').textContent=year===1986?'Ч-ХВ':'Ч-ХВ-2';
+  $('scenarioYear').textContent=year;
+  const [title,note]=tasks[mission];
+  if($('missionTitle').textContent!==title)$('missionTitle').textContent=title;
+  $('missionNote').textContent=note;
+  for(const button of all('[data-task-choice]'))press(button,button.dataset.taskChoice===mission);
+  document.querySelector('[data-drive]').href=target;
+  document.querySelector('#modes [data-run]').href=target+'&auto=1&post=1';
+}
+document.querySelector('.missions').hidden=false;
+for(const button of all('[data-task-choice]'))button.onclick=()=>{
+  mission=button.dataset.taskChoice;
+  updateMission();
+};
 function showVersion() {
   const simulator='./1987.html?model='+year+'&view=desk&task=';
-  $('scenarioYear').textContent=year;
-  for(const link of all('[data-run]'))link.href=simulator+'clear&auto=1&post=1';
-  document.querySelector('[data-drive]').href=simulator+'clear';
+  updateMission();
+  document.querySelector('.sim-go').href=simulator+'clear&auto=1&post=1';
+  for(const link of all('[data-manual]'))link.href=simulator+'clear';
   document.querySelector('[data-wire]').href=simulator+'clear&auto=1&camera=wire';
   document.querySelector('[data-survey]').href=simulator+'survey';
   for(const link of document.querySelectorAll('[data-viewer-entry]'))link.href='./1987.html?model='+year;
@@ -696,6 +717,10 @@ $('explodeButton').onclick=()=>setExplosion(explosion?.active?0:65);
 $('explosionRange').oninput=e=>setExplosion(Number(e.target.value),{announce:false});
 let exporting=false;
 const exportButton=$('exportModel');
+function exportStatus(message){
+  tell(message);
+  $('fileStatus').textContent=message;
+}
 exportButton.hidden=!viewer;
 exportButton.onclick=async()=>{
   if(!model||exporting||viewer.xr?.active)return;
@@ -703,7 +728,7 @@ exportButton.onclick=async()=>{
   // The guard above blocks repeats while aria-disabled keeps focus intact.
   stopDemo();exporting=true;exportButton.setAttribute('aria-disabled','true');
   const metadata={year,code:def.code,version,tool,exhibitLight:headlightsOn,pose:{...pose},isolated,part:isolated?partId:null,explosion:explosion?.amount||0,sceneURL:link()};
-  tell('Готовится GLB: '+def.title+' · '+def.code+(isolated?' · выбранный узел':'')+'…');
+  exportStatus('Готовится GLB: '+def.title+' · '+def.code+(isolated?' · выбранный узел':'')+'…');
   try {
     const snapshot=exportSnapshot(model.root,metadata);
     if(year===1987&&version==='v44'&&model.root.userData.metersPerUnit){
@@ -714,8 +739,8 @@ exportButton.onclick=async()=>{
     const blob=new Blob([data],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');
     anchor.href=url;anchor.download='Mobot-'+metadata.year+'-'+metadata.code+(metadata.explosion?'-exploded':'')+(metadata.isolated?'-'+metadata.part:'')+'.glb';
     document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    tell('Скачан GLB · '+metadata.year+' · '+metadata.code+(metadata.explosion?'. Сохранён разнесённый вид; расстояния схемы условны.':'. Сохранены видимые узлы и текущая поза. Масштаб условный.'));
-  } catch(error) {console.error('Экспорт GLB',error);tell('GLB не удалось подготовить. Повторите скачивание.');}
+    exportStatus('Скачан GLB · '+metadata.year+' · '+metadata.code+(metadata.explosion?'. Сохранён разнесённый вид; расстояния схемы условны.':'. Сохранены видимые узлы и текущая поза. Масштаб условный.'));
+  } catch(error) {console.error('Экспорт GLB',error);exportStatus('GLB не удалось подготовить. Повторите скачивание.');}
   finally {exporting=false;exportButton.removeAttribute('aria-disabled');}
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&demoId){stopDemo();storeView()}});
@@ -727,6 +752,7 @@ function openPassport(requestedYear=year) {
     researchPassport(requestedYear)+
     '<div class="source-links"><a href="'+h(data.reference)+'" target="_blank" rel="noopener">Публикация разработчиков</a> <a href="'+definition.original+'" target="_blank" rel="noopener">Инженерная версия '+definition.code+'</a></div>',definition.title);
 }
+$('passport').hidden=false;
 $('passport').onclick=()=>openPassport();
 const studyEditions=new Map([
   [CURRENT_EDITION,{button:'compareModels',1986:currentVersion(1986),1987:currentVersion(1987)}],
