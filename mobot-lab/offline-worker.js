@@ -1,7 +1,7 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const release=201;
-const cacheName=prefix+'2026-12-27.201-directory';
+const release=202;
+const cacheName=prefix+'2026-12-27.202-directory-cache';
 const files=[
   'running-gear87.js',
   'likeness-199.html',
