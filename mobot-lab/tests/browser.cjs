@@ -658,6 +658,13 @@ async function offlineStartup(browser) {
       return (await Promise.all(names.map(async n=>(await (await caches.open(n)).keys()).map(r=>r.url)))).flat();
     });
     const lite=await savedURLs();
+    assert(lite.some(url=>url.endsWith('/offline-revision.js')));
+    const releaseNumber=await page.evaluate(()=>new Promise((resolve,reject)=>{
+      const channel=new MessageChannel(),timer=setTimeout(()=>reject(Error('Release handshake timeout')),3000);
+      channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data.release)};
+      navigator.serviceWorker.controller.postMessage('exhibition-release',[channel.port2]);
+    }));
+    assert.equal(releaseNumber,Number(await page.locator('meta[name="mobot-release"]').getAttribute('content')));
     assert(lite.some(url=>url.endsWith('/first31.js')));
     assert(lite.some(url=>url.endsWith('/second44.js')));
     assert(!lite.some(url=>url.endsWith('.glb')),'Default exhibition should not preload archival GLB files');
@@ -667,6 +674,7 @@ async function offlineStartup(browser) {
     for(const year of ['1986','1987']){
       const route=await page.goto(base+'1987.html?model='+year+'&view=desk&task=survey');
       assert(route.fromServiceWorker(),'Current route must open from the core offline cache');
+      assert.equal(Number(await page.locator('meta[name="mobot-release"]').getAttribute('content')),releaseNumber);
       await page.locator('#routeMap').waitFor({state:'visible'});
       assert(await page.getByText('Учебный маршрут',{exact:true}).isVisible());
     }

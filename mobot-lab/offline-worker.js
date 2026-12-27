@@ -1,7 +1,9 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-27.185-desk-responsive';
+const release=186;
+const cacheName=prefix+'2026-12-27.186-offline-revision';
 const files=[
+  'offline-revision.js',
   'console44.js','survey.js','cleanup.js','traction.js','roof-scene.js','roof-controls.js',
   'first31.js',
   'media/five-views/1986-v31-front.webp',
@@ -179,6 +181,7 @@ async function installCopy() {
 }
 self.addEventListener('message',event=>{
   if(!event.ports[0])return;
+  if(event.data==='exhibition-release'){event.ports[0].postMessage({release});return;}
   const target=event.data==='refresh-exhibition'?coreAssets:event.data==='cache-archive-glb'?archiveAssets:null;
   if(!target)return;
   event.waitUntil(fillMissing(target,target===archiveAssets?2:16).then(
@@ -209,4 +212,5 @@ self.addEventListener('fetch',event=>{
     return (await cache.match(key))||fetch(request);
   })());
 });
+
 
