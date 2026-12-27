@@ -18,7 +18,17 @@
       const insideUnavailable = movingFrom?.closest('#workbench, .launch, .footer-actions, #compareModels, .model-entry');
       const enteringUnavailable = movingFrom === document.body && ['#modelView', '#labControls'].includes(location.hash);
       document.documentElement.classList.add('mobot-start-failed');
-      if (insideUnavailable || enteringUnavailable) document.getElementById('staticExhibitTitle').focus();
+      if (insideUnavailable || enteringUnavailable) {
+        const heading = document.getElementById('staticExhibitTitle');
+        // A late browser fragment jump to the hidden workbench can steal focus.
+        if (['#modelView', '#labControls'].includes(location.hash)) {
+          history.replaceState(history.state, '', '#' + heading.id);
+        }
+        heading.focus();
+        if (document.readyState !== 'complete') window.addEventListener('load', () => {
+          if (document.activeElement === document.body) heading.focus();
+        }, {once:true});
+      }
     });
   </script>
   <style>
