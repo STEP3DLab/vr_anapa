@@ -1,6 +1,6 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const cacheName=prefix+'2026-12-27.184-cpu-view';
+const cacheName=prefix+'2026-12-27.185-desk-responsive';
 const files=[
   'console44.js','survey.js','cleanup.js','traction.js','roof-scene.js','roof-controls.js',
   'first31.js',

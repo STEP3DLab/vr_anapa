@@ -285,12 +285,12 @@ function playerUI(){
  if($('timerLabel').textContent!==label)$('timerLabel').textContent=label;
 }
 function manual(){
- autoplay.on=autoplay.paused=false;animateLever(null);
+ autoplay.on=autoplay.paused=false;animateLever(null);needsFeeds=true;dirty();
  exercise.turning=false;
  playerUI();shareState()
 }
 function playScenario(){
- if(autoplay.on){autoplay.paused=!autoplay.paused;release();playerUI();shareState();return}
+ if(autoplay.on){autoplay.paused=!autoplay.paused;release();needsFeeds=true;dirty();playerUI();shareState();return}
  const previous=feedNumber<0?deskView:String(feedNumber);
  if(roof.active){const tower=siteView;startRoof();siteView=tower}
  else if(exercise.on){reset();setDeskView('2')}
@@ -429,7 +429,8 @@ function setCameras(){
  cams[2].position.set(-2.85*side,2.06,-3.75*side);cams[2].lookAt(-.21,1.02,0);
 
 }
-function feeds(direct=false,w=0,h=0){
+let feedsInitialized=false,feedCursor=0;
+function feeds(direct=false,w=0,h=0,stagger=false){
  S.background=robotBackground;yard.visible=true;shade.visible=false;R.shadowMap.enabled=false;
  orientYard();robot.updateMatrixWorld(true);
  setCameras();
@@ -441,7 +442,11 @@ function feeds(direct=false,w=0,h=0){
   cam.aspect=4/3;cam.updateProjectionMatrix();
   S.fog=null;S.background=null;yard.visible=false;return
  }
- for(let i=0;i<3;i++){R.setRenderTarget(targets[i]);R.render(S,cams[i])}
+ // A moving full desk refreshes one real channel each paint; the first
+ // frame, paused view, still views and exports refresh all three.
+ const channels=stagger&&feedsInitialized?[feedCursor++%3]:[0,1,2];
+ for(const i of channels){R.setRenderTarget(targets[i]);R.render(S,cams[i])}
+ feedsInitialized=true;
  R.setRenderTarget(null);S.fog=null;S.background=null;yard.visible=false;needsFeeds=false;
 }
 function ensureDesk(){
@@ -503,8 +508,8 @@ function paint(){
  }else if(mode==='compare'&&!isDeskFrame()){
   R.render(S,cameraFor(frame))
  }else{
-  ensureDesk();if(roof.active&&feedNumber>=0){feeds(true,W,H);return}if(needsFeeds)feeds();
-  if(mode==='desk'&&feedNumber>=0){quad.material.map=targets[feedNumber].texture;R.render(monitor,flatCam);return}
+  ensureDesk();if(mode==='desk'&&feedNumber>=0){feeds(true,W,H);return}
+  if(needsFeeds)feeds(false,0,0,mode==='desk'&&deskMotion());
   let cam=deskCamera();
   if(mode==='compare'){
    cam=deskPhotoCamera(frame,W/H)
@@ -526,6 +531,7 @@ function stop(){
  if($('spin'))$('spin').setAttribute('aria-pressed','false')
 }
 function reset(){
+ feedsInitialized=false;feedCursor=0;
  if(desk){for(const item of desk.controls){item.pivot.rotation.set(0,0,0);item.pivot.position.set(0,0,0)}}
  release();exercise.reset();fast=false;stop();pose={...archive.hero};variant='hero';if(roof.active){siteView=false;roof.reset(pose)}apply(false);if(mode==='model')selectView('iso');
  info('');all('[data-pose]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.pose===variant+''))
@@ -740,7 +746,7 @@ function selectAction(id){
  currentCommand=id;
  if($('part')){$('part').value=id;$('neg').textContent=cmdDefs[id][1];$('pos').textContent=cmdDefs[id][2]}
 }
-function release(){if(active){let p=active.obj?.pivot;if(p){p.rotation.set(0,0,0);p.position.set(0,0,0)}dirty()}active=null;press=null;all('.pressed').forEach(b=>b.classList.remove('pressed'))}
+function release(){if(active){let p=active.obj?.pivot;if(p){p.rotation.set(0,0,0);p.position.set(0,0,0)}needsFeeds=true;dirty()}active=null;press=null;all('.pressed').forEach(b=>b.classList.remove('pressed'))}
 function moveCmd(dt){
  if(!active)return;let {id,dir,obj}=active;
  if(roof.active&&(id==='track'||id==='turn')){
@@ -843,7 +849,7 @@ async function download(isDesk){
    if(variant==='measure')copy.traverse(o=>{if(o.userData.trailing)o.visible=false});
   }copy.userData={...copy.userData,illustrative:true,measured:false};
   if(isDesk){
-   if(needsFeeds)feeds();
+   feeds();
    copy.traverse(o=>{if(o.name.startsWith('Кинескоп ')){
     const src=targets[Number(o.name.slice(-1))-1];
     const {width:w,height:h}=src,rgba=new Uint8Array(4*w*h);
@@ -912,7 +918,7 @@ function workspace(){
  }
  if(mode==='desk'){
   panel.querySelector('h2').textContent='Управление роботом';
-  if(R.isCanvasFallback)$('caption').textContent='Без WebGL · Частота изображения снижена для управления';
+  $('caption').textContent=R.isCanvasFallback?'Без WebGL · Частота изображения снижена для управления':'При движении экраны обновляются поочередно; на паузе все каналы обновлены';
   panel.querySelector('.sub').textContent='Выберите механизм. Удерживайте кнопку или потяните рычаг на пульте.';
   panel.querySelector('.dose small').textContent='Учебные показания. Перемещайте робота стрелками, чтобы увидеть изменение уровня.';
   panel.querySelector('.divider').after(panel.querySelector('.dose'));
@@ -987,14 +993,26 @@ function nextCanvasPaintAt(start,end){
  const cost=Math.max(0,end-start);
  return end+Math.max(65,Math.min(1800,cost*1.25));
 }
-let nextCanvasPaint=0;
+function nextDeskPaintAt(start,end){
+ const cost=Math.max(0,end-start);
+ return end+Math.max(90,Math.min(1800,cost*1.25));
+}
+function deskMotion(){
+ return mode==='desk'&&!autoplay.paused&&(autoplay.on||!!active||exercise.turning||
+  (roof.active&&(roof.busy||roof.work.falling||!!roof.work.motor.left||!!roof.work.motor.right)));
+}
+let nextCanvasPaint=0,nextDeskPaint=0,wasDeskMoving=false;
 function tick(t){
  let dt=Math.min(R.isCanvasFallback ? .24 : .09,Math.max(0,t-lastTime)*.001);lastTime=t;
  if(timer)cycle(t);if(spin){let delta=ortho.position.clone().sub(orbit.target);delta.applyAxisAngle(V(0,1,0),dt*.44);ortho.position.copy(orbit.target).add(delta);orbit.update();dirty()}
  scenarioTick(dt);if(mode==='desk' && !autoplay.paused && exercise.steer(dt))apply(false);if(active)moveCmd(dt);
- if(needsPaint&&(!R.isCanvasFallback||performance.now()>=nextCanvasPaint)){
-  const start=performance.now();paint();
-  if(R.isCanvasFallback)nextCanvasPaint=nextCanvasPaintAt(start,performance.now());
+ const moving=deskMotion();
+ if(wasDeskMoving&&!moving){needsFeeds=true;dirty()}
+ wasDeskMoving=moving;
+ if(needsPaint&&(!R.isCanvasFallback||performance.now()>=nextCanvasPaint)&&(!moving||performance.now()>=nextDeskPaint)){
+  const start=performance.now();paint();const end=performance.now();
+  if(R.isCanvasFallback)nextCanvasPaint=nextCanvasPaintAt(start,end);
+  if(moving)nextDeskPaint=nextDeskPaintAt(start,end);
  }
  requestAnimationFrame(tick);
 }
