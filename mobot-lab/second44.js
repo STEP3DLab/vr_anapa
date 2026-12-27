@@ -156,7 +156,52 @@ export function refine87(T,m){
  for(const {group} of k.fingers)backs.push(group.getObjectByName('Задняя стенка губки'));
  const hubPaint=color('Диски катков',0x777976,.36,.53);
  const paint=P.body.children.find(o=>o.name.startsWith('Кожух с плоской')).material;
- const sideplate=P.body.getObjectByName('Стенка бортовой рамы').material;
+ // The winter profile shows daylight above the roller arms. Keep the
+ // upper rails and corner gussets, removing the continuous lower skirts.
+ for(const o of P.body.children){
+   if(['Внутренняя стенка','Стенка бортовой рамы'].includes(o.name))o.visible=false;
+ }
+ const axle=color('Сталь балансира',0x636964,.46,.54);
+ for(const track of P.tracks.children){
+   const s=Math.sign(track.position.z);
+   sheet(P.body,'Стенка бортовой рамы',[[-.775,.579],[.75,.579],[.68,.39],[.565,.345],[.489,.425],[-.5,.425],[-.642,.361],[-.712,.399]],s*.51,.054,steel);
+   sheet(P.body,'Внутренний лонжерон',[[-.72,.521],[.724,.513],[.679,.429],[-.699,.426]],s*.49,.04,deep);
+   const carrier=track.getObjectByName('Балка катков');
+   if(carrier)carrier.visible=false;
+   sheet(track,'Пояс подвески',[[-.59,.424],[.63,.425],[.56,.375],[-.55,.375]],s*.014,.038,axle);
+   for(const o of track.children.filter(o=>o.name==='Вращающийся фланец опорного катка')){
+     const x=o.position.x,y=o.position.y;
+     sheet(track,'Плечо оси катка',[[x-.085,.386],[x-.035,.4],[x+.033,y+.018],[x+.01,y-.021],[x-.028,y-.018]],s*.034,.026,deep);
+     const band=new T.TorusGeometry(.071,.004,6,36);
+     mesh(o,'Кромка катка',band,axle,0,0,.016*s);
+     round(o,'Колпачок ступицы',0,0,.022*s,.021,.009,steel,16);
+   }
+   const end=track.getObjectByName('Наружная крышка заднего приводного колеса');
+   mesh(end,'Наружная отбортовка диска',new T.TorusGeometry(.104,.006,8,48),steel,0,0,.018*s);
+   // The cable loop is attached to the fixed inner rail, behind the links.
+   pipe(track,'Петля под настилом',[[.45,.46,.025*s],[.388,.362,.024*s],[.331,.344,.024*s],[.294,.386,.023*s],[.272,.461,.024*s]],.008,cord);
+   box(track,'Коробка под настилом',.34,.436,.034*s,.126,.055,.086,cover);
+   for(const x of [.3,.38])round(track,'Гайка закрепления коробки',x,.434,.084*s,.008,.01,deep,6);
+ }
+ // The broad face on A001 has two dark pin ends and a narrow, folded heel.
+ for(const {group:g,side:d} of k.fingers)for(const s of sides){
+   for(const x of [-.205,-.315]){
+     round(g,'Центр оси щеки',x,d*.16,.165*s,.006,.003,steel,6);
+   }
+   sheet(g,'Отбортовка пятки',[[-.375,.147*d],[-.32,.181*d],[-.181,.181*d],[-.181,.17*d],[-.319,.17*d],[-.369,.139*d]],s*.155,.008,bright);
+ }
+ // Bare metal at the back cap and clamp on the photographed TV housings.
+ for(const camera of k.cameras.children.filter(o=>o.name==='Наклонный корпус на скобе')){
+   for(const x of [-.172,-.127]){
+     const lip=mesh(camera,'Буртик заднего пояса',new T.TorusGeometry(.093,.003,6,40),bright,x);
+     lip.rotation.y=Math.PI/2;
+   }
+   for(const t of sides){
+     round(camera,'Зажим кожуха',.034,.105,t*.068,.012,.023,steel,12);
+   }
+ }
+ const sideplate=color('Боковины под настилом',0x908d87);
+ for(const o of P.body.children)if(o.name==='Стенка бортовой рамы'&&o.visible)o.material=sideplate;
  const bracket=k.bucketLift.children.filter(o=>o.name==='Открытая обойма разгрузочной пружины');
  const change=m.adjust;
  m.adjust=(key='hero',mods={})=>{
@@ -172,7 +217,7 @@ export function refine87(T,m){
    post.material=photo?light:deep;
    tip.color.setHex(bench?0xc6b493:0xeaebe5);
    light.color.setHex(bench?0xe0d4bd:0xe6e8e4);
-   base.color.setHex(bench?0x9b806c:key==='snow'?0x484441:0x1c2023);
+   base.color.setHex(bench?0x9b806c:winter?0x434744:0x1c2023);
    cover.color.setHex(bench||key==='p14'?0xc6b693:0xc2c5c3);
    paint.color.setHex(key==='dispatch'?0x565c5f:0x1c1e26);
    sideplate.color.setHex(winter||bench?0x908d87:0x505357);

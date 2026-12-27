@@ -34,7 +34,7 @@ export function refine86(T,m){
  for(const o of turn.children)if(['Монтажный короб','Основание поворотной вилки','Крепёж','Кабель'].includes(o.name))o.visible=false;
  box(pivot,[-.288,.097,-.165],[.188,.02,.218],rim,'Седло поворотной вилки');
  const fork=add(pivot,new T.Group(),[-.302,0,-.173],'Опорная вилка');
- fork.rotation.y=-1.05;
+ fork.rotation.y=-.54;
  fork.add(c);c.position.set(0,.408,0);c.rotation.set(0,0,-.565,'YXZ');
  k.television=c;
  const warm=paint('Эмаль кожуха',0xece3d6,.18,.49);
@@ -186,10 +186,46 @@ export function refine86(T,m){
    const {tvPan,grabAzimuth,tvTilt,...mechanismPose}=pose;
    const out=set(mechanismPose);
    const fig9=pose.yaw===160&&pose.boom===29.514;
-   incline(tvTilt??(fig9?-37:-34));pivot.rotation.y=(tvPan??(fig9?-73:0))*Math.PI/180;
-   swivel.rotation.y=(grabAzimuth??(fig9?10:48))*Math.PI/180;
+   incline(tvTilt??(fig9?-37:-34));pivot.rotation.y=(tvPan??(fig9?-102:0))*Math.PI/180;
+   swivel.rotation.y=(grabAzimuth??(fig9?10:28))*Math.PI/180;
    root.updateMatrixWorld(true);return out;
  };
+ // Fig. 6: the upper unit is seen in three-quarter profile. Keep the
+ // independently driven tilt axis, and rotate the entire fork about its seat.
+ const clamp=paint('Стяжки и полки',0x534f4a,.43,.45);
+ for(const t of sides){
+   panel(fork,[[-.067,.111],[.061,.111],[.041,.168],[.014,.193],[-.046,.151]],t*.166,.012,clamp,'Пята опорной вилки');
+   cyl(fork,[0,.408,t*.187],.053,.009,rim,'Плечо цапфы');
+   cyl(c,[-.39,0,t*.108],.012,.013,clamp,'Винт крышки камеры','x',8);
+   // Photo shows a bright rear cap, a darker tire and a thin rolled rim.
+   const track=s['Борт '+t];
+   for(const [x,y,r] of [[-.89,.523,.135],[.86,.536,.119]]){
+     const u=x<0?.117:.113;
+     const ring=part(track,new T.TorusGeometry(r,.006,8,48),x<0?machined:rim,[x,y,u*t],'Завальцованный обод колеса');
+     ring.userData.part='track';
+   }
+   for(const x of [-.63,-.246,.152]){
+     panel(track,[[x-.096,.513],[x+.093,.513],[x+.073,.46],[x+.029,.373],[x-.027,.373],[x-.071,.463]],t*.045,.015,light,'Светлая опора балансира');
+     box(track,[x,.487,t*.062],[.165,.019,.036],rim,'Полка опоры балансира');
+     for(const dx of [-.051,.051])cyl(track,[x+dx,.466,t*.062],.008,.014,clamp,'Крепление опоры','z',6);
+   }
+   // The dark side cheek and turned lip belong to the bucket, not the lift arm.
+   panel(k.scoop,[[-.083,.177],[.328,.018],[.487,-.215],[-.055,-.139]],t*.754,.006,clamp,'Наружный лист щеки ковша');
+   wire(k.scoop,[[-.1,.207,t*.755],[.117,.129,t*.755],[.343,.037,t*.755],[.456,-.13,t*.755],[.53,-.239,t*.755]],.009,rim,'Обкатанная кромка щеки');
+   // Pins remain on the moving boom even when the head turns.
+   for(let j=1;j<=3;j++){
+     const x=-.3725*j,y=.075*j,z=t*(.237-.033*j);
+     panel(k.boom,[[x-.055,y],[x,y+.018],[x+.055,y-.016],[x+.012,y-.056],[x-.016,y-.05]],z,.008,light,'Косынка решётчатой стрелы');
+     cyl(k.boom,[x,y-.019,z+t*.008],.01,.01,rim,'Крепёж раскоса','z',6);
+   }
+ }
+ // Loom and narrow housing visible on the forward face of the mast.
+ box(turn,[.324,.893,.018],[.085,.102,.41],clamp,'Передняя накладка стойки');
+ wire(turn,[[.323,.92,.16],[.384,.796,.19],[.325,.683,.189],[.351,.53,.192],[.326,.383,.169],[.295,.217,.151],[.216,.127,.133]],.009,black,'Бортовой спуск жгута');
+ for(const y of [.205,.526,.806])box(turn,[.329,y,.183],[.059,.018,.036],rim,'Прижим на стойке');
+ for(const o of s['Рама и округлый кожух'].children)if(o.name==='Боковой щит под платформой'){
+   o.scale.y=.61;o.position.y+=.23;
+ }
  m.objects.length=0;root.traverse(o=>{if(o.isMesh)m.objects.push(o)});
  root.name='Мобот-Ч-ХВ · 1986 · v31';
  Object.assign(root.userData,{version:'1986-v31',geometryFrom:'1986-v30',historicalDriveVerified:false,
