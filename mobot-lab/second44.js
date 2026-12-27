@@ -117,8 +117,11 @@ export function refine87(T,m){
    const rocker=track.getObjectByName('Косынка оси катка');
    if(rocker)rocker.material=deep;
    const lift=P.body.children.find(o=>o.name==='Кожух бортового привода подъёма'&&s*o.position.z>0);
-   box(lift,'Накладка корпуса привода',.107,0,.044*s,.117,.086,.013,insert);
-   box(lift,'Уступ крышки',.106,0,.052*s,.095,.073,.005,bright);
+   // The cylindrical jacket is exposed on the dispatch print. Keep its axis
+   // and the end housing. A flat cover across the entire sleeve hid its outline.
+   lift.getObjectByName('Светлая наружная гильза привода').material=light;
+   for(const x of [.065,.171])round(lift,'Обжимной поясок привода',x,0,0,.052,.012,steel,28,'x');
+   box(lift,'Планка крепления ввода',.052,.007,.046*s,.03,.063,.014,insert);
    round(lift,'Ввод кабеля привода',.06,.029,.053*s,.016,.018,steel,12);
    pipe(lift,'Петля за крышкой',[[.06,.03,s*.06],[.093,.052,s*.088],[.19,.07,s*.096],[.263,.043,s*.08],[.265,.004,s*.019]],.005,cord);
  }
@@ -207,16 +210,22 @@ export function refine87(T,m){
    for(const o of track.children.filter(o=>o.name==='Вращающийся фланец опорного катка')){
      const x=o.position.x,y=o.position.y;
      sheet(track,'Плечо оси катка',[[x-.085,.386],[x-.035,.4],[x+.033,y+.018],[x+.01,y-.021],[x-.028,y-.018]],s*.034,.026,deep);
-     const band=new T.TorusGeometry(.071,.004,6,36);
+     const band=new T.TorusGeometry(.07,.003,6,36);
+     // A continuous dark rim surrounds a solid light centre on the dispatch print.
+     round(o,'Наружный пояс катка',0,0,.012*s,.069,.009,deep,36);
+     round(o,'Круглая крышка катка',0,0,.021*s,.035,.01,hubPaint,32);
      mesh(o,'Кромка катка',band,axle,0,0,.016*s);
-     round(o,'Колпачок ступицы',0,0,.022*s,.021,.009,steel,16);
+     mesh(o,'Отгиб крышки катка',new T.TorusGeometry(.034,.0018,6,32),axle,0,0,.025*s);
    }
    const end=track.getObjectByName('Наружная крышка заднего приводного колеса');
    mesh(end,'Наружная отбортовка диска',new T.TorusGeometry(.104,.006,8,48),steel,0,0,.018*s);
-   // The cable loop is attached to the fixed inner rail, behind the links.
-   pipe(track,'Петля под настилом',[[.45,.46,.025*s],[.388,.362,.024*s],[.331,.344,.024*s],[.294,.386,.023*s],[.272,.461,.024*s]],.008,cord);
-   box(track,'Коробка под настилом',.34,.436,.034*s,.126,.055,.086,cover);
-   for(const x of [.3,.38])round(track,'Гайка закрепления коробки',x,.434,.084*s,.008,.01,deep,6);
+   // The shadow between the wheels is interrupted by the upper suspension ears.
+   sheet(track,'Нижний пояс рамы',[[-.554,.318],[-.432,.364],[.527,.364],[.664,.319],[.613,.233],[-.48,.232]],s*.008,.028,deep);
+   for(const x of [.502,.148,-.215]){
+     sheet(track,'Щека балансира',[[x-.109,.31],[x-.036,.389],[x+.026,.397],[x+.117,.31]],s*.048,.02,deep);
+     round(track,'Ось балансира',x,.368,s*.066,.019,.016,base);
+     round(track,'Шестигранник оси',x,.368,s*.078,.009,.009,steel,6);
+   }
  }
  // The broad face on A001 has two dark pin ends and a narrow, folded heel.
  for(const {group:g,side:d} of k.fingers)for(const s of sides){

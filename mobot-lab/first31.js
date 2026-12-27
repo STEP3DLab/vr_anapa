@@ -9,7 +9,7 @@ export function refine86(T,m){
  };
  const dark=paint('Воронёная сталь',0x353236),rim=paint('Стальной кант',0x9c988e,.59,.35),
    light=paint('Светлая эмаль',0xe1dfd5),black=paint('Провод',0x171719,.08,.72),
-   machined=paint('Обработанная сталь',0xc3bfb3,.62,.34),smoke=paint('Рабочая поверхность ковша',0x78726e,.5,.5);
+   machined=paint('Обработанная сталь',0xc3bfb3,.62,.34),smoke=paint('Рабочая поверхность ковша',0x393533,.32,.61);
  function add(p,o,pos,n){
    p.add(o);o.position.set(...pos);o.name=n;o.castShadow=o.receiveShadow=true;return o;
  }
@@ -156,7 +156,18 @@ export function refine86(T,m){
    for(const y of [-.115,.114,.137])cyl(o,[0,y,0],.026,y===.137?.018:.012,y===.114?dark:rim,'Обойма короткой гильзы','y');
    wire(o,[[0,-.12,.021],[0,-.095,.035],[0,.058,.035],[0,.086,.022]],.0033,black,'Трубка вдоль гильзы');
  }
- for(const o of k.scoop.children)if(o.name==='Гнутый лист ковша')o.material=smoke;
+ // The rear wall is in shadow on Fig. 6. The floor and leading edge show bare steel.
+ const floor=paint('Рабочее днище',0x989087,.47,.54);
+ for(const o of k.scoop.children)if(o.name==='Гнутый лист ковша')
+   o.material=o.position.y<-.23?floor:smoke;
+ for(const t of sides){
+   const z=t*.773;
+   panel(k.scoop,[[-.081,-.137],[.49,-.219],[.528,-.251],[-.046,-.216]],z,.012,dark,'Нижняя косынка боковины');
+   wire(k.scoop,[[-.071,-.151,z],[.167,-.184,z],[.402,-.218,z],[.501,-.236,z]],.011,rim,'Продольный валик щеки');
+   for(const [x,y] of [[-.043,-.187],[.192,-.216],[.429,-.241]])
+     cyl(k.scoop,[x,y,t*.785],.012,.013,dark,'Крепление боковой накладки','z',6);
+ }
+ box(k.scoop,[.582,-.262,0],[.019,.021,1.52],light,'Передняя грань ножа');
  box(k.scoop,[.553,-.263,0],[.064,.023,1.499],machined,'Светлая кромка ножа');
  // Fairlead and external cable. The hidden return path remains unknown.
  const body=s['Рама и округлый кожух'];
@@ -186,6 +197,8 @@ export function refine86(T,m){
  m.setPose=(pose={})=>{
    const {tvPan,grabAzimuth,tvTilt,...mechanismPose}=pose;
    const out=set(mechanismPose);
+   // Lower the mechanical stop about the existing shaft, preserving cylinder travel.
+   k.loader.rotation.z-=.008;
    const fig9=pose.yaw===160&&pose.boom===29.514;
    incline(tvTilt??(fig9?-37:-34));pivot.rotation.y=(tvPan??(fig9?-87:0))*Math.PI/180;
    swivel.rotation.y=(grabAzimuth??(fig9?10:43))*Math.PI/180;
