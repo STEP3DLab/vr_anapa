@@ -5,6 +5,7 @@ export function makeCanvasRenderer(T) {
  const maps=new WeakMap(),images=new WeakMap(),v=new T.Vector3(),n=new T.Vector3();
  let ratio=1,w=300,h=150,target=null,buff=new Float32Array(4096);
  const projection=new T.Matrix4(),matrix=new T.Matrix4(),normal=new T.Matrix3(),temp=new T.Matrix4();
+ const frustum=new T.Frustum(),worldBox=new T.Box3(),boxCache=new WeakMap();
  const c=new T.Color(),up=new T.Vector3(0,1,0),eye=new T.Vector3(),key=new T.Vector3(),rim=new T.Vector3(),half=new T.Vector3();
  const read=map=>{
    if(!map)return null;
@@ -22,6 +23,7 @@ export function makeCanvasRenderer(T) {
   }
   scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
   projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+  frustum.setFromProjectionMatrix(projection);
   camera.getWorldDirection(eye).negate();
   key.set(-.56,.91,.33).addScaledVector(eye,.52).normalize();
   half.copy(key).add(eye).normalize();rim.set(.69,.46,-.44).normalize();
@@ -30,6 +32,17 @@ export function makeCanvasRenderer(T) {
    if(!mat||!mat.visible||!mat.color||mat.isShadowMaterial||mat.opacity<.49||mat.transparent&&!mat.depthWrite)return;
    const g=mesh.geometry,attr=g.attributes,pos=attr.position,nor=attr.normal,uv=attr.uv,ix=g.index?.array;
    if(!pos||!pos.count)return;
+   // Conservative world AABB: retain intersecting geometry even under
+   // nonuniform scale, rotation, inherited shear and instanced transforms.
+   // Dynamic points/vertices are not modified by the CPU renderer.
+   if(mesh.frustumCulled!==false){
+    const cached=boxCache.get(g);
+    if(!cached||cached.attribute!==pos||cached.version!==pos.version){
+     g.computeBoundingBox();boxCache.set(g,{attribute:pos,version:pos.version});
+    }
+    if(g.boundingBox&&!g.boundingBox.isEmpty()&&
+       !frustum.intersectsBox(worldBox.copy(g.boundingBox).applyMatrix4(world)))return;
+   }
    const map=uv&&read(mat.map),tex=map?.data;
    const count=pos.count;
    matrix.multiplyMatrices(projection,world);normal.getNormalMatrix(world);

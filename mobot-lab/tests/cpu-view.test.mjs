@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const src=fs.readFileSync(new URL('../showroom.js',import.meta.url),'utf8');
+const start=src.indexOf('function nextCanvasPaintAt'),end=src.indexOf('let nextCanvasPaint=',start);
+assert.ok(start>=0&&end>start);
+const next=new Function(src.slice(start,end)+'return nextCanvasPaintAt')();
+test('quick paint yields at least 65ms',()=>assert.equal(next(100,110),175));
+test('slow paint yields time for inputs',()=>assert.equal(next(0,600),1350));
+test('extreme render does not impose over 1.8s extra',()=>assert.equal(next(0,10000),11800));
+test('render throttle is not applied on WebGL',()=>assert.match(src,/needsPaint&&\(!R\.isCanvasFallback\|\|performance\.now\(\)>=nextCanvasPaint\)/));
+test('mechanical step stays outside render budget',()=>assert.ok(src.indexOf('scenarioTick(dt);if(mode')<src.indexOf('if(needsPaint&&')));

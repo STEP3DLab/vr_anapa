@@ -912,6 +912,7 @@ function workspace(){
  }
  if(mode==='desk'){
   panel.querySelector('h2').textContent='Управление роботом';
+  if(R.isCanvasFallback)$('caption').textContent='Без WebGL · Частота изображения снижена для управления';
   panel.querySelector('.sub').textContent='Выберите механизм. Удерживайте кнопку или потяните рычаг на пульте.';
   panel.querySelector('.dose small').textContent='Учебные показания. Перемещайте робота стрелками, чтобы увидеть изменение уровня.';
   panel.querySelector('.divider').after(panel.querySelector('.dose'));
@@ -979,11 +980,23 @@ for(const b of all('[data-machine]')){
 }
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{document.body.classList.toggle('hideBrand');document.querySelector('header').hidden=document.body.classList.contains('hideBrand')}dirty()};
 new ResizeObserver(dirty).observe($('stage'));window.addEventListener('resize',dirty);
+// The CPU renderer can take longer than a display frame. Leave a real idle
+// window between costly paints so pointer/keyboard events can reach the player.
+// The visual rate is independent of the existing mechanical timestep.
+function nextCanvasPaintAt(start,end){
+ const cost=Math.max(0,end-start);
+ return end+Math.max(65,Math.min(1800,cost*1.25));
+}
+let nextCanvasPaint=0;
 function tick(t){
  let dt=Math.min(R.isCanvasFallback ? .24 : .09,Math.max(0,t-lastTime)*.001);lastTime=t;
  if(timer)cycle(t);if(spin){let delta=ortho.position.clone().sub(orbit.target);delta.applyAxisAngle(V(0,1,0),dt*.44);ortho.position.copy(orbit.target).add(delta);orbit.update();dirty()}
  scenarioTick(dt);if(mode==='desk' && !autoplay.paused && exercise.steer(dt))apply(false);if(active)moveCmd(dt);
- if(needsPaint)paint();requestAnimationFrame(tick);
+ if(needsPaint&&(!R.isCanvasFallback||performance.now()>=nextCanvasPaint)){
+  const start=performance.now();paint();
+  if(R.isCanvasFallback)nextCanvasPaint=nextCanvasPaintAt(start,performance.now());
+ }
+ requestAnimationFrame(tick);
 }
 go(['desk','compare'].includes(param.get('view'))?param.get('view'):'model',param.get('near')==='meter'?'meter':param.get('near')?'near':'wide');
 if(mode==='model'&&(['iso','side','other','head','wheel','top'].includes(param.get('focus'))||(first&&['camera','lens','lower'].includes(param.get('focus'))))){selectView(param.get('focus'));shareState()}
