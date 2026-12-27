@@ -76,6 +76,11 @@ export function refine87(T,m){
  for(const s of sides){
    pipe(head,'Подвод к захвату',[[-.135,.079,.081*s],[-.165,.098,.11*s],[-.244,.114,.117*s],[-.336,.106,.114*s],[-.382,.085,.092*s]],.0048,cord);
  }
+ // The upper return loop and the diagonal lead move with the turntable.
+ const tower=P.turret.getObjectByName('Узел опоры');
+ pipe(tower,'Петля над поперечиной',[[.175,1.391,-.198],[.13,1.532,-.22],[.038,1.57,-.25],[-.046,1.504,-.276],[-.12,1.39,-.263],[-.177,1.335,-.206]],.007,cord);
+ pipe(tower,'Отвод на скобу камеры',[[.186,1.372,-.201],[.117,1.328,-.252],[.097,1.14,-.27],[.038,1.056,-.304],[-.069,1.055,-.377]],.006,cord);
+ pipe(boom,'Подвод вдоль оголовка',[[-1.463,.025,-.105],[-1.403,.159,-.103],[-1.322,.171,-.105],[-1.187,.084,-.127],[-1.11,.056,-.161]],.005,cord);
  // Корма. На P014 две ветви лежат у опорной поверхности, на зимнем
  // виде видна одна. Трасса за пределами фотографии условная.
  const tail=P.cable.getObjectByName('Свободная наружная ветвь кабеля');
@@ -127,13 +132,27 @@ export function refine87(T,m){
    box(p,'Наружная крышка коробки',.044,.049*s,.04,.073,.052,.008,bright);
    for(const a of [.014,.075])round(p,'Винт крышки',a,.032*s,.045,.004,.006,steel,6);
  }
- const tower=P.turret.getObjectByName('Узел опоры');
  for(const o of tower.children)if(o.name==='Крышка люка'||o.name==='Косынка')o.material=cover;
  for(const o of tower.children.filter(o=>o.name==='Наружный привод наклона')){
    const s=Math.sign(o.position.z);
    box(o,'Боковая колодка привода наклона',.04,.104,.018*s,.077,.081,.082,light);
    for(const x of [.02,.06])round(o,'Наружная втулка крепления',x,.105,.061*s,.008,.01,steel,8);
  }
+ // Only the photographed cheek carries a visible mark in the winter profile.
+ const signs=P.body.children.filter(o=>o.name==='Светлый знак на торце кожуха'&&o.position.z<0);
+ let winterMark=true;
+ const setTool=k.setWorkTool;
+ k.setWorkTool=tool=>{
+   const active=setTool(tool);
+   if(active==='gripper')for(const sign of signs)sign.visible=winterMark;
+   return active;
+ };
+ const hubs=[],backs=[];
+ P.tracks.traverse(o=>{
+   if(['Торец ступицы','Светлый центр закрытого диска','Светлая круглая крышка заднего колеса'].includes(o.name))hubs.push(o);
+ });
+ for(const {group} of k.fingers)backs.push(group.getObjectByName('Задняя стенка губки'));
+ const hubPaint=color('Диски катков',0x777976,.36,.53);
  const paint=P.body.children.find(o=>o.name.startsWith('Кожух с плоской')).material;
  const sideplate=P.body.getObjectByName('Стенка бортовой рамы').material;
  const bracket=k.bucketLift.children.filter(o=>o.name==='Открытая обойма разгрузочной пружины');
@@ -141,6 +160,12 @@ export function refine87(T,m){
  m.adjust=(key='hero',mods={})=>{
    change(key,mods);
    const bench=key==='a1',photo=key==='dispatch'||key==='p14';
+   const winter=key==='snow'||key==='hero';
+   winterMark=winter||bench;
+   for(const o of signs)o.visible=winterMark;
+   for(const o of backs)o.material=winter?steel:tip;
+   for(const o of hubs)o.material=hubPaint;
+   hubPaint.color.setHex(photo?0xb3b4ac:bench?0x877966:0x626461);
    second.visible=photo||bench;post.visible=photo||key==='snow';
    post.material=photo?light:deep;
    tip.color.setHex(bench?0xc6b493:0xeaebe5);
@@ -148,13 +173,12 @@ export function refine87(T,m){
    base.color.setHex(bench?0x9b806c:key==='snow'?0x484441:0x1c2023);
    cover.color.setHex(bench||key==='p14'?0xc6b693:0xc2c5c3);
    paint.color.setHex(key==='dispatch'?0x565c5f:0x1c1e26);
-   sideplate.color.setHex(key==='snow'||bench?0x908d87:0x36393c);
+   sideplate.color.setHex(winter||bench?0x908d87:0x505357);
    for(const o of bracket)o.material=bench||key==='snow'?steel:deep;
    for(const o of P.tracks.children){
      const rear=o.getObjectByName('Светлая круглая крышка заднего колеса');
      if(rear&&bench)rear.material=base;
-     const center=o.getObjectByName('Торец ступицы');
-     if(center&&photo)center.material.color.setHex(key==='p14'?0xd3c6a9:0xa8acad)
+
    }
    root.updateMatrixWorld(true)
  };

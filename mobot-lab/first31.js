@@ -44,7 +44,10 @@ export function refine86(T,m){
  box(pivot,[-.147,.087,-.09],[.486,.011,.293],rim,'Крышка привода');
  box(fork,[0,.109,0],[.151,.022,.366],dark,'Траверса');
  for(const t of sides){
-  panel(fork,[[-.116,.105],[.045,.105],[.038,.405],[.024,.434],[-.021,.437],[-.045,.405]],t*.172,.018,dark,'Щека неподвижной вилки');
+  // Fig. 6 shows a bent, open support below the pivot.
+  panel(fork,[[-.104,.105],[.04,.105],[.04,.134],[-.079,.158],[-.105,.195],[-.1,.234],[-.033,.365],[-.007,.388],[-.041,.41],[-.073,.377],[-.149,.238],[-.151,.181]],t*.172,.019,dark,'Щека неподвижной вилки');
+  panel(fork,[[-.041,.13],[.016,.131],[.035,.388],[.002,.409],[-.012,.309]],t*.172,.016,dark,'Внутреннее ребро вилки');
+  cyl(fork,[0,.408,t*.206],.016,.006,light,'Колпачок оси вилки');
   cyl(fork,[0,.408,t*.172],.043,.044,dark,'Цапфа');
   cyl(fork,[0,.408,t*.197],.026,.009,machined,'Шайба');
   cyl(fork,[0,.408,t*.205],.011,.012,black,'Гайка','z',6);
@@ -76,6 +79,8 @@ export function refine86(T,m){
   cyl(body,[-.428,-.008,.026],.022,.028,dark,'Кабельный ввод','x');
   box(body,[-.400,.04,-.067],[.004,.016,.067],dark,'Табличка камеры');
   if(upper){
+    skin(shell(.109,.044),-.34,.012,rim,'Пояс у задней крышки');
+    skin(shell(.111,.045),.039,.016,machined,'Передний буртик подвеса');
     skin(shell(.118,.046),-.046,.082,light,'Опорная обойма');
     skin(shell(.125,.046),-.032,.02,dark,'Пояс поворотной опоры');
     skin(shell(.123,.045),.024,.012,rim,'Кант обоймы');
@@ -94,6 +99,10 @@ export function refine86(T,m){
    lead.geometry.computeBoundingSphere();lead.geometry.computeBoundingBox();geo.dispose()
  }
  wire(turn,[[.068,1.215,-.097],[.073,1.101,-.203],[.155,1.014,-.26],[.268,.816,-.254],[.25,.573,-.237],[.207,.21,-.205]],.009,black,'Жгут на стойке');
+ // Visible runs on the outside of the rotating mast. No inferred internal connections.
+ box(turn,[.207,.887,-.22],[.142,.092,.063],dark,'Коробка на стойке').rotation.z=-.42;
+ wire(turn,[[.089,1.187,-.093],[.186,1.09,-.176],[.189,.925,-.241],[.211,.862,-.252],[.173,.617,-.244],[.226,.387,-.241],[.207,.21,-.205]],.007,dark,'Обратная ветвь жгута');
+ for(const [x,y] of [[.174,1.02],[.256,.59]])box(turn,[x,y,-.248],[.053,.019,.035],rim,'Скоба жгута');
  const chassisEye=s['Оборудование на конце у ковша'];
  for(const o of chassisEye.children)if(Math.abs(o.position.z+.45)<.001&&o.position.y>.90)o.visible=false;
  const lower=add(chassisEye,new T.Group(),[.725,.937,-.462],'Ходовая телекамера');
@@ -153,6 +162,23 @@ export function refine86(T,m){
  cyl(body,[-.984,.666,.435],.041,.025,dark,'Горловина кабельного вывода','x');
  for(let i=0;i<4;i++)cyl(body,[-.995-i*.011,.666,.435],.033-i*.003,.012,i===0?rim:black,'Обжимная втулка','x');
  wire(body,[[-1.031,.666,.435],[-1.119,.634,.435],[-1.205,.429,.435],[-1.285,.213,.412],[-1.458,.149,.395],[-1.65,.137,.312]],.011,black,'Наружный кабель связи');
+ // The rolled edges follow the contour of the existing end sheets.
+ for(const face of body.children.slice()){
+   if(face.name!=='Торцевой лист кожуха')continue;
+   // The engineering variants deform the vertices after extrusion.
+   const t=Math.sign(face.position.z);
+   const edges=new T.EdgesGeometry(face.geometry,20);
+   const points=edges.attributes.position;
+   const contour=[];
+   for(let i=0;i<points.count;i++){
+     const v=new T.Vector3().fromBufferAttribute(points,i).applyMatrix4(face.matrix);
+     if(v.z*t>.391&&v.y>.801)contour.push(v);
+   }
+   edges.dispose();
+   contour.sort((a,b)=>a.x-b.x);
+   const line=contour.filter((v,i)=>!i||v.distanceTo(contour[i-1])>.001);
+   if(line.length>2)wire(body,line.map(v=>[v.x,v.y,.394*t]),.0045,dark,'Завальцовка кожуха');
+ }
  const set=m.setPose.bind(m);
  m.setPose=(pose={})=>{
    const {tvPan,grabAzimuth,tvTilt,...mechanismPose}=pose;
