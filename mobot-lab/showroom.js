@@ -287,16 +287,16 @@ function playerUI(){
 function manual(){
  autoplay.on=autoplay.paused=false;animateLever(null);
  exercise.turning=false;
- playerUI()
+ playerUI();shareState()
 }
 function playScenario(){
- if(autoplay.on){autoplay.paused=!autoplay.paused;release();playerUI();return}
+ if(autoplay.on){autoplay.paused=!autoplay.paused;release();playerUI();shareState();return}
  const previous=feedNumber<0?deskView:String(feedNumber);
  if(roof.active){const tower=siteView;startRoof();siteView=tower}
  else if(exercise.on){reset();setDeskView('2')}
  setDeskView(previous);
  Object.assign(autoplay,{on:true,paused:false,wait:1,elapsed:0});
- playerUI()
+ playerUI();shareState()
 }
 function startRoof(){
  manual();release();exercise.on=false;roof.enable(true);reset();
@@ -351,7 +351,7 @@ function scenarioUI(){
  $('manual').onclick=()=>{manual();roof.cancel();updateRoof();drawCourse()};
  $('rate').onclick=()=>{
   timeScale=timeScale===8?1:timeScale===1?4:8;
-  $('rate').textContent='×'+timeScale;
+  $('rate').textContent='×'+timeScale;shareState();
  };
  $('siteView').onclick=()=>{siteView=true;orbitAngle=0;setDeskView('3')};
  $('panorama').onclick=()=>{
@@ -618,20 +618,37 @@ function matchScale(){
    node.style.transform='translate('+tx+'px,'+ty+'px) scale('+mag+')'
  }
 }
+// Stable share links preserve view selectors, not evolving mechanical pose/progress.
+function buildViewURL(href,state){
+ const url=new URL(href),q=url.searchParams;
+ for(const k of ['task','photo','layer','detail','near','play','old','focus','camera','auto','post','tempo','feed'])q.delete(k);
+ q.set('model',state.year);q.set('view',state.mode);
+ if(state.mode==='compare'){
+  q.set('photo',state.frame);q.set('layer',state.layer);
+  if(state.closeup)q.set('detail','1');
+  if(state.isOld)q.set('old','1');
+ }else if(state.mode==='desk'){
+  if(state.task)q.set('task',state.task);
+  if(state.feed>=0&&state.feed<=3){
+   if(state.task==='clear'&&state.feed===3)q.set('camera',state.site?'tower':'roof');
+   else if(state.feed<3)q.set('feed',String(state.feed));
+  }else if(state.deskView==='meter'||state.deskView==='near')q.set('near',state.deskView==='meter'?'meter':'1');
+  if(state.task==='clear'&&[1,4].includes(state.tempo))q.set('tempo',String(state.tempo));
+  if(state.task&&state.feed<0&&state.deskView==='wide')q.set('post','1');
+  if(state.task&&state.auto)q.set('auto','1');
+ }else if(state.mode==='model'){
+  if(state.year==='1987'&&state.variant==='measure')q.set('focus','size');
+  else if(state.focus&&state.focus!=='iso')q.set('focus',state.focus);
+ }
+ return url;
+}
 function shareState(){
  if(location.protocol==='file:')return;
- const url=new URL(location.href);
- if(roof.active)url.searchParams.set('task','clear');else if(mode==='desk'&&exercise.on)url.searchParams.set('task','survey');else url.searchParams.delete('task');
- url.searchParams.set('model',year);url.searchParams.set('view',mode);
- for(const p of ['photo','layer','detail','near','play','old'])url.searchParams.delete(p);
- if(mode==='compare'){
-  url.searchParams.set('photo',frame);url.searchParams.set('layer',layer);
-  if(closeup)url.searchParams.set('detail','1');
-  if(isOld)url.searchParams.set('old','1');
- }else if(mode==='desk'&&deskView!=='wide')url.searchParams.set('near',deskView==='meter'?'meter':'1');
- url.searchParams.delete('focus');
- if(mode==='model'&&first&&['camera','lens','lower'].includes(view))url.searchParams.set('focus',view);
- if(mode==='model'&&!first&&variant==='measure')url.searchParams.set('focus','size');
+ const url=buildViewURL(location.href,{
+  year,mode,frame,layer,closeup,isOld,variant,focus:view,deskView,feed:feedNumber,site:siteView,tempo:timeScale,
+  task:mode==='desk'?(roof.active?'clear':exercise.on?'survey':''):'',
+  auto:autoplay.on&&!autoplay.paused
+ });
  history.replaceState(null,'',url)
 }
 function showCompare(){
@@ -911,8 +928,8 @@ function workspace(){
  if(mode==='desk'){arrangeRoute();scenarioUI()}else panel.classList.remove('training');
  if(!offline){
   const link=document.createElement('button');link.id='copyView';link.title='Копировать ссылку на режим';link.setAttribute('aria-label',link.title);link.innerHTML=symbol('share');
-  link.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('notice').textContent='Ссылка скопирована';setTimeout(()=>$('notice').textContent='',2300)}catch{prompt('Ссылка на вид',location.href)}};
-  $('tools').append(link)
+  link.onclick=async()=>{shareState();try{await navigator.clipboard.writeText(location.href);$('notice').textContent='Ссылка на режим скопирована';setTimeout(()=>$('notice').textContent='',2300)}catch{prompt('Ссылка на режим (задание начнётся заново)',location.href)}};
+  if(mode==='compare'){$('tools').append(link);link.style.display='inline-flex'}else{ $('tools').append(link); const compact=$('compactViews');if(compact){const quickShare=link.cloneNode(true);quickShare.id='mobileShare';quickShare.onclick=link.onclick;compact.append(quickShare)}}
  }
 }
 function mobileViews(){
@@ -958,7 +975,7 @@ all('nav button[data-mode]').forEach(b=>b.onclick=()=>go(b.dataset.mode));
 
 for(const b of all('[data-machine]')){
  b.setAttribute('aria-pressed',b.dataset.machine===year);
- b.onclick=()=>{if(b.dataset.machine===year)return;const url=new URL(location.href);url.searchParams.set('model',b.dataset.machine);url.searchParams.set('view',mode);for(const p of ['photo','play','detail','old','focus'])url.searchParams.delete(p);if(mode==='desk'&&deskView!=='wide')url.searchParams.set('near',deskView==='meter'?'meter':'1');location.href=url.href}
+ b.onclick=()=>{if(b.dataset.machine===year)return;shareState();const url=new URL(location.href);url.searchParams.set('model',b.dataset.machine);for(const p of ['photo','play','detail','old','focus'])url.searchParams.delete(p);location.href=url.href}
 }
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{document.body.classList.toggle('hideBrand');document.querySelector('header').hidden=document.body.classList.contains('hideBrand')}dirty()};
 new ResizeObserver(dirty).observe($('stage'));window.addEventListener('resize',dirty);
@@ -969,7 +986,7 @@ function tick(t){
  if(needsPaint)paint();requestAnimationFrame(tick);
 }
 go(['desk','compare'].includes(param.get('view'))?param.get('view'):'model',param.get('near')==='meter'?'meter':param.get('near')?'near':'wide');
-if(mode==='model'&&['camera','lens','lower'].includes(param.get('focus'))&&first){selectView(param.get('focus'));shareState()}
+if(mode==='model'&&(['iso','side','other','head','wheel','top'].includes(param.get('focus'))||(first&&['camera','lens','lower'].includes(param.get('focus'))))){selectView(param.get('focus'));shareState()}
 if(mode==='model'&&param.get('focus')==='size'&&!first){all('[data-pose]').find(b=>b.dataset.pose==='measure').onclick();document.querySelector('.sections button:last-child').click();measure();shareState()}
 if(mode==='desk'&&param.get('task')==='survey')$('train').click();
 if(mode==='desk'&&param.get('task')==='clear'){
@@ -980,7 +997,14 @@ if(mode==='desk'&&param.get('task')==='clear'){
  if(param.get('camera')==='tower')$('siteView').click();
  if(param.get('camera')==='roof')$('panorama').click();
 }
-if(mode==='desk'&&param.get('auto')==='1'&&(exercise.on||roof.active)){if(param.get('post')==='1')setDeskView('wide');playScenario()}
+// Explicit camera/feed/near take priority over the task's default camera. Legacy post=1 wins for full automatic desk view.
+if(mode==='desk'){
+ if(param.get('post')==='1')setDeskView('wide');
+ else if(['0','1','2'].includes(param.get('feed')))setDeskView(param.get('feed'));
+ else if(param.get('near')==='meter')setDeskView('meter');else if(param.get('near'))setDeskView('near');
+ if(param.get('auto')==='1'&&(exercise.on||roof.active))playScenario();
+ shareState();
+}
 $('loading').hidden=true;
 if(param.has('play')&&mode==='model')play();
 window.viewLab=window.view42={year,rev,plate,go,paint,archive,model:self,get desk(){return desk},get pose(){return pose},get camera(){return ortho},get canvas(){return cvs},get selected(){return currentCommand},setDeskView,reset};
