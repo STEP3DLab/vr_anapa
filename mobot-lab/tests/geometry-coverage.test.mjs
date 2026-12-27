@@ -45,7 +45,8 @@ test('Archive audit covers every passport node and names both explicit limitatio
   assert.match(report,/не заводские размеры/);
   assert.match(report,/не считываются/);
   assert.match(read('offline-worker.js'),/'geometry-audit.html'/);
-  assert.match(read('research-ui.js'),/href="\.\/geometry-audit\.html"/);
+  const footer=read('index.html').split('<footer')[1].split('</footer>')[0];
+  assert.match(footer,/href="\.\/geometry-audit\.html"/);
 });
 
 test('The four audit crops are generated from the published photo registration points',()=>{
