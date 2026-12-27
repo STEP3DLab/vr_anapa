@@ -240,6 +240,26 @@ export function refine86(T,m){
  for(const o of s['Рама и округлый кожух'].children)if(o.name==='Боковой щит под платформой'){
    o.scale.y=.61;o.position.y+=.23;
  }
+ // Figure 6: the pale rear cover is nearly flush. The outer flanges rotate
+ // with the wheels. The webs and the front idler bracket stay on the frame.
+ for(const t of sides){
+   const track=s['Борт '+t];
+   for(const wheel of track.children.filter(o=>o.isGroup)){
+     if(wheel.getObjectByName('Нижний круговой элемент')){
+       part(wheel,new T.TorusGeometry(.079,.005,8,36),rim,[0,0,t*.085],'Наружная закраина катка');
+       cyl(wheel,[0,0,t*.101],.019,.009,clamp,'Пыльник катка','z',12);
+     }
+     if(wheel.getObjectByName('Ступенчатый обод поднятого заднего колеса')){
+       cyl(wheel,[0,0,t*.119],.112,.014,light,'Светлая крышка кормового колеса','z',48);
+       for(const y of [-.082,.082])cyl(wheel,[0,y,t*.127],.006,.005,rim,'Фиксатор крышки колеса','z',6);
+     }
+   }
+   panel(track,[[.239,.455],[.317,.467],[.535,.309],[.505,.248],[.44,.257],[.368,.349]],t*.015,.037,dark,'Наклонный кронштейн крайнего катка');
+   panel(track,[[-.725,.421],[-.633,.473],[.378,.464],[.529,.342],[.4,.336],[.269,.378],[-.65,.365]],-t*.119,.022,clamp,'Внутренняя связь опор');
+   // The light sleeve and its side ears belong above the rotating clamshell.
+   panel(k.grab,[[-.068,-.066],[.054,-.074],[.078,-.162],[.042,-.276],[-.054,-.276],[-.081,-.166]],t*.093,.012,light,'Боковая накладка серьги');
+   for(const y of [-.114,-.244])cyl(k.grab,[0,y,t*.103],.014,.012,rim,'Ось серьги подвеса','z',6);
+ }
  // Figure 6. Keep the turntable and the boom bearings fixed. Reduce only
  // the exposed pedestal between the top plate and the camera flange.
  const drop=.127;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from '../engine/three.module.min.js';
 import {modelDefinition} from '../editions.js';
 import {registrations} from '../registrations.js';
-import {points} from '../likeness-198.js';
+import {points,front} from '../likeness-199.js';
 
 function landmarks(model,first) {
   const k=model.mechanisms;
@@ -42,6 +42,11 @@ for(const year of [1986,1987])test('Published landmarks and loader linkage '+yea
     const measured=landmarks(m,first).map(v=>[Math.round(x+scale*right.dot(v)),Math.round(y-scale*u.dot(v))]);
     assert.deepEqual(measured,points[year].map(row=>row.next));
     if(first){
+      for(const t of [-1,1]){
+        const side=m.root.getObjectByName('Борт '+t);
+        assert.equal(side.getObjectsByProperty('name','Наружная закраина катка').length,7);
+        assert.equal(side.getObjectsByProperty('name','Светлая крышка кормового колеса').length,1);
+      }
       for(const loader of [0,4,8,16])for(let tip=-5;tip<=25;tip++){
         def.pose(m,{...def.initial,loader,tip});
         assert(new T.Box3().setFromObject(m.mechanisms.scoop,true).min.y>=.12);
@@ -52,6 +57,21 @@ for(const year of [1986,1987])test('Published landmarks and loader linkage '+yea
       }
     }else{
       assert(m.mechanisms.bucketGround.clearance(def.initial.bucket,def.initial.tip)>0);
+      const camera=new T.PerspectiveCamera(front.fov,800/592,.04,80);
+      camera.position.fromArray(front.position);
+      camera.quaternion.fromArray(front.quaternion);
+      camera.updateMatrixWorld(true);
+      const shells=m.mechanisms.cameras.children.filter(o=>o.name==='Наклонный корпус на скобе');
+      for(const pose of [front.pose,def.initial,front.pose]){
+        m.adjust(pose===def.initial?'hero':'a1',pose);
+        if(pose===def.initial)continue;
+        const projected=shells.map(shell=>{
+          assert(shell.getObjectByName('Торцевая пластина разъёма'));
+          const pt=shell.localToWorld(new T.Vector3(-.225,0,0)).project(camera);
+          return [Math.round(400*(1+pt.x)),Math.round(296*(1-pt.y))];
+        });
+        assert.deepEqual(projected,front.points.map(row=>row.next));
+      }
       for(const track of m.parts.tracks.children){
         const hubs=track.children.filter(o=>o.name==='Вращающийся фланец опорного катка');
         assert.equal(hubs.length,7);

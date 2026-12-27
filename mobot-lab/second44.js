@@ -241,8 +241,28 @@ export function refine87(T,m){
      round(k.scoopShell,'Головка заклёпки сгиба',x,.199+.17*(x-.026),s*.79,.006,.007,steel,12);
    box(head,'Боковая планка привода',-.08,0,s*.118,.14,.026,.012,steel);
  }
+ // Front winter view. Keep the two asymmetric camera suspensions together
+ // with their housings. Only the estimated console extensions differ.
+ const yoke=k.cameras.getObjectByName('Литая нижняя вилка');
+ yoke.position.add(V(.008,.025,-.072));
+ box(k.cameras,'Проставка под нижней вилкой',-.075,1.076,-.251,.107,.025,.13,steel);
+ box(k.cameras,'Удлинитель верхнего подвеса',.085,1.454,.309,.096,.04,.235,deep);
+ const plugPaint=color('Эмаль торцевой панели',0xd6d8d2,.18,.51);
  // Bare metal at the back cap and clamp on the photographed TV housings.
  for(const camera of k.cameras.children.filter(o=>o.name==='Наклонный корпус на скобе')){
+   const side=Math.sign(camera.position.z);
+   camera.position.add(side<0?V(.008,.025,-.072):V(-.020,.003,.101));
+   if(side>0)camera.rotation.z=-.29;
+   // Rounded rectangular connector plate, viewed from the cable side.
+   const plate=sheet(camera,'Торцевая пластина разъёма',
+     [[-.098,-.029],[-.077,-.054],[.077,-.054],[.098,-.029],[.098,.029],[.077,.054],[-.077,.054],[-.098,.029]],0,.009,plugPaint,.005);
+   plate.rotation.y=Math.PI/2;plate.position.x=-.231;
+   box(camera,'Колодка кабельного ввода',-.244,0,.014*side,.019,.067,.032,deep);
+   for(const z of [-.077,.077]){
+     round(camera,'Стопор торцевой пластины',-.239,.006,z,.008,.006,steel,12,'x');
+   }
+   round(camera,'Гнездо у колодки',-.241,-.016,.055*side,.012,.008,base,16,'x');
+   pipe(camera,'Отвод от колодки',[[-.251,.012,.014*side],[-.272,.062,.024*side],[-.227,.113,.055*side],[-.102,.123,.066*side]],.004,cord);
    for(const x of [-.172,-.127]){
      const lip=mesh(camera,'Буртик заднего пояса',new T.TorusGeometry(.093,.003,6,40),bright,x);
      lip.rotation.y=Math.PI/2;
@@ -253,12 +273,21 @@ export function refine87(T,m){
  }
  const sideplate=color('Боковины под настилом',0x908d87);
  for(const o of P.body.children)if(o.name==='Стенка бортовой рамы'&&o.visible)o.material=sideplate;
+ // The front photograph shows the rod between the lower crosshead and jaw links.
+ const jacket=head.children.find(o=>o.geometry?.type==='CylinderGeometry'&&o.position.x===-.22);
+ const darkJacket=color('Чернение корпуса привода',0x303738,.52,.33);
+ round(head,'Поясок под траверсой',-.345,0,0,.072,.012,base,32,'x');
+ for(const s of sides){
+   box(head,'Опора тяги у траверсы',-.365,.084*s,.087,.039,.022,.024,steel);
+   round(head,'Ось тяги у траверсы',-.365,.084*s,.103,.008,.012,bright,12);
+ }
  const bracket=k.bucketLift.children.filter(o=>o.name==='Открытая обойма разгрузочной пружины');
  const change=m.adjust;
  m.adjust=(key='hero',mods={})=>{
    change(key,mods);
    const bench=key==='a1',photo=key==='dispatch'||key==='p14';
    const winter=key==='snow'||key==='hero';
+   jacket.material=bench?darkJacket:bright;
    winterMark=winter||bench;
    for(const o of signs)o.visible=winterMark;
    for(const o of backs)o.material=winter?steel:tip;
@@ -266,7 +295,7 @@ export function refine87(T,m){
    hubPaint.color.setHex(photo?0xb3b4ac:bench?0x877966:0x626461);
    second.visible=photo||bench;post.visible=photo||key==='snow';
    post.material=photo?light:deep;
-   tip.color.setHex(bench?0xc6b493:0xeaebe5);
+   tip.color.setHex(bench?0xd9dcd5:0xeaebe5);
    light.color.setHex(bench?0xe0d4bd:0xe6e8e4);
    base.color.setHex(bench?0x9b806c:winter?0x434744:0x1c2023);
    cover.color.setHex(bench||key==='p14'?0xc6b693:0xc2c5c3);
