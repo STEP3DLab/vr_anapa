@@ -4,14 +4,17 @@ import {existsSync, readFileSync} from 'node:fs';
 import {destinations, search} from '../directory.js';
 
 const root = new URL('../', import.meta.url);
-const home = readFileSync(new URL('index.html', root), 'utf8');
 test('Directory targets exist and respect the selected robot', () => {
   for (const year of ['1986','1987']) {
     for (const [,items] of destinations(year)) {
       for (const [,href] of items) {
         const url = new URL(href, root);
         assert.ok(existsSync(url), href);
-        if (url.hash) assert.ok(home.includes('id="'+url.hash.slice(1)+'"'), href);
+        if (url.hash) {
+          const page = new URL(url.href); page.hash=''; page.search='';
+          const html = readFileSync(page.pathname.endsWith('/') ? new URL('index.html', page) : page, 'utf8');
+          assert.ok(html.includes('id="'+url.hash.slice(1)+'"'), href);
+        }
         if (/\/(1987|operator)\.html$/.test(url.pathname)) assert.equal(url.searchParams.get('model'),year);
       }
     }
@@ -23,4 +26,12 @@ test('Russian queries, equipment codes and empty results', () => {
   }
   assert.deepEqual(search('1986','нетрезультатов'),[]);
   assert.deepEqual(search('1986','  '),destinations('1986'));
+});
+
+test('Both robots: aliases and direct links to latest comparison, archival register and offline fallback', () => {
+  for (const year of ['1986','1987']) {
+    for (const [query,target] of [['МОБОТ','Главная'],['ЧХВ','Главная'],['Ч-ХВ','Главная'],['схват','Грейфер и опора'],['КТП63','Камеры КТП-63'],['операторская','Пост оператора'],['фотосверка','Фото и 3D'],['Батанов','Архив Батанова'],['Ботанов','Архив Батанова'],['офлайн','5 ракурсов без 3D'],['сходство','Сходство с оригиналами'],['оценка сходства','Сходство с оригиналами'],['контрольные точки','Сходство с оригиналами'],['баллы','Сходство с оригиналами'],['проценты','Сходство с оригиналами']]) {
+      assert.ok(search(year,query).flatMap(x=>x[1]).some(row=>row[0]===target), year+' '+query);
+    }
+  }
 });
