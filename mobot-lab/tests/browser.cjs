@@ -684,6 +684,8 @@ async function offlineStartup(browser) {
     await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('Архивные GLB также сохранены'));
     const full=await savedURLs();
     assert.equal(full.filter(url=>url.endsWith('.glb')).length,27);
+    await page.locator('footer a[href="#my-folder"]').click();
+    assert.equal(new URL(page.url()).hash,'#my-folder');
     await page.locator('#personalNote').fill('Сверить рычаг');
     await page.locator('#personalFiles').setInputFiles({name:'рычаг.txt',mimeType:'text/plain',buffer:Buffer.from('вид сбоку')});
     await page.locator('#personalFileList li').waitFor();
