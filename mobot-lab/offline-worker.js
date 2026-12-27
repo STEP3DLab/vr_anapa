@@ -1,11 +1,11 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const release=190;
-const cacheName=prefix+'2026-12-27.190-photo-details';
+const release=191;
+const cacheName=prefix+'2026-12-27.191-mvtu';
 const files=[
   'offline-revision.js','site.js','site.css','directory.js',
   'console44.js','survey.js','cleanup.js','traction.js','tether.js','roof-materials.js','media/roof/concrete.jpg','media/roof/rust.jpg','media/roof/sky.jpg','roof-scene.js','roof-controls.js',
-  'first31.js',
+  'first31.js','mvtu.js',
   'media/five-views/1986-v31-front.webp',
   'media/five-views/1986-v31-iso.webp',
   'media/five-views/1986-v31-opposite.webp',

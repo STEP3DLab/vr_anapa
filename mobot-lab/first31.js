@@ -1,3 +1,4 @@
+import {paintMvtu} from './mvtu.js';
 // Figures 6 and 9 show different azimuths of the TV mount and clamshell.
 // The two optional pose angles below describe the visible posture only.
 export function refine86(T,m){
@@ -179,6 +180,7 @@ export function refine86(T,m){
    const line=contour.filter((v,i)=>!i||v.distanceTo(contour[i-1])>.001);
    if(line.length>2)wire(body,line.map(v=>[v.x,v.y,.394*t]),.0045,dark,'Завальцовка кожуха');
  }
+ paintMvtu(T,body);
  const set=m.setPose.bind(m);
  m.setPose=(pose={})=>{
    const {tvPan,grabAzimuth,tvTilt,...mechanismPose}=pose;

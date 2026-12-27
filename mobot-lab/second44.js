@@ -1,3 +1,4 @@
+import {paintMvtu} from './mvtu.js';
 // P014, А001 и два общих вида СКТБ ПР. Пропорции по фото, размеры условные.
 // Работаем в локальных координатах соответствующих звеньев, все оси v43 сохранены.
 export function refine87(T,m){
@@ -139,6 +140,7 @@ export function refine87(T,m){
    for(const x of [.02,.06])round(o,'Наружная втулка крепления',x,.105,.061*s,.008,.01,steel,8);
  }
  // Only the photographed cheek carries a visible mark in the winter profile.
+ paintMvtu(T,P.body);
  const signs=P.body.children.filter(o=>o.name==='Светлый знак на торце кожуха'&&o.position.z<0);
  let winterMark=true;
  const setTool=k.setWorkTool;
