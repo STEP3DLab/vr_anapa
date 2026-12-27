@@ -79,7 +79,7 @@ body.rgsu-themed{--navy:var(--lab-ink);--cobalt:var(--lab-blue);--rgsu-navy:var(
  .rgsu-themed .rgsu-header .rgsu-university img{width:22px}
  .rgsu-themed .rgsu-header .rgsu-origin{order:1}
  .rgsu-themed .rgsu-masthead .directory-toggle{order:2}
- .rgsu-themed .rgsu-header .rgsu-origin>span{display:none}
+ .rgsu-themed .rgsu-header .rgsu-origin>span{display:block}
 }
 @media(max-width:530px){
  .rgsu-pages .rgsu-header .rgsu-university strong{font-size:10px;max-width:26ch}
