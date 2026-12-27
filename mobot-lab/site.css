@@ -1,0 +1,169 @@
+/* Shared navigation. Component selectors also work on the legacy study pages. */
+@font-face{font-family:LabUI;src:url('./media/inter.woff');font-weight:100 900;font-display:swap}
+:root{--lab-ink:#102740;--lab-blue:#1356be;--lab-soft:#eaf1fa;--lab-line:#d4dfeb;--lab-paper:#f2f6fa;--lab-font:LabUI,Arial,sans-serif}
+body .directory-toggle{
+ display:inline-flex;align-items:center;justify-content:center;flex:none;gap:10px;
+ background:#f3f6fa;border:1px solid var(--lab-line);border-radius:11px;
+ padding:0 12px;color:#314963;height:40px;min-height:40px;min-width:40px;
+ cursor:pointer;font:550 14px/1 var(--lab-font);text-transform:none;letter-spacing:normal
+}
+.directory-toggle kbd{font:500 11px var(--lab-font);letter-spacing:0;border:1px solid #d5deea;background:white;border-radius:4px;padding:3px 6px;margin-left:28px}
+body .directory-toggle:hover{background:#e2edff;color:#154cb0}
+body .directory-toggle:focus-visible,#directory :focus-visible{outline:3px solid #3584ee;outline-offset:2px}
+body :is(.actions,header:not(.rgsu-header),.screen-actions) .directory-toggle{padding:0;width:40px}
+:is(.actions,header:not(.rgsu-header),.screen-actions) .directory-toggle :is(span,kbd){display:none}
+body:has(#directory[open]){overflow:hidden}
+body #directory{
+ position:fixed;inset:0;margin:auto;box-sizing:border-box;overflow:hidden;
+ width:min(600px,94vw);max-width:94vw;height:min(630px,85dvh);max-height:88dvh;
+ border:0;padding:0;border-radius:20px;background:#fff;color:var(--lab-ink);
+ box-shadow:0 28px 90px #02173261;font:400 15px/1.45 var(--lab-font);text-align:left
+}
+#directory[open]{display:flex;flex-direction:column}
+#directory::backdrop{background:#071831a6;backdrop-filter:blur(5px)}
+#directory *{box-sizing:border-box}
+#directory :is(.dir-query,.dir-model,.dir-model div){display:flex;align-items:center;justify-content:space-between;gap:6px}
+#directory .dir-query{padding:16px;border-bottom:1px solid var(--lab-line)}
+#directory input{flex:1;min-width:0;background:#f3f7fc;color:#153051;font:500 16px var(--lab-font);height:44px;padding:0 14px;border:1px solid #d0deef;border-radius:10px}
+#directory button{font:600 14px var(--lab-font);background:#edf3fa;border:0;border-radius:8px;min-height:38px;min-width:38px;padding:0 10px;color:var(--lab-ink);cursor:pointer}
+#directory .dir-model{padding:10px 18px;font-size:13px;font-weight:600}
+#directory button[aria-pressed=true]{color:white;background:#14365a}
+#directory .dir-list{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 12px 14px}
+#directory h2{color:#436182;font:700 11px/1.3 var(--lab-font);text-transform:uppercase;letter-spacing:.11em;margin:19px 10px 6px}
+#directory a{display:grid;grid-template-columns:1fr 1fr 15px;align-items:center;gap:10px;text-decoration:none;padding:11px 12px;min-height:46px;color:var(--lab-ink);border-radius:9px}
+#directory a:after{content:'→';color:var(--lab-blue)}
+#directory a strong{font-weight:610}
+#directory a span,#directory .dir-status{font-size:13px;color:#556b83}
+#directory a:is(:hover,:focus-visible),#directory button:not([aria-pressed=true]):hover{background:#e9f2ff;color:var(--lab-blue)}
+#directory .dir-status{padding:12px 20px;border-top:1px solid var(--lab-line)}
+@media(max-width:850px){
+ body .directory-toggle{width:40px;padding:0}
+ .directory-toggle :is(span,kbd){display:none}
+}
+@media(max-width:540px){
+ #directory a{grid-template-columns:1fr auto;gap:2px 8px;padding:9px}
+ #directory a span{grid-row:2}
+ #directory a:after{grid-column:2;grid-row:1/3}
+ #directory .dir-status{font-size:12px}
+ #directory .dir-query{padding:10px}
+ body .layout .actions .directory-toggle{width:32px;min-width:32px}
+}
+@media print{body .directory-toggle,body #directory{display:none!important}}
+/* Keep the institutional type and marks. Align the public pages to one scale. */
+body.rgsu-themed{--navy:var(--lab-ink);--cobalt:var(--lab-blue);--rgsu-navy:var(--lab-ink);--rgsu-blue:var(--lab-blue);background:var(--lab-paper)}
+.rgsu-themed .rgsu-header{border-top:0}
+.rgsu-themed .rgsu-header .rgsu-navigation{background:#0e2642;border:0}
+.rgsu-themed .rgsu-header .rgsu-masthead{display:flex;align-items:center;justify-content:space-between;flex-flow:row nowrap;gap:12px;padding-block:6px}
+.rgsu-themed .rgsu-header .credit{width:auto;padding:0;border:0;gap:10px;min-height:44px}
+.rgsu-themed .rgsu-header .credit strong{font-size:13px;line-height:1.28}
+.rgsu-themed .rgsu-header .credit small{font-size:11px;line-height:1.3}
+.rgsu-themed .rgsu-header .rgsu-university img{width:26px;height:auto}
+.rgsu-themed .rgsu-header .rgsu-origin img{width:56px;height:auto}
+.rgsu-themed .rgsu-header .rgsu-university strong{max-width:31ch}
+.rgsu-themed .rgsu-header .rgsu-navigation-inner{min-height:52px;padding-block:0}
+.rgsu-themed .rgsu-header .rgsu-navigation nav a[aria-current]{background:#204365}
+.rgsu-themed .rgsu-header .rgsu-navigation nav a[aria-current]::after{background:#67d8c8}
+.rgsu-themed .rgsu-header .rgsu-navigation nav a:hover{background:#234e78}
+.rgsu-pages main h1{font-size:clamp(38px,4vw,62px);margin:7px 0 12px}
+.rgsu-pages main :is(.ops-intro,.obs-intro,.intro){padding-block:14px 18px}
+.rgsu-pages main :is(.ops-intro,.obs-intro,.intro) p:not(.overline){font:400 16px/1.55 var(--lab-font);max-width:76ch;color:#425870;margin-block:8px}
+.rgsu-pages main :is(.ops-visual,.ops-stage,.ops-step,.card,.panel,.viewer,.obs-photo,.obs-panel,.data-card){border-radius:14px}
+.rgsu-pages main :is(button,select){border-radius:9px;font-family:var(--lab-font)}
+.rgsu-pages main :is(button,summary,a):focus-visible{outline:3px solid #3177dd;outline-offset:3px}
+@media(max-width:880px){
+ .rgsu-themed .rgsu-header .rgsu-masthead{gap:7px}
+ .rgsu-themed .rgsu-header .credit{gap:6px}
+ .rgsu-themed .rgsu-header .credit small{display:none}
+ .rgsu-themed .rgsu-header .credit strong{font-size:11px}
+ .rgsu-themed .rgsu-header .rgsu-origin img{width:44px}
+ .rgsu-themed .rgsu-header .rgsu-university img{width:22px}
+ .rgsu-themed .rgsu-header .rgsu-origin{order:1}
+ .rgsu-themed .rgsu-masthead .directory-toggle{order:2}
+ .rgsu-themed .rgsu-header .rgsu-origin>span{display:none}
+}
+@media(max-width:530px){
+ .rgsu-pages .rgsu-header .rgsu-university strong{font-size:10px;max-width:26ch}
+ .rgsu-pages main :is(.ops-intro,.obs-intro,.intro) p:not(.overline){font-size:14px}
+ .rgsu-pages main h1{font-size:36px}
+}
+/* Simulator and VR */
+body:has(.layout #panel){--navy:#102a47;--blue:#1257bd;--line:#d3dfee}
+.layout .field{background:radial-gradient(ellipse at 42% 28%,#fff 0%,#edf3f9 68%,#dbe6f1)}
+.layout #panel{box-shadow:-6px 0 28px #15345107}
+.layout #panel #watchBox{background:linear-gradient(112deg,#0c2946,#214c79);color:#fff;border:0;border-radius:14px;padding:14px}
+.layout #panel #watchBox :is(label,strong){color:#fff}
+.layout #panel #watchBox #watchNow{background:#95efdc;color:#0c3240;font-weight:700}
+.layout #panel #watchBox select{color:#112c47;background:white}
+.layout #panel #roofCard{background:#f4f8fc;border-color:#cddced}
+.layout #panel .roofRow{gap:12px}
+.layout #plan{border-radius:9px;box-shadow:0 3px 9px #0f284221}
+.layout #panel #roofScore{letter-spacing:-.02em}
+.layout #panel #player #showAuto{background:#155bc6}
+.layout #panel #wireView{padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.layout #panel :is(#telemetry,#lineInfo){font-variant-numeric:tabular-nums}
+body:has(.mast){--ink:#112c45;--green:#124fa3;--muted:#425870;--paper:#f3f7fb;--rule:#cad9e8;background:#f3f7fb}
+body .mast{background:#0e2642}
+body:has(.mast) :is(.panel,.control-block select){background:white;border-color:#cfdeed}
+body:has(.mast) :is(.visual,.panel){border-radius:15px}
+body:has(.mast) .heading{margin-block:20px}
+@media(prefers-reduced-motion:no-preference){
+ .directory-toggle,#directory a,.mobot-home .home-button,.mobot-home .mode-card,.mobot-home .lab-shortcuts a{transition:background .16s,border-color .16s,box-shadow .16s,transform .16s}
+}
+/* Laboratory workbench and mission selection */
+.mobot-home .intro{padding-block:18px 14px}
+.mobot-home .intro h1{letter-spacing:-.055em;font-size:clamp(34px,3.55vw,58px);margin:7px 0}
+.mobot-home .intro .lead{font:400 15px/1.45 var(--lab-font)}
+.mobot-home .entry-actions{grid-template-columns:1.15fr 1fr 1.1fr;gap:7px}
+.mobot-home .entry-actions .home-button{font:600 14px var(--lab-font);white-space:nowrap;letter-spacing:-.02em;min-height:43px}
+.mobot-home .entry-actions .sim-go{background:#125ac9;border-color:#125ac9;box-shadow:0 3px 8px #1854b326;display:grid;grid-template-columns:auto auto;grid-row:span 2;align-content:center;gap:6px 9px;font-size:17px}
+.mobot-home .entry-actions .sim-go:hover{background:#0e429c}
+.mobot-home .stage{background:radial-gradient(#bed1ee24 .8px,transparent 1px) center/20px 20px,radial-gradient(ellipse at 50% 40%,#385675,#1a334f 68%,#0d2138)}
+.mobot-home .glass.head>div:first-child{border:0;border-left:3px solid #6be4cd;background:#0d243db5;border-radius:0 10px 10px 0}
+.mobot-home .stage .live-dot{background:#6be4cd}
+.mobot-home .panel .mode-tabs,.mobot-home .stage-foot{background:#f8fbff}
+.mobot-home .mode-tabs button[aria-selected=true]{background:white;color:#0f50b9}
+.mobot-home .panel,.mobot-home .viewblock{border-color:#d1dce9;box-shadow:0 6px 21px #0e274109}
+.mobot-home .panel :is(button,input,select),.mobot-home .bench-toolbar button{font-family:var(--lab-font)}
+.mobot-home .bench-toolbar .model-switch button[aria-pressed=true]{background:#102e4c}
+.mobot-home .scenario-bar{border-radius:16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 30px;background:linear-gradient(100deg,#0e253eee,#14324be8 43%,#0d243c99),url('./media/modes/roof.webp') center 53%/cover;color:#fff}
+.scenario-bar small{font:650 12px var(--lab-font);letter-spacing:.13em;color:#9be7db}
+.scenario-bar h3{margin:8px 0;color:#fff;font:650 clamp(24px,2.4vw,36px)/1.16 var(--lab-font);letter-spacing:-.035em}
+.scenario-bar p{color:#e4edf7;margin:0;font:400 15px/1.48 var(--lab-font);max-width:56ch}
+.scenario-choices{display:flex;flex-wrap:wrap;gap:9px}
+.scenario-choices a,#opsDrive{border-radius:10px;display:inline-flex;align-items:center;justify-content:center;min-height:45px;padding:10px 16px;white-space:nowrap;font:600 14px var(--lab-font);text-decoration:none;background:#fff;color:#10273e}
+.scenario-choices a:first-child{background:#a4f5de}
+.scenario-choices a:hover{background:#d3e6ff}
+.mobot-home .lab-shortcuts a,.mobot-home .mode-card{border:1px solid #d5e0ec;border-radius:14px;background:white}
+.mobot-home .lab-shortcuts a:hover,.mobot-home .mode-card:hover{box-shadow:0 4px 14px #14334c10;border-color:#7c9fcc;transform:translateY(-2px)}
+#archiveSearch:not([hidden]){display:flex;align-items:center;gap:14px;margin:12px 0 20px;color:#425870;font:500 14px var(--lab-font)}
+#archiveSearch input{width:min(380px,52vw);height:44px;background:white;color:#142942;border:1px solid #bbcbde;border-radius:10px;padding:0 13px;font:400 16px var(--lab-font)}
+.rgsu-pages main #opsDrive{background:#155bc6;color:#fff}
+.rgsu-pages .ops-topline{flex-wrap:wrap}
+@media(max-width:1020px){
+ .mobot-home .entry-actions{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:5px}
+ .mobot-home .entry-actions .home-button{font-size:13px}
+ .mobot-home .intro{padding-block:12px;gap:10px}
+ .scenario-bar{flex-direction:column;align-items:start!important}
+}
+@media(max-width:760px){
+ .mobot-home .intro h1{font-size:clamp(23px,6.6vw,36px);margin:5px 0}
+ .mobot-home .intro .lead{font-size:13px}
+ .mobot-home .entry-actions .home-button{font-size:12px;min-height:40px;padding-inline:2px;gap:3px}
+ .mobot-home .scenario-bar{padding:18px;gap:15px}
+ .scenario-choices{width:100%;display:grid}
+ .mobot-home #modes .section-top{flex-wrap:wrap}
+ #archiveSearch label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #archiveSearch input{flex:1;min-width:0}
+}
+
+.sim-go svg{color:#abffe7}
+.sim-go small{grid-column:span 2;font-size:12px;font-weight:400;color:#eff8ff}
+.extra-actions{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:660px){
+ .mobot-home .entry-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mobot-home .entry-actions .sim-go{grid-column:span 2;grid-row:auto;display:flex;gap:7px;font-size:14px}
+ .sim-go small{border-left:1px solid #ffffff75;padding-left:9px}
+}
+@media screen{
+ body:has(.sheet)>.directory-toggle{display:flex;margin:8px auto}
+}

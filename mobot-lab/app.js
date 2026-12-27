@@ -302,10 +302,16 @@ function setExplosion(amount,{fit=true,announce=true}={}) {
   if(announce)tell(explosion.active?'Узлы разнесены для осмотра. Это условная схема расположения.':'Машина собрана. Поза механизмов и выбранный инструмент сохранены.');
 }
 function showVersion() {
+  const simulator='./1987.html?model='+year+'&view=desk&task=';
+  $('scenarioYear').textContent=year;
+  for(const link of all('[data-run]'))link.href=simulator+'clear&auto=1&post=1';
+  document.querySelector('[data-drive]').href=simulator+'clear';
+  document.querySelector('[data-wire]').href=simulator+'clear&auto=1&camera=wire';
+  document.querySelector('[data-survey]').href=simulator+'survey';
   for(const link of document.querySelectorAll('[data-viewer-entry]'))link.href='./1987.html?model='+year;
   for(const link of document.querySelectorAll('[data-desk-entry]'))link.href='./1987.html?view=desk&near=1&model='+year;
   for(const link of document.querySelectorAll('[data-photo-entry]'))link.href='./1987.html?view=compare&model='+year;
-  for(const link of document.querySelectorAll('[data-operator-entry]'))link.href='./operator.html?model='+year;
+  for(const link of document.querySelectorAll('[data-operator-entry],[data-vr-launch]'))link.href='./operator.html?model='+year;
   const selector=$('versionSelect');
   const editions=variants[year];
   selector.replaceChildren(...editions.map(item=>new Option(item.id===currentVersion(year)?'Актуальная · '+item.code:item.label,item.id)));

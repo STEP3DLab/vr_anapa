@@ -118,6 +118,7 @@ function selectYear(next,{first=false}={}) {
   if(!first)saved.set(year,{stage,progress});pause();year=next;
   if(!scenes.has(year))scenes.set(year,createOperationScene(year));scene=scenes.get(year);
   $('routeTitle').textContent=route().title;
+  $('opsDrive').href='./1987.html?model='+year+'&view=desk&task=clear';
   for(const button of document.querySelectorAll('[data-ops-year]'))button.setAttribute('aria-pressed',String(Number(button.dataset.opsYear)===year));
   makeSteps();
   const previous=saved.get(year);let index=previous?.stage??0,value=previous?.progress??0;

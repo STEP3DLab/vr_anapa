@@ -52,7 +52,11 @@ export function createArchive({openModal, closeModal, compare, overlay}) {
   function renderCards() {
     const collections = archive.filter(([year])=>filter==='all'||year===filter);
     const entries = collections.flatMap(([year,data]) => data.photos.map((photo,index)=>({year:Number(year),photo,index})));
-    const shown = filter==='all' && !expanded ? entries.filter(item=>item.index<2) : entries;
+    const term=$('photoQuery').value.trim().toLowerCase().replaceAll('ё','е');
+    const shown = term ? entries.filter(({photo,year})=>
+      (year+' '+photo.title+' '+(photo.caption||'')).toLowerCase().replaceAll('ё','е').includes(term))
+      : filter==='all' && !expanded ? entries.filter(item=>item.index<2) : entries;
+    $('photoCount').textContent=shown.length?shown.length+' из '+entries.length:'Ничего не найдено';
     thumbs?.disconnect();
     $('archiveCards').innerHTML = shown.map(({year,photo,index})=>{
       const matched=Boolean(registrations[photoKey(photo)]);
@@ -61,7 +65,7 @@ export function createArchive({openModal, closeModal, compare, overlay}) {
       '<span class="archive-badge'+(matched?' has-match':'')+'">'+(matched?'Есть 3D-сверка':'Архивный кадр')+'</span></span></button>';
     }).join('');
     $('archiveCards').querySelectorAll('img[data-thumb]').forEach(img=>{if(thumbs)thumbs.observe(img);else mountThumb(img);});
-    $('expandArchive').hidden = filter!=='all' || entries.length<=4;
+    $('expandArchive').hidden = !!term || filter!=='all' || entries.length<=4;
     $('expandArchive').textContent = expanded ? 'Свернуть архив' : 'Все снимки ('+entries.length+')';
     $('expandArchive').setAttribute('aria-expanded',String(expanded));
   }
@@ -70,6 +74,7 @@ export function createArchive({openModal, closeModal, compare, overlay}) {
     document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
     renderCards();
   });
+  $('photoQuery').oninput=renderCards;
   $('expandArchive').onclick=()=>{expanded=!expanded;renderCards();if(!expanded)$('archiveTitle').scrollIntoView({block:'start'})};
   $('archiveCards').addEventListener('click',e=>{
     const button=e.target.closest('[data-gallery]');
@@ -122,7 +127,7 @@ export function createArchive({openModal, closeModal, compare, overlay}) {
   }
   renderCards();
   if ($('archiveCards').childElementCount) {
-    for (const id of ['archiveFilter','archiveGuide']) {
+    for (const id of ['archiveFilter','archiveGuide','archiveSearch']) {
       const control=$(id);
       if (control) control.hidden=false;
     }

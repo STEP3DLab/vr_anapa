@@ -43,7 +43,9 @@
     #workbench, .launch, .footer-actions {display:none!important}
     .static-exhibit {display:block}
   </style></noscript>
-<meta name="mobot-release" content="188"><script type="module" src="./offline-revision.js"></script></head>
+<meta name="mobot-release" content="189"><script type="module" src="./offline-revision.js"></script><link rel="stylesheet" href="./site.css">
+<script type="module" src="./site.js"></script>
+</head>
 <body class="rgsu-themed mobot-home">
 <a href="#lab" class="skip" data-model-entry>К модели</a>
 <header class="rgsu-header">
@@ -77,12 +79,12 @@
       <p class="lead">Два робота МВТУ им. Н. Э. Баумана для расчистки кровли ЧАЭС.</p>
     </div>
     <div class="entry-actions">
-      <a class="home-button primary" href="./1987.html?model=1986" data-viewer-entry><i data-i="box"></i>Открыть в 3D</a>
+      <a class="home-button primary sim-go" href="./1987.html?model=1986&amp;view=desk&amp;task=clear&amp;auto=1&amp;post=1" data-run><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1 15 8 3 15Z"/></svg><span>Симулятор</span><small>Автопоказ с пульта</small></a>
+      <a class="home-button" href="./1987.html?model=1986" data-viewer-entry><i data-i="box"></i>Открыть в 3D</a>
       <a class="home-button" href="./1987.html?view=compare&amp;model=1986" data-photo-entry>Фото и 3D</a>
       <a class="home-button" href="./1987.html?view=desk&amp;near=1&amp;model=1986" data-desk-entry>Пульт</a>
       <button id="compareModels" class="home-button" hidden><i data-i="box"></i>Сравнить машины</button>
-      <a class="home-button" href="./operator.html" data-operator-entry>Пост в VR <i data-i="arrowUpRight"></i></a>
-      <a class="home-button" href="./downloads/mobot-compare-offline.html">5 ракурсов без 3D</a>
+      
     </div>
   </div>
   <section class="static-exhibit" aria-labelledby="staticExhibitTitle">
@@ -192,16 +194,21 @@
   </div>
 </section>
 <section id="modes" class="home-modes" aria-labelledby="modesTitle" tabindex="-1">
-  <div class="section-top"><h2 id="modesTitle">Режимы лаборатории</h2></div>
+  <div class="section-top"><h2 id="modesTitle">Режимы лаборатории</h2><div class="extra-actions"><a class="home-button" href="./operator.html" data-vr-launch>Пост в VR <i data-i="arrowUpRight"></i></a><a class="home-button" href="./downloads/mobot-compare-offline.html">5 ракурсов без 3D</a></div></div>
+  <div class="scenario-bar">
+    <div><small>СИМУЛЯТОР &nbsp; / &nbsp; <span id="scenarioYear">1986</span></small><h3>Расчистка кровли ЧАЭС</h3>
+    <p>Поднимите обломок, перенесите его на площадку и расчистите полосу ковшом.</p></div>
+    <div class="scenario-choices"><a data-drive href="./1987.html?model=1986&amp;view=desk&amp;task=clear">Управлять роботом</a><a data-run href="./1987.html?model=1986&amp;view=desk&amp;task=clear&amp;auto=1&amp;post=1">Смотреть с пульта</a></div>
+  </div>
   <nav class="lab-shortcuts" aria-label="Расчистка кровли">
     <a href="./1987.html?model=1986&amp;view=desk&amp;task=clear"><span>Зона Н · 1986</span>Расчистка с Ч-ХВ <i data-i="arrowUpRight"></i></a>
     <a href="./1987.html?model=1987&amp;view=desk&amp;task=clear"><span>Зона М · 1987</span>Расчистка с Ч-ХВ-2 <i data-i="arrowUpRight"></i></a>
-    <a href="./1987.html?model=1987&amp;view=desk&amp;task=clear&amp;auto=1&amp;post=1"><span>Пост оператора</span>Смотреть автопоказ <i data-i="arrowUpRight"></i></a>
+    <a href="./1987.html?model=1987&amp;view=desk&amp;task=clear&amp;auto=1&amp;camera=wire" data-wire><span>Автопоказ</span>Кабель питания <i data-i="arrowUpRight"></i></a>
   </nav>
   <nav class="lab-shortcuts" aria-label="Рассмотреть детали">
     <a href="./1987.html?model=1986&amp;focus=camera"><span>Ч-ХВ · 1986</span>Устройство камеры <i data-i="arrowUpRight"></i></a>
     <a href="./1987.html?model=1987&amp;focus=size"><span>Ч-ХВ-2 · 1987</span>Проверка габаритов <i data-i="arrowUpRight"></i></a>
-    <a href="./1987.html?model=1987&amp;view=desk&amp;task=survey"><span>Пост оператора</span>Пройти маршрут <i data-i="arrowUpRight"></i></a>
+    <a href="./1987.html?model=1987&amp;view=desk&amp;task=survey" data-survey><span>Пост оператора</span>Радиационная разведка <i data-i="arrowUpRight"></i></a>
   </nav>
   <div class="mode-grid">
     <a class="mode-card" href="./operator.html" data-operator-entry>
@@ -224,6 +231,7 @@
   </div>
   <p class="archive-guide" id="archiveGuide" hidden>На снимках с пометкой «Есть 3D-сверка» можно сопоставить архивный кадр с моделью в подобранном по нему ракурсе.</p>
   <p class="archive-guide" id="archiveFallback">Если галерея не загрузилась, откройте архивные кадры напрямую: <a href="./media/1986-fig6.webp">Мобот Ч-ХВ, 1986</a> · <a href="./media/1987-snow-side.webp">Мобот Ч-ХВ-2, 1987</a>. <a href="./photo-observations.html">Подробный разбор снимков 1987 года</a>.</p>
+  <div id="archiveSearch" hidden><label for="photoQuery">Поиск по снимкам</label><input id="photoQuery" type="search" placeholder="Например, грейфер" autocomplete="off"><span id="photoCount" role="status"></span></div>
   <div id="archiveCards" class="archive-grid"></div>
   <div class="archive-actions"><button id="expandArchive" class="secondary archive-more" hidden></button><a id="archiveReturn" class="archive-return" href="#lab" data-model-entry>К моделям</a></div>
 </section>
