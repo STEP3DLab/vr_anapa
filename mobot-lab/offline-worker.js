@@ -1,8 +1,17 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const release=196;
-const cacheName=prefix+'2026-12-27.196-profile';
+const release=197;
+const cacheName=prefix+'2026-12-27.197-optics';
 const files=[
+  'likeness-197.js','likeness-196.html',
+  'media/likeness/1986-next197.webp',
+  'media/likeness/1986-alt196.webp',
+  'media/likeness/1986-alt197.webp',
+  'media/likeness/1987-next197.webp',
+  'media/likeness/1987-alt196.webp',
+  'media/likeness/1987-alt197.webp',
+  'media/likeness/1987-steady197.webp',
+
   'offline-revision.js','site.js','site.css','workbench.css','archive-view.css','mission.css','tour.js','view-library.js','directory.js',
   'console44.js','survey.js','cleanup.js','traction.js','tether.js','roof-materials.js','media/roof/concrete.jpg','media/roof/rust.jpg','media/roof/sky.jpg','roof-scene.js','roof-controls.js',
   'first31.js','mvtu.js','likeness.html','likeness-data.js','likeness-195.html',

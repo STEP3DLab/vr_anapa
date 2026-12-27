@@ -25,19 +25,19 @@ const [year,name,prev,rev]=first?['1986','Мобот-Ч-ХВ','v30','v31']:['198
 document.title=name+' · '+year+' · Технопарк РГСУ';
 // Perspective approximation using the archival chassis and tool landmarks.
 // Both model revisions share the same extrusion-independent camera framing.
-const f9={yaw:160,boom:29.514,grab:23,loader:0,tip:-5,track:0};
+const f9={yaw:122,boom:29,grab:20,loader:0,tip:-5,track:0};
 function createCamera9(T){
- const cam=new T.PerspectiveCamera(72,738/1000,.04,80);
- cam.position.set(2.34211535,2.83293516,-1.80217475);
- cam.quaternion.set(.07227641,.91941867,.29123832,.25421579).normalize();cam.updateMatrixWorld(true);return cam
+ const cam=new T.PerspectiveCamera(40,738/1000,.04,80);
+ cam.position.set(5.98740233,1.94013297,-2.24502216);
+ cam.quaternion.set(.04459904,.83681848,.09112897,.53799746).normalize();cam.updateMatrixWorld(true);return cam
 }
 const archive=first?{
  hero:{yaw:12,boom:4,grab:6,loader:0,tip:0,track:0},
  f6:{yaw:45,boom:0,grab:4,loader:0,tip:0,track:0},
  f9
-}:{...archive87,measure:{...archive87.hero,arm:3.4,yaw:154.5,wrist:78,claw:19,roll:0,bucket:-6,tip:-6}};
+}:{...archive87,dispatch:{...archive87.dispatch,roll:-14,claw:19,wrist:88},measure:{...archive87.hero,arm:3.4,yaw:154.5,wrist:78,claw:19,roll:0,bucket:-6,tip:-6}};
 if(first)for(const [id,p] of Object.entries(archive)){
- p.tvTilt=id==='f9'?-37:-34;p.tvPan=id==='f9'?-87:0;p.grabAzimuth=id==='f9'?10:43;
+ p.tvTilt=id==='f9'?-37:-34;p.tvPan=id==='f9'?-87:0;p.grabAzimuth=id==='f9'?15:43;
 }
 const frames={
  ...(first?{
@@ -611,7 +611,7 @@ function cameraFor(key){
 function place(key,old){
  const m=old?previousModel():self;
  if(first){const args={...archive[key]};if(old){delete args.tvTilt;delete args.tvPan;delete args.grabAzimuth}m.setPose(args)}
- else m.adjust(key);
+ else m.adjust(key,key==='dispatch'?archive.dispatch:{});
  robot.visible=!old;if(base)base.root.visible=old;
 }
 function plate(key,old=false,w=1240){

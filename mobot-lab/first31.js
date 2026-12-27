@@ -30,7 +30,7 @@ export function refine86(T,m){
  // band (side view C3-1). The yoke never pitches with the housing.
  const c=s['Верхний цилиндрический корпус камеры'];
  c.clear();c.removeFromParent();c.scale.setScalar(1);
- const pivot=add(turn,new T.Group(),[.091,1.162,0],'Поворот камеры на опорном стакане');
+ const pivot=add(turn,new T.Group(),[.091,1.118,0],'Поворот камеры на опорном стакане');
  for(const o of turn.children)if(['Монтажный короб','Основание поворотной вилки','Крепёж','Кабель'].includes(o.name))o.visible=false;
  box(pivot,[-.288,.097,-.165],[.188,.02,.218],rim,'Седло поворотной вилки');
  const fork=add(pivot,new T.Group(),[-.284,0,-.16],'Опорная вилка');
@@ -229,7 +229,7 @@ export function refine86(T,m){
  }
  // Figure 6. Keep the turntable and the boom bearings fixed. Reduce only
  // the exposed pedestal between the top plate and the camera flange.
- const drop=.083;
+ const drop=.127;
  for(const o of turn.children){
    if(['Нижний поворотный стакан верхней камеры','Опора верхней камеры'].includes(o.name)){
      const height=new T.Box3().setFromObject(o).getSize(new T.Vector3()).y;
@@ -244,19 +244,28 @@ export function refine86(T,m){
      o.position.x=(o.position.x+.99)*1.165-.99;
      o.scale.x*=1.165;
    }
-   if(o.userData.badge==='МВТУ'){o.position.x+=.153;o.position.y-=.03;}
+   if(o.userData.badge==='МВТУ'){o.position.x+=.169;o.position.y-=.049;}
  }
  // The front lip is bright in the print, with a much darker inner surface.
  for(const t of sides){
    panel(k.scoop,[[.492,-.244],[.577,-.267],[.577,-.252],[.51,-.22]],.747*t,.012,rim,'Торец сменного ножа');
    cyl(k.scoop,[.481,-.221,.758*t],.013,.009,machined,'Головка крепления ножа','z',6);
  }
+ // Fig. 9. Move each lamp with its bracket, bezel, fasteners and lead.
+ for(const o of chassisEye.children){
+   const z=Math.abs(o.position.z);
+   if(Math.abs(z-.238)<.001||(o.name==='Кабель'&&Math.abs(z-.273)<.001))
+     o.position.z-=Math.sign(o.position.z)*.068;
+ }
  // Broad folds on the outboard faces of the closed clamshells, Fig. 6.
  for(const t of sides){
    const jaw=s['Ковшевая челюсть '+t];
    box(jaw,[.143*t,-.113,0],[.012,.122,.322],black,'Лицевой лист челюсти');
    for(const y of [-.051,-.171])box(jaw,[.152*t,y,0],[.015,.014,.347],dark,'Возвратный борт челюсти');
-   for(const j of sides)cyl(jaw,[.154*t,-.151,j*.144],.008,.01,rim,'Фиксатор листа','x',6);
+   box(jaw,[.153*t,-.111,0],[.012,.011,.327],dark,'Поперечное ребро челюсти');
+   box(jaw,[.159*t,-.044,0],[.008,.005,.346],rim,'Кант верхнего сгиба');
+   for(const j of sides)for(const y of [-.071,-.151])
+     cyl(jaw,[.154*t,y,j*.144],.008,.01,rim,'Фиксатор листа','x',6);
  }
  // Figure 6: extend only the straight middle span, leaving the lift pivot,
  // the short cylinder and the complete distal bearing group rigid.

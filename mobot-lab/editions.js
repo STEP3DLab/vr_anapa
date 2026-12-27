@@ -66,7 +66,7 @@ export function modelDefinition(year,id=currentVersion(year)){
   if(year===1986)return id==='v31'?{...def,initial:{...def.initial,yaw:40,grab:3,tip:-4.7}}:def;
   const initial={...archive.hero,yaw:((archive.hero.yaw+540)%360)-180};
   // The exhibited winter machine rests with the lip just above the surface.
-  if(id==='v44')Object.assign(initial,{yaw:-177,arm:3.1,wrist:104,bucket:-7.9,tip:10,roll:-22});
+  if(id==='v44')Object.assign(initial,{yaw:-177,arm:2.45,wrist:103.5,bucket:-5.5,tip:18,roll:-22});
   // Preserve the winter starting pose when a scene is copied or reopened.
   // Its closed jaws travel slightly further than those of the workshop model.
   const joints=def.joints.map(([key,title,min,max])=>[key,title,

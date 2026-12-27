@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from '../engine/three.module.min.js';
 import {modelDefinition} from '../editions.js';
 import {registrations} from '../registrations.js';
-import {points} from '../likeness-data.js';
+import {points} from '../likeness-197.js';
 
 function landmarks(model,first) {
   const k=model.mechanisms;
@@ -38,7 +38,7 @@ for(const year of [1986,1987])test('Published landmarks and loader linkage '+yea
     // Fixed projection for both releases. Frame width 800 px.
     const [scale,x,y]=first?[198.2291175747938,352.56942,552.33656]:[231.11002693170107,294.0577,497.94762];
     for(const key of ['steady','next']){
-      const previous=first?{yaw:24,grab:3,tip:0,grabAzimuth:28}:{arm:3,wrist:94,roll:-16};
+      const previous=first?{yaw:40,grab:3,tip:-4.7,grabAzimuth:43}:{arm:3.1,wrist:104,roll:-22,bucket:-7.9,tip:10};
       def.pose(m,key==='next'?def.initial:{...def.initial,...previous});
       m.root.updateMatrixWorld(true);
       const measured=landmarks(m,first).map(v=>[Math.round(x+scale*right.dot(v)),Math.round(y-scale*u.dot(v))]);

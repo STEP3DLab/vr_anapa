@@ -165,7 +165,7 @@ export function refine87(T,m){
      geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere();o.geometry=geo;
    }
    if(o.name==='Светлый знак с лучом на верхней крышке')o.position.y+=.053;
-   if(o.name==='Светлый знак на торце кожуха')o.position.y-=.023;
+   if(o.name==='Светлый знак на торце кожуха'){o.position.y-=.023;o.position.x-=.017;}
  }
  // Two visible ribs and the cable gland on the near housing, photo 4.
  for(const camera of k.cameras.children.filter(o=>o.name==='Наклонный корпус на скобе')){
@@ -183,7 +183,7 @@ export function refine87(T,m){
    sheet(tower,'Отогнутая стойка окна',[[-.187,.789],[-.1,1.124],[-.074,1.115],[-.144,.817],[.171,.817],[.173,.789]],.23*t,.012,wallPaint);
    for(const x of [-.148,-.055,.046,.138])round(tower,'Заклёпка нижней отбортовки',x,.804,.241*t,.006,.009,steel,8);
  }
- head.scale.x=1.162;
+ head.scale.x=1.182;
  const hubs=[],backs=[];
  P.tracks.traverse(o=>{
    if(['Торец ступицы','Светлый центр закрытого диска','Светлая круглая крышка заднего колеса'].includes(o.name))hubs.push(o);
@@ -224,6 +224,13 @@ export function refine87(T,m){
      round(g,'Центр оси щеки',x,d*.16,.165*s,.006,.003,steel,6);
    }
    sheet(g,'Отбортовка пятки',[[-.375,.147*d],[-.32,.181*d],[-.181,.181*d],[-.181,.17*d],[-.319,.17*d],[-.369,.139*d]],s*.155,.008,bright);
+ }
+ // Folded sheet along the upper edge. Keep it on the moving scoop.
+ for(const s of sides){
+   sheet(k.scoopShell,'Накладка верхнего сгиба',[[-.242,.169],[.045,.218],[.054,.191],[-.231,.143]],s*.782,.009,base);
+   for(const x of [-.211,-.125,-.039,.026])
+     round(k.scoopShell,'Головка заклёпки сгиба',x,.199+.17*(x-.026),s*.79,.006,.007,steel,12);
+   box(head,'Боковая планка привода',-.08,0,s*.118,.14,.026,.012,steel);
  }
  // Bare metal at the back cap and clamp on the photographed TV housings.
  for(const camera of k.cameras.children.filter(o=>o.name==='Наклонный корпус на скобе')){
