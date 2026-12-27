@@ -1,8 +1,20 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const release=199;
-const cacheName=prefix+'2026-12-27.199-camera-mounts';
+const release=200;
+const cacheName=prefix+'2026-12-27.200-photo-audit';
 const files=[
+  'running-gear87.js',
+  'likeness-199.html',
+  'likeness-200.js',
+  'media/likeness/1986-alt200.webp',
+  'media/likeness/1986-next200.webp',
+  'media/likeness/1986-prevAngle200.webp',
+  'media/likeness/1987-alt200.webp',
+  'media/likeness/1987-front200.webp',
+  'media/likeness/1987-next200.webp',
+  'media/likeness/1987-prevAngle200.webp',
+  'media/likeness/1987-rear199.webp',
+  'media/likeness/1987-rear200.webp',
   'likeness-198.html','likeness-199.js','media/likeness/1986-next199.webp','media/likeness/1986-alt199.webp','media/likeness/1987-next199.webp','media/likeness/1987-alt199.webp','media/likeness/1987-front198.webp','media/likeness/1987-front199.webp',
   'likeness-197.html','likeness-198.js','media/likeness/1986-next198.webp','media/likeness/1986-alt198.webp','media/likeness/1987-next198.webp','media/likeness/1987-alt198.webp',
   'likeness-197.js','likeness-196.html',

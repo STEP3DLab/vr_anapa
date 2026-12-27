@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сходство с архивными снимками · Лаборатория «Мобот»</title>
+<style>
+@font-face{font-family:Inter;src:url('./media/inter.woff');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color:#122d4c;background:#f4f7fb;font:16px/1.5 Inter,Arial,sans-serif}
+main,nav{max-width:1180px;margin:auto;padding:0 4vw}
+nav{display:flex;align-items:center;justify-content:space-between;padding-block:20px;border-bottom:1px solid #d5dfeb}
+a{color:#1454ab;font-weight:600;text-underline-offset:4px}
+nav a{text-decoration:none;font-size:14px}
+h1,h2{letter-spacing:-.043em;line-height:1.13}
+h1{font-size:clamp(28px,4.2vw,52px);margin:38px 0 16px}
+h2{font-size:clamp(22px,3.2vw,34px);margin:0}
+p{margin:10px 0;color:#405978;max-width:82ch}
+section{padding:32px 0;border-bottom:1px solid #cdd9e7}
+header,.switch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin-bottom:18px}
+header a{margin-left:auto;font-size:14px}
+strong{font-size:22px;color:#0c6d63}
+s{font-size:18px;color:#58718b;text-decoration:none}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+figure{margin:0}
+figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#ececea;border-radius:12px}
+figcaption{font-size:13px;color:#51667c;padding:7px 0}
+.switch{margin:10px 0 15px;gap:5px}
+button{color:#17385c;background:#fff;border:1px solid #bfcfdf;border-radius:8px;cursor:pointer;min-height:42px;padding:7px 14px;font:600 14px/1.3 Inter,Arial,sans-serif}
+button[aria-pressed=true]{background:#153a61;color:white;border-color:#153a61}
+button:focus-visible,a:focus-visible{outline:3px solid #3c8ae9;outline-offset:3px}
+details{margin-top:15px}
+summary{cursor:pointer;color:#114d99;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid #d6e0ea;padding:9px}
+th:first-child,td:first-child{text-align:left}
+tfoot{font-weight:bold;background:#e6eef7}
+footer{padding:22px 0 45px;font-size:14px;color:#50657d}
+@media(max-width:640px){
+ .pair{grid-template-columns:1fr;gap:4px}
+ header{gap:7px}header h2{flex-basis:100%}header a{font-size:13px}
+ p{font-size:15px}
+ .switch{display:grid;grid-template-columns:1fr 1fr}
+ button{font-size:13px;padding:5px}
+ figure img{max-height:34dvh}
+ figcaption{font-size:12px}
+ section{padding-block:22px}
+}
+
+.frame{display:block;position:relative;background:#ececea;overflow:hidden;border-radius:12px}
+.frame img{width:100%;height:auto;max-height:none;aspect-ratio:auto}
+.frame i{display:none;position:absolute;transform:translate(-50%,-50%);background:#143c68;color:#fff;box-shadow:0 0 0 2px white,0 1px 5px #0009;border-radius:100%;font:600 12px/21px Inter,Arial;text-align:center;width:21px;height:21px}
+.marked i{display:block}
+.render i{background:#087264}
+.metrics{border-radius:11px;background:white;padding:13px 17px;border:1px solid #d6e1ef;margin-block:15px}
+.metrics p{font-size:14px;margin:6px 0}
+.metrics label{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:14px;font-weight:600;min-height:36px}
+.metrics input{width:18px;height:18px;accent-color:#163d67}
+.metrics table{font-size:13px}
+.metrics summary{font-size:14px}
+.metrics b{color:#087264}
+@media(max-width:500px){.metrics{padding:10px}.metrics table{font-size:11px}td,th{padding:6px 3px}.frame i{width:17px;height:17px;font-size:10px;line-height:17px}}
+
+.overlay{max-width:680px;margin:12px auto}
+.overlay .frame img+img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:.5}
+.overlay input{width:100%;margin:0;height:40px;accent-color:#086958}
+.overlay label{display:flex;justify-content:space-between;font-size:14px}
+.overlay select{font:inherit;padding:6px;border:1px solid #bfcfdf;border-radius:6px;margin-bottom:10px}
+#robot-1986 .overlay{max-width:420px}
+.detail,.front{margin-block:14px;--split:50%}
+.front .frame{max-width:760px;margin:auto}
+.front table{font-size:14px}
+.detail .frame{aspect-ratio:2.05;isolation:isolate}
+.detail img{position:absolute;width:172%;max-width:none;left:-22%;top:-161%;height:auto}
+#robot-1987 .detail img{width:136%;left:-4%;top:-111%}
+.detail input,.front input{margin:0;width:100%;height:40px;accent-color:#086958}
+.detail label,.front label{display:flex;justify-content:space-between;font-size:14px}
+.detail .divider,.front .divider{position:absolute;inset:0 auto 0 var(--split);width:2px;background:white;box-shadow:0 0 3px #0009}
+.detail .clip,.front .clip{position:absolute;inset:0;clip-path:inset(0 0 0 var(--split))}
+</style></head>
+<body><nav><a href="./">← Лаборатория «Мобот»</a><a href="./#archive">Фотоархив</a></nav>
+<main><h1>Сходство с архивными снимками</h1>
+<p>Для каждой машины оценены пять групп признаков, до 20 баллов за каждую. В оценку входит и положение механизмов. Это визуальная оценка по фотографиям, без обмеров оригинала и без проверки скрытых узлов.</p>
+<p>Масштаб и точка наблюдения для каждой пары зафиксированы. Переключайте версии и откройте крупный план, чтобы сравнить изменённый узел с архивным снимком.</p>
+<div id="ratings"></div>
+<noscript><p>Для переключения видов включите JavaScript. <a href="./media/likeness/1986-next199.webp">Ч-ХВ 92/100</a> · <a href="./media/likeness/1987-next199.webp">Ч-ХВ-2 90/100</a></p></noscript>
+<footer><a href="./likeness-198.html">Предыдущее сравнение выпусков 197 и 198</a> · Сейчас показаны выпуски 198 и 199. Снимки показывают разные положения машин. Для Ч-ХВ-2 часть ходовой закрыта снегом. Результаты не заменяют техническую экспертизу. <a href="./geometry-audit.html">Геометрические проверки опытных моделей</a></footer>
+</main>
+<script type="module">
+import {points,front} from './likeness-199.js';
+const error=(p,key)=>Math.hypot(p.photo[0]-p[key][0],p.photo[1]-p[key][1]);
+const fmt=n=>n.toFixed(1).replace('.',',');
+const criteria=['Силуэт и пропорции','Ходовая часть','Стрела и опора','Захват и ковш','Камеры и наружное оборудование'];
+const machines=[
+ {year:1986,name:'Ч-ХВ',photo:'1986-fig6',caption:'«Роботы в Чернобыле», с. 74, рис. 6',other:'1986-fig9',otherTitle:'Рис. 9, стрела над ковшом',
+  before:[18,17,18,19,19],after:[18,18,18,19,19],
+  note:'Уточнили крышки кормовых колёс, ободья семи катков на каждом борту, опоры и накладки серьги грейфера. Положение семи профильных ориентиров сохранилось.',
+  remaining:'Наибольшее расхождение осталось у режущей кромки ковша. Для уточнения нужен вид сбоку без перспективного сокращения.'},
+ {year:1987,name:'Ч-ХВ-2',photo:'1987-snow-side',caption:'СКТБ ПР, снимок № 4, испытания на снегу',other:'1987-before-dispatch',otherTitle:'СКТБ № 2, перед отправкой',
+  before:[18,17,18,19,16],after:[18,17,18,19,18],
+  note:'Разнесли корпуса камер, уточнили угол верхней камеры, нижнюю вилку, торцевые пластины, разъёмы и проводку. На виде спереди видны обе крышки.',
+  remaining:'Хуже всего совпадает угол боковины ковша. Часть контура закрыта снегом. Точный вылет погрузчика и тип камер остаются открытыми вопросами.'}
+];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+for(const m of machines){
+ const section=document.createElement('section'),year=m.year;
+ const render=key=>'./media/likeness/'+year+'-'+({prev:'next198',next:'next199'}[key]||key)+'.webp';
+ const states={prev:'До правок',next:'После правок'};
+ const rows=points[year];
+ const avg=key=>fmt(sum(rows.map(p=>error(p,key)))/rows.length);
+ const dots=key=>rows.map((p,i)=>`<i aria-hidden="true" title="${p.label}" style="left:${p[key][0]/8}%;top:${100*p[key][1]/(year===1986?626:573)}%">${i+1}</i>`).join('');
+ section.id='robot-'+year;
+ section.innerHTML=`
+ <header><h2>Мобот-${m.name} · ${year}</h2><s>${sum(m.before)}% →</s><strong>${sum(m.after)}%</strong><a href="./?model=${year}">Открыть 3D ↗</a></header>
+ <div class="pair">
+ <figure><a class="frame" href="./media/${m.photo}.webp"><img src="./media/${m.photo}.webp" alt="Архивный снимок ${m.name}">${dots('photo')}</a><figcaption>${m.caption}</figcaption></figure>
+ <figure class="render"><a class="frame" href="${render('next')}"><img src="${render('next')}" alt="Реконструкция ${m.name}"><span>${dots('next')}</span></a><figcaption aria-live="polite">${states.next}</figcaption></figure>
+ </div>
+ <div class="switch" role="group" aria-label="Реконструкция ${year}">
+ <button data-key="prev" aria-pressed="false">Было</button>
+ <button data-key="next" aria-pressed="true">Стало</button></div>
+ ${year===1987?`<details class="front" id="cameras">
+ <summary>Камеры крупным планом · вид со стороны схвата</summary>
+ <p>Передвигайте границу между снимком и моделью. Кнопки «Было» и «Стало» переключают версию. Обе модели показаны в одной позе.</p>
+ <div class="frame"><img src="./media/1987-front.webp" alt="Зимний снимок со стороны схвата">
+ <div class="clip"><img src="${render('front199')}" alt="Фронтальный вид модели"></div><span class="divider"></span></div>
+ <label for="frontMix"><span>Фото</span><span class="version">Стало</span></label>
+ <input id="frontMix" type="range" min="0" max="100" value="50" aria-label="Граница сравнения камер">
+ <table><thead><tr><th>Торец на фото</th><th>Было</th><th>Стало</th></tr></thead>
+ <tbody>${front.points.map(p=>'<tr><td>'+p.label+'</td><td>'+fmt(error(p,'prev'))+'</td><td>'+fmt(error(p,'next'))+'</td></tr>').join('')}</tbody></table>
+ <p>Отклонение центров крышек в пикселях при ширине кадра 800 пикселей. Ракурс и размеры опор подбирали по этому снимку. Эти две точки не входят в семь ориентиров профиля.</p>
+ <a href="./media/1987-front.webp">Открыть архивный снимок</a>
+ </details>`:''}
+ <details class="detail" style="--split:50%">
+ <summary>Крупный план · ${year===1986?'катки и кормовое колесо':'ходовая часть'}</summary>
+ <p>Передвигайте границу между фото и моделью. Кнопки «Было» и «Стало» переключают и крупный план.</p>
+ <div class="frame"><img src="./media/${year===1986?m.photo:m.other}.webp" alt="Архив, фрагмент">
+ <div class="clip"><img src="${render(year===1986?'next':'alt199')}" alt="Фрагмент реконструкции"></div><span class="divider"></span></div>
+ <label for="cut${year}"><span>Фото</span><span class="version">Стало</span></label>
+ <input id="cut${year}" type="range" min="0" max="100" value="50" aria-label="Граница сравнения ${year}">
+ </details>
+ <div class="metrics">
+ <div aria-live="polite">Среднее отклонение · <b>${avg('next')} пикс.</b></div>
+ <label><input type="checkbox"> Показать семь контрольных точек</label>
+ <details><summary>Отклонения по каждой точке</summary>
+ <table><thead><tr><th>Точка</th><th>Было</th><th>Стало</th></tr></thead>
+ <tbody>${rows.map((p,i)=>`<tr><td>${i+1}. ${p.label}</td>${Object.keys(states).map(k=>'<td>'+fmt(error(p,k))+'</td>').join('')}</tr>`).join('')}</tbody>
+ <tfoot><tr><td>Среднее</td><td>${avg('prev')}</td><td>${avg('next')}</td></tr></tfoot></table>
+ <p>Пиксели при ширине кадра 800 пикселей. Расстояния считаются по прямой от вручную отмеченных ориентиров до проекций узлов. Камера ортографическая, масштаб и смещение заданы по колёсам. Чем меньше число, тем ближе точка к снимку.</p>
+ <p>Эти же снимки использовались при подгонке. Погрешность разметки, перспектива и перекрытия влияют на результат. Проценты выше выставлены отдельно по пяти визуальным критериям.</p>
+ </details></div>
+ <p>${m.note}</p><p>${m.remaining} <a href="./media/${m.other}.webp">${m.otherTitle}</a></p>
+ <details class="angle"><summary>Второй ракурс · наложить модель на фото</summary>
+ <p>${year===1986?'Сравните подвес грейфера и крышку кормового колеса.':'Сравните семь крышек катков и опоры над ними.'} Этот вид использован для подгонки и в среднее отклонение не входит.</p>
+ <div class="overlay">
+ <select aria-label="Версия модели ${year}"><option value="alt199">После правок</option><option value="alt198">До правок</option></select>
+ <div class="frame"><img src="./media/${m.other}.webp" alt="${m.otherTitle}"><img src="${render('alt199')}" alt="Модель ${year}"></div>
+ <label for="mix${year}"><span>Фото</span><output>50%</output><span>Модель</span></label>
+ <input id="mix${year}" aria-label="Непрозрачность модели ${year}" type="range" min="0" max="100" value="50">
+ </div></details>
+ <details open><summary>Как сложилась оценка</summary><table>
+ <thead><tr><th>Признак</th><th>Было</th><th>Стало</th></tr></thead>
+ <tbody>${criteria.map((c,i)=>'<tr><td>'+c+'</td><td>'+m.before[i]+'</td><td>'+m.after[i]+'</td></tr>').join('')}</tbody>
+ <tfoot><tr><td>Итого из 100</td><td>${sum(m.before)}</td><td>${sum(m.after)}</td></tr></tfoot></table></details>`;
+ section.querySelector('.metrics input').onchange=e=>section.classList.toggle('marked',e.target.checked);
+ const overlay=section.querySelector('.overlay'),layer=overlay.querySelector('img:last-child');
+ overlay.querySelector('select').onchange=e=>layer.src=render(e.target.value);
+ overlay.querySelector('input').oninput=e=>{
+  layer.style.opacity=e.target.value/100;
+  overlay.querySelector('output').value=e.target.value+'%';
+ };
+ const detail=section.querySelector('.detail');
+ const face=section.querySelector('.front');
+ for(const panel of section.querySelectorAll('.detail,.front')){
+   panel.querySelector('input').oninput=e=>panel.style.setProperty('--split',e.target.value+'%');
+ }
+ if(face&&location.hash==='#cameras')face.open=true;
+ const buttons=section.querySelectorAll('.switch button');
+ for(const b of buttons)b.onclick=()=>{
+  const key=b.dataset.key;
+  detail.querySelector('.clip img').src=render(year===1986?key:key==='prev'?'alt198':'alt199');
+  detail.querySelector('.version').textContent=b.textContent;
+  if(face){
+    face.querySelector('.clip img').src=render(key==='prev'?'front198':'front199');
+    face.querySelector('.version').textContent=b.textContent;
+  }
+  section.querySelector('.metrics b').textContent=avg(key)+' пикс.';
+  section.querySelector('.render span').innerHTML=dots(key);
+  for(const other of buttons)other.setAttribute('aria-pressed',String(b===other));
+  section.querySelector('.render img').src=section.querySelector('.render a').href=render(key);
+  section.querySelector('.render figcaption').textContent=states[key];
+ };
+ document.getElementById('ratings').append(section);
+}
+if(location.hash==='#cameras')document.getElementById('cameras').scrollIntoView();
+</script></body></html>

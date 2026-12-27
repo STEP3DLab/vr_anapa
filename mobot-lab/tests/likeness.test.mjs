@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../engine/three.module.min.js';
 import {modelDefinition} from '../editions.js';
+import {createMechanicalGuard,limitManualJoint} from '../motion-guard.js';
 import {registrations} from '../registrations.js';
-import {points,front} from '../likeness-199.js';
+import {points,front} from '../likeness-200.js';
 
 function landmarks(model,first) {
   const k=model.mechanisms;
@@ -42,6 +43,17 @@ for(const year of [1986,1987])test('Published landmarks and loader linkage '+yea
     const measured=landmarks(m,first).map(v=>[Math.round(x+scale*right.dot(v)),Math.round(y-scale*u.dot(v))]);
     assert.deepEqual(measured,points[year].map(row=>row.next));
     if(first){
+      const camera=new T.PerspectiveCamera(39,738/1000,.04,80);
+      camera.position.set(5.59284503,1.83192544,-2.5597133);
+      camera.quaternion.set(.05297019,.85946294,.0816335,.50185016).normalize();
+      camera.updateMatrixWorld(true);
+      m.setPose({yaw:160,boom:19,grab:20,loader:0,tip:-5,track:0});
+      const ends=[.314,-.395].map(x=>{
+        const pt=m.mechanisms.television.localToWorld(new T.Vector3(x,0,0)).project(camera);
+        return [Math.round(369*(1+pt.x)),Math.round(500*(1-pt.y))];
+      });
+      assert.deepEqual(ends,[[622,362],[686,261]]);
+      def.pose(m,def.initial);
       for(const t of [-1,1]){
         const side=m.root.getObjectByName('Борт '+t);
         assert.equal(side.getObjectsByProperty('name','Наружная закраина катка').length,7);
@@ -65,6 +77,16 @@ for(const year of [1986,1987])test('Published landmarks and loader linkage '+yea
       for(const pose of [front.pose,def.initial,front.pose]){
         m.adjust(pose===def.initial?'hero':'a1',pose);
         if(pose===def.initial)continue;
+        for(const {group,side} of m.mechanisms.fingers){
+          const plate=group.children.find(n=>n.name==='Скошенная зубчатая щека'&&n.position.z>0);
+          const positions=plate.geometry.getAttribute('position'),ys=[];
+          for(let i=0;i<positions.count;i++){
+            const vertex=new T.Vector3().fromBufferAttribute(positions,i);
+            const pt=plate.localToWorld(vertex).project(camera);
+            ys.push(Math.round(296*(1-pt.y)));
+          }
+          assert.equal(Math.max(...ys)-Math.min(...ys),front.heights.find(row=>row.side===side).next);
+        }
         const projected=shells.map(shell=>{
           assert(shell.getObjectByName('Торцевая пластина разъёма'));
           const pt=shell.localToWorld(new T.Vector3(-.225,0,0)).project(camera);
@@ -76,6 +98,32 @@ for(const year of [1986,1987])test('Published landmarks and loader linkage '+yea
         const hubs=track.children.filter(o=>o.name==='Вращающийся фланец опорного катка');
         assert.equal(hubs.length,7);
         for(const hub of hubs)assert(hub.children.some(o=>o.name==='Круглая крышка катка'));
+      }
+    }
+  }finally{globalThis.document=saved}
+});
+
+// A misplaced bounding volume on new fasteners can lock every manual joint.
+for(const year of [1986,1987])test('Manual controls can leave the display pose '+year,()=>{
+  const saved=globalThis.document;
+  try{
+    globalThis.document={createElement:()=>({getContext:()=>null})};
+    const def=modelDefinition(year),m=def.create(T),p=def.initial;
+    def.pose(m,p);
+    const guard=createMechanicalGuard(m,year,'gripper',year===1986?.12:.14);
+    assert.equal(guard.blocked(p),'');
+    for(const [key,,min,max] of def.joints)for(const delta of [-1,1]){
+      const target=T.MathUtils.clamp(p[key]+delta,min,max);
+      if(target===p[key])continue;
+      def.pose(m,p);
+      const {value,reason}=limitManualJoint(def,m,guard,p,key,target);
+      assert((value-p[key])*delta>0,key+' blocked by '+reason);
+      assert(Math.abs(value-p[key])<=1+1e-8);
+      if(Math.abs(value-target)>1e-8){
+        assert.equal(year,1987);
+        assert.equal(key,'bucket');
+        assert.equal(reason,'плоскость опоры');
+        assert(m.mechanisms.bucketGround.clearance(value,p.tip)>=0);
       }
     }
   }finally{globalThis.document=saved}

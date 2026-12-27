@@ -1,3 +1,4 @@
+import {refineChassis87} from './running-gear87.js';
 import {paintMvtu} from './mvtu.js';
 // P014, А001 и два общих вида СКТБ ПР. Пропорции по фото, размеры условные.
 // Работаем в локальных координатах соответствующих звеньев, все оси v43 сохранены.
@@ -51,15 +52,18 @@ export function refine87(T,m){
    const face=g.getObjectByName('Зубчатая щека');
    const oldLip=g.getObjectByName('Загиб пасти');
    if(face)face.removeFromParent();if(oldLip)oldLip.removeFromParent();
-   const edge=[[-.403,.022],[-.376,.149],[-.318,.181],[-.18,.181],[-.179,.046],[-.222,.022]];
-   for(let j=0;j<9;j++)edge.push([-.233-j*.020,.035],[-.243-j*.020,.022]);
+   // The front photograph shows a diagonal upper cut, then a short unbroken
+   // heel below the lower pin. Keep both pin centres and the tooth contact line.
+   const edge=[[-.368,.022],[-.357,.146],[-.326,.181],[-.186,.181],[-.186,.147],[-.225,.022]];
+   for(let j=0;j<7;j++)edge.push([-.235-j*.020,.034],[-.245-j*.020,.022]);
+   // Old merged hardware includes a flange beyond the shortened sheet.
+   g.getObjectByName('Шестигранник')?.removeFromParent();
    for(const s of sides){
      sheet(g,'Скошенная зубчатая щека',edge.map(([x,y])=>[x,d*y]),s*.144,.021,tip);
    }
-   sheet(g,'Задняя стенка губки',[[-.18,.181],[-.318,.181],[-.376,.149],[-.403,.022],[-.392,.022],[-.366,.141],[-.315,.166],[-.18,.168]].map(([x,y])=>[x,d*y]),0,.274,tip);
-   box(g,'Внутренняя полка губки',-.29,d*.051,0,.148,.008,.268,steel);
+   sheet(g,'Задняя стенка губки',[[-.186,.181],[-.326,.181],[-.357,.146],[-.368,.022],[-.356,.022],[-.345,.141],[-.321,.168],[-.186,.168]].map(([x,y])=>[x,d*y]),0,.274,tip);
+   box(g,'Внутренняя полка губки',-.291,d*.051,0,.13,.008,.268,steel);
    for(const o of g.children){
-     if(o.name==='Шестигранник')o.material=steel;
      // На нижнем пальце поперечная ось уходит под отогнутый край листа.
      if(o.geometry?.type==='CylinderGeometry'&&!o.name&&o.position.x===-.315){
        o.geometry=o.geometry.clone().scale(.73,1,.73);
@@ -142,9 +146,9 @@ export function refine87(T,m){
    box(o,'Боковая колодка привода наклона',.04,.104,.018*s,.077,.081,.082,light);
    for(const x of [.02,.06])round(o,'Наружная втулка крепления',x,.105,.061*s,.008,.01,steel,8);
  }
- // Only the photographed cheek carries a visible mark in the winter profile.
+ // The winter profile and the rear three-quarter view show opposite cheeks.
  paintMvtu(T,P.body);
- const signs=P.body.children.filter(o=>o.name==='Светлый знак на торце кожуха'&&o.position.z<0);
+ const signs=P.body.children.filter(o=>o.name==='Светлый знак на торце кожуха');
  let winterMark=true;
  const setTool=k.setWorkTool;
  k.setWorkTool=tool=>{
@@ -186,7 +190,7 @@ export function refine87(T,m){
    sheet(tower,'Отогнутая стойка окна',[[-.187,.789],[-.1,1.124],[-.074,1.115],[-.144,.817],[.171,.817],[.173,.789]],.23*t,.012,wallPaint);
    for(const x of [-.148,-.055,.046,.138])round(tower,'Заклёпка нижней отбортовки',x,.804,.241*t,.006,.009,steel,8);
  }
- head.scale.x=1.182;
+ head.scale.x=1.21;
  const hubs=[],backs=[];
  P.tracks.traverse(o=>{
    if(['Торец ступицы','Светлый центр закрытого диска','Светлая круглая крышка заднего колеса'].includes(o.name))hubs.push(o);
@@ -232,15 +236,9 @@ export function refine87(T,m){
    for(const x of [-.205,-.315]){
      round(g,'Центр оси щеки',x,d*.16,.165*s,.006,.003,steel,6);
    }
-   sheet(g,'Отбортовка пятки',[[-.375,.147*d],[-.32,.181*d],[-.181,.181*d],[-.181,.17*d],[-.319,.17*d],[-.369,.139*d]],s*.155,.008,bright);
+   sheet(g,'Отбортовка пятки',[[-.357,.146*d],[-.326,.181*d],[-.186,.181*d],[-.186,.17*d],[-.321,.17*d],[-.349,.14*d]],s*.155,.008,bright);
  }
- // Folded sheet along the upper edge. Keep it on the moving scoop.
- for(const s of sides){
-   sheet(k.scoopShell,'Накладка верхнего сгиба',[[-.242,.169],[.045,.218],[.054,.191],[-.231,.143]],s*.782,.009,base);
-   for(const x of [-.211,-.125,-.039,.026])
-     round(k.scoopShell,'Головка заклёпки сгиба',x,.199+.17*(x-.026),s*.79,.006,.007,steel,12);
-   box(head,'Боковая планка привода',-.08,0,s*.118,.14,.026,.012,steel);
- }
+ for(const s of sides)box(head,'Боковая планка привода',-.08,0,s*.118,.14,.026,.012,steel);
  // Front winter view. Keep the two asymmetric camera suspensions together
  // with their housings. Only the estimated console extensions differ.
  const yoke=k.cameras.getObjectByName('Литая нижняя вилка');
@@ -281,13 +279,61 @@ export function refine87(T,m){
    box(head,'Опора тяги у траверсы',-.365,.084*s,.087,.039,.022,.024,steel);
    round(head,'Ось тяги у траверсы',-.365,.084*s,.103,.008,.012,bright,12);
  }
+ // On the front view the terminal cylinder, guide rails and flexible lead
+ // project beyond the dark crosshead. Keep them on their respective pivots.
+ const terminal=k.gripper;
+ // The exposed stem is narrower than its end band. Keep the shoulder
+ // concentric with the inherited trunnion and carry the cable to its end.
+ const stem=terminal.getObjectByName('Верхняя втулка');
+ stem.scale.x*=.74;stem.scale.z*=.74;
+ round(terminal,'Нижний колпак гильзы',-.13,.152,0,.033,.014,steel,28,'x');
+ round(terminal,'Кант нижнего колпака',-.138,.152,0,.03,.004,bright,28,'x');
+ pipe(terminal,'Жгут от торца втулки',[[.185,0,0],[.212,-.018,.011],[.171,-.061,.046],[.054,-.082,.071],[.003,-.104,.092]],.004,steel);
+ const lead=terminal.getObjectByName('Подвод к боковому цилиндру');
+ if(lead)lead.removeFromParent();
+ round(terminal,'Надставка штуцера',.195,.152,0,.015,.025,steel,12,'x');
+ round(terminal,'Ввод на конце гильзы',.211,.152,0,.011,.014,deep,8,'x');
+ pipe(terminal,'Петля питания над штуцером',[[.216,.152,0],[.239,.15,.009],[.238,.143,.037],[.213,.14,.054],[.11,.113,.067],[.065,.044,.104],[.018,-.015,.113]],.005,cord);
+ for(const s of sides){
+   for(const x of [-.018,.113]){
+     round(terminal,'Винт фланца бокового цилиндра',x,.154,.039*s,.007,.012,steel,6);
+   }
+   round(terminal,'Внешний торец оси вилки',0,0,.175*s,.019,.012,steel,24);
+   round(terminal,'Гайка проушины вилки',0,0,.184*s,.011,.009,bright,6);
+   // Upper beam: the saddle spans the gap between the spring seat and cheek.
+   sheet(boom,'Косынка крепления пружины',[[-1.149,.032],[-1.114,.07],[-1.082,.071],[-1.079,.047],[-1.116,.016]],.164*s,.017,steel);
+   round(boom,'Палец крепления пружины',-1.103,.055,.168*s,.013,.043,bright,16);
+   pipe(boom,'Загиб нижней полки оголовка',[[-1.449,-.021,.187*s],[-1.327,-.041,.187*s],[-1.203,-.067,.187*s],[-1.137,-.083,.187*s]],.0033,bright);
+   for(const x of [-.117,-.309]){
+     box(head,'Направляющая гильзы',x,.081*s,.088,.103,.015,.012,steel);
+   }
+ }
+ // The lead follows the rotating head instead of spanning the wrist joint.
+ pipe(head,'Подвод от нижней траверсы',[[-.366,.085,.097],[-.417,.072,.1],[-.45,.048,.07],[-.473,-.016,.057],[-.479,-.031,.02]],.004,bright);
+ // Stand photograph: two spaced dark bands on the suspended cylinder,
+ // with a short rolled hood over the optical end.
+ const suspended=k.cameras.children.find(o=>o.name==='Наклонный корпус на скобе'&&o.position.z>0);
+ const strap=color('Лента наружного кожуха',0x727274,.43,.45);
+ for(const x of [-.143,.161]){
+   round(suspended,'Лента наружного кожуха',x,0,0,.090,.016,strap,40,'x');
+ }
+ const hood=mesh(suspended,'Тонкий козырёк кожуха',
+   new T.CylinderGeometry(.09,.09,.045,40,1,true,Math.PI,Math.PI),light,.235);
+ hood.rotation.z=-Math.PI/2;
+ hood.material=light.clone();hood.material.side=T.DoubleSide;
+ box(suspended,'Скоба под корпусом',.044,-.093,0,.084,.013,.126,deep);
+ sheet(suspended,'Наружная щека подвеса',[[.006,-.096],[.068,-.096],[.072,.19],[.058,.253],[.02,.253],[.003,.179]],.091,.012,deep);
+ round(suspended,'Втулка верхнего подвеса',.038,.243,.094,.021,.022,steel,20);
+ round(suspended,'Крепление верхнего подвеса',.038,.243,.108,.011,.01,bright,6);
+ const applyChassis=refineChassis87(T,m,{box,round,mesh,pipe,sheet,color,steel,bright,deep,cord,light});
  const bracket=k.bucketLift.children.filter(o=>o.name==='Открытая обойма разгрузочной пружины');
  const change=m.adjust;
  m.adjust=(key='hero',mods={})=>{
    change(key,mods);
+   applyChassis(key);
    const bench=key==='a1',photo=key==='dispatch'||key==='p14';
    const winter=key==='snow'||key==='hero';
-   jacket.material=bench?darkJacket:bright;
+   jacket.material=bench?darkJacket:winter?steel:bright;
    winterMark=winter||bench;
    for(const o of signs)o.visible=winterMark;
    for(const o of backs)o.material=winter?steel:tip;

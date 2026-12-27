@@ -32,17 +32,24 @@ export function refine86(T,m){
  c.clear();c.removeFromParent();c.scale.setScalar(1);
  const pivot=add(turn,new T.Group(),[.091,1.118,0],'Поворот камеры на опорном стакане');
  for(const o of turn.children)if(['Монтажный короб','Основание поворотной вилки','Крепёж','Кабель'].includes(o.name))o.visible=false;
- box(pivot,[-.288,.097,-.165],[.188,.02,.218],rim,'Седло поворотной вилки');
- const fork=add(pivot,new T.Group(),[-.284,0,-.16],'Опорная вилка');
+ box(pivot,[-.009,.029,-.674],[.192,.02,.342],rim,'Седло поворотной вилки');
+ const fork=add(pivot,new T.Group(),[-.009,-.067,-.674],'Опорная вилка');
  fork.rotation.y=-.795;
  fork.add(c);c.position.set(0,.408,0);c.rotation.set(0,0,-.565,'YXZ');
  k.television=c;
  const warm=paint('Эмаль кожуха',0xece3d6,.18,.49);
- const glass=paint('Защитное стекло',0x16161b,.19,.26);
+
  cyl(pivot,[0,.018,0],.113,.036,dark,'Поворотная обойма','y');
  cyl(pivot,[0,.04,0],.118,.009,machined,'Фланец','y');
- box(pivot,[-.147,.057,-.09],[.478,.054,.283],light,'Монтажный короб');
- box(pivot,[-.147,.087,-.09],[.486,.011,.293],rim,'Крышка привода');
+ // Figs. 6 and 9 constrain the projection of the same off-axis fork.
+ // A fixed, cranked seat follows the pan axis in both photographs.
+ const consoleYaw=Math.atan2(.674,.009);
+ box(pivot,[-.0045,.022,-.337],[.83,.038,.214],dark,'Монтажный короб').rotation.y=-consoleYaw;
+ for(const t of sides){
+   box(pivot,[-.0045+t*.1,.015,-.337-t*.0014],[.827,.054,.011],rim,'Борт консоли камеры').rotation.y=-consoleYaw;
+ }
+ wire(pivot,[[.063,.045,-.061],[.13,-.084,-.175],[.125,-.166,-.38],[.123,-.204,-.453],[.126,-.17,-.493],[.127,-.127,-.449],[.124,-.151,-.414],[.121,-.19,-.478],[.021,.032,-.673]],.006,black,'Петля питания консоли');
+ box(pivot,[-.0045,.045,-.337],[.833,.009,.221],light,'Крышка привода').rotation.y=-consoleYaw;
  box(fork,[0,.109,0],[.151,.022,.366],dark,'Траверса');
  for(const t of sides){
   // Fig. 6 shows a bent, open support below the pivot.
@@ -116,7 +123,7 @@ export function refine86(T,m){
  const frame=s['Открытая рамка грейфера'];
  for(const o of frame.children){
    if(o.name==='Раскос обоймы')o.visible=false;
-   if(o.name==='Наклонная стойка рамки'){o.scale.x*=1.22;o.scale.z*=1.2}
+   if(o.name==='Наклонная стойка рамки'){o.scale.x*=1.06;o.scale.z*=1.04}
  }
  for(const t of sides){
    panel(frame,[[-.113,-.318],[-.091,-.302],[.091,-.302],[.113,-.318],[.076,-.355],[-.076,-.355]],t*.126,.013,dark,'Распорка траверсы');
@@ -134,6 +141,38 @@ export function refine86(T,m){
  cyl(frame,[0,-.46,0],.073,.056,dark,'Пояс центральной траверсы','y');
  const lug=k.grab.getObjectByName('Корпус подвеса');
  lug.material=light;
+ // Enlarged hangar photograph: stepped offset case, a U-shaped lead and
+ // four light vertical guides. They hang on the fixed side of the swivel.
+ const carrier=k.grab;
+ const guidePaint=paint('Хромированные направляющие',0xe8e5da,.41,.38);
+ for(const member of carrier.children){
+   if(member.name==='Наружный стержень подвеса')member.material=guidePaint;
+   if(member.name==='Верхний пояс подвеса')member.material=light;
+ }
+ box(carrier,[0,-.303,0],[.219,.018,.231],light,'Плита над стержнями');
+ box(carrier,[0,-.557,0],[.212,.013,.222],guidePaint,'Нижний фланец подвеса');
+ const sideCase=add(carrier,new T.Group(),[-.158,-.145,0],'Боковой узел подвеса');
+ cyl(sideCase,[0,0,0],.05,.292,light,'Боковая гильза','y');
+ cyl(sideCase,[0,-.137,0],.055,.019,rim,'Торцевой буртик боковой гильзы','y');
+ cyl(sideCase,[0,.149,0],.046,.026,dark,'Заглушка боковой гильзы','y');
+ for(const dy of [-.077,.059]){
+   box(sideCase,[.06,dy,0],[.118,.023,.079],light,'Стяжка корпуса подвеса');
+   cyl(sideCase,[0,dy,0],.055,.019,guidePaint,'Хомут корпуса подвеса','y');
+ }
+ wire(carrier,[[-.158,.013,0],[-.145,.052,.044],[-.101,.049,.091],[-.061,-.026,.118],[.006,-.086,.092]],.007,dark,'Петля бокового узла подвеса');
+ box(carrier,[-.11,-.37,0],[.076,.038,.071],light,'Полка подвода подвеса');
+ wire(carrier,[[-.151,-.292,0],[-.151,-.342,.015],[-.117,-.362,.024],[-.059,-.364,.025]],.009,rim,'Короткий подвод на шейку');
+ for(const t of sides){
+   box(sideCase,[0,-.008,t*.055],[.077,.206,.014],light,'Боковая планка гильзы');
+   for(const dy of [-.079,.059])cyl(sideCase,[0,dy,t*.067],.01,.012,rim,'Винт боковой планки','z',6);
+   // Flat side straps on the rotating cage and bright exposed hinge ends.
+   for(const j of sides){
+     const x=.106*j;
+     const strap=box(frame,[x,-.456,t*.156],[.018,.304,.01],dark,'Тяга наружной рамки');
+     strap.quaternion.setFromUnitVectors(V(0,1,0),V(-.071*j,.294,-.067*t).normalize());
+     cyl(frame,[.143*j,-.618,t*.212],.013,.009,guidePaint,'Палец раскоса грейфера','z',6);
+   }
+ }
  // Ribbed loader arms and actuator eyes, carried by their own moving bodies.
  for(const t of sides){
    const z=t*.795;
@@ -167,14 +206,21 @@ export function refine86(T,m){
    for(const [x,y] of [[-.043,-.187],[.192,-.216],[.429,-.241]])
      cyl(k.scoop,[x,y,t*.785],.012,.013,dark,'Крепление боковой накладки','z',6);
  }
- box(k.scoop,[.582,-.262,0],[.019,.021,1.52],light,'Передняя грань ножа');
+ // An uninterrupted light blade and short return plates are visible on
+ // both sides of the cutting edge. Retain all moving cylinder endpoints.
+ box(k.scoop,[.58,-.26,0],[.024,.025,1.52],light,'Передняя грань ножа');
+ box(k.scoop,[.557,-.249,0],[.062,.008,1.494],guidePaint,'Лицевая полоса ножа');
+ for(const t of sides){
+   panel(k.scoop,[[-.077,.167],[-.051,.15],[.318,.015],[.45,-.172],[.522,-.235],[.487,-.166],[.34,.04]],t*.762,.011,rim,'Завёрнутый кант щеки ковша');
+   wire(k.scoop,[[-.054,-.252,t*.729],[.117,-.252,t*.729],[.485,-.252,t*.729]],.006,guidePaint,'Загиб днища у боковины');
+ }
  box(k.scoop,[.553,-.263,0],[.064,.023,1.499],machined,'Светлая кромка ножа');
  // Fairlead and external cable. The hidden return path remains unknown.
  const body=s['Рама и округлый кожух'];
  for(const o of body.children)if(o.name.startsWith('Кабель, видимая'))o.visible=false;
  cyl(body,[-.984,.666,.435],.041,.025,dark,'Горловина кабельного вывода','x');
  for(let i=0;i<4;i++)cyl(body,[-.995-i*.011,.666,.435],.033-i*.003,.012,i===0?rim:black,'Обжимная втулка','x');
- wire(body,[[-1.031,.666,.435],[-1.119,.634,.435],[-1.205,.429,.435],[-1.285,.213,.412],[-1.458,.149,.395],[-1.65,.137,.312]],.011,black,'Наружный кабель связи');
+ wire(body,[[-1.031,.666,.435],[-1.123,.615,.426],[-1.238,.478,.406],[-1.382,.274,.388],[-1.497,.162,.371],[-1.65,.138,.312]],.011,black,'Наружный кабель связи');
  // The rolled edges follow the contour of the existing end sheets.
  for(const face of body.children.slice()){
    if(face.name!=='Торцевой лист кожуха')continue;
@@ -199,9 +245,9 @@ export function refine86(T,m){
    const out=set(mechanismPose);
    // Lower the mechanical stop about the existing shaft, preserving cylinder travel.
    k.loader.rotation.z-=.008;
-   const fig9=pose.yaw===160&&pose.boom===29.514;
-   incline(tvTilt??(fig9?-37:-34));pivot.rotation.y=(tvPan??(fig9?-87:0))*Math.PI/180;
-   swivel.rotation.y=(grabAzimuth??(fig9?10:43))*Math.PI/180;
+   const fig9=pose.yaw===160&&pose.boom===19;
+   incline(tvTilt??(fig9?-45:-34));pivot.rotation.y=(tvPan??(fig9?-117:0))*Math.PI/180;
+   swivel.rotation.y=(grabAzimuth??(fig9?-79:43))*Math.PI/180;
    root.updateMatrixWorld(true);return out;
  };
  // Fig. 6: the upper unit is seen in three-quarter profile. Keep the
@@ -228,7 +274,7 @@ export function refine86(T,m){
    wire(k.scoop,[[-.1,.207,t*.755],[.117,.129,t*.755],[.343,.037,t*.755],[.456,-.13,t*.755],[.53,-.239,t*.755]],.009,rim,'Обкатанная кромка щеки');
    // Pins remain on the moving boom even when the head turns.
    for(let j=1;j<=3;j++){
-     const x=-.3725*j,y=.075*j,z=t*(.237-.033*j);
+     const x=-.3725*j,y=.08575*j,z=t*(.19-.0165*j);
      panel(k.boom,[[x-.055,y],[x,y+.018],[x+.055,y-.016],[x+.012,y-.056],[x-.016,y-.05]],z,.008,light,'Косынка решётчатой стрелы');
      cyl(k.boom,[x,y-.019,z+t*.008],.01,.01,rim,'Крепёж раскоса','z',6);
    }
@@ -246,7 +292,7 @@ export function refine86(T,m){
    const track=s['Борт '+t];
    for(const wheel of track.children.filter(o=>o.isGroup)){
      if(wheel.getObjectByName('Нижний круговой элемент')){
-       part(wheel,new T.TorusGeometry(.079,.005,8,36),rim,[0,0,t*.085],'Наружная закраина катка');
+       part(wheel,new T.TorusGeometry(.079,.0065,8,36),rim,[0,0,t*.085],'Наружная закраина катка');
        cyl(wheel,[0,0,t*.101],.019,.009,clamp,'Пыльник катка','z',12);
      }
      if(wheel.getObjectByName('Ступенчатый обод поднятого заднего колеса')){
@@ -256,6 +302,15 @@ export function refine86(T,m){
    }
    panel(track,[[.239,.455],[.317,.467],[.535,.309],[.505,.248],[.44,.257],[.368,.349]],t*.015,.037,dark,'Наклонный кронштейн крайнего катка');
    panel(track,[[-.725,.421],[-.633,.473],[.378,.464],[.529,.342],[.4,.336],[.269,.378],[-.65,.365]],-t*.119,.022,clamp,'Внутренняя связь опор');
+   // The pale backplate behind the drive and the two exposed journals
+   // on fig. 6 are fixed to the bogie frame, clear of the rolling rims.
+   panel(track,[[-.739,.545],[-.691,.598],[-.35,.59],[-.172,.525],[-.203,.401],[-.298,.397],[-.367,.45],[-.565,.438],[-.668,.39],[-.73,.421]],t*.027,.019,light,'Щиток за бортовым приводом');
+   for(const x of [-.63,-.246]){
+     panel(track,[[x-.069,.48],[x+.017,.46],[x+.033,.359],[x-.025,.354]],t*.056,.013,machined,'Ребро серьги балансира');
+     cyl(track,[x,.338,t*.085],.031,.066,dark,'Выносная втулка балансира');
+     cyl(track,[x,.338,t*.116],.032,.009,rim,'Торцевая шайба втулки');
+     cyl(track,[x,.338,t*.124],.019,.008,clamp,'Головка пальца балансира','z',6);
+   }
    // The light sleeve and its side ears belong above the rotating clamshell.
    panel(k.grab,[[-.068,-.066],[.054,-.074],[.078,-.162],[.042,-.276],[-.054,-.276],[-.081,-.166]],t*.093,.012,light,'Боковая накладка серьги');
    for(const y of [-.114,-.244])cyl(k.grab,[0,y,t*.103],.014,.012,rim,'Ось серьги подвеса','z',6);
@@ -277,7 +332,7 @@ export function refine86(T,m){
      o.position.x=(o.position.x+.99)*1.165-.99;
      o.scale.x*=1.165;
    }
-   if(o.userData.badge==='МВТУ'){o.position.x+=.169;o.position.y-=.049;}
+   if(o.userData.badge==='МВТУ'){o.position.x+=.175;o.position.y-=.066;}
  }
  // The front lip is bright in the print, with a much darker inner surface.
  for(const t of sides){
@@ -289,6 +344,22 @@ export function refine86(T,m){
    const z=Math.abs(o.position.z);
    if(Math.abs(z-.238)<.001||(o.name==='Кабель'&&Math.abs(z-.273)<.001))
      o.position.z-=Math.sign(o.position.z)*.068;
+ }
+ // Some fittings were baked into their own mesh before the lamps moved.
+ // Their local origins are at zero. Re-seat these using the actual centres.
+ const reflector=paint('Стекло передних приборов',0xf3edda,.08,.28);
+ reflector.emissive.setHex(0x443c2e);
+ for(const o of chassisEye.children){
+   if(o.name.startsWith('Светлый круглый диск'))o.material=reflector;
+   if(!o.isMesh||!['Щека опоры круглого переднего прибора','Крепёж','Кабель'].includes(o.name))continue;
+   o.geometry.computeBoundingBox();
+   const z=o.geometry.boundingBox.getCenter(V()).z+o.position.z;
+   if(Math.abs(Math.abs(z)-.238)<.002||Math.abs(Math.abs(z)-.273)<.002)o.position.z-=Math.sign(z)*.068;
+ }
+ for(const t of sides){
+   const z=.17*t;
+   part(chassisEye,new T.TorusGeometry(.102,.004,8,48),guidePaint,[.931,.928,z],'Лицевой обод фары').rotation.y=Math.PI/2;
+   box(chassisEye,[.844,.815,z],[.096,.013,.085],rim,'Пятка опоры фары');
  }
  // Broad folds on the outboard faces of the closed clamshells, Fig. 6.
  for(const t of sides){
@@ -317,6 +388,13 @@ export function refine86(T,m){
    geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere();o.geometry=geo;
  }
  for(const link of k.tiltLinks)link.anchor.x+=reach;
+ // An inclined reinforcing strap and folded lower edge show below the
+ // light front cylinder on fig. 6. Keep these with the moving lift arms.
+ for(const t of sides){
+   panel(k.loader,[[1.136,-.205],[1.168,-.228],[1.451,-.159],[1.508,-.115],[1.477,-.113],[1.436,-.139]],t*.829,.012,dark,'Подкос проушины ковша');
+   wire(k.loader,[[1.151,-.208,t*.837],[1.286,-.186,t*.837],[1.447,-.148,t*.837]],.005,rim,'Нижняя кромка подкоса');
+   cyl(k.loader,[1.162,-.198,t*.831],.017,.015,machined,'Шайба подкоса','z',6);
+ }
  // Re-seat the inherited cable at the lowered flange.
  const tower=turn.getObjectByName('Высокая решётчатая стойка');
  for(const cable of tower.children.filter(o=>o.name==='Кабель'&&o.geometry)){

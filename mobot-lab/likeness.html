@@ -76,41 +76,47 @@ footer{padding:22px 0 45px;font-size:14px;color:#50657d}
 .detail label,.front label{display:flex;justify-content:space-between;font-size:14px}
 .detail .divider,.front .divider{position:absolute;inset:0 auto 0 var(--split);width:2px;background:white;box-shadow:0 0 3px #0009}
 .detail .clip,.front .clip{position:absolute;inset:0;clip-path:inset(0 0 0 var(--split))}
+.rear .frame{aspect-ratio:1.63}
+.rear .historic img{position:absolute;width:195%;max-width:none;left:0;top:-104%}
+.rear .model{position:absolute;width:120%;max-width:none;left:-3%;top:-26%}
+.rear .pair{margin-top:12px}
+.front p,.rear p{font-size:14px}
+@media(max-width:420px){header strong{font-size:18px}header s{font-size:16px}.front table{font-size:12px}}
 </style></head>
 <body><nav><a href="./">← Лаборатория «Мобот»</a><a href="./#archive">Фотоархив</a></nav>
 <main><h1>Сходство с архивными снимками</h1>
-<p>Для каждой машины оценены пять групп признаков, до 20 баллов за каждую. В оценку входит и положение механизмов. Это визуальная оценка по фотографиям, без обмеров оригинала и без проверки скрытых узлов.</p>
-<p>Масштаб и точка наблюдения для каждой пары зафиксированы. Переключайте версии и откройте крупный план, чтобы сравнить изменённый узел с архивным снимком.</p>
+<p>Визуальная оценка учитывает пять групп признаков и позу машины. Каждая группа даёт до 20 баллов. Оценка 19 означает, что основные формы и расположение узлов близки к снимку, но остались видимые различия или закрытые детали. Обмеров оригиналов нет.</p>
+<p>Нажмите «Было» или «Стало», чтобы сравнить две версии с одной точки наблюдения. Включите метки, чтобы увидеть расхождения в пикселях. По этим же снимкам подгоняли модели.</p>
 <div id="ratings"></div>
-<noscript><p>Для переключения видов включите JavaScript. <a href="./media/likeness/1986-next199.webp">Ч-ХВ 92/100</a> · <a href="./media/likeness/1987-next199.webp">Ч-ХВ-2 90/100</a></p></noscript>
-<footer><a href="./likeness-198.html">Предыдущее сравнение выпусков 197 и 198</a> · Сейчас показаны выпуски 198 и 199. Снимки показывают разные положения машин. Для Ч-ХВ-2 часть ходовой закрыта снегом. Результаты не заменяют техническую экспертизу. <a href="./geometry-audit.html">Геометрические проверки опытных моделей</a></footer>
+<noscript><p>Для переключения видов включите JavaScript. <a href="./media/likeness/1986-next200.webp">Ч-ХВ 95/100</a> · <a href="./media/likeness/1987-next200.webp">Ч-ХВ-2 95/100</a></p></noscript>
+<footer><a href="./likeness-199.html">Предыдущее сравнение выпусков 198 и 199</a> · Сейчас показаны выпуски 199 и 200. Снимки показывают разные положения машин. Для Ч-ХВ-2 часть ходовой закрыта снегом. Результаты не заменяют техническую экспертизу. <a href="./geometry-audit.html">Геометрические проверки опытных моделей</a></footer>
 </main>
 <script type="module">
-import {points,front} from './likeness-199.js';
+import {points,front} from './likeness-200.js';
 const error=(p,key)=>Math.hypot(p.photo[0]-p[key][0],p.photo[1]-p[key][1]);
 const fmt=n=>n.toFixed(1).replace('.',',');
 const criteria=['Силуэт и пропорции','Ходовая часть','Стрела и опора','Захват и ковш','Камеры и наружное оборудование'];
 const machines=[
  {year:1986,name:'Ч-ХВ',photo:'1986-fig6',caption:'«Роботы в Чернобыле», с. 74, рис. 6',other:'1986-fig9',otherTitle:'Рис. 9, стрела над ковшом',
-  before:[18,17,18,19,19],after:[18,18,18,19,19],
-  note:'Уточнили крышки кормовых колёс, ободья семи катков на каждом борту, опоры и накладки серьги грейфера. Положение семи профильных ориентиров сохранилось.',
-  remaining:'Наибольшее расхождение осталось у режущей кромки ковша. Для уточнения нужен вид сбоку без перспективного сокращения.'},
+  before:[18,18,18,19,19],after:[19,19,19,19,19],
+  note:'Сместили вилку верхней камеры относительно оси поворота и опустили её основание. Уточнили крепление фар, раскосы стрелы, опоры катков, кожух со знаком МВТУ и боковины грейфера.',
+  remaining:'На виде сбоку конец ножа ковша проходит на 25 пикселей выше отметки. На снимке с поднятой стрелой видна разница в положении грейфера. Длина консоли камеры оценена по двум ракурсам.'},
  {year:1987,name:'Ч-ХВ-2',photo:'1987-snow-side',caption:'СКТБ ПР, снимок № 4, испытания на снегу',other:'1987-before-dispatch',otherTitle:'СКТБ № 2, перед отправкой',
-  before:[18,17,18,19,16],after:[18,17,18,19,18],
-  note:'Разнесли корпуса камер, уточнили угол верхней камеры, нижнюю вилку, торцевые пластины, разъёмы и проводку. На виде спереди видны обе крышки.',
-  remaining:'Хуже всего совпадает угол боковины ковша. Часть контура закрыта снегом. Точный вылет погрузчика и тип камер остаются открытыми вопросами.'}
+  before:[18,17,18,19,18],after:[19,19,19,19,19],
+  note:'Изменили скос и высоту зубчатых щёк, крепления цилиндров, оголовок и заднюю панель с выводом кабеля. Для зимних испытаний и отправки воспроизвели разные крышки колёс. На боковом виде изменился также поворот схвата с −22° до −34°.',
+  remaining:'Остались различия в ширине раскрытого схвата и контуре ковша. Снег скрывает нижнюю часть гусениц. По снимку перед отправкой можно проверить катки без снега.'}
 ];
 const sum=a=>a.reduce((x,y)=>x+y,0);
 for(const m of machines){
  const section=document.createElement('section'),year=m.year;
- const render=key=>'./media/likeness/'+year+'-'+({prev:'next198',next:'next199'}[key]||key)+'.webp';
+ const render=key=>'./media/likeness/'+year+'-'+({prev:'next199',next:'next200'}[key]||key)+'.webp';
  const states={prev:'До правок',next:'После правок'};
  const rows=points[year];
  const avg=key=>fmt(sum(rows.map(p=>error(p,key)))/rows.length);
  const dots=key=>rows.map((p,i)=>`<i aria-hidden="true" title="${p.label}" style="left:${p[key][0]/8}%;top:${100*p[key][1]/(year===1986?626:573)}%">${i+1}</i>`).join('');
  section.id='robot-'+year;
  section.innerHTML=`
- <header><h2>Мобот-${m.name} · ${year}</h2><s>${sum(m.before)}% →</s><strong>${sum(m.after)}%</strong><a href="./?model=${year}">Открыть 3D ↗</a></header>
+ <header><h2>Мобот-${m.name} · ${year}</h2><s>${sum(m.before)} →</s><strong>${sum(m.after)} / 100</strong><a href="./?model=${year}">Открыть 3D ↗</a></header>
  <div class="pair">
  <figure><a class="frame" href="./media/${m.photo}.webp"><img src="./media/${m.photo}.webp" alt="Архивный снимок ${m.name}">${dots('photo')}</a><figcaption>${m.caption}</figcaption></figure>
  <figure class="render"><a class="frame" href="${render('next')}"><img src="${render('next')}" alt="Реконструкция ${m.name}"><span>${dots('next')}</span></a><figcaption aria-live="polite">${states.next}</figcaption></figure>
@@ -119,22 +125,32 @@ for(const m of machines){
  <button data-key="prev" aria-pressed="false">Было</button>
  <button data-key="next" aria-pressed="true">Стало</button></div>
  ${year===1987?`<details class="front" id="cameras">
- <summary>Камеры крупным планом · вид со стороны схвата</summary>
+ <summary>Схват и камеры · вид спереди</summary>
  <p>Передвигайте границу между снимком и моделью. Кнопки «Было» и «Стало» переключают версию. Обе модели показаны в одной позе.</p>
  <div class="frame"><img src="./media/1987-front.webp" alt="Зимний снимок со стороны схвата">
- <div class="clip"><img src="${render('front199')}" alt="Фронтальный вид модели"></div><span class="divider"></span></div>
+ <div class="clip"><img src="${render('front200')}" alt="Фронтальный вид модели"></div><span class="divider"></span></div>
  <label for="frontMix"><span>Фото</span><span class="version">Стало</span></label>
- <input id="frontMix" type="range" min="0" max="100" value="50" aria-label="Граница сравнения камер">
+ <input id="frontMix" type="range" min="0" max="100" value="50" aria-label="Граница сравнения схвата и камер">
+ <table><thead><tr><th>Высота щеки</th><th>Фото</th><th>Было</th><th>Стало</th></tr></thead>
+ <tbody>${front.heights.map(p=>'<tr><td>'+p.label+'</td><td>≈'+p.photo+'</td><td>'+p.prev+'</td><td>'+p.next+'</td></tr>').join('')}</tbody></table>
+ <p>Высота видимых боковых пластин схвата в пикселях при ширине кадра 800 пикселей. На фото границы отмечены вручную. Для модели измерена проекция от верхней до нижней точки каждой пластины.</p>
  <table><thead><tr><th>Торец на фото</th><th>Было</th><th>Стало</th></tr></thead>
  <tbody>${front.points.map(p=>'<tr><td>'+p.label+'</td><td>'+fmt(error(p,'prev'))+'</td><td>'+fmt(error(p,'next'))+'</td></tr>').join('')}</tbody></table>
  <p>Отклонение центров крышек в пикселях при ширине кадра 800 пикселей. Ракурс и размеры опор подбирали по этому снимку. Эти две точки не входят в семь ориентиров профиля.</p>
  <a href="./media/1987-front.webp">Открыть архивный снимок</a>
+ </details>
+ <details class="rear" id="rear"><summary>Вид сзади · панель и вывод кабеля</summary>
+ <div class="pair">
+ <figure><a class="frame historic" href="./media/archive/1987-pair.webp"><img src="./media/archive/1987-pair.webp" alt="Машина слева на архивном снимке"></a><figcaption>«Чернобыльская крыша», рис. 6 · фрагмент</figcaption></figure>
+ <figure><a class="frame" href="${render('rear200')}"><img class="model" src="${render('rear200')}" alt="Корма Ч-ХВ-2"></a><figcaption class="version">Стало</figcaption></figure>
+ </div>
+ <p>Сравните форму панели между гусеницами и точку выхода кабеля. Направление свободного участка зависит от положения кабеля на земле. Внутреннее крепление скрыто.</p>
  </details>`:''}
  <details class="detail" style="--split:50%">
  <summary>Крупный план · ${year===1986?'катки и кормовое колесо':'ходовая часть'}</summary>
  <p>Передвигайте границу между фото и моделью. Кнопки «Было» и «Стало» переключают и крупный план.</p>
  <div class="frame"><img src="./media/${year===1986?m.photo:m.other}.webp" alt="Архив, фрагмент">
- <div class="clip"><img src="${render(year===1986?'next':'alt199')}" alt="Фрагмент реконструкции"></div><span class="divider"></span></div>
+ <div class="clip"><img src="${render(year===1986?'next':'alt200')}" alt="Фрагмент реконструкции"></div><span class="divider"></span></div>
  <label for="cut${year}"><span>Фото</span><span class="version">Стало</span></label>
  <input id="cut${year}" type="range" min="0" max="100" value="50" aria-label="Граница сравнения ${year}">
  </details>
@@ -146,14 +162,14 @@ for(const m of machines){
  <tbody>${rows.map((p,i)=>`<tr><td>${i+1}. ${p.label}</td>${Object.keys(states).map(k=>'<td>'+fmt(error(p,k))+'</td>').join('')}</tr>`).join('')}</tbody>
  <tfoot><tr><td>Среднее</td><td>${avg('prev')}</td><td>${avg('next')}</td></tr></tfoot></table>
  <p>Пиксели при ширине кадра 800 пикселей. Расстояния считаются по прямой от вручную отмеченных ориентиров до проекций узлов. Камера ортографическая, масштаб и смещение заданы по колёсам. Чем меньше число, тем ближе точка к снимку.</p>
- <p>Эти же снимки использовались при подгонке. Погрешность разметки, перспектива и перекрытия влияют на результат. Проценты выше выставлены отдельно по пяти визуальным критериям.</p>
+ <p>Эти же снимки использовались при подгонке. Погрешность разметки, перспектива и перекрытия влияют на результат. Баллы выше выставлены отдельно по пяти визуальным критериям. Они не показывают долю совпадения размеров.</p>
  </details></div>
  <p>${m.note}</p><p>${m.remaining} <a href="./media/${m.other}.webp">${m.otherTitle}</a></p>
  <details class="angle"><summary>Второй ракурс · наложить модель на фото</summary>
- <p>${year===1986?'Сравните подвес грейфера и крышку кормового колеса.':'Сравните семь крышек катков и опоры над ними.'} Этот вид использован для подгонки и в среднее отклонение не входит.</p>
+ <p>${year===1986?'Сравните вынос камеры вправо от мачты. Среднее расстояние до двух ориентиров на концах корпуса уменьшилось со 134,6 до 16,9 пикселя при ширине кадра 738 пикселей. На пересвеченном снимке края различимы приблизительно.':'Сравните светлые диски семи катков, обвод кожуха и наклон створок схвата.'} Этот вид использован для подгонки и в среднее отклонение не входит.</p>
  <div class="overlay">
- <select aria-label="Версия модели ${year}"><option value="alt199">После правок</option><option value="alt198">До правок</option></select>
- <div class="frame"><img src="./media/${m.other}.webp" alt="${m.otherTitle}"><img src="${render('alt199')}" alt="Модель ${year}"></div>
+ <select aria-label="Версия модели ${year}"><option value="alt200">После правок</option><option value="prevAngle200">До правок</option></select>
+ <div class="frame"><img src="./media/${m.other}.webp" alt="${m.otherTitle}"><img src="${render('alt200')}" alt="Модель ${year}"></div>
  <label for="mix${year}"><span>Фото</span><output>50%</output><span>Модель</span></label>
  <input id="mix${year}" aria-label="Непрозрачность модели ${year}" type="range" min="0" max="100" value="50">
  </div></details>
@@ -169,7 +185,8 @@ for(const m of machines){
   overlay.querySelector('output').value=e.target.value+'%';
  };
  const detail=section.querySelector('.detail');
- const face=section.querySelector('.front');
+ const face=section.querySelector('.front'),rear=section.querySelector('.rear');
+ if(rear&&location.hash==='#rear')rear.open=true;
  for(const panel of section.querySelectorAll('.detail,.front')){
    panel.querySelector('input').oninput=e=>panel.style.setProperty('--split',e.target.value+'%');
  }
@@ -177,10 +194,16 @@ for(const m of machines){
  const buttons=section.querySelectorAll('.switch button');
  for(const b of buttons)b.onclick=()=>{
   const key=b.dataset.key;
-  detail.querySelector('.clip img').src=render(year===1986?key:key==='prev'?'alt198':'alt199');
+  const angle=key==='prev'?'prevAngle200':'alt200';
+  overlay.querySelector('select').value=angle;
+  layer.src=render(angle);
+  detail.querySelector('.clip img').src=render(year===1986?key:angle);
   detail.querySelector('.version').textContent=b.textContent;
   if(face){
-    face.querySelector('.clip img').src=render(key==='prev'?'front198':'front199');
+    const model=rear.querySelector('.model');
+    model.src=model.parentElement.href=render(key==='prev'?'rear199':'rear200');
+    rear.querySelector('.version').textContent=b.textContent;
+    face.querySelector('.clip img').src=render(key==='prev'?'front199':'front200');
     face.querySelector('.version').textContent=b.textContent;
   }
   section.querySelector('.metrics b').textContent=avg(key)+' пикс.';
@@ -191,5 +214,5 @@ for(const m of machines){
  };
  document.getElementById('ratings').append(section);
 }
-if(location.hash==='#cameras')document.getElementById('cameras').scrollIntoView();
+if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
 </script></body></html>

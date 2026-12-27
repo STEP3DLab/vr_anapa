@@ -13,9 +13,9 @@ import {refine87} from './second44.js';
 
 const releases={
   1986:{label:'v31 · камера и подвес',create:T=>refine86(T,makeMobotV30(T)),
-    description:'По архивным снимкам уточнены открытая вилка камеры, обойма, проводка стойки и кромка кожуха. Поворот камеры и грейфера можно проверить в режиме «Фото и 3D» на вкладке «Модель».'},
+    description:'По архивным снимкам уточнены вынос камеры, вилка, проводка стойки, опоры катков и кромка кожуха. Поворот камеры и грейфера можно проверить в режиме «Фото и 3D» на вкладке «Модель».'},
   1987:{label:'v44 · оголовок и схват',create:T=>winterMachine(T,true),
-    description:'Оценочный масштаб по карточке P015. Габариты зависят от положения рабочего оборудования. Уточнены диски катков, проводка над рамой и на оголовке, отделка створок и знак на борту зимней машины. Окраска и скрытые узлы реконструированы приблизительно.'}
+    description:'Оценочный масштаб по карточке P015. Габариты зависят от положения рабочего оборудования. Уточнены зубчатые щёки схвата, привод ковша, крышки катков и кормовой лист с выводом кабеля. Окраска и скрытые узлы реконструированы приблизительно.'}
 };
 const prior=year=>year===1986?'v30':'v43';
 const past={
@@ -66,7 +66,7 @@ export function modelDefinition(year,id=currentVersion(year)){
   if(year===1986)return id==='v31'?{...def,initial:{...def.initial,yaw:40,grab:3,tip:-4.7}}:def;
   const initial={...archive.hero,yaw:((archive.hero.yaw+540)%360)-180};
   // The exhibited winter machine rests with the lip just above the surface.
-  if(id==='v44')Object.assign(initial,{yaw:-177,arm:2.45,wrist:103.5,bucket:-5.5,tip:18,roll:-22});
+  if(id==='v44')Object.assign(initial,{yaw:-177,arm:2.45,wrist:103.5,bucket:-5.5,tip:18,roll:-34});
   // Preserve the winter starting pose when a scene is copied or reopened.
   // Its closed jaws travel slightly further than those of the workshop model.
   const joints=def.joints.map(([key,title,min,max])=>[key,title,
