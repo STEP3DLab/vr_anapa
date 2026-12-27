@@ -1,7 +1,7 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const release=206;
-const cacheName=prefix+'2026-12-28.206-showcase-current';
+const release=207;
+const cacheName=prefix+'2026-12-28.207-showcase-pdf';
 const files=[
   'running-gear87.js',
   'likeness-199.html',
@@ -112,7 +112,7 @@ const files=[
   'research/outer-faces-release.json','research/outer-faces-results.json','media/compare/outer-faces-f6.webp',
   'media/compare/outer-faces-m02.webp','media/compare/outer-faces-s04.webp','media/compare/outer-faces-s06-winter.webp',
   'media/compare/outer-faces-s06.webp',
-  'operator-stills.html','showcase.html','downloads/mobot-showcase-a4.pdf','downloads/mobot-headlights-a4.pdf','downloads/mobot-headlights-offline.html','media/modes/1986-dusk-off.webp','media/modes/1986-dusk-on.webp',
+  'operator-stills.html','showcase.html','downloads/mobot-showcase-a4.pdf','downloads/mobot-showcase-current-a4.pdf','downloads/mobot-headlights-a4.pdf','downloads/mobot-headlights-offline.html','media/modes/1986-dusk-off.webp','media/modes/1986-dusk-on.webp',
   'media/modes/1987-dusk-off.webp','media/modes/1987-dusk-on.webp',
   'operator.html','operator.css','operator.js','operator-controls.js','operator-room.js','operator-yard.js','offline-save.js',
   'models/mobot-ch-hv-1986-v23a-folds.js','models/mobot-engineering-v35-frame.js',

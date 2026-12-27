@@ -3,7 +3,7 @@
 ## Актуальные ссылки для показа (28.12.2026)
 
 - [Обе последние модели в 3D](https://step3dlab.github.io/vr_anapa/mobot-lab/?compare=1) — Ч-ХВ v31 (1986) и Ч-ХВ-2 v44 (1987).
-- [Карточка для показа](https://step3dlab.github.io/vr_anapa/mobot-lab/showcase.html) и [режим проектора](https://step3dlab.github.io/vr_anapa/mobot-lab/showcase.html#ekran).
+- [Карточка для показа](https://step3dlab.github.io/vr_anapa/mobot-lab/showcase.html), [PDF для печати](https://step3dlab.github.io/vr_anapa/mobot-lab/downloads/mobot-showcase-current-a4.pdf) и [режим проектора](https://step3dlab.github.io/vr_anapa/mobot-lab/showcase.html#ekran).
 - [Визуальная сверка выпуска 200](https://step3dlab.github.io/vr_anapa/mobot-lab/likeness.html) — 95/100 у обеих машин по визуальной шкале, не точность обмеров. [Архив прежних оценок](https://step3dlab.github.io/vr_anapa/mobot-lab/variants-audit.html#va-directory) использует другую шкалу; баллы не сопоставимы напрямую.
 
 ---
