@@ -39,7 +39,7 @@ function focus(viewer, model, year, step){
   }
   const [node,direction,zoom]=[
     null,
-    first?[k.television,[.53,.014,1],1.03]:
+    first?[k.television,[.68,.014,1],1.03]:
       [k.cameras.children.find(o=>o.isGroup&&o.position.z<0),[-.34,.16,-1],1.02],
     [first?k.grab:k.fingerHead,[-.5*side,.15,side],1],
     [first?k.scoop:k.bucketTilt,[side,.45,side*.67],.9],

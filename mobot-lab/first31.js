@@ -30,11 +30,11 @@ export function refine86(T,m){
  // band (side view C3-1). The yoke never pitches with the housing.
  const c=s['Верхний цилиндрический корпус камеры'];
  c.clear();c.removeFromParent();c.scale.setScalar(1);
- const pivot=add(turn,new T.Group(),[.091,1.245,0],'Поворот камеры на опорном стакане');
+ const pivot=add(turn,new T.Group(),[.091,1.162,0],'Поворот камеры на опорном стакане');
  for(const o of turn.children)if(['Монтажный короб','Основание поворотной вилки','Крепёж','Кабель'].includes(o.name))o.visible=false;
  box(pivot,[-.288,.097,-.165],[.188,.02,.218],rim,'Седло поворотной вилки');
- const fork=add(pivot,new T.Group(),[-.302,0,-.173],'Опорная вилка');
- fork.rotation.y=-.54;
+ const fork=add(pivot,new T.Group(),[-.284,0,-.16],'Опорная вилка');
+ fork.rotation.y=-.795;
  fork.add(c);c.position.set(0,.408,0);c.rotation.set(0,0,-.565,'YXZ');
  k.television=c;
  const warm=paint('Эмаль кожуха',0xece3d6,.18,.49);
@@ -69,7 +69,8 @@ export function refine86(T,m){
   skin(shell(.106,.044),-.382,.006,black,'Уплотнение крышки');
   skin(shell(.107,.044),-.395,.011,warm,'Тыльная крышка',.003);
   const cheek=new T.Shape();cheek.moveTo(-.044,-.106);cheek.lineTo(-.01,-.106);cheek.lineTo(-.01,.106);cheek.lineTo(-.044,.106);cheek.absarc(-.044,0,.106,Math.PI/2,1.5*Math.PI,false);cheek.closePath();
-  skin(cheek,.185,.126,warm,'Боковой выступ объектива',.003);
+  skin(cheek,.185,.124,warm,'Боковой выступ объектива',.003);
+  skin(cheek,.309,.003,hood,'Тёмный торец козырька',.0006);
   const sh=new T.Shape();sh.moveTo(-.007,-.11);sh.lineTo(.044,-.11);sh.absarc(.044,0,.11,-Math.PI/2,Math.PI/2,false);sh.lineTo(-.007,.11);sh.lineTo(-.007,.104);sh.lineTo(.044,.104);sh.absarc(.044,0,.104,Math.PI/2,-Math.PI/2,true);sh.lineTo(-.007,-.104);sh.closePath();
   skin(sh,.191,.124,hood,'Открытый козырёк объектива',.0006);
   box(body,[.251,0,.006],[.124,.216,.005],hood,'Прямая стенка козырька');
@@ -99,10 +100,10 @@ export function refine86(T,m){
    lead.geometry.attributes.position.needsUpdate=lead.geometry.attributes.normal.needsUpdate=true;
    lead.geometry.computeBoundingSphere();lead.geometry.computeBoundingBox();geo.dispose()
  }
- wire(turn,[[.068,1.215,-.097],[.073,1.101,-.203],[.155,1.014,-.26],[.268,.816,-.254],[.25,.573,-.237],[.207,.21,-.205]],.009,black,'Жгут на стойке');
+ wire(turn,[[.068,1.115,-.097],[.073,1.101,-.203],[.155,1.014,-.26],[.268,.816,-.254],[.25,.573,-.237],[.207,.21,-.205]],.009,black,'Жгут на стойке');
  // Visible runs on the outside of the rotating mast. No inferred internal connections.
  box(turn,[.207,.887,-.22],[.142,.092,.063],dark,'Коробка на стойке').rotation.z=-.42;
- wire(turn,[[.089,1.187,-.093],[.186,1.09,-.176],[.189,.925,-.241],[.211,.862,-.252],[.173,.617,-.244],[.226,.387,-.241],[.207,.21,-.205]],.007,dark,'Обратная ветвь жгута');
+ wire(turn,[[.089,1.116,-.093],[.186,1.09,-.176],[.189,.925,-.241],[.211,.862,-.252],[.173,.617,-.244],[.226,.387,-.241],[.207,.21,-.205]],.007,dark,'Обратная ветвь жгута');
  for(const [x,y] of [[.174,1.02],[.256,.59]])box(turn,[x,y,-.248],[.053,.019,.035],rim,'Скоба жгута');
  const chassisEye=s['Оборудование на конце у ковша'];
  for(const o of chassisEye.children)if(Math.abs(o.position.z+.45)<.001&&o.position.y>.90)o.visible=false;
@@ -156,7 +157,7 @@ export function refine86(T,m){
    wire(o,[[0,-.12,.021],[0,-.095,.035],[0,.058,.035],[0,.086,.022]],.0033,black,'Трубка вдоль гильзы');
  }
  for(const o of k.scoop.children)if(o.name==='Гнутый лист ковша')o.material=smoke;
- box(k.scoop,[.544,-.263,0],[.041,.023,1.499],machined,'Светлая кромка ножа');
+ box(k.scoop,[.553,-.263,0],[.064,.023,1.499],machined,'Светлая кромка ножа');
  // Fairlead and external cable. The hidden return path remains unknown.
  const body=s['Рама и округлый кожух'];
  for(const o of body.children)if(o.name.startsWith('Кабель, видимая'))o.visible=false;
@@ -186,8 +187,8 @@ export function refine86(T,m){
    const {tvPan,grabAzimuth,tvTilt,...mechanismPose}=pose;
    const out=set(mechanismPose);
    const fig9=pose.yaw===160&&pose.boom===29.514;
-   incline(tvTilt??(fig9?-37:-34));pivot.rotation.y=(tvPan??(fig9?-102:0))*Math.PI/180;
-   swivel.rotation.y=(grabAzimuth??(fig9?10:28))*Math.PI/180;
+   incline(tvTilt??(fig9?-37:-34));pivot.rotation.y=(tvPan??(fig9?-87:0))*Math.PI/180;
+   swivel.rotation.y=(grabAzimuth??(fig9?10:43))*Math.PI/180;
    root.updateMatrixWorld(true);return out;
  };
  // Fig. 6: the upper unit is seen in three-quarter profile. Keep the
@@ -225,6 +226,63 @@ export function refine86(T,m){
  for(const y of [.205,.526,.806])box(turn,[.329,y,.183],[.059,.018,.036],rim,'Прижим на стойке');
  for(const o of s['Рама и округлый кожух'].children)if(o.name==='Боковой щит под платформой'){
    o.scale.y=.61;o.position.y+=.23;
+ }
+ // Figure 6. Keep the turntable and the boom bearings fixed. Reduce only
+ // the exposed pedestal between the top plate and the camera flange.
+ const drop=.083;
+ for(const o of turn.children){
+   if(['Нижний поворотный стакан верхней камеры','Опора верхней камеры'].includes(o.name)){
+     const height=new T.Box3().setFromObject(o).getSize(new T.Vector3()).y;
+     o.scale.y*=(height-drop)/height;
+     o.position.y-=drop/2;
+   }
+   if(['Кольцевая кромка стакана камеры','Полка под щеками камеры','Верхняя часть стакана','Фланец стакана'].includes(o.name))o.position.y-=drop;
+ }
+ // Stretch the arch from the fixed rear seam. Keep the lettering undistorted.
+ for(const o of body.children){
+   if(['Арочный кожух','Торцевой лист кожуха','Завальцовка кожуха'].includes(o.name)){
+     o.position.x=(o.position.x+.99)*1.165-.99;
+     o.scale.x*=1.165;
+   }
+   if(o.userData.badge==='МВТУ'){o.position.x+=.153;o.position.y-=.03;}
+ }
+ // The front lip is bright in the print, with a much darker inner surface.
+ for(const t of sides){
+   panel(k.scoop,[[.492,-.244],[.577,-.267],[.577,-.252],[.51,-.22]],.747*t,.012,rim,'Торец сменного ножа');
+   cyl(k.scoop,[.481,-.221,.758*t],.013,.009,machined,'Головка крепления ножа','z',6);
+ }
+ // Broad folds on the outboard faces of the closed clamshells, Fig. 6.
+ for(const t of sides){
+   const jaw=s['Ковшевая челюсть '+t];
+   box(jaw,[.143*t,-.113,0],[.012,.122,.322],black,'Лицевой лист челюсти');
+   for(const y of [-.051,-.171])box(jaw,[.152*t,y,0],[.015,.014,.347],dark,'Возвратный борт челюсти');
+   for(const j of sides)cyl(jaw,[.154*t,-.151,j*.144],.008,.01,rim,'Фиксатор листа','x',6);
+ }
+ // Figure 6: extend only the straight middle span, leaving the lift pivot,
+ // the short cylinder and the complete distal bearing group rigid.
+ const reach=.103;
+ const arms=new Set(['Наружный подъёмный рычаг','Верхнее ребро подъёмного рычага','Нижняя полка рычага','Щека опоры короткого привода','Наружная щека гильзы','Крепёж']);
+ for(const o of k.loader.children){
+   if(o===k.scoop){o.position.x+=reach;continue}
+   if(k.tiltLinks.some(link=>o===link.rod||o===link.sleeve))continue;
+   if(o.position.x>.85){o.position.x+=reach;continue}
+   if(!arms.has(o.name)||!o.geometry)continue;
+   const geo=o.geometry.clone(),p=geo.attributes.position;
+   for(let i=0;i<p.count;i++){
+     const x=p.getX(i);
+     p.setX(i,x+reach*T.MathUtils.smoothstep(x,.19,.91));
+   }
+   geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere();o.geometry=geo;
+ }
+ for(const link of k.tiltLinks)link.anchor.x+=reach;
+ // Re-seat the inherited cable at the lowered flange.
+ const tower=turn.getObjectByName('Высокая решётчатая стойка');
+ for(const cable of tower.children.filter(o=>o.name==='Кабель'&&o.geometry)){
+   const geo=cable.geometry.clone(),p=geo.attributes.position;
+   for(let i=0;i<p.count;i++){
+     const y=p.getY(i);p.setY(i,y-drop*T.MathUtils.smoothstep(y,.98,1.27));
+   }
+   geo.computeBoundingBox();geo.computeBoundingSphere();cable.geometry=geo;
  }
  m.objects.length=0;root.traverse(o=>{if(o.isMesh)m.objects.push(o)});
  root.name='Мобот-Ч-ХВ · 1986 · v31';

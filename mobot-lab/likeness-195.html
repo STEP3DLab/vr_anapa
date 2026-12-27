@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сходство с архивными снимками · Лаборатория «Мобот»</title>
+<style>
+@font-face{font-family:Inter;src:url('./media/inter.woff');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color:#122d4c;background:#f4f7fb;font:16px/1.5 Inter,Arial,sans-serif}
+main,nav{max-width:1180px;margin:auto;padding:0 4vw}
+nav{display:flex;align-items:center;justify-content:space-between;padding-block:20px;border-bottom:1px solid #d5dfeb}
+a{color:#1454ab;font-weight:600;text-underline-offset:4px}
+nav a{text-decoration:none;font-size:14px}
+h1,h2{letter-spacing:-.043em;line-height:1.13}
+h1{font-size:clamp(28px,4.2vw,52px);margin:38px 0 16px}
+h2{font-size:clamp(22px,3.2vw,34px);margin:0}
+p{margin:10px 0;color:#405978;max-width:82ch}
+section{padding:32px 0;border-bottom:1px solid #cdd9e7}
+header,.switch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin-bottom:18px}
+header a{margin-left:auto;font-size:14px}
+strong{font-size:22px;color:#0c6d63}
+s{font-size:18px;color:#58718b;text-decoration:none}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+figure{margin:0}
+figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#ececea;border-radius:12px}
+figcaption{font-size:13px;color:#51667c;padding:7px 0}
+.switch{margin:10px 0 15px;gap:5px}
+button{color:#17385c;background:#fff;border:1px solid #bfcfdf;border-radius:8px;cursor:pointer;min-height:42px;padding:7px 14px;font:600 14px/1.3 Inter,Arial,sans-serif}
+button[aria-pressed=true]{background:#153a61;color:white;border-color:#153a61}
+button:focus-visible,a:focus-visible{outline:3px solid #3c8ae9;outline-offset:3px}
+details{margin-top:15px}
+summary{cursor:pointer;color:#114d99;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid #d6e0ea;padding:9px}
+th:first-child,td:first-child{text-align:left}
+tfoot{font-weight:bold;background:#e6eef7}
+footer{padding:22px 0 45px;font-size:14px;color:#50657d}
+@media(max-width:640px){
+ .pair{grid-template-columns:1fr;gap:4px}
+ header{gap:7px}header h2{flex-basis:100%}header a{font-size:13px}
+ p{font-size:15px}
+ .switch{display:grid;grid-template-columns:1fr 1.65fr 1fr}
+ button{font-size:13px;padding:5px}
+ figure img{max-height:34dvh}
+ figcaption{font-size:12px}
+ section{padding-block:22px}
+}
+</style></head>
+<body><nav><a href="./">← Лаборатория «Мобот»</a><a href="./#archive">Фотоархив</a></nav>
+<main><h1>Сходство с архивными снимками</h1>
+<p>Для каждой машины оценены пять групп признаков, до 20 баллов за каждую. В оценку входит и положение механизмов. Это визуальная оценка по фотографиям, без обмеров оригинала и без проверки скрытых узлов.</p>
+<p>Нажмите «В прежней позе», чтобы увидеть изменения самой модели при прежних углах основных механизмов. Масштаб, освещение и точка наблюдения во всех трёх рендерах одной машины одинаковы.</p>
+<div id="ratings"></div>
+<noscript><p>Для переключения видов включите JavaScript. <a href="./media/likeness/1986-final.webp">Ч-ХВ 86/100</a> · <a href="./media/likeness/1987-final.webp">Ч-ХВ-2 82/100</a></p></noscript>
+<footer>Сравнение выпусков 194 и 195. Снимки показывают разные положения машин. Для Ч-ХВ-2 часть ходовой закрыта снегом. Результаты не заменяют техническую экспертизу. <a href="./geometry-audit.html">Геометрические проверки опытных моделей</a></footer>
+</main>
+<script type="module">
+const criteria=['Силуэт и пропорции','Ходовая часть','Стрела и опора','Захват и ковш','Камеры и наружное оборудование'];
+const machines=[
+ {year:1986,name:'Ч-ХВ',photo:'1986-fig6',caption:'«Роботы в Чернобыле», с. 74, рис. 6',other:'1986-fig9',otherTitle:'Рис. 9, стрела над ковшом',
+  before:[16,16,17,17,14],after:[17,17,17,17,18],
+  note:'Повернули вилку верхней телекамеры. Теперь видны профиль корпуса, опора и петля провода. Уточнили опоры балансиров, окантовку колёс, накладки на стреле и кромки ковша.',
+  remaining:'На снимке грейфер ближе к кожуху. Требуют сверки высота стойки, вылет кронштейна камеры и положение тяг подвеса.'},
+ {year:1987,name:'Ч-ХВ-2',photo:'1987-snow-side',caption:'СКТБ ПР, снимок № 4, испытания на снегу',other:'1987-front',otherTitle:'Схват спереди',
+  before:[15,14,16,16,15],after:[16,16,16,18,16],
+  note:'Открыли просветы над катками, уточнили боковые балки, ступицы и отгибы на щеках схвата. В новой позе ковш опущен к поверхности и виден профиль захвата.',
+  remaining:'На модели ковш выступает дальше, чем на зимнем снимке. Снег скрывает нижнюю кромку. Нужны данные о вылете погрузчика, геометрии опоры и камерах.'}
+];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+for(const m of machines){
+ const section=document.createElement('section'),year=m.year;
+ const render=key=>'./media/likeness/'+year+'-'+key+'.webp';
+ const states={start:'До правок',lock:'После правок в прежней позе',final:'После правок в новой позе'};
+ section.id='robot-'+year;
+ section.innerHTML=`
+ <header><h2>Мобот-${m.name} · ${year}</h2><s>${sum(m.before)}% →</s><strong>${sum(m.after)}%</strong><a href="./?model=${year}">Открыть 3D ↗</a></header>
+ <div class="pair">
+ <figure><a href="./media/${m.photo}.webp"><img src="./media/${m.photo}.webp" alt="Архивный снимок ${m.name}"></a><figcaption>${m.caption}</figcaption></figure>
+ <figure class="render"><a href="${render('final')}"><img src="${render('final')}" alt="Реконструкция ${m.name}"></a><figcaption aria-live="polite">${states.final}</figcaption></figure>
+ </div>
+ <div class="switch" role="group" aria-label="Реконструкция ${year}">
+ <button data-key="start" aria-pressed="false">Было</button><button data-key="lock" aria-pressed="false">В прежней позе</button><button data-key="final" aria-pressed="true">Стало</button></div>
+ <p>${m.note}</p><p>${m.remaining} <a href="./media/${m.other}.webp">${m.otherTitle}</a></p>
+ <details open><summary>Как сложилась оценка</summary><table>
+ <thead><tr><th>Признак</th><th>Было</th><th>Стало</th></tr></thead>
+ <tbody>${criteria.map((c,i)=>'<tr><td>'+c+'</td><td>'+m.before[i]+'</td><td>'+m.after[i]+'</td></tr>').join('')}</tbody>
+ <tfoot><tr><td>Итого из 100</td><td>${sum(m.before)}</td><td>${sum(m.after)}</td></tr></tfoot></table></details>`;
+ const buttons=section.querySelectorAll('button');
+ for(const b of buttons)b.onclick=()=>{
+  const key=b.dataset.key;
+  for(const other of buttons)other.setAttribute('aria-pressed',String(b===other));
+  section.querySelector('.render img').src=section.querySelector('.render a').href=render(key);
+  section.querySelector('.render figcaption').textContent=states[key];
+ };
+ document.getElementById('ratings').append(section);
+}
+</script></body></html>

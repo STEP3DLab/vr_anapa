@@ -149,6 +149,41 @@ export function refine87(T,m){
    if(active==='gripper')for(const sign of signs)sign.visible=winterMark;
    return active;
  };
+ // The side view of the winter vehicle shows the crown rising towards
+ // the turret. Warp the shell and its trim together in body coordinates.
+ const roofRise=x=>.053-.046*Math.max(0,Math.min(1,(x-.52)/.29));
+ for(const o of P.body.children){
+   if(o.name.startsWith('Кожух с плоской')||o.name==='Кант крышки'){
+     const geo=o.geometry.clone(),pos=geo.attributes.position;
+     o.updateMatrix();
+     const inverse=o.matrix.clone().invert();
+     for(let i=0;i<pos.count;i++){
+       const v=new T.Vector3().fromBufferAttribute(pos,i).applyMatrix4(o.matrix);
+       v.y+=roofRise(v.x)*Math.max(0,(v.y-.695)/.173);
+       v.applyMatrix4(inverse);pos.setXYZ(i,v.x,v.y,v.z);
+     }
+     geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere();o.geometry=geo;
+   }
+   if(o.name==='Светлый знак с лучом на верхней крышке')o.position.y+=.053;
+   if(o.name==='Светлый знак на торце кожуха')o.position.y-=.023;
+ }
+ // Two visible ribs and the cable gland on the near housing, photo 4.
+ for(const camera of k.cameras.children.filter(o=>o.name==='Наклонный корпус на скобе')){
+   const side=Math.sign(camera.position.z);
+   round(camera,'Ступица крышки под разъём',-.215,0,0,.068,.018,cover,32,'x');
+   round(camera,'Вывод в торце корпуса',-.232,0,0,.022,.035,deep,12,'x');
+   pipe(camera,'Петля за корпусом',[[-.248,0,0],[-.278,.036,.03*side],[-.236,.115,.084*side],[-.144,.145,.096*side],[.038,.177,.083*side]],.005,cord);
+ }
+ // Profile of the exposed sleeve, viewed from the left track in the snow.
+ const sleevePaint=color('Эмаль привода ковша',0xd6d9d4,.14,.53);
+ const wallPaint=color('Светлая грань стойки',0xc6c8c0,.18,.58);
+ for(const o of near.children)if(o.name.startsWith('Светлая гильза')||o.name.includes('прямоугольная крышка'))o.material=sleevePaint;
+ for(const x of [.058,.203])round(near,'Тонкая обойма гильзы',x,0,0,.048,.009,steel,28,'x');
+ for(const t of sides){
+   sheet(tower,'Отогнутая стойка окна',[[-.187,.789],[-.1,1.124],[-.074,1.115],[-.144,.817],[.171,.817],[.173,.789]],.23*t,.012,wallPaint);
+   for(const x of [-.148,-.055,.046,.138])round(tower,'Заклёпка нижней отбортовки',x,.804,.241*t,.006,.009,steel,8);
+ }
+ head.scale.x=1.162;
  const hubs=[],backs=[];
  P.tracks.traverse(o=>{
    if(['Торец ступицы','Светлый центр закрытого диска','Светлая круглая крышка заднего колеса'].includes(o.name))hubs.push(o);

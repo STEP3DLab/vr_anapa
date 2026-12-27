@@ -37,7 +37,7 @@ const archive=first?{
  f9
 }:{...archive87,measure:{...archive87.hero,arm:3.4,yaw:154.5,wrist:78,claw:19,roll:0,bucket:-6,tip:-6}};
 if(first)for(const [id,p] of Object.entries(archive)){
- p.tvTilt=id==='f9'?-37:-34;p.tvPan=id==='f9'?-102:0;p.grabAzimuth=id==='f9'?10:28;
+ p.tvTilt=id==='f9'?-37:-34;p.tvPan=id==='f9'?-87:0;p.grabAzimuth=id==='f9'?10:43;
 }
 const frames={
  ...(first?{
