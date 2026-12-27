@@ -90,10 +90,6 @@ body.rgsu-themed{--navy:var(--lab-ink);--cobalt:var(--lab-blue);--rgsu-navy:var(
 body:has(.layout #panel){--navy:#102a47;--blue:#1257bd;--line:#d3dfee}
 .layout .field{background:radial-gradient(ellipse at 42% 28%,#fff 0%,#edf3f9 68%,#dbe6f1)}
 .layout #panel{box-shadow:-6px 0 28px #15345107}
-.layout #panel #watchBox{background:linear-gradient(112deg,#0c2946,#214c79);color:#fff;border:0;border-radius:14px;padding:14px}
-.layout #panel #watchBox :is(label,strong){color:#fff}
-.layout #panel #watchBox #watchNow{background:#95efdc;color:#0c3240;font-weight:700}
-.layout #panel #watchBox select{color:#112c47;background:white}
 .layout #panel #roofCard{background:#f4f8fc;border-color:#cddced}
 .layout #panel .roofRow{gap:12px}
 .layout #plan{border-radius:9px;box-shadow:0 3px 9px #0f284221}
@@ -109,16 +105,6 @@ body:has(.mast) .heading{margin-block:20px}
 @media(prefers-reduced-motion:no-preference){
  .directory-toggle,#directory a,.mobot-home .home-button,.mobot-home .mode-card,.mobot-home .lab-shortcuts a{transition:background .16s,border-color .16s,box-shadow .16s,transform .16s}
 }
-/* Laboratory workbench and mission selection */
-.mobot-home .intro{padding-block:18px 14px}
-.mobot-home .intro h1{letter-spacing:-.055em;font-size:clamp(34px,3.55vw,58px);margin:7px 0}
-.mobot-home .intro .lead{font:400 15px/1.45 var(--lab-font)}
-.mobot-home .entry-actions{grid-template-columns:1.15fr 1fr 1.1fr;gap:7px}
-.mobot-home .entry-actions .home-button{font:600 14px var(--lab-font);white-space:nowrap;letter-spacing:-.02em;min-height:43px}
-.mobot-home .entry-actions .sim-go{background:#125ac9;border-color:#125ac9;box-shadow:0 3px 8px #1854b326;display:grid;grid-template-columns:auto auto;grid-row:span 2;align-content:center;gap:6px 9px;font-size:17px}
-.mobot-home .entry-actions .sim-go:hover{background:#0e429c}
-.mobot-home .stage{background:radial-gradient(#bed1ee24 .8px,transparent 1px) center/20px 20px,radial-gradient(ellipse at 50% 40%,#385675,#1a334f 68%,#0d2138)}
-.mobot-home .glass.head>div:first-child{border:0;border-left:3px solid #6be4cd;background:#0d243db5;border-radius:0 10px 10px 0}
 .mobot-home .stage .live-dot{background:#6be4cd}
 .mobot-home .panel .mode-tabs,.mobot-home .stage-foot{background:#f8fbff}
 .mobot-home .mode-tabs button[aria-selected=true]{background:white;color:#0f50b9}
@@ -140,15 +126,9 @@ body:has(.mast) .heading{margin-block:20px}
 .rgsu-pages main #opsDrive{background:#155bc6;color:#fff}
 .rgsu-pages .ops-topline{flex-wrap:wrap}
 @media(max-width:1020px){
- .mobot-home .entry-actions{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:5px}
- .mobot-home .entry-actions .home-button{font-size:13px}
- .mobot-home .intro{padding-block:12px;gap:10px}
  .scenario-bar{flex-direction:column;align-items:start!important}
 }
 @media(max-width:760px){
- .mobot-home .intro h1{font-size:clamp(23px,6.6vw,36px);margin:5px 0}
- .mobot-home .intro .lead{font-size:13px}
- .mobot-home .entry-actions .home-button{font-size:12px;min-height:40px;padding-inline:2px;gap:3px}
  .mobot-home .scenario-bar{padding:18px;gap:15px}
  .scenario-choices{width:100%;display:grid}
  .mobot-home #modes .section-top{flex-wrap:wrap}
@@ -156,14 +136,95 @@ body:has(.mast) .heading{margin-block:20px}
  #archiveSearch input{flex:1;min-width:0}
 }
 
-.sim-go svg{color:#abffe7}
-.sim-go small{grid-column:span 2;font-size:12px;font-weight:400;color:#eff8ff}
-.extra-actions{display:flex;flex-wrap:wrap;gap:8px}
-@media(max-width:660px){
- .mobot-home .entry-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
- .mobot-home .entry-actions .sim-go{grid-column:span 2;grid-row:auto;display:flex;gap:7px;font-size:14px}
- .sim-go small{border-left:1px solid #ffffff75;padding-left:9px}
-}
 @media screen{
  body:has(.sheet)>.directory-toggle{display:flex;margin:8px auto}
 }
+/* One navigation row on wide screens, a separate institutional strip on phones. */
+.mobot-home .rgsu-header .rgsu-navigation{background:white}
+.mobot-home .rgsu-header .rgsu-navigation nav a,.mobot-home .rgsu-header .rgsu-project{color:#314861}
+.mobot-home .rgsu-header .rgsu-navigation nav a:is([aria-current],:hover){color:#134aa5;background:transparent}
+.mobot-home .rgsu-header .rgsu-navigation nav a[aria-current]::after{background:#1b60d0;height:2px}
+.mobot-home .rgsu-header .rgsu-project img{background:#102b49;border-radius:8px}
+.mobot-home .rgsu-header .rgsu-project small,.mobot-home .rgsu-header .credit small{display:none}
+.mobot-home .rgsu-header{border-bottom:1px solid #dfe6ee}
+@media(min-width:1050px){
+ .mobot-home .rgsu-header{display:flex;align-items:center;justify-content:space-between;padding-inline:max(4.5vw,(100vw - 1500px)/2);gap:20px}
+ .mobot-home .rgsu-header .rgsu-masthead{width:auto;margin:0;padding:0;gap:22px;order:2}
+ .mobot-home .rgsu-header .directory-toggle{order:3;padding:0;width:40px}
+ .mobot-home .directory-toggle :is(span,kbd){display:none}
+ .mobot-home .rgsu-header .rgsu-navigation-inner{min-height:70px;margin:0;padding:0;gap:clamp(20px,4vw,82px);width:auto}
+ .mobot-home .rgsu-header .rgsu-navigation nav a{padding:0 12px;font-size:14px}
+ .mobot-home .rgsu-header .credit{gap:7px}
+ .mobot-home .rgsu-header .credit strong{font-size:11px;white-space:nowrap}
+ .mobot-home .rgsu-header .rgsu-origin img{width:44px}
+ .mobot-home .rgsu-header .rgsu-university img{width:22px}
+}
+body.mobot-home{background:#f7f9fc}
+.mobot-home .intro{padding-block:30px 22px;gap:14px;display:flex;align-items:center;flex-direction:row;justify-content:space-between}
+.mobot-home .intro h1{font-size:clamp(28px,3vw,46px);margin:0 0 7px;letter-spacing:-.05em}
+.mobot-home .intro h1 span{color:inherit}
+.mobot-home .intro .lead{font:400 15px/1.45 var(--lab-font);color:#51667d}
+.mobot-home .entry-actions{display:flex;gap:10px;width:auto;padding:0}
+.mobot-home .entry-actions .home-button{font:600 14px var(--lab-font);min-height:46px;padding:0 18px;white-space:nowrap}
+.mobot-home .entry-actions .sim-go{background:#1456be;border-color:transparent;box-shadow:none;gap:10px}
+.mobot-home .entry-actions .sim-go:hover{background:#103f92}
+.mobot-home .bench-toolbar{gap:16px;margin-bottom:14px}
+.mobot-home #compareModels{font:500 14px var(--lab-font);color:#325377;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#c3d0df}
+.mobot-home .stage{background:radial-gradient(ellipse at 48% 45%,#42586d,#20374e 68%,#142940)}
+.mobot-home .glass.head>div:first-child{border:0;background:transparent;padding:0;box-shadow:none}
+.mobot-home .glass.head h2{font:550 16px var(--lab-font);letter-spacing:-.02em;color:white}
+.mobot-home .glass.head .stage-tag{display:none}
+.mobot-home .model-resources{background:transparent;border:0;border-top:1px solid #dde4ec;border-radius:0;padding:12px 0;margin-top:0}
+.mobot-home .revision-info summary{font:500 14px var(--lab-font);cursor:pointer;color:#395471;padding-block:8px}
+.mobot-home .workspace-tools{display:flex;align-items:center;gap:14px;padding-block:15px;flex-wrap:wrap}
+.mobot-home .workspace-tools a{font:500 14px var(--lab-font);background:transparent;border:0;padding:6px;color:#234662}
+.mobot-home .workspace-tools a:hover{color:#144fb6;text-decoration:underline}
+.mobot-home .workspace-tools .launch{margin-left:auto}
+.mobot-home .lab-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mobot-home .lab-shortcuts a{background:transparent;box-shadow:none;border:0;border-bottom:1px solid #d6e0ea;border-radius:0;padding-inline:4px}
+.mobot-home .lab-shortcuts a:hover{box-shadow:none;background:#eef3f8}
+@media(min-width:1050px) and (min-height:690px){
+ .mobot-home #workbench:not(:fullscreen):not(.full-window) .stage{height:clamp(350px,calc(100dvh - 322px),720px)}
+}
+@media(max-width:940px){
+ .mobot-home .intro{padding-block:18px}
+ .mobot-home .intro .lead{font-size:13px}
+ .mobot-home .entry-actions .home-button{padding-inline:13px;font-size:13px}
+ .mobot-home .lab-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .mobot-home .intro{align-items:stretch;flex-direction:column;gap:14px;padding-block:16px}
+ .mobot-home .intro h1{font-size:clamp(22px,6.6vw,32px);margin-bottom:5px}
+ .mobot-home .entry-actions .home-button{flex:1;min-height:43px;padding:0 8px}
+ .mobot-home .entry-actions .sim-go{flex:2}
+ .mobot-home .bench-toolbar{gap:6px;justify-content:space-between;margin-bottom:9px}
+ .mobot-home #compareModels{font-size:13px;padding:5px}
+ .mobot-home .workspace-tools{gap:5px;justify-content:space-between}
+ .mobot-home .workspace-tools a{font-size:13px;padding-inline:3px}
+ .mobot-home .workspace-tools .launch{margin:0}
+ .mobot-home .intro .lead{max-width:48ch}
+ .mobot-home .rgsu-header .rgsu-navigation-inner{min-height:44px}
+ .mobot-home .rgsu-header .rgsu-masthead{padding-block:2px}
+}
+@media(max-width:540px){
+ .mobot-home .lab-shortcuts{grid-template-columns:1fr}
+ .mobot-home .lab-shortcuts a{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:10px 0;font-size:14px}
+ .mobot-home .lab-shortcuts a span{font-size:11px;margin:0}
+}
+.layout #panel .manual-scenarios{display:flex;gap:8px;order:-2}
+.layout #panel:is(.training,.clearing) .manual-scenarios{display:none}
+.layout #panel .manual-scenarios :is(#train,#clearRoof){background:#f2f6fa;color:#14375b;flex:1;font-size:13px;border:1px solid #d7e1ed;gap:0;min-height:46px;padding:6px}
+.layout #panel .manual-scenarios button svg{display:none}
+.layout #panel .manual-scenarios button:hover{border-color:#5889bc;background:#e8f2ff}
+.layout #panel #watchBox{background:transparent;padding:0}
+.layout #panel #watchBox strong{color:#47607a;font-size:14px}
+.layout #panel #watchBox #watchNow{background:#155bc6;color:white}
+.layout #panel #watchBox #watchNow:hover{background:#104598}
+.layout #panel #watchBox #demoTask{background:white;color:#163755;border-color:#c5d4e4}
+.mobot-home .release-shortcuts summary{cursor:pointer;font:600 16px var(--lab-font)}
+.mobot-home .release-shortcuts[open] summary{margin-bottom:14px}
+.mobot-home .release-shortcuts li{padding-block:10px;line-height:1.55}
+.mobot-home .release-shortcuts a{font:500 14px var(--lab-font);color:#24496e;text-decoration:none}
+.mobot-home .release-shortcuts a:hover{text-decoration:underline}
+.mobot-home .revision-info[open]{grid-column:1/-1}
+.mobot-home #workbench[data-exploded=true] .stage-tag{display:flex}

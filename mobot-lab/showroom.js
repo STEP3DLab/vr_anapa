@@ -350,7 +350,7 @@ function roofAction(){
 function scenarioUI(){
  const p=$('panel');
  p.querySelector('.row').insertAdjacentHTML('afterend',
-  '<section id="watchBox"><strong>Автопоказ на пульте</strong><div><select id="demoTask" aria-label="Сценарий"><option value="clear">Расчистка кровли</option><option value="survey">Разведка</option></select><button id="watchNow">'+svg('play')+'Пуск</button></div></section>');
+  '<section id="watchBox"><strong>Автопоказ</strong><div><select id="demoTask" aria-label="Сценарий"><option value="clear">Расчистка кровли</option><option value="survey">Разведка</option></select><button id="watchNow">'+svg('play')+'Пуск</button></div></section>');
  $('train').insertAdjacentHTML('afterend',
  '<button id="clearRoof">Расчистить кровлю</button>'+
  '<div id="player" hidden><button id="showAuto">▶ Автопоказ</button><button id="manual">Вручную</button><span id="timerLabel"></span><button id="restartTask" aria-label="Начать заново">'+svg('home')+'</button></div>'+
@@ -360,6 +360,10 @@ function scenarioUI(){
   if($('demoTask').value==='clear')startRoof();else $('train').click();
   setDeskView('wide');playScenario()
  };
+ const manualChoices=document.createElement('div');
+ manualChoices.className='manual-scenarios';
+ $('train').before(manualChoices);
+ manualChoices.append($('train'),$('clearRoof'));
  $('clearRoof').onclick=startRoof;
  $('exitRoof').onclick=()=>go('desk');
  $('roofAction').onclick=()=>{manual();roofAction()};
@@ -967,7 +971,7 @@ function workspace(){
  if(mode==='desk'){
   panel.querySelector('h2').textContent='Управление роботом';
   $('caption').textContent=R.isCanvasFallback?'Без WebGL · Частота изображения снижена для управления':'При движении экраны обновляются поочередно; на паузе все каналы обновлены';
-  panel.querySelector('.sub').textContent='Выберите механизм. Удерживайте кнопку или потяните рычаг на пульте.';
+  panel.querySelector('.sub').textContent='Удерживайте кнопку или двигайте рычаг на пульте.';
   panel.querySelector('.dose small').textContent='Учебные показания. Перемещайте робота стрелками, чтобы увидеть изменение уровня.';
   panel.querySelector('.divider').after(panel.querySelector('.dose'));
  }

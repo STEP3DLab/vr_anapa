@@ -311,7 +311,7 @@ function showVersion() {
   for(const link of document.querySelectorAll('[data-viewer-entry]'))link.href='./1987.html?model='+year;
   for(const link of document.querySelectorAll('[data-desk-entry]'))link.href='./1987.html?view=desk&near=1&model='+year;
   for(const link of document.querySelectorAll('[data-photo-entry]'))link.href='./1987.html?view=compare&model='+year;
-  for(const link of document.querySelectorAll('[data-operator-entry],[data-vr-launch]'))link.href='./operator.html?model='+year;
+  for(const link of document.querySelectorAll('[data-operator-entry]'))link.href='./operator.html?model='+year;
   const selector=$('versionSelect');
   const editions=variants[year];
   selector.replaceChildren(...editions.map(item=>new Option(item.id===currentVersion(year)?'Актуальная · '+item.code:item.label,item.id)));
@@ -380,6 +380,11 @@ function showVersion() {
       frameChoices.append(button);
     }
   }
+  }
+  const info=$('versionNote').closest('details');
+  if(info&&info.dataset.edition!==def.code){
+    info.dataset.edition=def.code;
+    info.open=mode==='photo'||version!==currentVersion(year);
   }
   $('versionRow').hidden=false;$('versionRow').dataset.experimental=String(version!=='baseline');
 }

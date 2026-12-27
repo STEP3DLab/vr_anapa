@@ -86,3 +86,12 @@ window.addEventListener('keydown',e=>{
     items[(Math.max(0,pos)+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();
   }
 },true);
+
+// A direct link to the history should expose the list even when it is folded.
+const historyTitle=find('.release-shortcuts > summary#versions');
+if(historyTitle){
+  const showHistory=()=>{if(location.hash==='#versions')historyTitle.parentElement.open=true};
+  addEventListener('hashchange',showHistory);
+  find('.agent-nav a[href="#versions"]')?.addEventListener('click',()=>{historyTitle.parentElement.open=true});
+  showHistory();
+}
