@@ -4,6 +4,8 @@ export function destinations(year) {
   return [
     ['Лаборатория',[
       ['Главная','./','Модели и управление','Мобот МоботЛаб ЧХВ Ч-ХВ ЧХВ2 Ч-ХВ-2'],
+      ['Ч-ХВ · 1986','./?model=1986#modelView','Актуальная модель первой машины','Мобот ЧХВ ЧВХ Ч ВХ 1986'],
+      ['Ч-ХВ-2 · 1987','./?model=1987#modelView','Актуальная модель второй машины','Мобот ЧХВ2 ЧВХ2 Ч ВХ 2 1987'],
       ['Открыть в 3D',model,'Ракурсы и механизмы','трехмерная модель 3д робот'],
       ['Фото и 3D',model+'&view=compare','Наложение снимков','фотосверка сравнение оригинал'],
       ['Сходство с оригиналами','./likeness.html','Фото и контрольные точки','оценка сходства точность проценты баллы до после фотосверка сравнение архив'],
@@ -47,9 +49,11 @@ export function destinations(year) {
 const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/[-–‑]/g,' ');
 export function search(year,query){
   const words=normalize(query).trim().split(/\s+/).map(w=>w.replace(/^([а-я]{4,}?)(ами|ов|ы|а|у|и|я|е)$/, '$1'));
+  const compact=normalize(query).replace(/\s+/g,'').replace(/^мобот/,'');
+  const preferred=/^(1986|чхв|чвх)$/.test(compact)?'./?model=1986#modelView':/^(1987|чхв2|чвх2)$/.test(compact)?'./?model=1987#modelView':null;
   return destinations(year).map(([group,items])=>[group,items.filter(([name,,hint,aliases=''])=>{
     const row=normalize(group+' '+name+' '+hint+' '+aliases);
     return words.every(w=>row.includes(w));
-  })]).filter(([,items])=>items.length);
+  }).sort((a,b)=>Number(b[1]===preferred)-Number(a[1]===preferred))]).filter(([,items])=>items.length);
 }
 

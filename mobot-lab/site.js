@@ -1,4 +1,4 @@
-import {destinations,search} from './directory.js?v=202';
+import {destinations,search} from './directory.js?v=203';
 
 const find=s=>document.querySelector(s);
 const mount=find('.rgsu-masthead');

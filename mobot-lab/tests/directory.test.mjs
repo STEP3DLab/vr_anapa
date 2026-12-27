@@ -35,3 +35,15 @@ test('Both robots: aliases and direct links to latest comparison, archival regis
     }
   }
 });
+
+test('Explicit machine or year takes precedence over previously selected robot', () => {
+  for (const selected of ['1986','1987']) {
+    for (const [query,expected] of [['ЧХВ','1986'],['Ч-ХВ','1986'],['ЧВХ','1986'],['Мобот Ч-ХВ','1986'],['1986','1986'],['ЧХВ2','1987'],['Ч-ХВ-2','1987'],['ЧВХ2','1987'],['ЧВХ-2','1987'],['Мобот Ч-ХВ-2','1987'],['1987','1987']]) {
+      const first=search(selected,query).flatMap(x=>x[1])[0];
+      const url=new URL(first[1],root);
+      assert.equal(url.searchParams.get('model'),expected,query+' '+selected);
+      assert.equal(url.hash,'#modelView');
+      assert.equal(url.searchParams.has('version'),false,'Always use the current version');
+    }
+  }
+});

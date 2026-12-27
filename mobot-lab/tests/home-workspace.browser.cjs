@@ -72,6 +72,26 @@ async function homeWorkspace(browser, base) {
       assert(scene.width > 270 && scene.height > 110 && scene.y + scene.height <= height,
         'The whole live canvas should be visible before scrolling at ' + width + 'px');
       assert.equal(await page.locator('#versionSelect').inputValue(),'v31');
+      // The search must resolve the user's machine name, rather than silently
+      // opening the model selected before the dialog. Exercise fresh and mobile pages.
+      const searchOpen=page.getByRole('button',{name:'Поиск по разделам'});
+      await searchOpen.click();
+      const directory=page.getByRole('dialog',{name:'Разделы лаборатории'});
+      const query=directory.getByRole('searchbox');
+      await query.fill('ЧВХ-2');
+      assert.match(await directory.locator('.dir-list a').first().getAttribute('href'), /model=1987#modelView$/);
+      await directory.getByRole('button',{name:'1987',exact:true}).click();
+      await query.fill('ЧХВ');
+      assert.match(await directory.locator('.dir-list a').first().getAttribute('href'), /model=1986#modelView$/);
+      for(const [term,label] of [['оценка сходства','Сходство с оригиналами'],['Ботанов','Архив Батанова'],['офлайн','5 ракурсов без 3D']]){
+        await query.fill(term);
+        assert.equal(await directory.locator('.dir-list a').count(),1,term);
+        assert.match(await directory.locator('.dir-list a strong').innerText(),new RegExp(label));
+      }
+      assert(await directory.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      await query.press('Escape');
+      await directory.waitFor({state:'hidden'});
+
       assert.equal(await page.locator('[data-photo-entry]').getAttribute('href'),'./1987.html?view=compare&model=1986');
       await page.locator('.model-switch [data-year="1987"]').click();
       assert.equal(await page.locator('#versionSelect').inputValue(),'v44');
