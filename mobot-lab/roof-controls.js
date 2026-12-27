@@ -2,7 +2,7 @@ import {Cleanup,disposal,obstacles} from './cleanup.js';
 import {createRoof} from './roof-scene.js';
 
 // Adapter between the vehicle's actual joints, the roof and the console.
-export function roofControls(T, first, yard, model, metresPerUnit) {
+export function roofControls(T, first, yard, model, metresPerUnit, refresh) {
   const work=new Cleanup(first,metresPerUnit);
   let environment,open=false,animation=null;
   const pin=first?model.grab:model.gripper;
@@ -28,7 +28,7 @@ export function roofControls(T, first, yard, model, metresPerUnit) {
   function enable(active){
     open=active;animation=null;
     if(active&&!environment){
-      environment=createRoof(T,work);
+      environment=createRoof(T,work,refresh);
       environment.root.scale.set(sign,1,-sign);
       environment.root.position.y=first?.12:.136;
       yard.add(environment.root);
@@ -84,7 +84,7 @@ export function roofControls(T, first, yard, model, metresPerUnit) {
     if(a.t===1)animation=null;
     return true;
   }
-  return {work,reset,enable,sync,state,drive,command,advance,
+  return {get sky(){return environment?.sky},work,reset,enable,sync,state,drive,command,advance,
     cancel(){animation=null},get busy(){return !!animation},get active(){return open},
     focus(){return hand.clone().add(new T.Vector3(0,first?-.95:-.77,0))}};
 }
@@ -98,6 +98,9 @@ export function paintPlan(canvas,work){
   c.fillStyle='#637a8f';for(const [x,z,w,d] of obstacles)c.fillRect(x-w/2,z-d/2,w,d);
   c.fillStyle='#c0872e';c.fillRect(disposal.min,-disposal.half,disposal.max-disposal.min,2*disposal.half);
   c.fillStyle='#4bdef5';c.fillRect(work.bin.x-.45,work.bin.z-.45,.9,.9);
+  c.beginPath();c.strokeStyle=work.tether.force>140?'#ff785c':'#f0c870';c.lineWidth=.14;
+  for(const p of work.tether.points)c.lineTo(p.x,p.z);
+  c.stroke();
   c.fillStyle='#fff';for(const p of work.rocks)c.fillRect(p.x-.15,p.z-.15,.3,.3);
   c.fillStyle='#ffba4a';c.fillRect(work.load.x-.26,work.load.z-.26,.52,.52);
   c.translate(f.x,f.z);c.rotate(f.angle);c.fillStyle='#83ffe1';

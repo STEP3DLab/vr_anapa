@@ -1,14 +1,16 @@
+import {roofFinish} from './roof-materials.js';
 import {obstacles,disposal,roofBounds} from './cleanup.js';
 
 // Illustrative roof, not a survey of the plant. No archive images are embedded.
 // The geometry uses the same scene coordinates as the collision and debris model.
-export function createRoof(T, work) {
+export function createRoof(T, work, refresh) {
   const root=new T.Group(),winter=!work.first;
   root.name=winter?'Зона М · зима 1987':'Зона Н · 1986';
+  const finish=roofFinish(T,root,work,obstacles,refresh);
   const unit=new T.BoxGeometry(),stone=new T.DodecahedronGeometry(1,0);
   const materials=new Map(),batches=new Map(),dummy=new T.Object3D();
   function mat(color){
-    if(!materials.has(color))materials.set(color,new T.MeshStandardMaterial({color,roughness:.88}));
+    if(!materials.has(color))materials.set(color,[0xf5ae31,0x008aaf].includes(color)?new T.MeshStandardMaterial({color}):finish.material(color));
     return materials.get(color);
   }
   function block(x,y,z,w,h,d,color,rz=0,ry=0,geometry=unit){
@@ -227,25 +229,56 @@ export function createRoof(T, work) {
   for(const x of [disposal.min,disposal.max])block(x,.01,0,.08,.014,3.15,amber);
   for(const {geometry,color,items} of batches.values()){
     const mesh=new T.InstancedMesh(geometry,mat(color),items.length);
-    items.forEach((matrix,index)=>mesh.setMatrixAt(index,matrix));root.add(mesh);
+    items.forEach((matrix,index)=>mesh.setMatrixAt(index,matrix));mesh.receiveShadow=true;root.add(mesh);
   }
   const load=new T.Group();root.add(load);
   function piece(parent,g,color,pos,size){
-    const o=new T.Mesh(g,mat(color));o.position.set(...pos);o.scale.set(...size);parent.add(o);return o;
+    const o=new T.Mesh(g,mat(color));o.position.set(...pos);o.scale.set(...size);o.castShadow=o.receiveShadow=true;parent.add(o);return o;
   }
   const h=work.first?1.13:1.03;
   piece(load,unit,0x655f57,[0,h*.48,0],[.18,h*.94,.18]);
   for(let j=0;j<5;j++)piece(load,stone,j===3?amber:0x938879,[0,.12+j*(h-.2)/4,0],[.14,.17,.13]).rotation.y=j*1.2;
   for(const s of [-1,1])piece(load,unit,rust,[s*.09,h,0],[.018,.25,.018]).rotation.z=s*.25;
+  // Individual fractured profiles retain the same collision radius.
+  function fragment(){
+    const g=new T.IcosahedronGeometry(1,1),p=g.attributes.position;
+    const phase=rand()*8;
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+      const radius=.91+.115*Math.sin(7*x+phase)*Math.cos(6*y-3*z);
+      p.setXYZ(i,x*radius,Math.max(-.84,y*radius),z*radius);
+    }
+    g.computeVertexNormals();return g;
+  }
   const rocks=work.rocks.map((p,i)=>{
-    const o=piece(root,stone,[0x474542,0x655e55,0x312f30][i%3],[0,0,0],[p.r*1.15,p.r*.92,p.r]);
+    const o=piece(root,fragment(),[0x514f4c,0x756e65,0x312f30][i%3],[0,0,0],[p.r*1.07,p.r*.94,p.r]);
     o.rotation.y=i*1.97;return o;
   });
-  const shadows=[load,...rocks].map(()=>piece(root,new T.CylinderGeometry(1,1,.005,12),0x56595a,[0,0,0],[.16,1,.15]));
-  function update(){
-    load.position.set(work.load.x,work.load.y+(work.delivered?.035:0),work.load.z);
-    work.rocks.forEach((p,i)=>{rocks[i].position.set(p.x,p.r*.82,p.z);rocks[i].rotation.z=-p.spin});
-    [load,...rocks].forEach((o,i)=>shadows[i].position.set(o.position.x,.004,o.position.z));
+  const shadows=[load,...rocks].map(()=>finish.contact(.51,.42));
+  const lead=new T.InstancedMesh(new T.CylinderGeometry(.012,.012,1,8),
+    new T.MeshStandardMaterial({color:0x201e1c,roughness:.64}),work.tether.points.length-1);
+  lead.frustumCulled=false;lead.castShadow=true;root.add(lead);
+  const fairlead=work.tether.points[0];
+  for(const z of [-.11,.11])pipe(fairlead.x,.26,fairlead.z+z,.23,.04,rust,'z');
+  pipe(fairlead.x,.26,fairlead.z,.19,.2,coal,'z');
+  const up=v(0,1,0),dir=v();
+  function layCable(){
+    const path=work.tether.points;
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i],h=i===1?.26:.018;
+      dir.set(b.x-a.x,.018-h,b.z-a.z);
+      dummy.position.set((a.x+b.x)/2,(h+.018)/2,(a.z+b.z)/2);
+      dummy.scale.set(1,dir.length()+.01,1);
+      dummy.quaternion.setFromUnitVectors(up,dir.normalize());dummy.updateMatrix();
+      lead.setMatrixAt(i-1,dummy.matrix);
+    }
+    lead.instanceMatrix.needsUpdate=true;
   }
-  update();return {root,update};
+  function update(){
+    layCable();finish.update();
+    load.position.set(work.load.x,work.load.y+(work.delivered?.035:0),work.load.z);
+    work.rocks.forEach((p,i)=>{rocks[i].position.set(p.x,p.r*.82,p.z);rocks[i].rotation.z=-p.spin;rocks[i].rotation.y=i*1.97+(p.twist||0)});
+    [load,...rocks].forEach((o,i)=>shadows[i].position.set(o.position.x,.007,o.position.z));
+  }
+  update();return {root,update,get sky(){return finish.sky}};
 }

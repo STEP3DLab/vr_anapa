@@ -13,10 +13,10 @@ export class Tracks {
   }
   stop(){this.left=this.right=this.force=this.slip=0}
   get speed(){return (this.left+this.right)/2}
-  step(dt,throttle,steer,payload,pushed){
+  step(dt,throttle,steer,payload,pushed,drag=0){
     const mass=this.mass+payload;
     const available=Math.min(this.pull,mass*gravityMS*this.grip);
-    const demand=gravityMS*(mass*(.048+.11*Math.abs(steer))+.64*pushed);
+    const demand=drag+gravityMS*(mass*(.048+.11*Math.abs(steer))+.64*pushed);
     const load=Math.min(1,demand/available);
     this.slip=Math.max(0,load-.45)/.55;
     this.force=throttle||steer?Math.min(demand,available):0;

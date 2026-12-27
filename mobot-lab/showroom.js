@@ -253,7 +253,7 @@ for(const [x,z] of marks){
  ring.rotation.x=-Math.PI/2;ring.position.set(first?x:-x,.143,first?-z:z);routeGroup.add(ring)
 }
 const robotBackground=new T.Color(0xc7d1d3);
-const roof=roofControls(T,first,yard,k,robot.userData.metersPerUnit||1);
+const roof=roofControls(T,first,yard,k,robot.userData.metersPerUnit||1,()=>{needsFeeds=true;dirty()});
 let timeScale=8,siteView=false;
 const autoplay={on:false,paused:false,wait:0,elapsed:0};
 const roofTexts={
@@ -331,6 +331,12 @@ function updateRoof(force=true){
  label('hitCount','Столкновения  '+w.hits);
  const m=w.motor;
  label('telemetry',Math.abs(m.speed*3.6).toFixed(2).replace('.',',')+' км/ч  ·  '+Math.round(m.force)+' Н  ·  '+(w.holding?w.loadKg:w.pushed)+' кг');
+ if(w.tether){
+   const line=w.tether;
+   label('lineInfo','Кабель  '+line.paid.toFixed(1).replace('.',',')+' м  ·  '+line.force+' Н');
+   label('reel',line.locked?'Подать кабель':'Зажать кабель');
+   $('lineInfo').style.color=line.force>150?'#a43d22':'#23486b';
+ }
  if(allowPanelMap('roof',force))paintPlan($('plan'),w);
 }
 function roofAction(){
@@ -348,8 +354,8 @@ function scenarioUI(){
  $('train').insertAdjacentHTML('afterend',
  '<button id="clearRoof">Расчистить кровлю</button>'+
  '<div id="player" hidden><button id="showAuto">▶ Автопоказ</button><button id="manual">Вручную</button><span id="timerLabel"></span><button id="restartTask" aria-label="Начать заново">'+svg('home')+'</button></div>'+
- '<section id="roofCard" hidden><div class="roofTop"><strong id="roofScore"></strong><button id="exitRoof">Выйти</button></div><div class="roofTop"><output id="telemetry"></output><button id="rate" title="Темп моделирования">×8</button></div><div class="roofRow"><canvas id="plan" width="216" height="130" aria-label="План рабочего участка"></canvas><div><div id="roofHint" role="status"></div><button id="roofAction"></button></div></div><div class="roofTop"><span id="hitCount"></span><button id="siteView">ВТ-2</button><button id="panorama">Обзор кровли</button></div></section>');
- p.insertAdjacentHTML('beforeend','<small id="roofNote"><details><summary>Реконструкция и расчёт движения</summary><p>×1 — натуральный темп, ×4 и ×8 ускоряют механику. Приборы показывают скорость, расчётное сопротивление и массу груза или сдвигаемых обломков.</p><p>Кровли блока № 3 · <a href="https://www.ratical.org/radiation/Chernobyl/FromChernobylToFukushima2012.pdf#page=15" target="_blank" rel="noopener">схема на 25.07.1986</a>. Аппарели и сухотруб · <a href="https://djvu.online/file/XUecoCGMwlUKm" target="_blank" rel="noopener">Планетоходцы, рис. 9.10</a>.</p><p>Архивные фото для визуального контекста: А. Рассказов / УНИАН, <a href="https://photo.unian.net/photo/35029-godovshchina-avarii-na-chernobylskoy-aes" target="_blank" rel="noopener">24.07.1986</a> и <a href="https://photo.unian.net/photo/35030-razrushennaya-vzryvom-krysha-4-go-energobloka-chaes" target="_blank" rel="noopener">24.09.1986</a> (изменение состояния кровли машинного зала и аварийного блока); И. Костин / РИА Новости, <a href="https://int.ibrae.ac.ru/docs/publictions/2026_Borovoy_book_web.pdf#page=133" target="_blank" rel="noopener">очистка кровли блока № 3 в 1986 г., с. 132</a>. Эти кадры не определяют размеры рабочей площадки и не являются обмерами роботов.</p><p>ВТ-2 · 75,5 м от основания, шесть площадок. <a href="https://urdisc.com.ua/media/Shymanovsky_Visotnie_sooruzhenia_2015.pdf#page=55" target="_blank" rel="noopener">Описание и фото 1996 г., рис. 1.26</a>.</p><p>Скорость, масса шасси с оборудованием, предельная тяга и грузоподъёмность по <a href="https://rmebrk.kz/bilim/association/kulgildinov-kolik.pdf#page=155" target="_blank" rel="noopener">таблице 7.1</a>. Геометрия участков, положение башни, завалы, масса груза, сцепление и динамика приводов приближённые. Разметка учебная.</p></details> <a href="./operations.html">История работ</a></small>');
+ '<section id="roofCard" hidden><div class="roofTop"><strong id="roofScore"></strong><button id="exitRoof">Выйти</button></div><div class="roofTop"><output id="telemetry"></output><button id="rate" title="Темп моделирования">×8</button></div><div class="roofTop"><button id="wireView" title="Показать кабель питания"><span id="lineInfo"></span></button><button id="reel"></button></div><div class="roofRow"><canvas id="plan" width="216" height="130" aria-label="План рабочего участка"></canvas><div><div id="roofHint" role="status"></div><button id="roofAction"></button></div></div><div class="roofTop"><span id="hitCount"></span><button id="siteView">ВТ-2</button><button id="panorama">Обзор кровли</button></div></section>');
+ p.insertAdjacentHTML('beforeend','<small id="roofNote"><details><summary>Реконструкция и расчёт движения</summary><p>×1 — натуральный темп, ×4 и ×8 ускоряют механику. Приборы показывают скорость, расчётное сопротивление и массу груза или сдвигаемых обломков.</p><p>Кровли блока № 3 · <a href="https://www.ratical.org/radiation/Chernobyl/FromChernobylToFukushima2012.pdf#page=15" target="_blank" rel="noopener">схема на 25.07.1986</a>. Аппарели и сухотруб · <a href="https://djvu.online/file/XUecoCGMwlUKm" target="_blank" rel="noopener">Планетоходцы, рис. 9.10</a>.</p><p>Архивные фото для визуального контекста: А. Рассказов / УНИАН, <a href="https://photo.unian.net/photo/35029-godovshchina-avarii-na-chernobylskoy-aes" target="_blank" rel="noopener">24.07.1986</a> и <a href="https://photo.unian.net/photo/35030-razrushennaya-vzryvom-krysha-4-go-energobloka-chaes" target="_blank" rel="noopener">24.09.1986</a> (изменение состояния кровли машинного зала и аварийного блока); И. Костин / РИА Новости, <a href="https://int.ibrae.ac.ru/docs/publictions/2026_Borovoy_book_web.pdf#page=133" target="_blank" rel="noopener">очистка кровли блока № 3 в 1986 г., с. 132</a>. Эти кадры не определяют размеры рабочей площадки и не являются обмерами роботов.</p><p>ВТ-2 · 75,5 м от основания, шесть площадок. <a href="https://urdisc.com.ua/media/Shymanovsky_Visotnie_sooruzhenia_2015.pdf#page=55" target="_blank" rel="noopener">Описание и фото 1996 г., рис. 1.26</a>.</p><p>Скорость, масса шасси с оборудованием, предельная тяга и грузоподъёмность по <a href="https://rmebrk.kz/bilim/association/kulgildinov-kolik.pdf#page=155" target="_blank" rel="noopener">таблице 7.1</a>. Геометрия участков, положение башни, завалы, масса груза, сцепление и динамика приводов приближённые. Разметка учебная. Показан участок кабеля на крыше. Подача, сопротивление и защитная остановка при натяжении условны. Фототекстуры по лицензии Unsplash · <a href="https://unsplash.com/photos/nxm0Zgy5bTo">бетон</a> и <a href="https://unsplash.com/photos/6TDWSpFfPZY">металл</a>, <a href="https://unsplash.com/photos/izUxVfFnufE">небо</a>.</p></details> <a href="./operations.html">История работ</a></small>');
  $('watchNow').onclick=()=>{
   if($('demoTask').value==='clear')startRoof();else $('train').click();
   setDeskView('wide');playScenario()
@@ -360,9 +366,22 @@ function scenarioUI(){
  $('showAuto').onclick=playScenario;
  $('restartTask').onclick=()=>{manual();if(roof.active)startRoof();else $('reset').click()};
  $('manual').onclick=()=>{manual();roof.cancel();updateRoof();drawCourse()};
+ $('reel').onclick=()=>{
+   const w=roof.work;
+   w.tether.locked=!w.tether.locked;
+   if(!w.tether.locked){
+     if(w.blocked.startsWith('Кабель'))w.blocked='';
+     w.tether.force=0;
+   }
+   updateRoof();dirty()
+ };
  $('rate').onclick=()=>{
   timeScale=timeScale===8?1:timeScale===1?4:8;
   $('rate').textContent='×'+timeScale;shareState();
+ };
+ $('wireView').onclick=()=>{
+  const back=feedNumber===3&&siteView==='wire';
+  siteView=back?false:'wire';orbitAngle=0;setDeskView(back?'2':'3')
  };
  $('siteView').onclick=()=>{siteView=true;orbitAngle=0;setDeskView('3')};
  $('panorama').onclick=()=>{
@@ -393,6 +412,9 @@ function scenarioTick(dt){
  if((a.wait-=dt)>0)return;
  if(roof.active){
    const state=roof.state(pose);
+   if(roof.work.blocked.startsWith('Кабель')){
+     a.paused=true;animateLever(null);playerUI();updateRoof();shareState();return
+   }
    if(state==='complete'||roof.work.blocked){manual();return}
    if(state==='fall'||roof.busy)return;
    if(state==='carry'||state==='sweep'){
@@ -424,6 +446,15 @@ function setCameras(){
    cams[1].lookAt(goal);
    cams[2].position.set(3.6*side,3.55,5.25);
    cams[2].lookAt(-.66*side,.92,.16);
+   if(siteView==='wire'&&feedNumber===3){
+     const f=roof.work.frame;
+     const span=Math.hypot(f.x+5.72,f.z+1.45);
+     const c=Math.cos(f.angle),sn=Math.sin(f.angle);
+     const target=V(side*((f.x+5.72)*c+(f.z+1.45)*sn)*.42,.12,
+       side*((f.x+5.72)*sn-(f.z+1.45)*c)*.42);
+     panorama.position.copy(V(.6*side,span*.67+1.48,span*.48*side).applyAxisAngle(V(0,1,0),orbitAngle)).add(target);
+     panorama.lookAt(target);return
+   }
    if(siteView&&feedNumber===3){
      const center=V(-6*side,31/roof.work.metres,-12*side);
      panorama.position.copy(V(53*side,19,83*side).divideScalar(roof.work.metres).applyAxisAngle(V(0,1,0),orbitAngle)).add(center);
@@ -443,9 +474,15 @@ function setCameras(){
 let feedsInitialized=false,feedCursor=0;
 function feeds(direct=false,w=0,h=0,stagger=false){
  S.background=robotBackground;yard.visible=true;shade.visible=false;R.shadowMap.enabled=false;
+ if(roof.active&&!R.isCanvasFallback){
+   R.shadowMap.enabled=true;
+   Object.assign(key.shadow.camera,{left:-4,right:4,bottom:-4,top:4});
+   key.shadow.camera.updateProjectionMatrix();
+ }
  orientYard();robot.updateMatrixWorld(true);
  setCameras();
- if(roof.active)S.fog=feedNumber===3&&siteView?new T.Fog(0xc7d1d3,85/roof.work.metres,200/roof.work.metres):new T.Fog(0xc7d1d3,12,76);
+ if(roof.active&&roof.sky&&!R.isCanvasFallback)S.background=roof.sky;
+ if(roof.active)S.fog=feedNumber===3&&siteView===true?new T.Fog(0xc7d1d3,85/roof.work.metres,200/roof.work.metres):new T.Fog(0xc7d1d3,12,76);
  if(direct){
   const cam=feedNumber===3?panorama:cams[feedNumber];
   if(cam===panorama)cam.fov=siteView&&w<h?64:54;
@@ -647,7 +684,7 @@ function buildViewURL(href,state){
  }else if(state.mode==='desk'){
   if(state.task)q.set('task',state.task);
   if(state.feed>=0&&state.feed<=3){
-   if(state.task==='clear'&&state.feed===3)q.set('camera',state.site?'tower':'roof');
+   if(state.task==='clear'&&state.feed===3)q.set('camera',state.site==='wire'?'wire':state.site?'tower':'roof');
    else if(state.feed<3)q.set('feed',String(state.feed));
   }else if(state.deskView==='meter'||state.deskView==='near')q.set('near',state.deskView==='meter'?'meter':'1');
   if(state.task==='clear'&&[1,4].includes(state.tempo))q.set('tempo',String(state.tempo));
@@ -978,7 +1015,7 @@ function syncViews(){
 
 function go(to,near='wide'){
  manual();
- if(roof.active){roof.enable(false);$('panel').classList.remove('clearing','training');reset()}
+ if(roof.active){Object.assign(key.shadow.camera,{left:-2.5,right:2.5,bottom:-2.5,top:2.5});key.shadow.camera.updateProjectionMatrix();roof.enable(false);$('panel').classList.remove('clearing','training');reset()}
 
  if(to!=='compare'&&mode==='compare')priorFrame='';
  if(mode==='desk'&&exercise.on){exercise.on=false;reset()}
@@ -1036,6 +1073,7 @@ if(mode==='desk'&&param.get('task')==='clear'){
  if(param.get('tempo')==='1'||param.get('tempo')==='4'){
    timeScale=Number(param.get('tempo'));$('rate').textContent='×'+timeScale;
  }
+ if(param.get('camera')==='wire')$('wireView').click();
  if(param.get('camera')==='tower')$('siteView').click();
  if(param.get('camera')==='roof')$('panorama').click();
 }

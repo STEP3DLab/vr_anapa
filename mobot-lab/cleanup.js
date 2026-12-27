@@ -1,3 +1,4 @@
+import {Tether} from './tether.js';
 import {Tracks,gravityMS} from './traction.js';
 // Planar, swept collision model for the teaching scene. Units match the meshes,
 // not surveyed metres. Forward is +x and the left side of the robot is +z.
@@ -40,6 +41,7 @@ export class Cleanup {
     this.reset();
   }
   reset(){
+    this.tether=new Tether(this.first,this.metres);
     this.motor=new Tracks(this.first);
     this.loadKg=64;
     this.clawOpen=true;
@@ -53,7 +55,7 @@ export class Cleanup {
     this.blocked='';
     this.hits=0;
     this.rocks=Array.from({length:9},(_,i)=>({
-      mass:10+2*(i%4),spin:0,x:4.62+Math.floor(i/3)*.52,z:(i%3-1)*.34,r:.125+(i%4)*.009
+      mass:10+2*(i%4),spin:0,x:4.62+Math.floor(i/3)*.52+.094*Math.sin(i*2),z:(i%3-1)*.34+.024*Math.cos(i*3),r:.125+(i%4)*.009
     }));
   }
   get count(){return this.rocks.filter(inStrip).length}
@@ -120,18 +122,36 @@ export class Cleanup {
     const rows=pieces.map(p=>({...relative(next,p),p})).sort((a,b)=>a.x-b.x);
     for(let i=0;i<rows.length;i++){
       const a=rows[i];
-      if(Math.abs(a.z)<this.width+a.p.r&&a.x>=this.lip-.23)
-        a.x=Math.max(a.x,this.lip+a.p.r);
+      if(Math.abs(a.z)<this.width+a.p.r&&a.x>=this.lip-.23){
+        const overlap=this.lip+a.p.r-a.x;
+        const edge=Math.abs(a.z)-this.width;
+        if(overlap>0&&edge>0){
+          // A glancing edge deflects a fragment to the side.
+          a.z=Math.sign(a.z)*(this.width+Math.min(a.p.r,edge+overlap*.66));
+          a.x=Math.max(a.x,this.lip+Math.sqrt(Math.max(0,a.p.r**2-(a.z-Math.sign(a.z)*this.width)**2)));
+        }else a.x=Math.max(a.x,this.lip+a.p.r);
+      }
       for(let j=0;j<i;j++){
         const b=rows[j],gap=a.p.r+b.p.r,dz=a.z-b.z;
-        if(Math.abs(dz)<gap)a.x=Math.max(a.x,b.x+Math.sqrt(gap*gap-dz*dz));
+        if(Math.abs(dz)>=gap)continue;
+        const compression=b.x+Math.sqrt(gap*gap-dz*dz)-a.x;
+        if(compression<=0)continue;
+        // Transfer part of an oblique contact laterally. Never undo a
+        // previous separation when the next contact is resolved.
+        const side=dz/gap*compression*b.p.mass/(a.p.mass+b.p.mass);
+        const rim=this.width-a.p.r;
+        const inside=a.x<this.lip+.62&&Math.abs(a.z)<=rim;
+        const z=inside?Math.max(-rim,Math.min(rim,a.z+side)):a.z+side;
+        if(side&&rows.slice(0,j).every(q=>Math.hypot(a.x-q.x,z-q.z)>=q.p.r+a.p.r))a.z=z;
+        a.x=Math.max(a.x,b.x+Math.sqrt(Math.max(0,gap*gap-(a.z-b.z)**2)));
       }
       const result=localPoint(next,a.x,a.z);
       if(roofContact(result,a.p.r)||dist(result,this.bin)<.38)return false;
       const travel=dist(result,a.p);
       if(travel>1e-8){
         pushed+=a.p.mass;
-        a.p.spin+=travel*.46/a.p.r;
+        a.p.spin+=travel*(.26+3/a.p.mass)/a.p.r;
+        a.p.twist=(a.p.twist||0)+(result.z-a.p.z)/a.p.r;
       }
       Object.assign(a.p,result);
     }
@@ -145,7 +165,7 @@ export class Cleanup {
     let total=0;
     for(let i=0;i<n;i++){
       if(!bladeDown||throttle<=0)this.pushed=0;
-      const {distance:metres,angle}=this.motor.step(dt/n,throttle,steer,this.holding?this.loadKg:0,this.pushed);
+      const {distance:metres,angle}=this.motor.step(dt/n,throttle,steer,this.holding?this.loadKg:0,this.pushed,throttle>0?this.tether.force:0);
       const distance=metres/this.metres;
       if(!distance&&!angle)continue;
       const remaining=stopAt-this.frame.x;
@@ -164,9 +184,15 @@ export class Cleanup {
       const f=this.frame,ds=distance/steps;
       const next={...localPoint(f,ds,0),angle:f.angle+turn/steps};
       const hit=this.obstruction(next);
+      const oldRocks=this.rocks,oldLoad=this.pushed;
       if(hit||(bladeDown&&(ds>0||turn)&&!this.push(next))){
         this.blocked=hit||'Завал упёрся в препятствие';
         if(!was)this.hits++;
+        break;
+      }
+      if(!this.tether.follow(next,obstacles,this.rocks)){
+        this.rocks=oldRocks;this.pushed=oldLoad;
+        this.blocked='Кабель натянут. Подайте кабель или сдайте назад.';
         break;
       }
       if(this.holding){
