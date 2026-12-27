@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const html=readFileSync(new URL('../variants-audit.html',import.meta.url),'utf8');
+const sectionIds=[...html.matchAll(/<section id="([^"]+)"/g)].map(m=>m[1]);
+const nav=html.match(/<nav id="va-links"[^>]*>([\s\S]*?)<\/nav>/)[1];
+const navEntries=[...nav.matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/g)].map(m=>({id:m[1],text:m[2]}));
+test('Directory reaches every historical section once and preserves return links',()=>{
+ assert.deepEqual(navEntries.map(e=>e.id),sectionIds);
+ assert.equal(new Set(sectionIds).size,sectionIds.length);
+ assert.equal((html.match(/class="va-return" href="#va-directory"/g)||[]).length,sectionIds.length);
+ assert.ok(html.includes('href="./data/variant-rating.csv" download'));
+});
+test('Directory filter supports multiple words, Cyrillic case, reset and no results',()=>{
+ const script=html.match(/<script id="va-directory-script">([\s\S]*?)<\/script>/)[1];
+ const events={};
+ const control={hidden:true}, query={value:'',addEventListener:(n,f)=>events[n]=f,focus(){this.focused=true}}, clear={addEventListener:(n,f)=>events[n]=f}, count={textContent:''};
+ const links=navEntries.map(e=>({hash:'#'+e.id,textContent:e.text,hidden:false}));
+ const byId={'va-search-controls':control,'va-query':query,'va-clear':clear,'va-count':count};
+ const document={getElementById:id=>byId[id]||{querySelector:()=>null},querySelectorAll:()=>links};
+ vm.runInNewContext(script,{document});
+ assert.equal(control.hidden,false);
+ assert.equal(links.filter(l=>!l.hidden).length,sectionIds.length);
+ query.value='архив БАТАНОВА';events.input();
+ assert.deepEqual(links.filter(l=>!l.hidden).map(l=>l.hash),['#batanov-folder']);
+ query.value='несуществующий запрос';events.input();
+ assert.equal(links.filter(l=>!l.hidden).length,0);
+ assert.match(count.textContent,/Ничего не найдено/);
+ events.click();assert.equal(query.value,'');assert.equal(query.focused,true);
+ assert.equal(links.filter(l=>!l.hidden).length,sectionIds.length);
+});
