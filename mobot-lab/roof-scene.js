@@ -8,32 +8,41 @@ export function createRoof(T, work, refresh) {
   root.name=winter?'Зона М · зима 1987':'Зона Н · 1986';
   const finish=roofFinish(T,root,work,obstacles,refresh);
   const unit=new T.BoxGeometry(),stone=new T.DodecahedronGeometry(1,0);
+  // Sheared aggregate and chips, shared by the static debris batches.
+  const shard=new T.OctahedronGeometry(1);
+  const vertices=shard.attributes.position;
+  for(let i=0;i<vertices.count;i++){
+    const x=vertices.getX(i),y=vertices.getY(i),z=vertices.getZ(i);
+    vertices.setXYZ(i,x+.45*y,.65*y+.15*x,z-.4*x+.1*y);
+  }
+  shard.computeVertexNormals();
   const materials=new Map(),batches=new Map(),dummy=new T.Object3D();
   function mat(color){
     if(!materials.has(color))materials.set(color,[0xf5ae31,0x008aaf].includes(color)?new T.MeshStandardMaterial({color}):finish.material(color));
     return materials.get(color);
   }
-  function block(x,y,z,w,h,d,color,rz=0,ry=0,geometry=unit){
-    dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,ry,rz);dummy.updateMatrix();
-    const key=color+(geometry===unit?'b':'s');
+  function instance(geometry,color){
+    dummy.updateMatrix();
+    const key=geometry.id+':'+color;
     if(!batches.has(key))batches.set(key,{geometry,color,items:[]});
     batches.get(key).items.push(dummy.matrix.clone());
+  }
+  function block(x,y,z,w,h,d,color,rz=0,ry=0,geometry=unit){
+    dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,ry,rz);
+    instance(geometry,color);
   }
   const v=(...p)=>new T.Vector3(...p);
   function beam(a,b,width,color){
     const from=v(...a),to=v(...b),dir=to.clone().sub(from);
     dummy.position.copy(from).lerp(to,.5);dummy.scale.set(width,dir.length(),width);
-    dummy.quaternion.setFromUnitVectors(v(0,1,0),dir.normalize());dummy.updateMatrix();
-    const key=color+'b';
-    if(!batches.has(key))batches.set(key,{geometry:unit,color,items:[]});
-    batches.get(key).items.push(dummy.matrix.clone());
+    dummy.quaternion.setFromUnitVectors(v(0,1,0),dir.normalize());
+    instance(unit,color);
   }
+  const cylinder=new T.CylinderGeometry(1,1,1,18);
   function pipe(x,y,z,r,h,color,axis='y'){
-    const o=new T.Mesh(new T.CylinderGeometry(r,r,h,18),mat(color));
-    o.position.set(x,y,z);
-    if(axis==='x')o.rotation.z=Math.PI/2;
-    if(axis==='z')o.rotation.x=Math.PI/2;
-    root.add(o);
+    dummy.position.set(x,y,z);dummy.scale.set(r,h,r);
+    dummy.rotation.set(axis==='z'?Math.PI/2:0,0,axis==='x'?Math.PI/2:0);
+    instance(cylinder,color);
   }
   let seed=work.first?86:87;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -60,20 +69,37 @@ export function createRoof(T, work, refresh) {
   function debris(x,z,n,w,d,scale,base=0){
     for(let i=0;i<n;i++){
       const a=rand()-.5,b=rand()-.5,r=(.08+rand()*.32)*scale;
-      block(x+a*w,base+r*.5,z+b*d,r,r*.75,r*.85,[coal,metal,concrete,light][i%4],rand(),rand()*4,stone);
+      block(x+a*w,base+r*.36,z+b*d,r,r*.8,r*.85,[coal,metal,concrete,light][i%4],rand(),rand()*4,i%3?stone:shard);
     }
   }
   for(const [x,z,w,d,label] of obstacles){
     if(label.includes('шахта')){
       block(x,.42,z,w,.84,d,concrete);
+      block(x,.08,z,w+.035,.16,d+.035,metal);
+      block(x,.84,z,w+.016,.055,d+.016,rust);
+      block(x,1.35,z,w+.08,.035,d+.05,metal);
       for(let j=0;j<6;j++)block(x,.92+j*.081,z,w-.14,.052,d-.09,metal);
       block(x,1.42,z,w+.14,.12,d+.12,winter?snow:light);
       for(let j=-1;j<2;j++)block(x+j*w*.42,1.1,z,.05,.56,d,light);
     }else if(label.includes('Трубо')){
-      for(const s of [-1,1])pipe(x,.42,z+s*.19,.16,w,metal,'x');
+      for(const s of [-1,1]){
+        pipe(x,.42,z+s*.19,.16,w,metal,'x');
+        for(const dx of [-1,0,1]){
+          pipe(x+dx,.42,z+s*.19,.18,.064,rust,'x');
+          block(x+dx,.3,z+s*.19,.12,.08,.29,metal);
+        }
+      }
       for(const dx of [-1,0,1])block(x+dx,.16,z,.17,.32,d,concrete);
     }else if(label.includes('Плиты')){
-      for(let j=0;j<5;j++)block(x,.11+j*.19,z,w,.18,d,slabs[j%4],0,.09*Math.sin(j));
+      for(let j=0;j<5;j++){
+        const a=.09*Math.sin(j),y=.11+j*.19;
+        block(x,y,z,w,.18,d,slabs[j%4],0,a);
+        block(x,y-.092,z,w-.025,.01,d-.025,coal,0,a);
+        for(const s of [-1,1])for(const offset of [-.38,-.16,.16,.38]){
+          const dx=s*(w/2+.002),dz=d*offset;
+          block(x+dx*Math.cos(a)+dz*Math.sin(a),y,z+dz*Math.cos(a)-dx*Math.sin(a),.008,.053,.092,metal,0,a);
+        }
+      }
     }else debris(x,z,54,w,d,1.4);
   }
   for(let i=0;i<24;i++){
@@ -90,6 +116,18 @@ export function createRoof(T, work, refresh) {
     return [X+r*Math.cos(a),base+levels[i]+dy,Z+r*Math.sin(a)];
   };
   block(X,base-10,Z,22,19.9,22,0x939594);
+  // Surface joints break up the stretched concrete on the exposed plinth.
+  for(const s of [-1,1]){
+    for(let i=0;i<5;i++){
+      const y=base-.12-i*1.72;
+      block(X,y,Z+11*s,22,.074,.06,metal);
+      block(X+11*s,y,Z,.06,.074,22,metal);
+    }
+    for(let i=-9;i<=9;i+=3){
+      block(X+i,base-3.54,Z+11*s,.028,6.83,.03,coal);
+      block(X+11*s,base-3.54,Z+i,.03,6.83,.028,coal);
+    }
+  }
   for(let i=0;i<10;i++){
     pipe(X,base+(i+.5)*7.55/work.metres,Z,3/work.metres,7.55/work.metres,i%2?0xa64c37:0xd9d3c4);
     pipe(X,base+i*7.55/work.metres,Z,3.04/work.metres,.09,metal);
@@ -105,7 +143,12 @@ export function createRoof(T, work, refresh) {
       beam(node(i,j,1),node(i,j+1,1),.065,metal);
       beam(b,node(i,j,1),.07,metal);
       for(let d=.22;d<r-3/work.metres;d+=.3)beam(node(i,j,0,-d),node(i,j+1,0,-d),.3,metal);
-      if(i===1)block(a[0],base+.16,a[2],.99,.53,.99,concrete);
+      if(i===1){
+        block(a[0],base+.16,a[2],.99,.53,.99,concrete);
+        block(a[0],base+.44,a[2],.87,.063,.87,rust);
+        for(const u of [-.32,.32])for(const w of [-.32,.32])
+          block(a[0]+u,base+.5,a[2]+w,.08,.09,.08,metal);
+      }
     }
     const low=base+levels[i-1];
     for(const dx of [-.32,.32])beam([X+dx,low,Z+3.45/work.metres],[X+dx,y,Z+3.45/work.metres],.055,metal);
@@ -115,15 +158,21 @@ export function createRoof(T, work, refresh) {
   for(const s of [-1,1]){
     pipe(2,.33,s*4.89,.072,15.95,rust,'x');
     pipe(2,.12,s*4.73,.019,15.95,metal,'x');
-    for(let i=-5;i<10;i+=2)block(i,.15,s*4.89,.13,.29,.2,metal);
+    for(let i=-5;i<10;i+=2){
+      block(i,.15,s*4.89,.13,.29,.2,metal);
+      pipe(i,.33,s*4.89,.089,.065,metal,'x');
+    }
     for(let i=0;i<100;i++){
       const x=-5.85+rand()*15.7,z=s*(1.85+rand()*2.68);
-      block(x,.006,z,.03+rand()*.19,.01,.03+rand()*.13,winter?light:coal,0,rand()*3,stone);
+      const r=.012+rand()**2*.09,depth=.016+rand()*.055,a=rand()*6;
+      const color=i%3?concrete:winter?light:coal;
+      block(x,r*.19,z,r,r*.45,depth,color,0,a,shard);
+      block(x+depth*.92,.003,z+r*.74,r*.37,r*.22,depth*.53,color,0,-a,shard);
     }
   }
   for(let i=0;i<175;i++){
     const x=-5.7+rand()*15.4,z=-4.5+rand()*9;
-    block(x,.0005,z,.04+rand()*.29,.003,.035+rand()*.09,winter?0x96a6ae:0x656462,0,rand()*3);
+    block(x,.003,z,.008+rand()*.05,.01,.009+rand()*.02,winter?light:concrete,0,rand()*3,shard);
   }
   // Lower roofs, an expansion joint and steel access ramps (fig. 9.10).
   block(2,-4.55,9,16,6.6,8,concrete);
@@ -155,8 +204,13 @@ export function createRoof(T, work, refresh) {
     block(x,y,z,w+.25,.22,d+.25,winter?snow:metal);
     for(const sign of [-1,1]){
       for(let i=0;i<3;i++){
-        block(x,y-1.6-2.7*i,z+sign*d/2,w,.95,.05,0x405463);
-        block(x+sign*w/2,y-1.6-2.7*i,z,.05,.95,d,0x405463);
+        const row=y-1.6-2.7*i;
+        block(x,row,z+sign*d/2,w,.95,.05,0x405463);
+        block(x+sign*w/2,row,z,.05,.95,d,0x405463);
+        for(const offset of [-.5,.18,.5]){
+          block(x,row+offset,z+sign*(d/2+.033),w,.044,.059,metal);
+          block(x+sign*(w/2+.033),row+offset,z,.059,.044,d,metal);
+        }
       }
       for(let i=0;i<w;i+=1.2)block(x-w/2+i,y-4,z+sign*(d/2+.06),.07,8,.09,light);
       for(let i=0;i<d;i+=1.2)block(x+sign*(w/2+.06),y-4,z-d/2+i,.09,8,.07,light);
@@ -220,13 +274,23 @@ export function createRoof(T, work, refresh) {
   // Dashed exercise markings and low receiving tray.
   const {bin}=work;
   block(bin.x,.015,bin.z,.91,.03,.87,blue);
+  for(let i=-5;i<=5;i++)block(bin.x+i*.074,.032,bin.z,.021,.005,.81,metal);
   for(const s of [-1,1]){
     block(bin.x+s*.44,.065,bin.z,.045,.13,.91,light);
     block(bin.x,.065,bin.z+s*.43,.89,.13,.04,blue);
+    for(const dir of [-1,1])block(bin.x+s*.425,.14,bin.z+dir*.42,.072,.02,.072,metal);
     for(let x=0;x<disposal.min;x+=.57)block(x,.008,s*.88,.32,.012,.038,amber);
     block((disposal.min+disposal.max)/2,.01,s*disposal.half,1.94,.014,.078,amber);
   }
   for(const x of [disposal.min,disposal.max])block(x,.01,0,.08,.014,3.15,amber);
+  const fairlead=work.tether.points[0];
+  for(const z of [-.11,.11]){
+    pipe(fairlead.x,.26,fairlead.z+z,.23,.04,rust,'z');
+    pipe(fairlead.x,.26,fairlead.z+z*1.28,.071,.04,metal,'z');
+    block(fairlead.x,.14,fairlead.z+z*1.45,.082,.28,.05,metal);
+  }
+  block(fairlead.x,.018,fairlead.z,.44,.036,.4,metal);
+  pipe(fairlead.x,.26,fairlead.z,.19,.2,coal,'z');
   for(const {geometry,color,items} of batches.values()){
     const mesh=new T.InstancedMesh(geometry,mat(color),items.length);
     items.forEach((matrix,index)=>mesh.setMatrixAt(index,matrix));mesh.receiveShadow=true;root.add(mesh);
@@ -236,34 +300,80 @@ export function createRoof(T, work, refresh) {
     const o=new T.Mesh(g,mat(color));o.position.set(...pos);o.scale.set(...size);o.castShadow=o.receiveShadow=true;parent.add(o);return o;
   }
   const h=work.first?1.13:1.03;
-  piece(load,unit,0x655f57,[0,h*.48,0],[.18,h*.94,.18]);
-  for(let j=0;j<5;j++)piece(load,stone,j===3?amber:0x938879,[0,.12+j*(h-.2)/4,0],[.14,.17,.13]).rotation.y=j*1.2;
-  for(const s of [-1,1])piece(load,unit,rust,[s*.09,h,0],[.018,.25,.018]).rotation.z=s*.25;
-  // Individual fractured profiles retain the same collision radius.
+  // Chipped column with exposed reinforcement. Keep the pickup envelope
+  // and a continuous amber band visible from both manipulator cameras.
+  const column=new T.CylinderGeometry(.136,.151,h,9,7).toNonIndexed();
+  const corners=column.attributes.position;
+  for(let i=0;i<corners.count;i++){
+    const x=corners.getX(i),y=corners.getY(i),z=corners.getZ(i);
+    const chip=.94+.09*Math.sin(x*63+z*48+y*17);
+    corners.setXYZ(i,x*chip,y+h/2+(y<=-h/2+1e-6?0:.036*Math.sin(x*42+z*52+y*27)),z*chip);
+  }
+  column.computeVertexNormals();
+  piece(load,column,0xa69b8a,[0,0,0],[1,1,1]);
+  piece(load,cylinder,amber,[0,h*.72,0],[.146,.092,.146]);
+  for(const s of [-1,1])piece(load,cylinder,rust,[s*.077,h,0],[.011,.25,.011]).rotation.z=s*.25;
+  // Distinct cleavage planes on the individual pieces.
   function fragment(){
     const g=new T.IcosahedronGeometry(1,1),p=g.attributes.position;
-    const phase=rand()*8;
+    const phase=rand()*8,cut=.48+rand()*.28;
     for(let i=0;i<p.count;i++){
       const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
-      const radius=.91+.115*Math.sin(7*x+phase)*Math.cos(6*y-3*z);
-      p.setXYZ(i,x*radius,Math.max(-.84,y*radius),z*radius);
+      const radius=.91+.09*Math.sin(7*x+phase)*Math.cos(6*y-3*z);
+      p.setXYZ(i,Math.min(x*radius,cut+.24*y),Math.max(-.77,y*radius),Math.max(-.72-.11*x,z*radius));
     }
     g.computeVertexNormals();return g;
   }
   const rocks=work.rocks.map((p,i)=>{
-    const o=piece(root,fragment(),[0x514f4c,0x756e65,0x312f30][i%3],[0,0,0],[p.r*1.07,p.r*.94,p.r]);
-    o.rotation.y=i*1.97;return o;
+    const o=piece(root,fragment(),[0x514f4c,0x8a8072,0x312f30][i%3],[0,0,0],[p.r,p.r*.94,p.r]);
+    o.rotation.order='ZYX';return o;
   });
-  const shadows=[load,...rocks].map(()=>finish.contact(.51,.42));
+  // Support on the lowest rotated vertex rather than a fixed centre height.
+  function support(o){
+    o.updateMatrix();
+    const m=o.matrix.elements,p=o.geometry.attributes.position.array;
+    let low=0;
+    for(let i=0;i<p.length;i+=3)low=Math.min(low,m[1]*p[i]+m[5]*p[i+1]+m[9]*p[i+2]);
+    return .002-low;
+  }
+  const shadows=work.rocks.map(p=>finish.contact(3.55*p.r,3.55*p.r));
+  const loadShadow=finish.contact(.48,.48);
+  loadShadow.material=loadShadow.material.clone();
+  // Reuse a bounded pool of surface decals. Only real fragment movement
+  // deposits a scuff. Pausing, orbiting and lifting leave the roof untouched.
+  const plane=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+  const scuff=loadShadow.material.clone();
+  scuff.opacity=winter?.52:.35;
+  const capacity=384;
+  const scrapes=new T.InstancedMesh(plane,scuff,capacity);
+  scrapes.frustumCulled=false;scrapes.count=0;root.add(scrapes);
+  let cursor=0,last=[];
+  function scrape(p,i){
+    const prev=last[i];
+    if(!prev){last[i]={x:p.x,z:p.z};return}
+    const dx=p.x-prev.x,dz=p.z-prev.z,length=Math.hypot(dx,dz);
+    if(length<.082)return;
+    dummy.position.set(prev.x+dx/2,.005,prev.z+dz/2);
+    dummy.rotation.set(0,-Math.atan2(dz,dx),0);
+    dummy.scale.set(length+.11,1,p.r*(.65+.33*Math.sin(p.spin*3+i)));
+    dummy.updateMatrix();
+    scrapes.setMatrixAt(cursor,dummy.matrix);
+    cursor=(cursor+1)%capacity;
+    if(scrapes.count<capacity)scrapes.count++;
+    scrapes.instanceMatrix.needsUpdate=true;
+    prev.x=p.x;prev.z=p.z;
+  }
   const lead=new T.InstancedMesh(new T.CylinderGeometry(.012,.012,1,8),
     new T.MeshStandardMaterial({color:0x201e1c,roughness:.64}),work.tether.points.length-1);
   lead.frustumCulled=false;lead.castShadow=true;root.add(lead);
-  const fairlead=work.tether.points[0];
-  for(const z of [-.11,.11])pipe(fairlead.x,.26,fairlead.z+z,.23,.04,rust,'z');
-  pipe(fairlead.x,.26,fairlead.z,.19,.2,coal,'z');
+  const cordShade=new T.InstancedMesh(plane,shadows[0].material,lead.count);
+  cordShade.frustumCulled=false;root.add(cordShade);
   const up=v(0,1,0),dir=v();
+  let sequence,lastPath;
   function layCable(){
     const path=work.tether.points;
+    if(lastPath===path)return;
+    lastPath=path;
     for(let i=1;i<path.length;i++){
       const a=path[i-1],b=path[i],h=i===1?.26:.018;
       dir.set(b.x-a.x,.018-h,b.z-a.z);
@@ -271,14 +381,31 @@ export function createRoof(T, work, refresh) {
       dummy.scale.set(1,dir.length()+.01,1);
       dummy.quaternion.setFromUnitVectors(up,dir.normalize());dummy.updateMatrix();
       lead.setMatrixAt(i-1,dummy.matrix);
+      dummy.position.y=.006;
+      dummy.rotation.set(0,-Math.atan2(b.z-a.z,b.x-a.x),0);
+      dummy.scale.set(Math.hypot(b.x-a.x,b.z-a.z)*1.65,1,.062);dummy.updateMatrix();
+      cordShade.setMatrixAt(i-1,dummy.matrix);
     }
-    lead.instanceMatrix.needsUpdate=true;
+    cordShade.instanceMatrix.needsUpdate=lead.instanceMatrix.needsUpdate=true;
   }
   function update(){
+    if(sequence!==work.tether){
+      sequence=work.tether;last=[];cursor=0;scrapes.count=0;
+    }
     layCable();finish.update();
-    load.position.set(work.load.x,work.load.y+(work.delivered?.035:0),work.load.z);
-    work.rocks.forEach((p,i)=>{rocks[i].position.set(p.x,p.r*.82,p.z);rocks[i].rotation.z=-p.spin;rocks[i].rotation.y=i*1.97+(p.twist||0)});
-    [load,...rocks].forEach((o,i)=>shadows[i].position.set(o.position.x,.007,o.position.z));
+    const {x,y,z}=work.load,base=work.overBin?.035:0,lift=Math.max(0,y-base);
+    load.position.set(x,base+lift,z);
+    loadShadow.position.set(x,base+.007,z);
+    loadShadow.material.opacity=.76/(1+lift*6);
+    loadShadow.scale.setScalar(1+lift*1.5);
+    work.rocks.forEach((p,i)=>{
+      const o=rocks[i];
+      if(o.position.x===p.x&&o.position.z===p.z&&o.rotation.z===-p.spin&&last[i])return;
+      o.rotation.set(0,i*1.97+(p.twist||0),-p.spin);
+      o.position.set(p.x,support(o),p.z);
+      shadows[i].position.set(p.x,.007,p.z);
+      scrape(p,i);
+    });
   }
   update();return {root,update,get sky(){return finish.sky}};
 }

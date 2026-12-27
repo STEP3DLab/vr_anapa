@@ -53,7 +53,9 @@
     #workbench, .launch, .footer-actions {display:none!important}
     .static-exhibit {display:block}
   </style></noscript>
-<meta name="mobot-release" content="193"><script type="module" src="./offline-revision.js"></script><link rel="stylesheet" href="./site.css">
+<meta name="mobot-release" content="194"><script type="module" src="./offline-revision.js"></script><link rel="stylesheet" href="./site.css">
+<link rel="stylesheet" href="./workbench.css">
+<link rel="stylesheet" href="./archive-view.css">
 <script type="module" src="./site.js"></script>
 </head>
 <body class="rgsu-themed mobot-home">
@@ -118,6 +120,7 @@
     <div class="bench-toolbar">
       <div class="model-switch" role="group" aria-label="Выбор робота"><button data-year="1986" aria-pressed="true"><strong>Ч-ХВ</strong><span>1986</span></button><button data-year="1987" aria-pressed="false"><strong>Ч-ХВ-2</strong><span>1987</span></button></div>
       <button id="compareModels" class="text-btn" aria-label="Сравнить машины" hidden>Сравнить</button>
+      <button id="openTour" aria-label="Экскурсия по устройству роботов" title="Экскурсия по устройству роботов" hidden><i data-i="book"></i><span>Экскурсия</span></button>
     </div>
     <div class="bench" id="modelView" tabindex="-1">
       <section class="viewblock" aria-label="Область просмотра">
@@ -125,7 +128,10 @@
           <div class="screen" id="surface"></div><img id="poster" alt="Обзорная реконструкция Мобот-Ч-ХВ" src="./media/posters/1986-v31.webp">
           <div id="markers" hidden aria-label="Узлы на модели"></div>
           <div class="glass head"><div><span class="stage-tag"><span class="live-dot"></span><span id="renderMode">РЕКОНСТРУКЦИЯ</span></span><h2 id="modelTitle">Мобот-Ч-ХВ</h2></div>
-            <button class="icon glass-btn" id="fullscreen" aria-label="На весь экран" title="На весь экран"><i data-i="expand"></i></button></div>
+            <div class="stage-actions">
+              <button id="stageLight" class="icon glass-btn" hidden aria-label="Светлый фон" aria-pressed="false" title="Светлый фон"><i data-i="sun"></i></button>
+              <button id="myViews" class="icon glass-btn" hidden aria-label="Мои ракурсы и снимок PNG" title="Мои ракурсы и снимок PNG"><i data-i="bookmark"></i></button>
+              <button class="icon glass-btn" id="fullscreen" aria-label="На весь экран" title="На весь экран"><i data-i="expand"></i></button></div></div>
           <div class="stage-bottom"><div class="view-controls" role="group" aria-label="Ракурс">
             <button data-view="iso" aria-pressed="true" title="Общий вид"><i data-i="box"></i>Общий</button><button data-view="side" aria-pressed="false">Сбоку</button><button data-view="front" aria-pressed="false">Спереди</button><button data-view="top" aria-pressed="false">Сверху</button>
           </div><div class="zoom"><button id="out" aria-label="Отдалить" title="Отдалить"><i data-i="minus"></i></button><button id="fit" aria-label="Вписать модель" title="Вписать модель"><i data-i="focus"></i></button><button id="in" aria-label="Приблизить" title="Приблизить"><i data-i="plus"></i></button></div></div>
@@ -253,6 +259,8 @@
       <button data-research-passport="1986" hidden>Паспорт Ч-ХВ</button>
       <button data-research-passport="1987" hidden>Паспорт Ч-ХВ-2</button>
       <a href="./1987.html?model=1986" data-viewer-entry>3D-просмотр</a>
+      <button id="footerTour" hidden>3D-экскурсия</button>
+      <button id="footerViews" hidden>Мои ракурсы и PNG</button>
       <a href="./prototypes.html">Прототипы</a>
     </section>
     <section>

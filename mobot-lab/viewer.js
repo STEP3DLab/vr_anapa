@@ -5,6 +5,8 @@ import {createLightDisplay,exhibitHeadlights} from './models/exhibit-headlights.
 import {createXR} from './xr.js';
 
 export function createViewer(surface, callbacks, options = {}) {
+  const overviewFill=options.overviewFill??1.43;
+  const mobileFill=options.mobileFill??1.78;
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-2,2,2,-2,.01,80);
   let canvas=document.createElement('canvas'),gl=null,raster=null;
   const graphics={alpha:true,antialias:true,depth:true,powerPreference:'high-performance'};
@@ -20,7 +22,7 @@ export function createViewer(surface, callbacks, options = {}) {
   controls.enablePan=false;controls.minZoom=.4;controls.maxZoom=5;
   controls.maxPolarAngle=Math.PI/2;controls.rotateSpeed=.75;
   const deck=new T.Group();scene.add(deck);
-  let headlightView=null, headlightsOn=false;
+  let headlightView=null, headlightsOn=false, grid;
   if(gl){
     gl.setPixelRatio(Math.min(devicePixelRatio,1.65));gl.setClearColor(0x172019,0);
     gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.16;
@@ -28,7 +30,7 @@ export function createViewer(surface, callbacks, options = {}) {
     for(const [color,power,x,y,z] of [[0xfff4dd,3.8,2,6,4],[0xe0f5ff,3,-4,4,-3],[0xe8ffc3,1.2,0,2,-5]]){
       const light=new T.DirectionalLight(color,power);light.position.set(x,y,z);scene.add(light);
     }
-    const grid=new T.GridHelper(18,72,0x6d8fbb,0x4e6d98);
+    grid=new T.GridHelper(18,72,0x6d8fbb,0x4e6d98);
     grid.material.transparent=true;grid.material.opacity=.23;grid.material.depthWrite=false;deck.add(grid);
     const vertices=[];
     for(let i=0;i<160;i++){
@@ -143,7 +145,8 @@ export function createViewer(surface, callbacks, options = {}) {
     const height = projected.max.y - projected.min.y;
     // A marker may identify a single pin. Keep enough of its assembly in view.
     const narrow = matchMedia('(max-width:760px)').matches;
-    let half = Math.max(height / (narrow ? 1.78 : 1.43), width / (aspect * 1.78), targetNode ? .36 : .48);
+    const fit = view==='iso' && !targetNode && !fittingBounds ? overviewFill : 1.43;
+    let half = Math.max(height / (narrow ? mobileFill : fit), width / (aspect * 1.78), targetNode ? .36 : .48);
     const offset = new T.Vector3((projected.min.x + projected.max.x)/2, (projected.min.y + projected.max.y)/2 + half*.04, 0);
     center.add(offset.applyQuaternion(camera.quaternion));
     if(options.center?.length===3&&options.center.every(Number.isFinite)&&options.span>=.03&&options.span<=50){
@@ -240,6 +243,11 @@ export function createViewer(surface, callbacks, options = {}) {
     return [(markerPoint.x+1)*50,(1-markerPoint.y)*50];
   }
   return {xr, fittedScale, setMatchedScale, copyFrame, mode:gl?'gpu':'cpu', capture, project, frame, zoom,
+    setStudio(light) {
+      if(!grid)return;
+      grid.material.opacity=light ? .105 : .23;
+      draw();
+    },
     headlights(on) {
       headlightsOn=!!on;
       if(gl&&on&&!headlightView)headlightView=createLightDisplay(T,scene,{pools:true,beam:true});

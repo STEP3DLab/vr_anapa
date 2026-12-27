@@ -20,6 +20,8 @@ import {cyclesFor,sampleCycle,phaseProgress} from './cycles.js';
 import {exportSnapshot,encodeSnapshot} from './export-model.js';
 import {openContactInspection,loaderContactExample} from './contact-inspection.js';
 import {openPhotoOverlay as showPhotoOverlay} from './photo-overlay.js';
+import {openTour} from './tour.js';
+import {setupViewLibrary} from './view-library.js';
 import {setupLabNavigation} from './lab-navigation.js';
 
 insertIcons();
@@ -425,7 +427,7 @@ function syncHeadlightControl(){
   text.textContent=headlightsOn?'Фары включены':'Включить фары';
   const note=$('labHeadlightNote');
   if(!viewer){note.textContent='Для включения нужен 3D-просмотр.';return;}
-  note.textContent=viewer.mode==='cpu'?'В режиме без WebGL видно свечение стёкол.':'Свет и его дальность показаны условно.';
+  note.textContent=viewer.mode==='cpu'?'Без WebGL видна только подсветка стёкол.':'Дальность света условная.';
   viewer.headlights(headlightsOn);
 }
 $('labHeadlights').onclick=()=>{headlightsOn=!headlightsOn;syncHeadlightControl();};
@@ -662,7 +664,7 @@ const callbacks={
     if(mode==='parts')markers();
   }
 };
-try {viewer=createViewer($('surface'),callbacks)} catch(e) {console.error('Просмотрщик',e)}
+try {viewer=createViewer($('surface'),callbacks,{overviewFill:1.63})} catch(e) {console.error('Просмотрщик',e)}
 setYear(year,{revision:resolveSceneVersion(params,year)});
 const initial=readScene(params,def,evidence[year].photos,inspections[year]);
 partId=initial.part;photoIndex=initial.photo;marks=initial.marks;
@@ -805,6 +807,13 @@ for(const [pair,edition] of studyEditions){
 }
 setupResearch({openModal,openPassport,selectModel:next=>{setMode('drive');selectYear(next);}});
 $('about').onclick=()=>openModal('О ПРОЕКТЕ','<h2>Две машины для работ на ЧАЭС</h2><p>В 1986 году в МВТУ им. Н. Э. Баумана создали «Мобот-Ч-ХВ» для расчистки кровли. В 1987 году работы продолжили модернизированные комплексы «Мобот-Ч-ХВ-2» со сменным оснащением.</p><p>Технопарк РГСУ объединил исследовательские модели 1986 и 1987 годов. В разделе «Сверка» архивный снимок задаёт позу и ракурс, а разметка связывает модель с видимыми деталями. Углы движения и масштаб сцены условны.</p><p><a href="https://sktbpr.ru/node/23" target="_blank" rel="noopener">История комплексов в архиве СКТБ ПР ↗</a></p>');
+if(viewer){
+  setupViewLibrary({viewer,stopDemo,getScene:()=>({year,version,url:link(canonical,false),title:$('modelTitle').textContent})});
+  for(const id of ['openTour','footerTour']){
+    $(id).hidden=false;
+    $(id).onclick=()=>{stopDemo();openTour(year)};
+  }
+}
 const presentation=setupPresentation({getLink:()=>link(canonical,false),getState});
 let vrSupported=false,busy=false,vrCheck=0;
 function showVRAvailability(supported) {
@@ -858,4 +867,7 @@ if(initial.dual){
   inspectPose();$('inspectContact').focus({preventScroll:true});inspectContact();
 } else if(initial.photoOverlay){
   $('openPhotoOverlay')?.focus({preventScroll:true});openPhotoOverlay(initial.photoOverlay);
+} else if(viewer&&params.get('tour')==='1'){
+  $('openTour').focus({preventScroll:true});
+  $('openTour').click();
 }

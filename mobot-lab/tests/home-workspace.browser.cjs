@@ -6,6 +6,61 @@ async function downloadText(page, button) {
   return {name: download.suggestedFilename(), content: await readFile(await download.path(), 'utf8')};
 }
 
+async function checkGuidedVisit(page) {
+  const button = id => page.locator('#' + id);
+  const sceneId = await button('sceneId').textContent();
+  await button('openTour').click();
+  await button('tourSurface').locator('canvas').waitFor();
+  assert.equal(await button('tourStops').locator('button').count(), 6);
+  await button('tourNext').click();
+  assert.match(await button('tourName').textContent(), /телекамера/);
+  await button('tourRange').press('End');
+  assert.equal(await button('tourRange').inputValue(), '100');
+  await button('tourArchive').click();
+  await button('tourPhoto').locator('img').evaluate(image => image.decode());
+  assert(!await button('tourRange').isVisible());
+  await button('tour3d').click();
+  await button('tour1987').click();
+  assert.match(await button('tourName').textContent(), /обзор/);
+  await button('tourNext').click();
+  assert.match(await button('tourName').textContent(), /схват/);
+  await button('tourPlay').click();
+  assert.equal(await button('tourPlay').getAttribute('aria-pressed'), 'true');
+  await button('tourPrev').click();
+  assert.equal(await button('tourPlay').getAttribute('aria-pressed'), 'false');
+  assert(await button('dialog').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  await button('dialog').press('Escape');
+  await button('tourSurface').locator('canvas').waitFor({state: 'detached'});
+  assert.equal(await button('sceneId').textContent(), sceneId);
+
+  await button('stageLight').click();
+  await page.locator('[data-view="side"]').first().click();
+  await button('myViews').click();
+  await button('viewName').fill('Левый борт <образец>');
+  await button('saveView').click();
+  await button('saveView').click();
+  const link = button('savedViews').locator('a');
+  assert.equal(await link.count(), 1);
+  assert.equal(await link.innerText(), 'Левый борт <образец>');
+  const [png] = await Promise.all([page.waitForEvent('download'), button('saveFrame').click()]);
+  assert.equal((await readFile(await png.path())).subarray(1,4).toString(), 'PNG');
+  await button('closeDialog').click();
+  await button('fit').click();
+  await button('myViews').click();
+  await link.click();
+  await page.waitForURL(url => url.searchParams.get('view') === 'side' && url.hash === '#modelView');
+  await button('myViews').waitFor();
+  assert.equal(await button('stageLight').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('[data-view="side"]').first().getAttribute('aria-pressed'), 'true');
+  await button('alignedOnly').click();
+  assert.equal(await page.locator('#archiveCards .photo-card').count(), 6);
+  await button('photoQuery').fill('ЧВХ-2');
+  assert.equal(await page.locator('#archiveCards .photo-card').count(), 4);
+  await button('photoQuery').fill('несуществующий кадр');
+  await button('archiveEmpty').locator('button').click();
+  assert.equal(await button('photoQuery').inputValue(), '');
+}
+
 async function homeWorkspace(browser, base) {
   for (const [width, height] of [[320, 690], [390, 844], [1366, 768], [1440, 900]]) {
     const page = await browser.newPage({viewport: {width, height}, reducedMotion: 'reduce', hasTouch: width < 600});
@@ -105,6 +160,13 @@ async function homeWorkspace(browser, base) {
     }
   }
 
+  const visit = await browser.newPage({viewport: {width: 390, height: 844}, hasTouch: true, reducedMotion: 'reduce'});
+  try {
+    await visit.goto(base);
+    await checkGuidedVisit(visit);
+  } finally {
+    await visit.close();
+  }
   const restricted = await browser.newPage();
   try {
     await restricted.addInitScript(() => {
@@ -123,6 +185,9 @@ async function homeWorkspace(browser, base) {
     assert(await restricted.locator('#personalFiles').isDisabled());
     assert.match(await restricted.locator('#fileState').innerText(), /недоступно/);
     assert.equal(await restricted.locator('.file-catalog a[download]').count(), 4);
+    await restricted.locator('#myViews').click();
+    assert(await restricted.locator('#saveView').isDisabled());
+    assert(await restricted.locator('#saveFrame').isEnabled());
   } finally {
     await restricted.close();
   }

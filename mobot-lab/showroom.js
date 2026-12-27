@@ -125,15 +125,20 @@ function orientYard(){
  yard.rotation.y=-exercise.heading;
  if(routeGroup)routeGroup.visible=exercise.on&&mode==='desk';
 }
+function saveMissionReport(task,lines){
+  const href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));
+  const link=document.createElement('a');link.download='Mobot-'+year+'-'+task+'.txt';link.href=href;link.click();setTimeout(()=>URL.revokeObjectURL(href),30000)
+}
 function arrangeRoute(){
  const p=$('panel'),box=document.createElement('section');box.id='routeBox';
- box.innerHTML='<div class="routeTop"><strong>Учебный маршрут</strong><button id="leaveRoute">Завершить</button></div><div class="routeBody"><canvas width="320" height="320" id="routeMap" aria-label="Схема движения робота"></canvas><div class="routeStep"><div id="phase" role="status"></div><strong id="liveDose"></strong><div id="guidance"></div><button id="routeAction"></button></div></div><div id="routeLog"></div><button hidden id="surveyReport">Сохранить отчёт · TXT</button>';
+ box.innerHTML='<div class="routeTop"><strong>Учебный маршрут</strong><button id="leaveRoute">Завершить</button></div><div class="routeBody"><canvas width="320" height="320" id="routeMap" aria-label="Схема движения робота"></canvas><div class="routeStep"><div id="phase" role="status"></div><strong id="liveDose"></strong><div id="guidance"></div><button id="routeAction"></button></div></div><div id="routeLog"></div><button hidden id="surveyReport">Отчёт · TXT</button>';
  const dose=p.querySelector('.dose');
  dose.before(box);
  const start=document.createElement('button');start.id='train';start.innerHTML=symbol('meter')+'Пройти маршрут'+svg('next');
  p.querySelector('.row').after(start);
  function toggle(on){
   release();exercise.on=on;
+  if(!on)$('missionResult').hidden=true;
   if(on){reset();selectAction('track');setDeskView('2')}
   else{exercise.turning=false;setDeskView('wide')}
   syncMode();playerUI();needsFeeds=true;dirty();shareState();p.scrollTop=0
@@ -150,8 +155,7 @@ function arrangeRoute(){
     ...exercise.log.map((v,i)=>marks[i][2]+'   '+v+' Р/ч'),
     'Максимум за маршрут   '+exercise.peak+' Р/ч','',
     'Показания получены в симуляторе. Они не отражают реальную радиационную обстановку.'];
-  const href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));
-  const link=document.createElement('a');link.download='Mobot-'+year+'-survey.txt';link.href=href;link.click();setTimeout(()=>URL.revokeObjectURL(href),30000)
+  saveMissionReport('survey',lines)
  };
  start.onclick=()=>toggle(true);
  $('leaveRoute').onclick=()=>toggle(false);
@@ -183,7 +187,7 @@ function drawCourse(force=true){
  const finalPoint=step===marks.length-1;
  const guidance={
   restart:'Робот на базе',record:'Остановка в точке',stop:'Поворот к цели…',
-  advance:'Удерживайте ↑ для движения',
+  advance:autoplay.on&&!autoplay.paused?'Движение к цели':'Удерживайте ↑ для движения',
   align:(error>0?'Влево на ':'Вправо на ')+Math.round(Math.abs(error)/deg)+'°'
  };
  const actions={
@@ -195,8 +199,8 @@ function drawCourse(force=true){
  set('phase',done?'Маршрут пройден':(step+1)+' / '+marks.length+'  ·  '+(finalPoint?'Возврат на базу':'Точка '+goal[2]));
  set('liveDose',reading+' Р/ч');set('guidance',msg);set('routeAction',actions[action]);
  set('routeLog',(e.log.length?e.log.map((v,i)=>marks[i][2]+'  '+v).join('   ·   ')+'   ·   Пик  '+e.peak+' Р/ч':'Два замера и возврат на базу. Данные учебные.'));
- if($('surveyReport').hidden===done)$('surveyReport').hidden=!done;
  setText($('leaveRoute'),done?'К пульту':'Выйти');
+ $('routeBox').updateSteps?.(step);
  if(!allowPanelMap('survey',force))return;
  const c=$('routeMap').getContext('2d'),X=z=>160-z*76,Y=x=>160-x*76;
  c.clearRect(0,0,320,320);c.lineWidth=2;c.strokeStyle='#2c4864';
@@ -260,11 +264,11 @@ const roofTexts={
  reopen:['Раскрыть захват','Захват пуст. Раскройте его и наведите на обломок.'],
  grab:['Захватить обломок','Сомкните захват на отмеченном фрагменте.'],
  lift:['Поднять стрелу','Поднимите обломок перед движением.'],
- carry:['Вперёд к приёмнику','Двигайтесь прямо до голубой площадки.'],
+ carry:['К приёмнику','Перевезите груз на голубую площадку. Двигайтесь прямо.'],
  release:['Разжать захват','Опустите груз в голубую зону.'],
  fall:['Выгрузка…','Дождитесь остановки обломка.'],
  lower:['Опустить ковш','Подведите режущую кромку к кровле.'],
- sweep:['Толкать ковшом','Переместите девять обломков в жёлтую зону.'],
+ sweep:['Толкать ковшом','Удерживайте ↑, пока все обломки не окажутся в жёлтой зоне.'],
  complete:['Повторить задание','Крупный фрагмент доставлен. Полоса расчищена.']
 };
 let shownLever=null;
@@ -289,6 +293,8 @@ function playerUI(){
  if($('player').hidden!==hidden)$('player').hidden=hidden;
  if($('watchBox').hidden===hidden)$('watchBox').hidden=!hidden;
  if(!a.on)animateLever(null);
+ $('panel').classList.toggle('autoplaying',a.on&&!a.paused);
+ $('showAuto').title=a.on?(a.paused?'Продолжить показ':'Поставить показ на паузу'):'Показать задание с начала';
  setText($('showAuto'),!a.on?'Автопоказ':a.paused?'▶ Продолжить':'Ⅱ Пауза');
  if($('manual').hidden===a.on)$('manual').hidden=!a.on;
  const label=a.on?Math.floor(a.elapsed)+' с':'';
@@ -306,7 +312,7 @@ function playScenario(){
  else if(exercise.on){reset();setDeskView('2')}
  setDeskView(previous);
  Object.assign(autoplay,{on:true,paused:false,wait:1,elapsed:0});
- playerUI();shareState()
+ playerUI();updateRoof();drawCourse();shareState()
 }
 function startRoof(){
  manual();release();exercise.on=false;roof.enable(true);reset();
@@ -314,6 +320,7 @@ function startRoof(){
  $('train').hidden=$('clearRoof').hidden=$('routeBox').hidden=true;
  $('panel').querySelector('.dose').hidden=true;
  $('roofCard').hidden=false;
+ $('rate').textContent='×'+timeScale;
  $('eyebrow').textContent=first?'Зона Н  /  1986':'Зона М  /  1987';
  $('title').textContent='Расчистка кровли';
  $('panel').scrollTop=0;selectAction('claw');
@@ -337,6 +344,7 @@ function updateRoof(force=true){
    label('reel',line.locked?'Подать кабель':'Зажать кабель');
    $('lineInfo').style.color=line.force>150?'#a43d22':'#23486b';
  }
+ $('roofCard').updateSteps?.(state==='complete'?3:w.delivered?2:w.holding||w.falling?1:0);
  if(allowPanelMap('roof',force))paintPlan($('plan'),w);
 }
 function roofAction(){
@@ -347,6 +355,82 @@ function roofAction(){
  roof.command(pose,s);
  updateRoof()
 }
+// The same checklist follows the simulated tool/route state in both control modes.
+function missionUI(panel){
+ const result=document.createElement('section');
+ result.id='missionResult';result.hidden=true;
+ result.innerHTML=`
+  <div role="status"><h2 id="missionTitle"></h2><p id="missionSummary"></p></div>
+  <div class="missionOptions">
+   <button id="nextMission"></button><button id="replayMission">Повторить</button>
+   <button id="roofReport">Отчёт · TXT</button>
+   <button id="finishMission">К пульту</button>
+  </div>`;
+ panel.append(result);
+ $('finishMission').before($('surveyReport'));
+ for(const id of ['surveyReport','roofReport'])$(id).title='Скачать отчёт в формате TXT';
+ $('finishMission').onclick=()=>go('desk');
+ $('roofReport').onclick=()=>{
+  const w=roof.work;
+  if(!w.done||!roof.active)return;
+  saveMissionReport('clear',['Лаборатория «Мобот»  /  Технопарк РГСУ',name+' · '+year,
+   'Расчистка кровли завершена','',
+   'Масса доставленного груза   '+w.loadKg+' кг',
+   'Обломков в зоне сбора   '+w.count+' из '+w.rocks.length,
+   'Столкновения   '+w.hits,
+   'Выдано кабеля   '+w.tether.paid.toFixed(1).replace('.',',')+' м','',
+   'Учебное задание. Данные получены в симуляторе.']);
+ };
+ function finish(clearing){
+  const wasAuto=autoplay.on,w=roof.work;
+  $('missionTitle').textContent=clearing?'Кровля расчищена':'Робот вернулся на базу';
+  $('missionSummary').textContent=clearing?
+    'Груз '+w.loadKg+' кг доставлен. Собрано '+w.count+' из '+w.rocks.length+' обломков. '+(w.hits?'Столкновения — '+w.hits+'.':'Без столкновений.'):
+    exercise.log.map((v,i)=>marks[i][2]+' · '+v+' Р/ч').join('   /   ')+' Пик за маршрут · '+exercise.peak+' Р/ч. Учебные данные.';
+  $('roofReport').hidden=!clearing;
+  $('surveyReport').hidden=clearing;
+  $('nextMission').textContent=clearing?'К разведке':'К расчистке';
+  $('nextMission').onclick=()=>{
+   const previous=feedNumber<0?deskView:feedNumber===3?'2':String(feedNumber);
+   go('desk');
+   if(clearing)$('train').click();else startRoof();
+   setDeskView(previous);
+   if(wasAuto)playScenario();
+   $('showAuto').focus({preventScroll:true});
+  };
+  $('replayMission').onclick=()=>{
+   if(wasAuto){manual();playScenario()}else $('restartTask').click();
+   $('showAuto').focus({preventScroll:true});
+  };
+  result.hidden=false;panel.scrollTop=0;
+  if(panel.contains(document.activeElement))$('nextMission').focus({preventScroll:true});
+ }
+ function checklist(card,labels,clearing){
+  const list=document.createElement('ol');
+  list.className='missionSteps';list.setAttribute('aria-label','Этапы задания');
+  for(const label of labels){
+   const item=document.createElement('li');
+   item.textContent=label;list.append(item)
+  }
+  card.firstElementChild.after(list);
+  let current=-1;
+  card.updateSteps=step=>{
+   if(step===current)return;
+   current=step;
+   labels.forEach((label,i)=>{
+    const item=list.children[i];
+    item.textContent=(i<step?'✓ ':'')+label;
+    item.classList.toggle('passed',i<step);
+    if(i===step)item.setAttribute('aria-current','step');
+    else item.removeAttribute('aria-current');
+   });
+   if(step===labels.length)finish(clearing);
+   else result.hidden=true;
+  };
+ }
+ checklist($('roofCard'),['Захват','Доставка','Расчистка'],true);
+ checklist($('routeBox'),marks.map(([, ,l],i)=>i===marks.length-1?l:'Точка '+l),false);
+}
 function scenarioUI(){
  const p=$('panel');
  p.querySelector('.row').insertAdjacentHTML('afterend',
@@ -356,6 +440,7 @@ function scenarioUI(){
  '<div id="player" hidden><button id="showAuto">▶ Автопоказ</button><button id="manual">Вручную</button><span id="timerLabel"></span><button id="restartTask" aria-label="Начать заново">'+svg('home')+'</button></div>'+
  '<section id="roofCard" hidden><div class="roofTop"><strong id="roofScore"></strong><button id="exitRoof">Выйти</button></div><div class="roofTop"><output id="telemetry"></output><button id="rate" title="Темп моделирования">×8</button></div><div class="roofTop"><button id="wireView" title="Показать кабель питания"><span id="lineInfo"></span></button><button id="reel"></button></div><div class="roofRow"><canvas id="plan" width="216" height="130" aria-label="План рабочего участка"></canvas><div><div id="roofHint" role="status"></div><button id="roofAction"></button></div></div><div class="roofTop"><span id="hitCount"></span><button id="siteView">ВТ-2</button><button id="panorama">Обзор кровли</button></div></section>');
  p.insertAdjacentHTML('beforeend','<small id="roofNote"><details><summary>Реконструкция и расчёт движения</summary><p>×1 — натуральный темп, ×4 и ×8 ускоряют механику. Приборы показывают скорость, расчётное сопротивление и массу груза или сдвигаемых обломков.</p><p>Кровли блока № 3 · <a href="https://www.ratical.org/radiation/Chernobyl/FromChernobylToFukushima2012.pdf#page=15" target="_blank" rel="noopener">схема на 25.07.1986</a>. Аппарели и сухотруб · <a href="https://djvu.online/file/XUecoCGMwlUKm" target="_blank" rel="noopener">Планетоходцы, рис. 9.10</a>.</p><p>Архивные фото для визуального контекста: А. Рассказов / УНИАН, <a href="https://photo.unian.net/photo/35029-godovshchina-avarii-na-chernobylskoy-aes" target="_blank" rel="noopener">24.07.1986</a> и <a href="https://photo.unian.net/photo/35030-razrushennaya-vzryvom-krysha-4-go-energobloka-chaes" target="_blank" rel="noopener">24.09.1986</a> (изменение состояния кровли машинного зала и аварийного блока); И. Костин / РИА Новости, <a href="https://int.ibrae.ac.ru/docs/publictions/2026_Borovoy_book_web.pdf#page=133" target="_blank" rel="noopener">очистка кровли блока № 3 в 1986 г., с. 132</a>. Эти кадры не определяют размеры рабочей площадки и не являются обмерами роботов.</p><p>ВТ-2 · 75,5 м от основания, шесть площадок. <a href="https://urdisc.com.ua/media/Shymanovsky_Visotnie_sooruzhenia_2015.pdf#page=55" target="_blank" rel="noopener">Описание и фото 1996 г., рис. 1.26</a>.</p><p>Скорость, масса шасси с оборудованием, предельная тяга и грузоподъёмность по <a href="https://rmebrk.kz/bilim/association/kulgildinov-kolik.pdf#page=155" target="_blank" rel="noopener">таблице 7.1</a>. Геометрия участков, положение башни, завалы, масса груза, сцепление и динамика приводов приближённые. Разметка учебная. Показан участок кабеля на крыше. Подача, сопротивление и защитная остановка при натяжении условны. Фототекстуры по лицензии Unsplash · <a href="https://unsplash.com/photos/nxm0Zgy5bTo">бетон</a> и <a href="https://unsplash.com/photos/6TDWSpFfPZY">металл</a>, <a href="https://unsplash.com/photos/izUxVfFnufE">небо</a>.</p></details> <a href="./operations.html">История работ</a></small>');
+ missionUI(p);
  $('watchNow').onclick=()=>{
   if($('demoTask').value==='clear')startRoof();else $('train').click();
   setDeskView('wide');playScenario()
@@ -387,12 +472,16 @@ function scenarioUI(){
   const back=feedNumber===3&&siteView==='wire';
   siteView=back?false:'wire';orbitAngle=0;setDeskView(back?'2':'3')
  };
- $('siteView').onclick=()=>{siteView=true;orbitAngle=0;setDeskView('3')};
+ $('siteView').title='Вид с вентиляционной трубы ВТ-2';
+ $('siteView').onclick=()=>{
+  const back=feedNumber===3&&siteView===true;
+  siteView=!back;orbitAngle=0;setDeskView(back?'2':'3')
+ };
  $('panorama').onclick=()=>{
   const back=feedNumber===3&&!siteView;
   siteView=false;orbitAngle=0;setDeskView(back?'2':'3')
  };
- for(const id of ['leaveRoute','routeAction','reset'])$(id).addEventListener('click',()=>manual(),true);
+ for(const id of ['leaveRoute','routeAction','reset'])$(id).addEventListener('click',()=>{if(autoplay.on)manual()},true);
  playerUI()
 }
 function scenarioTick(dt){
@@ -790,7 +879,12 @@ function showDesk(){
  $('doseZoom').onclick=()=>setDeskView(deskView==='meter'?'wide':'meter');readMeter();selectAction(currentCommand);setDeskView(deskView)
 }
 function setDeskView(key){release();feedNumber=/^\d$/.test(key)?+key:-1;if(feedNumber<0)deskView=key;
- if($('panorama'))$('panorama').textContent=feedNumber===3&&!siteView?'К роботу':'Обзор кровли';
+ if($('panorama')){
+  $('panorama').textContent=feedNumber===3&&!siteView?'К роботу':'Обзор кровли';
+  for(const [id,view] of [['siteView',true],['panorama',false],['wireView','wire']]){
+   $(id).setAttribute('aria-pressed',String(feedNumber===3&&siteView===view));
+  }
+ }
  shareState();
  for(const b of all('[data-cam]'))b.setAttribute('aria-pressed',key===b.dataset.cam+'');syncViews();dirty()}
 function selectAction(id){
@@ -810,7 +904,7 @@ function moveCmd(dt){
  info(cmdDefs[id][0]+' · '+cmdDefs[id][dir===1?2:1])
 }
 function engage(id,dir,obj){
- if(!cmdDefs[id])return;
+ if(!cmdDefs[id]||(mode==='desk'&&$('missionResult')?.hidden===false))return;
  if(autoplay.on)manual();if(roof.active){roof.cancel();if(id!=='track'&&id!=='turn')roof.work.motor.stop()}
  exercise.turning=false;
  if(active?.obj&&active.obj!==obj){active.obj.pivot.rotation.set(0,0,0);active.obj.pivot.position.set(0,0,0)}
@@ -984,6 +1078,7 @@ function workspace(){
   const pics=all('[data-frame]'),i=pics.findIndex(p=>p.dataset.frame===frame);
   pics[(i+d+pics.length)%pics.length].click();$(id).focus({preventScroll:true})
  };
+ panel.classList.remove('autoplaying');
  if(mode==='desk'){arrangeRoute();scenarioUI()}else panel.classList.remove('training');
  if(!offline){
   const link=document.createElement('button');link.id='copyView';link.title='Копировать ссылку на режим';link.setAttribute('aria-label',link.title);link.innerHTML=symbol('share');
