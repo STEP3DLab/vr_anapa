@@ -1,7 +1,7 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const release=211;
-const cacheName=prefix+'2026-12-28.211-current-handout-links';
+const release=212;
+const cacheName=prefix+'2026-12-28.212-mission-lighting';
 const files=[
   'running-gear87.js',
   'likeness-199.html',
@@ -47,6 +47,7 @@ const files=[
   'media/posters/1987-v44.webp',
   'second44.js',
   'software.js',
+  'mission-graphics.js','mission-surface.js','mission-dust.js','mission-optics.js',
   'showroom.js','studio.js','first30.js','second43.js','editions.js',
   'media/posters/1986-v30.webp','media/five-views/1986-v30-iso.webp','media/five-views/1986-v30-front.webp','media/five-views/1986-v30-side.webp','media/five-views/1986-v30-opposite.webp','media/five-views/1986-v30-top.webp',
   'media/posters/1987-v43.webp','media/five-views/1987-v43-iso.webp','media/five-views/1987-v43-front.webp','media/five-views/1987-v43-side.webp','media/five-views/1987-v43-opposite.webp','media/five-views/1987-v43-top.webp',

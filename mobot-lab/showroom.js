@@ -1,3 +1,4 @@
+import {createMissionGraphics} from './mission-graphics.js';
 import {roofControls,paintPlan} from './roof-controls.js';
 import {Survey, marks, TRACK_SCALE} from './survey.js';
 import * as T from './engine/three.module.min.js';
@@ -138,6 +139,7 @@ function arrangeRoute(){
  p.querySelector('.row').after(start);
  function toggle(on){
   release();exercise.on=on;
+  $('title').textContent=on?'Разведка':'Пост оператора';
   if(!on)$('missionResult').hidden=true;
   if(on){reset();selectAction('track');setDeskView('2')}
   else{exercise.turning=false;setDeskView('wide')}
@@ -255,6 +257,25 @@ const routeGroup=new T.Group();yard.add(routeGroup);
 for(const [x,z] of marks){
  const ring=new T.Mesh(new T.RingGeometry(.19,.27,32),new T.MeshBasicMaterial({color:0xffab2e,side:T.DoubleSide}));
  ring.rotation.x=-Math.PI/2;ring.position.set(first?x:-x,.143,first?-z:z);routeGroup.add(ring)
+}
+let graphics;
+let enhanced=!R.isCanvasFallback&&param.get('fx')!=='0';
+function graphicsTask(){
+ return enhanced&&mode==='desk'?(roof.active?'clear':exercise.on?'survey':''):'';
+}
+function syncGraphics(){
+ const task=graphicsTask();
+ if(task&&!graphics)graphics=createMissionGraphics(T,R,S,yard,robot,first,routeGroup);
+ graphics?.set(task);
+}
+function restoreContact(){
+ floor.visible=true;
+ shade.position.y=first?-.02:0;
+ shade.visible=false;
+}
+function drawFeed(cam){
+ if(graphics?.active)graphics.render(cam,cam===panorama&&siteView===true);
+ else R.render(S,cam);
 }
 const robotBackground=new T.Color(0xc7d1d3);
 const roof=roofControls(T,first,yard,k,robot.userData.metersPerUnit||1,()=>{needsFeeds=true;dirty()});
@@ -441,6 +462,25 @@ function scenarioUI(){
  '<section id="roofCard" hidden><div class="roofTop"><strong id="roofScore"></strong><button id="exitRoof">Выйти</button></div><div class="roofTop"><output id="telemetry"></output><button id="rate" title="Темп моделирования">×8</button></div><div class="roofTop"><button id="wireView" title="Показать кабель питания"><span id="lineInfo"></span></button><button id="reel"></button></div><div class="roofRow"><canvas id="plan" width="216" height="130" aria-label="План рабочего участка"></canvas><div><div id="roofHint" role="status"></div><button id="roofAction"></button></div></div><div class="roofTop"><span id="hitCount"></span><button id="siteView">ВТ-2</button><button id="panorama">Обзор кровли</button></div></section>');
  p.insertAdjacentHTML('beforeend','<small id="roofNote"><details><summary>Реконструкция и расчёт движения</summary><p>×1 — натуральный темп, ×4 и ×8 ускоряют механику. Приборы показывают скорость, расчётное сопротивление и массу груза или сдвигаемых обломков.</p><p>Кровли блока № 3 · <a href="https://www.ratical.org/radiation/Chernobyl/FromChernobylToFukushima2012.pdf#page=15" target="_blank" rel="noopener">схема на 25.07.1986</a>. Аппарели и сухотруб · <a href="https://djvu.online/file/XUecoCGMwlUKm" target="_blank" rel="noopener">Планетоходцы, рис. 9.10</a>.</p><p>Архивные фото для визуального контекста: А. Рассказов / УНИАН, <a href="https://photo.unian.net/photo/35029-godovshchina-avarii-na-chernobylskoy-aes" target="_blank" rel="noopener">24.07.1986</a> и <a href="https://photo.unian.net/photo/35030-razrushennaya-vzryvom-krysha-4-go-energobloka-chaes" target="_blank" rel="noopener">24.09.1986</a> (изменение состояния кровли машинного зала и аварийного блока); И. Костин / РИА Новости, <a href="https://int.ibrae.ac.ru/docs/publictions/2026_Borovoy_book_web.pdf#page=133" target="_blank" rel="noopener">очистка кровли блока № 3 в 1986 г., с. 132</a>. Эти кадры не определяют размеры рабочей площадки и не являются обмерами роботов.</p><p>ВТ-2 · 75,5 м от основания, шесть площадок. <a href="https://urdisc.com.ua/media/Shymanovsky_Visotnie_sooruzhenia_2015.pdf#page=55" target="_blank" rel="noopener">Описание и фото 1996 г., рис. 1.26</a>.</p><p>Скорость, масса шасси с оборудованием, предельная тяга и грузоподъёмность по <a href="https://rmebrk.kz/bilim/association/kulgildinov-kolik.pdf#page=155" target="_blank" rel="noopener">таблице 7.1</a>. Геометрия участков, положение башни, завалы, масса груза, сцепление и динамика приводов приближённые. Разметка учебная. Показан участок кабеля на крыше. Подача, сопротивление и защитная остановка при натяжении условны. Фототекстуры по лицензии Unsplash · <a href="https://unsplash.com/photos/nxm0Zgy5bTo">бетон</a> и <a href="https://unsplash.com/photos/6TDWSpFfPZY">металл</a>, <a href="https://unsplash.com/photos/izUxVfFnufE">небо</a>.</p></details> <a href="./operations.html">История работ</a></small>');
  missionUI(p);
+ if(!R.isCanvasFallback){
+  const light=document.createElement('button');
+  light.id='missionFx';light.type='button';
+  light.setAttribute('aria-label','Освещение и эффекты сцены');
+  light.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>Эффекты</span>';
+  function indicate(){
+   light.setAttribute('aria-pressed',String(enhanced));
+   light.title=enhanced?'Отключить эффекты и вернуться к исходному виду':'Включить освещение, фактуры и частицы';
+  }
+  indicate();
+  light.onclick=()=>{
+   enhanced=!enhanced;
+   const url=new URL(location.href);
+   if(enhanced)url.searchParams.delete('fx');else url.searchParams.set('fx','0');
+   history.replaceState(history.state,'',url);
+   indicate();needsFeeds=true;feedsInitialized=false;dirty();
+  };
+  $('restartTask').before(light);
+ }
  $('watchNow').onclick=()=>{
   if($('demoTask').value==='clear')startRoof();else $('train').click();
   setDeskView('wide');playScenario()
@@ -561,34 +601,52 @@ function setCameras(){
  cams[0].position.set(.82*side,1.53,-1.33*side);cams[0].lookAt(-1.52*side,.46,0);
  const pin=(first?k.grab:k.gripper).getWorldPosition(V()),offset=V(-.4,.14,-1.5*side).applyAxisAngle(V(0,1,0),(pose.yaw-(first?0:180))*deg);
  cams[1].position.copy(pin).add(offset);cams[1].lookAt(pin.clone().add(V(0,first?-.59:-.435,0)));cams[1].fov=42;cams[1].updateProjectionMatrix();
- cams[2].position.set(-2.85*side,2.06,-3.75*side);cams[2].lookAt(-.21,1.02,0);
+ if(exercise.on){
+   // Frame the full reach of the bucket and the survey ring on both machines.
+   cams[2].position.set(-3.35*side,first?2.63:2.33,-4.36*side);
+   cams[2].lookAt(-.09*side,first?1.05:1.04,0);
+ }else{
+   cams[2].position.set(-2.85*side,2.06,-3.75*side);cams[2].lookAt(-.21,1.02,0);
+ }
 
 }
 let feedsInitialized=false,feedCursor=0;
 function feeds(direct=false,w=0,h=0,stagger=false){
  S.background=robotBackground;yard.visible=true;shade.visible=false;R.shadowMap.enabled=false;
- if(roof.active&&!R.isCanvasFallback){
+ if((roof.active||graphics?.active)&&!R.isCanvasFallback){
    R.shadowMap.enabled=true;
    Object.assign(key.shadow.camera,{left:-4,right:4,bottom:-4,top:4});
    key.shadow.camera.updateProjectionMatrix();
  }
  orientYard();robot.updateMatrixWorld(true);
  setCameras();
+ if(graphics?.active&&exercise.on){
+  // The contact decals are in the robot frame, not the moving yard frame.
+  shade.visible=true;shade.position.y=.001;floor.visible=false;
+ }
  if(roof.active&&roof.sky&&!R.isCanvasFallback)S.background=roof.sky;
  if(roof.active)S.fog=feedNumber===3&&siteView===true?new T.Fog(0xc7d1d3,85/roof.work.metres,200/roof.work.metres):new T.Fog(0xc7d1d3,12,76);
+ if(graphics?.active){
+  if(exercise.on)S.background=new T.Color(first?0xb5c4cf:0xc2ced9);
+  if(feedNumber!==3||!siteView)S.fog=new T.Fog(0xafc0ca,exercise.on?6:9,exercise.on?30:62);
+ }
  if(direct){
   const cam=feedNumber===3?panorama:cams[feedNumber];
   if(cam===panorama)cam.fov=siteView&&w<h?64:54;
-  cam.aspect=w/h;cam.updateProjectionMatrix();R.render(S,cam);
+  const normalFov=cam.fov;
+  if(feedNumber===2&&(roof.active||exercise.on)&&w/h<1.28)
+    cam.fov=Math.min(75,2*Math.atan(Math.tan(normalFov*deg/2)*1.28*h/w)/deg);
+  cam.aspect=w/h;cam.updateProjectionMatrix();drawFeed(cam);
+  cam.fov=normalFov;
   cam.aspect=4/3;cam.updateProjectionMatrix();
-  S.fog=null;S.background=null;yard.visible=false;return
+  restoreContact();S.fog=null;S.background=null;yard.visible=false;return
  }
  // A moving full desk refreshes one real channel each paint; the first
  // frame, paused view, still views and exports refresh all three.
  const channels=stagger&&feedsInitialized?[feedCursor++%3]:[0,1,2];
- for(const i of channels){R.setRenderTarget(targets[i]);R.render(S,cams[i])}
+ for(const i of channels){R.setRenderTarget(targets[i]);drawFeed(cams[i])}
  feedsInitialized=true;
- R.setRenderTarget(null);S.fog=null;S.background=null;yard.visible=false;needsFeeds=false;
+ R.setRenderTarget(null);restoreContact();S.fog=null;S.background=null;yard.visible=false;needsFeeds=false;
 }
 function ensureDesk(){
  if(desk)return;
@@ -633,12 +691,13 @@ function throughCamera(w,h){
  R.render(S,optical);S.background=null;yard.visible=false;
 }
 function paint(){
+ syncGraphics();
  needsPaint=false;let [W,H]=[$('viewport').clientWidth,$('viewport').clientHeight];
  let fc=frames[frame];if(mode==='compare')matchScale();
  if(mode==='compare'){let slot=$('photoRender'),a=fc[2]/fc[3];W=Math.min(slot.clientWidth,slot.clientHeight*a);H=W/a}
- if(mode==='desk'&&feedNumber>=0&&!roof.active){const w=W,h=H;W=Math.min(w,h*4/3);H=W*.75}
+ if(mode==='desk'&&feedNumber>=0&&!roof.active&&!exercise.on){const w=W,h=H;W=Math.min(w,h*4/3);H=W*.75}
  W=Math.max(2,Math.round(W));H=Math.max(2,Math.round(H));
- const nativeRatio=Math.min(devicePixelRatio,R.isCanvasFallback?1.12:1.85);
+ const nativeRatio=Math.min(devicePixelRatio,R.isCanvasFallback?1.12:graphics?.active?Math.min(1.65,Math.sqrt(1750000/(W*H))):1.85);
  const targetRatio=mode==='compare'?Math.min(3.2,Math.max(nativeRatio,(closeup?1560:1100)/Math.max(W,H))):nativeRatio;
  if(R.getPixelRatio()!==targetRatio){R.setPixelRatio(targetRatio);cvs.style.width=''}
  if(cvs.style.width!==W+'px'||cvs.style.height!==H+'px'){R.setSize(W,H);cvs.style.left='50%';cvs.style.top='50%';cvs.style.transform='translate(-50%,-50%)'}
@@ -1122,6 +1181,7 @@ function go(to,near='wide'){
  stop();release();mode=to;let cmp=to==='compare';$('comparison').hidden=!cmp;$('viewport').hidden=cmp;
  $(cmp?'photoRender':'viewport').appendChild(cvs);cvs.style.opacity=1;cvs.style.cursor='';orbit.enabled=to==='model';
  document.querySelector('main').dataset.mode=to;for(const b of all('nav button[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===to+'');
+ if(graphics)graphics.set('');
  if(mode==='model')showModel();else if(cmp)showCompare();else{deskView=near;showDesk()}
  workspace();$('panel').scrollTop=0;shareState();dirty()
 }
@@ -1153,13 +1213,17 @@ function tick(t){
  let dt=Math.min(R.isCanvasFallback ? .24 : .09,Math.max(0,t-lastTime)*.001);lastTime=t;
  if(timer)cycle(t);if(spin){let delta=ortho.position.clone().sub(orbit.target);delta.applyAxisAngle(V(0,1,0),dt*.44);ortho.position.copy(orbit.target).add(delta);orbit.update();dirty()}
  scenarioTick(dt);if(mode==='desk' && !autoplay.paused && exercise.steer(dt))apply(false);if(active)moveCmd(dt);
- const moving=deskMotion();
+ const drifting=graphics?.active&&graphicsTask()&&!autoplay.paused&&
+  graphics.step(dt,roof.active?roof.work:null,exercise);
+ if(drifting){needsFeeds=true;dirty()}
+ const moving=deskMotion()||!!drifting;
  if(wasDeskMoving&&!moving){needsFeeds=true;dirty();updateRoof();drawCourse()}
  wasDeskMoving=moving;
  if(needsPaint&&(!R.isCanvasFallback||performance.now()>=nextCanvasPaint)&&(!moving||performance.now()>=nextDeskPaint)){
   const start=performance.now();paint();const end=performance.now();
   if(R.isCanvasFallback)nextCanvasPaint=nextCanvasPaintAt(start,end);
-  if(moving)nextDeskPaint=nextDeskPaintAt(start,end);
+  if(moving)nextDeskPaint=graphics?.active?
+    end+Math.max(feedNumber<0?35:13,Math.min(240,(end-start)*.65)):nextDeskPaintAt(start,end);
  }
  requestAnimationFrame(tick);
 }
@@ -1186,6 +1250,6 @@ if(mode==='desk'){
 }
 $('loading').hidden=true;
 if(param.has('play')&&mode==='model')play();
-window.viewLab=window.view42={year,rev,plate,go,paint,archive,model:self,get desk(){return desk},get pose(){return pose},get camera(){return ortho},get canvas(){return cvs},get selected(){return currentCommand},setDeskView,reset};
+window.viewLab=window.view42={year,rev,get fx(){return graphics?.active||false},plate,go,paint,archive,model:self,get desk(){return desk},get pose(){return pose},get camera(){return ortho},get canvas(){return cvs},get selected(){return currentCommand},setDeskView,reset};
 requestAnimationFrame(tick);
 

@@ -32,3 +32,25 @@
 .layout #panel.training #roofCard button[aria-pressed=true] {
  background:#dbe9fb;box-shadow:0 0 0 1px #abc8ef;color:#114ea7
 }
+#panel #player #missionFx {
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;
+ color:#36506a;background:white;border:1px solid #cedae6;min-width:37px
+}
+#panel #player #missionFx[aria-pressed=true] {
+ background:#e2edfb;border-color:#acc7ea;color:#134d9d
+}
+#panel #player #missionFx:focus-visible {outline:2px solid #155bc6;outline-offset:2px}
+#panel #missionFx svg {display:block;flex-shrink:0}
+#panel:has(#manual:not([hidden])) #missionFx span {display:none}
+@media (max-width:370px),(min-width:901px) and (max-width:1200px) {
+ #panel #missionFx span {display:none}
+}
+#panel.training #player:has(:where(#manual:not([hidden]))) {
+ display:grid;grid-template-columns:1fr auto auto auto auto;gap:4px;
+}
+#panel.training #player:has(:where(#manual:not([hidden]))) button {padding-inline:6px;min-width:0}
+#panel.training #player:has(:where(#manual:not([hidden]))) :is(#restartTask,#missionFx) {width:34px}
+@media (max-width:345px),(max-height:520px) and (orientation:landscape) {
+ #panel.training #player:has(:where(#manual:not([hidden]))) {grid-template-columns:1fr auto auto auto}
+ #panel.training #timerLabel {display:none}
+}
