@@ -93,7 +93,7 @@ async function homeWorkspace(browser, base) {
       await directory.waitFor({state:'hidden'});
 
       assert.equal(await page.locator('[data-photo-entry]').getAttribute('href'),'./1987.html?view=compare&model=1986');
-      await page.locator('.model-switch [data-year="1987"]').click();
+      await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="1987"]').click();
       assert.equal(await page.locator('#versionSelect').inputValue(),'v44');
       assert.match(await page.locator('#sceneId').innerText(),/1987 · v44/);
       assert.equal(await page.locator('[data-photo-entry]').getAttribute('href'),'./1987.html?view=compare&model=1987');
