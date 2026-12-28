@@ -20,7 +20,7 @@ export function setupOffline() {
     if(saving)return;
     // Preserve keyboard focus so a failed save can be retried in place.
     saving=true;button.setAttribute('aria-disabled','true');archiveButton.setAttribute('aria-disabled','true');out.textContent='Сохраняются обе модели, пульт, паспорта и фотоархив…';
-    let previousWorker,coreReady=false;
+    let previousWorker,coreReady=false,archiveReport=null;
     try {
       previousWorker=(await navigator.serviceWorker.getRegistration('./').catch(()=>null))?.active;
       const registration=await navigator.serviceWorker.register('./offline-worker.js',{scope:'./',updateViaCache:'none'});
@@ -46,7 +46,11 @@ export function setupOffline() {
           function arm(){clearTimeout(timeout);timeout=setTimeout(()=>finish(false),180000)}
           function finish(ok){clearTimeout(timeout);renewDeadline=null;channel.port1.close();if(ok)resolve();else reject(Error('refresh'))}
           renewDeadline=arm;arm();
-          channel.port1.onmessage=event=>finish(event.data?.saved===true&&event.data?.profile===profile);
+          channel.port1.onmessage=event=>{
+            const result=event.data;
+            if(profile==='archive-glb'&&result?.profile===profile)archiveReport=result;
+            finish(result?.saved===true&&result?.profile===profile);
+          };
           worker.postMessage(command,[channel.port2]);
         });
       }
@@ -56,7 +60,9 @@ export function setupOffline() {
       button.innerHTML=icon('download')+'Обновить копию';
       out.textContent='Обе модели, пульт с фарами, паспорта и материалы сравнения сохранены. Открывайте их без интернета в этом же браузере. '+(archive?'Архивные GLB также сохранены. ':'Архивные GLB можно сохранить отдельно. ')+'Внешние ссылки и ZIP-исходники не входят в копию.';
     } catch {
-      out.textContent=coreReady&&archive?'Основной показ сохранён. Архив GLB сохранился не полностью; повторите попытку.':previousWorker?.scriptURL===new URL('./offline-worker.js',location.href).href && previousWorker.state==='activated'
+      const partial=archiveReport && Number.isSafeInteger(archiveReport.done) && Number.isSafeInteger(archiveReport.total) && archiveReport.total>0 && archiveReport.done>=0 && archiveReport.done<archiveReport.total;
+      const archiveDetail=partial?' Сохранено '+archiveReport.done+' из '+archiveReport.total+' файлов.'+(archiveReport.failed?.some(item=>item.reason==='quota')?' Недостаточно места в хранилище браузера.':archiveReport.failed?.[0]?.file?' Не удалось сохранить '+archiveReport.failed[0].file+'.':''):'';
+      out.textContent=coreReady&&archive?'Основной показ сохранён. Архив GLB сохранился не полностью.'+archiveDetail+' Повторите попытку.':previousWorker?.scriptURL===new URL('./offline-worker.js',location.href).href && previousWorker.state==='activated'
         ? 'Обновление не завершено. Предыдущая автономная версия остаётся активной. Повторите попытку при устойчивом соединении.'
         : 'Сохранение не завершено. Проверьте соединение и повторите попытку.';
     } finally {saving=false;button.removeAttribute('aria-disabled');archiveButton.removeAttribute('aria-disabled')}

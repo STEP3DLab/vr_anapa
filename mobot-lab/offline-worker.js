@@ -215,18 +215,44 @@ async function fillMissing(target,batchSize) {
     }
   }
 }
+// Archive files are optional and may be large. Save each independently so a
+// failed member cannot discard a successful neighbour or interrupt the rest.
+async function fillArchive() {
+  const cache=await caches.open(cacheName);
+  const saved=new Set((await cache.keys()).map(request=>request.url));
+  const missing=[...archiveAssets].filter(url=>!saved.has(url));
+  let done=archiveAssets.size-missing.length;
+  const failed=[];
+  for(const url of missing){
+    try {
+      await addBatch(cache,[url]);
+      done++;
+    } catch(error) {
+      failed.push({file:new URL(url).pathname.split('/').pop(),reason:error?.name==='QuotaExceededError'?'quota':'unavailable'});
+      if(error?.name==='QuotaExceededError') break;
+    }
+    for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true})){
+      client.postMessage({type:'exhibition-cache-progress',done,total:archiveAssets.size});
+    }
+  }
+  return {saved:done===archiveAssets.size,profile:'archive-glb',done,total:archiveAssets.size,failed};
+}
 async function installCopy() {
   // The current exhibition is the default. Older downloadable GLB files are
   // explicitly optional and stay available online when not saved.
   await fillMissing(coreAssets,16);
+  // This maintenance patch keeps release 215 and its cached archive. Refresh
+  // the small changed UI module even on devices with an already complete core.
+  await addBatch(await caches.open(cacheName),[new URL('offline-save.js',self.registration.scope).href]);
 }
 self.addEventListener('message',event=>{
   if(!event.ports[0])return;
   if(event.data==='exhibition-release'){event.ports[0].postMessage({release});return;}
   const target=event.data==='refresh-exhibition'?coreAssets:event.data==='cache-archive-glb'?archiveAssets:null;
   if(!target)return;
-  event.waitUntil(fillMissing(target,target===archiveAssets?2:16).then(
-    ()=>event.ports[0].postMessage({saved:true,profile:target===archiveAssets?'archive-glb':'exhibition'}),
+  const work=target===archiveAssets?fillArchive():fillMissing(coreAssets,16).then(()=>({saved:true,profile:'exhibition'}));
+  event.waitUntil(work.then(
+    result=>event.ports[0].postMessage(result),
     ()=>event.ports[0].postMessage({saved:false})
   ));
 });
