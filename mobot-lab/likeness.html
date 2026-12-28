@@ -82,12 +82,60 @@ footer{padding:22px 0 45px;font-size:14px;color:#50657d}
 .rear .pair{margin-top:12px}
 .front p,.rear p{font-size:14px}
 @media(max-width:420px){header strong{font-size:18px}header s{font-size:16px}.front table{font-size:12px}}
+/* Compact, self-contained overview for meetings and printing. */
+#overview{padding:20px 0 28px}
+.overview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.overview-head h2{font-size:24px}
+.overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.overview-card{background:white;border:1px solid #cdd9e7;border-radius:12px;padding:14px;min-width:0}
+.overview-card h3{margin:0;font-size:18px}
+.overview-score{display:flex;justify-content:space-between;align-items:baseline;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.overview-score b{font-size:24px;color:#0c6d63}
+.overview-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.overview-photos img{width:100%;aspect-ratio:4/3;object-fit:contain;max-height:none;border-radius:5px}
+.overview-photos figcaption{font-size:12px}
+.overview-actions{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:8px;font-size:13px}
+.overview-note{font-size:14px;margin:12px 0 0}
+#ratings section{scroll-margin-top:12px}
+.back-overview{font-size:13px;margin-top:14px;display:inline-block}
+@media(max-width:680px){.overview-grid{grid-template-columns:1fr}.overview-card{padding:11px}.overview-head h2{font-size:20px}}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+ body{background:white;color:#111;font:11pt/1.4 Arial,sans-serif}
+ nav,main>p,#ratings,main>footer,noscript,#print-overview,.overview-actions{display:none!important}
+ main{max-width:none;padding:0;margin:0}
+ h1{font-size:23pt;margin:0 0 8mm;letter-spacing:0}
+ #overview{padding:0;border:0}
+ .overview-head h2{font-size:15pt;letter-spacing:0}
+ .overview-grid{grid-template-columns:1fr;gap:6mm}
+ .overview-card{break-inside:avoid;border-radius:0;padding:4mm}
+ .overview-card h3{font-size:12pt}
+ .overview-score b{font-size:17pt;color:#111}
+ .overview-photos img{height:46mm;aspect-ratio:auto;max-height:46mm;border-radius:0}
+ .overview-photos figcaption{font-size:9pt;color:#333}
+ .overview-note{font-size:10pt;color:#222}
+}
 </style></head>
 <body><nav><a href="./">← Лаборатория «Мобот»</a><a href="./#archive">Фотоархив</a></nav>
 <main><h1>Сходство с архивными снимками</h1>
 <p>Визуальная оценка учитывает пять групп признаков и позу машины. Каждая группа даёт до 20 баллов. Оценка 19 означает, что основные формы и расположение узлов близки к снимку, но остались видимые различия или закрытые детали. Обмеров оригиналов нет.</p>
 <p><strong>Две разные шкалы:</strong> здесь визуальная оценка выпуска 200; в <a href="./variants-audit.html#archive-audit">истории версий и оценок деталей</a> сохранена прежняя шкала 40 / 30 / 30. Баллы этих шкал не сопоставимы напрямую.</p>
 <p>Нажмите «Было» или «Стало», чтобы сравнить две версии с одной точки наблюдения. Включите метки, чтобы увидеть расхождения в пикселях. По этим же снимкам подгоняли модели.</p>
+<section id="overview" aria-labelledby="overview-title">
+<div class="overview-head"><h2 id="overview-title">Обе машины · текущая визуальная сверка</h2><button type="button" hidden id="print-overview">Печать сводки A4</button></div>
+<div class="overview-grid">
+<article class="overview-card">
+<div class="overview-score"><h3>Ч-ХВ · 1986</h3><b>95 / 100</b></div>
+<div class="overview-photos"><figure><img src="./media/1986-fig6.webp" alt="Архивный вид Ч-ХВ"><figcaption>Архив · «Роботы в Чернобыле», рис. 6</figcaption></figure><figure><img src="./media/likeness/1986-next200.webp" alt="Реконструкция Ч-ХВ"><figcaption>Реконструкция · выпуск 200</figcaption></figure></div>
+<div class="overview-actions"><a href="#robot-1986">Подробное сравнение</a><a href="./?model=1986">Открыть 3D</a></div>
+</article>
+<article class="overview-card">
+<div class="overview-score"><h3>Ч-ХВ-2 · 1987</h3><b>95 / 100</b></div>
+<div class="overview-photos"><figure><img src="./media/1987-snow-side.webp" alt="Архивный вид Ч-ХВ-2"><figcaption>Архив · СКТБ ПР, снимок № 4</figcaption></figure><figure><img src="./media/likeness/1987-next200.webp" alt="Реконструкция Ч-ХВ-2"><figcaption>Реконструкция · выпуск 200</figcaption></figure></div>
+<div class="overview-actions"><a href="#robot-1987">Подробное сравнение</a><a href="./?model=1987">Открыть 3D</a></div>
+</article></div>
+<p class="overview-note">Выпуск 200: пять визуальных критериев по 20 баллов. Оба результата 95/100 основаны на снимках, использованных при подгонке. Не являются процентом совпадения физических размеров; инструментальных обмеров нет. <a href="./variants-audit.html#archive-audit">История и методика оценок.</a></p>
+</section>
 <div id="ratings"></div>
 <noscript><p>Для переключения видов включите JavaScript. <a href="./media/likeness/1986-next200.webp">Ч-ХВ 95/100</a> · <a href="./media/likeness/1987-next200.webp">Ч-ХВ-2 95/100</a></p></noscript>
 <footer><a href="./likeness-199.html">Предыдущее сравнение выпусков 198 и 199</a> · Сейчас показаны выпуски 199 и 200. Снимки показывают разные положения машин. Для Ч-ХВ-2 часть ходовой закрыта снегом. Результаты не заменяют техническую экспертизу. <a href="./geometry-audit.html">Геометрические проверки опытных моделей</a></footer>
@@ -177,7 +225,7 @@ for(const m of machines){
  <details open><summary>Как сложилась оценка</summary><table>
  <thead><tr><th>Признак</th><th>Было</th><th>Стало</th></tr></thead>
  <tbody>${criteria.map((c,i)=>'<tr><td>'+c+'</td><td>'+m.before[i]+'</td><td>'+m.after[i]+'</td></tr>').join('')}</tbody>
- <tfoot><tr><td>Итого из 100</td><td>${sum(m.before)}</td><td>${sum(m.after)}</td></tr></tfoot></table></details>`;
+ <tfoot><tr><td>Итого из 100</td><td>${sum(m.before)}</td><td>${sum(m.after)}</td></tr></tfoot></table></details><a class="back-overview" href="#overview">↑ К обзору двух машин</a>`;
  section.querySelector('.metrics input').onchange=e=>section.classList.toggle('marked',e.target.checked);
  const overlay=section.querySelector('.overlay'),layer=overlay.querySelector('img:last-child');
  overlay.querySelector('select').onchange=e=>layer.src=render(e.target.value);
@@ -215,5 +263,8 @@ for(const m of machines){
  };
  document.getElementById('ratings').append(section);
 }
+const printOverview=document.getElementById('print-overview');
+printOverview.hidden=false;
+printOverview.addEventListener('click',()=>window.print());
 if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
 </script></body></html>
