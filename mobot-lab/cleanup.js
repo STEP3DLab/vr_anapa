@@ -1,3 +1,4 @@
+import {pushDebris,settleDebris} from './debris.js';
 import {Tether} from './tether.js';
 import {Tracks,gravityMS} from './traction.js';
 // Planar, swept collision model for the teaching scene. Units match the meshes,
@@ -12,16 +13,16 @@ export const obstacles = [
   [-1.5,3.85,2.8,.85,'Завал']
 ];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-const inStrip=p=>p.x>=disposal.min&&p.x<=disposal.max&&Math.abs(p.z)<=disposal.half;
+const inStrip=p=>p.x-p.r>=disposal.min&&p.x+p.r<=disposal.max&&Math.abs(p.z)+p.r<=disposal.half;
 export function localPoint(frame,x,z){
   const c=Math.cos(frame.angle),s=Math.sin(frame.angle);
   return {x:frame.x+c*x-s*z,z:frame.z+s*x+c*z};
 }
-function relative(frame,p){
+export function relative(frame,p){
   const c=Math.cos(frame.angle),s=Math.sin(frame.angle);
   return {x:(p.x-frame.x)*c+(p.z-frame.z)*s,z:(p.z-frame.z)*c-(p.x-frame.x)*s};
 }
-function roofContact(p,r){
+export function roofContact(p,r){
   const [x0,x1,z0,z1]=roofBounds;
   if(p.x-r<=x0||p.x+r>=x1||p.z-r<=z0||p.z+r>=z1)return 'Парапет';
   for(const [x,z,w,d,label] of obstacles){
@@ -34,16 +35,21 @@ export class Cleanup {
   constructor(first,metresPerUnit=1){
     this.metres=metresPerUnit;
     this.first=first;
-    this.width=first?.8:.56;
-    this.lip=first?1.83:1.62;
+    
     this.pickup=first?{x:.29,z:-1.62}:{x:.14,z:1.10};
     this.bin={x:this.pickup.x+2.55,z:this.pickup.z};
     this.reset();
   }
   reset(){
+    this.lip=this.first?1.956:1.59;
+    this.width=this.first?.749:.523;
+    this.gap=.002;
+    this.beltTravel={left:0,right:0};
+    this.distance=this.maxForce=this.impacts=this.landingSpeed=0;
     this.tether=new Tether(this.first,this.metres);
     this.motor=new Tracks(this.first);
     this.loadKg=64;
+    this.gripOffset=null;
     this.clawOpen=true;
     this.pushed=0;
     this.frame={x:0,z:0,angle:0};
@@ -60,12 +66,13 @@ export class Cleanup {
   }
   get count(){return this.rocks.filter(inStrip).length}
   get done(){return this.delivered&&this.count===this.rocks.length}
-  get overBin(){return dist(this.load,this.bin)<.31}
+  get overBin(){return Math.abs(this.load.x-this.bin.x)<.263&&Math.abs(this.load.z-this.bin.z)<.249}
   get aligned(){return Math.abs(this.frame.angle)<.015&&Math.abs(this.frame.z)<.06}
   // The actual pin position is read after the articulated model has moved.
   tool(pin,opening,lift){
     const at=localPoint(this.frame,pin.x,pin.z);
     if(this.holding&&opening>.55){
+      this.gripOffset=null;
       this.holding=false;
       this.falling=true;
       this.velocity=0;
@@ -77,16 +84,24 @@ export class Cleanup {
         if(this.loadKg>this.motor.capacity){this.blocked='Превышена грузоподъёмность';return}
         this.blocked='';
         this.holding=true;
+        this.gripOffset={x:this.load.x-at.x,z:this.load.z-at.z,y:this.load.y-pin.y};
       }
     }
-    if(this.holding)Object.assign(this.load,at,{y:Math.max(0,pin.y)});
+    if(this.holding){
+      const o=this.gripOffset;
+      this.load.x=at.x+o.x;this.load.z=at.z+o.z;this.load.y=Math.max(0,pin.y+o.y);
+    }
   }
   gravity(dt){
     if(!this.falling)return false;
-    this.load.y-=dt*(this.velocity+.5*gravityMS*dt/this.metres);
-    this.velocity+=dt*gravityMS/this.metres;
-    if(this.load.y<=0){
-      this.load.y=0;this.falling=false;
+    const g=gravityMS/this.metres;
+    const support=this.overBin?.035:0,fall=Math.max(0,this.load.y-support);
+    const contact=2*fall/(this.velocity+Math.sqrt(this.velocity**2+2*g*fall)||1);
+    const t=Math.min(dt,contact);
+    this.load.y-=t*(this.velocity+.5*g*t);this.velocity+=t*g;
+    if(dt>=contact){
+      this.landingSpeed=this.velocity*this.metres;
+      this.impacts++;this.load.y=support;this.velocity=0;this.falling=false;
       this.delivered=this.overBin;
     }
     return true;
@@ -114,82 +129,44 @@ export class Cleanup {
     }
     return '';
   }
-  push(next){
-    let pushed=0;
-    const pieces=this.rocks.map(p=>({...p}));
-    // Project the leading edge and resolve the contacts along the direction
-    // of travel. A blocked pile rejects the entire step, including the chassis.
-    const rows=pieces.map(p=>({...relative(next,p),p})).sort((a,b)=>a.x-b.x);
-    for(let i=0;i<rows.length;i++){
-      const a=rows[i];
-      if(Math.abs(a.z)<this.width+a.p.r&&a.x>=this.lip-.23){
-        const overlap=this.lip+a.p.r-a.x;
-        const edge=Math.abs(a.z)-this.width;
-        if(overlap>0&&edge>0){
-          // A glancing edge deflects a fragment to the side.
-          a.z=Math.sign(a.z)*(this.width+Math.min(a.p.r,edge+overlap*.66));
-          a.x=Math.max(a.x,this.lip+Math.sqrt(Math.max(0,a.p.r**2-(a.z-Math.sign(a.z)*this.width)**2)));
-        }else a.x=Math.max(a.x,this.lip+a.p.r);
-      }
-      for(let j=0;j<i;j++){
-        const b=rows[j],gap=a.p.r+b.p.r,dz=a.z-b.z;
-        if(Math.abs(dz)>=gap)continue;
-        const compression=b.x+Math.sqrt(gap*gap-dz*dz)-a.x;
-        if(compression<=0)continue;
-        // Transfer part of an oblique contact laterally. Never undo a
-        // previous separation when the next contact is resolved.
-        const side=dz/gap*compression*b.p.mass/(a.p.mass+b.p.mass);
-        const rim=this.width-a.p.r;
-        const inside=a.x<this.lip+.62&&Math.abs(a.z)<=rim;
-        const z=inside?Math.max(-rim,Math.min(rim,a.z+side)):a.z+side;
-        if(side&&rows.slice(0,j).every(q=>Math.hypot(a.x-q.x,z-q.z)>=q.p.r+a.p.r))a.z=z;
-        a.x=Math.max(a.x,b.x+Math.sqrt(Math.max(0,gap*gap-(a.z-b.z)**2)));
-      }
-      const result=localPoint(next,a.x,a.z);
-      if(roofContact(result,a.p.r)||dist(result,this.bin)<.38)return false;
-      const travel=dist(result,a.p);
-      if(travel>1e-8){
-        pushed+=a.p.mass;
-        a.p.spin+=travel*(.26+3/a.p.mass)/a.p.r;
-        a.p.twist=(a.p.twist||0)+(result.z-a.p.z)/a.p.r;
-      }
-      Object.assign(a.p,result);
-    }
-    this.rocks=pieces;this.pushed=pushed;
-    return true;
-  }
+  push(next,dt){return pushDebris(this,next,dt)}
+  settle(dt){return settleDebris(this,dt)}
   // Limit substeps even under accelerated playback. No accumulated energy
   // is released on moving away from a wall.
   move(dt,throttle,steer,bladeDown,stopAt=Infinity){
     const n=Math.max(1,Math.ceil(dt*60));
     let total=0;
     for(let i=0;i<n;i++){
-      if(!bladeDown||throttle<=0)this.pushed=0;
+      if(!bladeDown||throttle<0)this.pushed=0;
       const {distance:metres,angle}=this.motor.step(dt/n,throttle,steer,this.holding?this.loadKg:0,this.pushed,throttle>0?this.tether.force:0);
       const distance=metres/this.metres;
-      if(!distance&&!angle)continue;
+      this.maxForce=Math.max(this.maxForce,this.motor.force);
+      if(!distance&&!angle){this.settle(dt/n);continue}
       const remaining=stopAt-this.frame.x;
       const braking=distance>0&&remaining<=distance+1e-8;
-      total+=this.drive(braking?Math.max(0,remaining):distance,angle,bladeDown);
+      total+=this.drive(braking?Math.max(0,remaining):distance,angle,bladeDown,dt/n);
       if(this.blocked||braking||this.done){this.motor.stop();break}
     }
     return total;
   }
-  drive(distance,turn,bladeDown){
+  drive(distance,turn,bladeDown,dt=0){
     const steps=Math.max(1,Math.ceil(Math.abs(distance)/.035),Math.ceil(Math.abs(turn)/.018));
     const was=this.blocked;
     this.blocked='';
     let moved=0;
     for(let i=0;i<steps;i++){
       const f=this.frame,ds=distance/steps;
-      const next={...localPoint(f,ds,0),angle:f.angle+turn/steps};
+      const da=turn/steps;
+      const arc=da?ds*Math.sin(da/2)/(da/2):ds;
+      const next={...localPoint({...f,angle:f.angle+da/2},arc,0),angle:f.angle+da};
       const hit=this.obstruction(next);
       const oldRocks=this.rocks,oldLoad=this.pushed;
-      if(hit||(bladeDown&&(ds>0||turn)&&!this.push(next))){
+      if(hit||(bladeDown&&(ds>0||turn)&&!this.push(next,dt/steps))){
         this.blocked=hit||'Завал упёрся в препятствие';
         if(!was)this.hits++;
         break;
       }
+      if(dt&&(!bladeDown||ds<0&&!turn))this.settle(dt/steps);
       if(!this.tether.follow(next,obstacles,this.rocks)){
         this.rocks=oldRocks;this.pushed=oldLoad;
         this.blocked='Кабель натянут. Подайте кабель или сдайте назад.';
@@ -199,6 +176,11 @@ export class Cleanup {
         const off=relative(f,this.load);
         Object.assign(this.load,localPoint(next,off.x,off.z));
       }
+      const gauge=this.first?1.184:.8442;
+      const spin=1+.22*this.motor.slip;
+      this.beltTravel.left+=(ds-da*gauge/2)*spin;
+      this.beltTravel.right+=(ds+da*gauge/2)*spin;
+      this.distance+=Math.abs(ds)*this.metres;
       this.frame=next;
       moved+=ds;
     }

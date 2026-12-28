@@ -7,6 +7,9 @@ export function roofControls(T, first, yard, model, metresPerUnit, refresh) {
   let environment,open=false,animation=null;
   const pin=first?model.grab:model.gripper;
   const hand=new T.Vector3(),sign=first?1:-1;
+  // Measure the cutting edge of the current rigid tool, after linkage animation.
+  const blade=first?model.scoop.getObjectByName('Светлая кромка ножа'):model.blade;
+  const edgeBox=new T.Box3(), bladeTip=first?-5:10.1;
   const angles=first?{
     claw:['grab',5,32],arm:['boom',0,17],bucket:['loader',0,13]
   }:{
@@ -38,6 +41,12 @@ export function roofControls(T, first, yard, model, metresPerUnit, refresh) {
   function sync(pose){
     if(!open)return;
     pin.getWorldPosition(hand);
+    if(blade){
+      edgeBox.setFromObject(blade,true);
+      work.lip=first?edgeBox.max.x:-edgeBox.min.x;
+      work.width=(edgeBox.max.z-edgeBox.min.z)*.5;
+      work.gap=Math.max(0,edgeBox.min.y-environment.root.position.y);
+    }
     work.tool({x:sign*hand.x,z:-sign*hand.z,y:Math.max(0,hand.y-(first?2.09:1.79))},
       ratio(pose,'claw'),ratio(pose,'arm'));
     const f=work.frame,c=Math.cos(f.angle),s=Math.sin(f.angle);
@@ -48,8 +57,9 @@ export function roofControls(T, first, yard, model, metresPerUnit, refresh) {
   function state(pose){
     if(work.done)return 'complete';
     if(work.falling)return 'fall';
-    if(work.delivered)return ratio(pose,'bucket')>.12?'lower':'sweep';
+    if(work.delivered)return work.gap>.038?'lower':'sweep';
     if(!work.holding)return work.clawOpen?'grab':'reopen';
+    if(animation?.placing||animation?.opening)return 'release';
     if(ratio(pose,'arm')<.9)return 'lift';
     return work.overBin&&(!work.aligned||work.frame.x>=2.55-1e-8)?'release':'carry';
   }
@@ -57,7 +67,7 @@ export function roofControls(T, first, yard, model, metresPerUnit, refresh) {
     if(work.done)return;
     const target=assist&&work.aligned&&!steer?
       (work.holding?2.55:7-work.lip):Infinity;
-    pose.track+=work.move(dt,throttle,steer,ratio(pose,'bucket')<.12,target)/.015;
+    pose.track+=work.move(dt,throttle,steer,work.gap<.30,target)/.015;
   }
   function command(pose,kind){
     const action={reopen:['claw',1],grab:['claw',0],lift:['arm',1],release:['claw',1],lower:['bucket',0]}[kind];
@@ -65,8 +75,14 @@ export function roofControls(T, first, yard, model, metresPerUnit, refresh) {
       animation={key:'travel',end:work.frame.x+.16,t:0};
       return true;
     }
+    if(kind==='release'&&work.overBin){
+      // Seat the load gently before opening. The operator can still open at
+      // full height manually, in which case the same free-fall law applies.
+      animation={key:'arm',from:ratio(pose,'arm'),to:first?.15:.27,t:0,placing:true};
+      return true;
+    }
     if(!action)return false;
-    animation={key:action[0],from:ratio(pose,action[0]),to:action[1],t:0};
+    animation={key:action[0],from:ratio(pose,action[0]),to:action[1],tip:pose.tip,t:0};
     return true;
   }
   function advance(pose,dt){
@@ -75,13 +91,18 @@ export function roofControls(T, first, yard, model, metresPerUnit, refresh) {
     const a=animation;
     if(a.key==='travel'){
       a.t+=dt;
-      pose.track+=work.move(dt,1,0,ratio(pose,'bucket')<.12,work.aligned?Math.min(a.end,work.holding?2.55:7-work.lip):Infinity)/.015;
+      pose.track+=work.move(dt,1,0,work.gap<.30,work.aligned?Math.min(a.end,work.holding?2.55:7-work.lip):Infinity)/.015;
       if(a.t>4||!work.motor.speed||work.done){animation=null;work.motor.stop()}
       return true;
     }
     a.t=Math.min(1,a.t+dt/({claw:3.2,arm:5,bucket:4}[a.key]));
     set(pose,a.key,a.from+(a.to-a.from)*a.t*a.t*(3-2*a.t));
-    if(a.t===1)animation=null;
+    if(a.key==='bucket')pose.tip=a.tip+(bladeTip-a.tip)*a.t*a.t*(3-2*a.t);
+    if(a.t===1){
+      if(a.placing)animation={key:'claw',from:ratio(pose,'claw'),to:1,t:0,opening:true};
+      else if(a.opening&&work.delivered)animation={key:'arm',from:ratio(pose,'arm'),to:1,t:0};
+      else animation=null;
+    }
     return true;
   }
   return {get sky(){return environment?.sky},work,reset,enable,sync,state,drive,command,advance,

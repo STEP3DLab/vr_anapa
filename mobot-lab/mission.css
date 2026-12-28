@@ -54,3 +54,17 @@
  #panel.training #player:has(:where(#manual:not([hidden]))) {grid-template-columns:1fr auto auto auto}
  #panel.training #timerLabel {display:none}
 }
+
+#panel.training #curbStart{display:none}
+#panel .manual-scenarios #curbStart{grid-column:1/-1;color:#154f95;background:#eef5ff}
+#panel #player #missionAudio{background:white;border:1px solid #cedae6;color:#415c79;min-width:33px;padding:5px 7px;display:inline-grid;place-items:center}
+#panel #player #missionAudio[aria-pressed=true]{background:#e2edfb;color:#134d9d}
+#panel.training #player:has(:where(#manual:not([hidden]))){grid-template-columns:1fr auto auto auto auto auto}
+#panel.training #player:has(:where(#manual:not([hidden]))) button{font-size:12px;padding-inline:5px}
+@media (max-width:385px),(max-height:520px) and (orientation:landscape),(min-width:901px) and (max-width:1199px){
+ #panel.training #player:has(:where(#manual:not([hidden]))){grid-template-columns:1fr auto auto auto auto}
+ #panel.training #timerLabel{display:none}
+}
+
+.layout #panel:not(.training,.clearing) .manual-scenarios{display:grid;grid-template-columns:1fr 1fr}
+.layout #panel:not(.training,.clearing) .manual-scenarios #curbStart{font-size:13px;border:1px solid #d7e1ed}

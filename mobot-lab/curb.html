@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobot-release" content="213">
+<title>МОБОТ · Переезд через бордюр</title>
+<link rel="stylesheet" href="./curb.css?v=213">
+<script type="module" src="./offline-revision.js"></script>
+</head>
+<body>
+<header><a id="home" href="./index.html#modes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12H3m8-8-8 8 8 8"/></svg>Задания</a>
+<div class="identity"><img src="./media/rgsu.png" alt="РГСУ"><span>МОБОТ <small>Тренажёр оператора</small></span></div>
+<nav aria-label="Год машины"><a id="v86">1986</a><a id="v87">1987</a></nav></header>
+<main>
+<section class="view">
+<div id="stage">
+<div id="loading">Собираем сцену…</div>
+<canvas id="hud" aria-hidden="true"></canvas>
+<div class="floating"><button id="camera">Вид сбоку</button><button id="lines" aria-pressed="true">Разметка</button></div>
+<div class="clock"><i></i><span id="mode"></span> <time id="clock">00:00</time></div>
+<div class="legend"><span>Центр тяжести</span><span>Кромка</span></div>
+</div>
+<div class="readouts">
+<div><small>Наклон корпуса</small><strong id="pitch">0°</strong></div>
+<div class="balance"><small>ЦТ от кромки</small><strong id="distance"></strong><div class="scale"><b id="marker"></b></div></div>
+<div><small>Опора</small><strong id="contact"></strong></div>
+</div>
+</section>
+<aside>
+<div class="title"><small id="model">МОБОТ</small><h1>Переезд через бордюр</h1></div>
+<div class="guide">
+<div id="steps"></div><small id="step"></small>
+<h2 id="action" aria-live="polite"></h2><p id="help"></p>
+</div>
+<div class="play"><button id="auto"></button><button id="reset" title="В начало" aria-label="В начало"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button><button id="speed" title="Темп симуляции">×1</button></div>
+<div class="manual"><div class="bar"><small>Удерживайте для управления</small><button id="sound" aria-pressed="false">Звук выкл.</button></div>
+<div class="keys">
+<button data-cmd="back">Назад <kbd>←</kbd></button><button data-cmd="go">Вперёд <kbd>→</kbd></button>
+<button data-cmd="down">Опустить ковш <kbd>↓</kbd></button><button data-cmd="up">Поднять ковш <kbd>↑</kbd></button>
+</div></div>
+<label class="nominal"><input id="nominal" type="checkbox"> Номинальная скорость хода<span id="limit"></span></label>
+<details><summary>Как устроена учебная модель</summary>
+<p>Учебная реконструкция по описанию манёвра. Приняты высота уступа 14 см и длина трамплина 1,65 м. В показе скорость движения увеличена до 0,65 м/с. Опция «Номинальная скорость хода» ограничивает скорость гусениц. Множитель рядом с кнопкой повтора меняет темп всей симуляции. Остановка у кромки и блокировка хода до переноса веса заданы тренажёром.</p>
+<p>Вид сбоку показывает продольный баланс. Жёлтая точка — расчётный центр тяжести (ЦТ), голубая — верхняя кромка. Знак «−» означает, что ЦТ ещё позади кромки. Шкала внизу увеличивает участок ±10 см.</p>
+<p>Условная развесовка по узлам — 74% на шасси и сложенный манипулятор, 10% на рычаги и 16% на ковш. В модели жёсткая опорная ветвь гусеницы. Упругость траков, боковой крен, проскальзывание и натяжение кабеля здесь не рассчитаны. Размеры препятствия и развесовка не подтверждены архивными измерениями.</p>
+</details>
+</aside>
+</main>
+<script type="module" src="./curb.js?v=213"></script></body></html>

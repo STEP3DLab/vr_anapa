@@ -355,8 +355,7 @@ export function makeConsole(T,screenMaps=[]) {
   meterCamera.lookAt(meter.localToWorld(new V(4,110,72)));
   meterCamera.userData.initial=29;
   let previous=-1;
-  function setDose(x=0,z=0){
-    const n=trainingDose(x,z);
+  function setDose(x=0,z=0,n=trainingDose(x,z)){
     if(n===previous)return n;previous=n;
     const c=meterTex.image.getContext('2d');
     c.fillStyle='#111619';c.fillRect(0,0,720,240);

@@ -68,7 +68,7 @@ export function createDust(T,yard,first) {
     const distance=Math.hypot(x-prev.x,z-prev.z)+.45*Math.abs(angle-prev.angle);
     if(distance>.027){
       const c=Math.cos(angle),s=Math.sin(angle);
-      for(const side of [-.44,.44]){
+      for(const side of (first?[-.592,.592]:[-.4221,.4221])){
         const d=(random()-.5)*1.3;
         emit(x+c*d-s*side,z+s*d+c*side,Math.min(7,Math.ceil(distance*66)),.84);
       }

@@ -1,5 +1,6 @@
 // Additional illustrative details for the two exercises, in yard-local units.
 // No changes to the archive models, collision boundaries or coordinates of the tasks.
+import {createTreadMarks} from './roof-materials.js';
 import {obstacles} from './cleanup.js';
 
 function randomStream(seed) {
@@ -108,9 +109,57 @@ function surveyStone(i) {
           (i%5)*.43-.72+.132*Math.cos(4.5*i)];
 }
 
+// Surface water collects near drain grates, slab joints and the lee of parapets.
+// One small site-space field controls both the exposed albedo and local gloss.
+// No additional lights, screen passes, network requests or external textures.
+function weathering(T,clear,winter){
+  const rand=randomStream(17528+(clear?91:0)+(winter?108:0));
+  const w=clear?512:768,h=clear?320:208;
+  const noise=new Float32Array(w*h), clamp=x=>Math.min(1,Math.max(0,x));
+  const smooth=x=>x*x*(3-2*x);
+  for(const [scale,weight] of [[62,.34],[27,.23],[11,.19],[5,.13],[2,.11]]){
+    const row=Math.ceil(w/scale)+1,grid=Float32Array.from({length:row*(Math.ceil(h/scale)+1)},rand);
+    for(let j=0;j<h;j++){
+      const y=j/scale,v=smooth(y-Math.floor(y));
+      for(let i=0;i<w;i++){
+        const x=i/scale,u=smooth(x-Math.floor(x)),k=Math.floor(y)*row+Math.floor(x);
+        noise[j*w+i]+=weight*((grid[k]*(1-u)+grid[k+1]*u)*(1-v)+(grid[k+row]*(1-u)+grid[k+row+1]*u)*v);
+      }
+    }
+  }
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d'),img=ctx.createImageData(w,h);
+  const gloss=clear?new Uint8ClampedArray(w*h*4):null;
+  for(let j=0;j<h;j++){
+    const z=(j+.5)/h*(clear?10:6.6)-(clear?5:3.3);
+    const edge=clamp(1-((clear?5:3.3)-Math.abs(z))/1.3);
+    const groove=clear?clamp(1-Math.abs(z-Math.round(z))/.075):0;
+    for(let i=0;i<w;i++){
+      const x=(i+.5)/w*(clear?16:25.5)-(clear?6:12.75),k=j*w+i,t=k*4;
+      const drain=clear?clamp(1-Math.hypot(Math.min(Math.abs(x+4.94),Math.abs(x-1.51),Math.abs(x-8.48))*.85,(Math.abs(z)-4.32)*1.37)):0;
+      const grain=rand()-.5, n=noise[k]+grain*.065;
+      const wet=smooth(clamp((n+.25*drain+.061*groove-.58)*7));
+      const soot=smooth(clamp((n+.22*edge+.09*groove-.41)*2.65));
+      const snow=winter?smooth(clamp((.55+.16*edge-n)*6.7)):0;
+      img.data[t]=snow>.4?222:40;img.data[t+1]=snow>.4?231:42;
+      img.data[t+2]=snow>.4?235:43;
+      img.data[t+3]=snow>.4?73*snow:soot*(winter?83:59)+wet*41;
+      if(gloss){
+        gloss[t]=255;gloss[t+1]=211+27*snow+grain*35-116*wet;gloss[t+2]=255;gloss[t+3]=255;
+      }
+    }
+  }
+  ctx.putImageData(img,0,0);
+  if(!clear)return {canvas};
+  const roughness=new T.DataTexture(new Uint8Array(gloss.buffer),w,h);
+  roughness.flipY=true;roughness.generateMipmaps=true;roughness.anisotropy=4;
+  roughness.magFilter=T.LinearFilter;roughness.minFilter=T.LinearMipmapLinearFilter;roughness.needsUpdate=true;
+  return {canvas,roughness};
+}
+
 // A static, transparent sheet beneath the dynamic tread imprints, training
 // marks and cable. Surface damage is deterministic and survives a restart.
-function stains(T,parent,clear,rand,winter){
+function stains(T,parent,clear,rand,winter,weather){
   const [x0,z0,w,d,y]=clear?[-6,-5,16,10,.002]:[-12.75,-3.3,25.5,6.6,.138];
   const canvas=document.createElement('canvas');
   canvas.width=clear?1536:2048;
@@ -154,6 +203,65 @@ function stains(T,parent,clear,rand,winter){
       c.beginPath();c.moveTo(x,z+q);c.lineTo(x+.08+rand()*.47,z+q+.03);
       c.lineWidth=.004+rand()*.006;
       c.strokeStyle=j%2?'#251d1b53':'#f1ecda6a';c.stroke();
+    }
+  }
+  // Bake the near-field shade of the stationary roof equipment once, using
+  // the same daylight direction as the mobile rig. Static batches are too large
+  // to submit to a shadow map separately for every operator camera.
+  c.drawImage(weather.canvas,x0,z0,w,d);
+  if(clear){
+    const dz=(winter?1:-1)*3.8/4.1,dx=-4.6/4.1;
+    const project=(x,z,h)=>[x+dx*h,z+dz*h];
+    function shade(points,alpha){
+      c.save();c.beginPath();for(const p of points)c.lineTo(...p);
+      c.closePath();c.fillStyle='rgba(15,26,38,'+alpha+')';c.fill();
+      c.restore();
+    }
+    const alpha=winter?.27:.39;
+    for(const [x,z,width,depth,label] of obstacles){
+      const a=x-width/2,b=x+width/2,u=z-depth/2,v=z+depth/2;
+      if(label.includes('Трубо')){
+        for(const s of [-1,1]){
+          const q=z+s*.19;
+          shade([project(a,q-.16,.42),project(b,q-.16,.42),project(b,q+.16,.42),project(a,q+.16,.42)],alpha*.88);
+          wash(x,q,width*.7,.21,'#10181d86');
+        }
+      } else if(label.includes('Завал')){
+        wash(x-.23,z+.18*dz,width*.95,depth*.84,'#14202caa');
+      }else{
+        const h=label.includes('шахта')?1.48:.96;
+        const p=dz<0?u:v,q=dz<0?v:u;
+        shade([[b,q],[a,q],project(a,q,h),project(a,p,h),project(b,p,h),[b,p]],alpha);
+        for(let i=0;i<16;i++){
+          const t=i/15;
+          wash(a+t*width,p,width*.142,.14,'#110e0b52');
+          wash(a+t*width,q,width*.142,.14,'#110e0b52');
+          wash(a,u+t*depth,.16,depth*.15,'#110e0b4e');
+          wash(b,u+t*depth,.16,depth*.15,'#110e0b4e');
+        }
+      }
+    }
+    const z=dz>0?-5:5;
+    shade([[-6,z],[10,z],project(10,z,.45),project(-6,z,.45)],alpha);
+    for(const h of [.94,1.5]){
+      const zz=z+dz*h;
+      shade([[-6,zz],[10+dx*h,zz],[10+dx*h,zz+.038],[-6,zz+.038]],alpha*.74);
+    }
+    for(let x=-4;x<=10;x+=2)shade([project(x,z,.44),project(x+.054,z,.44),project(x+.054,z,1.55),project(x,z,1.55)],alpha*.77);
+    for(const s of [-1,1])for(const x of [-4.94,1.51,8.48]){
+      wash(x,s*4.32,.56,.47,'#181619ae');
+      for(let i=0;i<36;i++){
+        const theta=rand()*Math.PI*2,r=rand()**2*.34+.13;
+        wash(x+Math.cos(theta)*r,s*4.32+Math.sin(theta)*r,.015+rand()*.07,.014+rand()*.06,'#321a0f86');
+      }
+    }
+  } else {
+    const dir=winter?1:-1, z=dir*3.3;
+    c.fillStyle=winter?'#1222343f':'#0a1a3270';
+    c.fillRect(x0,z,w,-dir*.56);
+    for(let i=0;i<15;i++){
+      const [x,z]=surveyStone(i);
+      wash(x+.083*dir,z-.073*dir,.31,.16,'#111a29ae');
     }
   }
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
@@ -290,6 +398,116 @@ function survey({box,chip,strut},rand,winter){
   }
 }
 
+// Exposed service gantries have bearing shoes, rails and diagonal bracing.
+// All non-interactive plant equipment stays beyond the working parapets.
+function services({box,strut},clear,winter,rand){
+  const red=0x9a4f36, steel=0x46525b, zinc=0x969e9c, dark=0x263039;
+  const ice=winter?0xcbd6dc:0x9b9e91;
+  function rack(x0,x1,z,base,top,n){
+    const dx=(x1-x0)/n;
+    for(let i=0;i<=n;i++){
+      const x=x0+i*dx;
+      for(const s of [-1,1]){
+        const v=z+s*.45;
+        box(x,base+.075,v,.35,.15,.32,0x64666a);
+        box(x,base+.16,v,.24,.046,.255,red,true);
+        box(x,(base+top)/2,v,.093,top-base,.105,steel,true);
+        if(i<n){
+          strut([x,top,v],[x+dx*.5,top+.61,v],.048,steel);
+          strut([x+dx*.5,top+.61,v],[x+dx,top,v],.048,steel);
+          if(i%3===0)strut([x,top-.58,v],[x+dx*.25,top,v],.058,steel);
+        }
+      }
+      box(x,top,z,.135,.11,1.26,steel,true);
+      for(const s of [-1,1]){
+        const u=z+s*.206;
+        strut([x-.039,top+.235,u],[x+.039,top+.235,u],.187,0x524a42,true);
+      }
+    }
+    for(const s of [-1,1]){
+      const v=z+s*.45;
+      for(const h of [0,.61])box((x0+x1)/2,top+h,v,x1-x0,.065,.065,h?ice:steel,true);
+      const u=z+s*.206;
+      strut([x0,top+.235,u],[x1,top+.235,u],.152,s>0?zinc:red,true);
+      for(const x of [x0,x1])strut([x,base+.14,u],[x,top+.235,u],.157,s>0?zinc:red,true);
+    }
+  }
+  function stack(x,y,z,height){
+    const lo=y+.21;
+    box(x,y+.105,z,1.58,.22,1.58,0x6a7377);
+    for(let i=0;i<5;i++){
+      const h=lo+i*height/5;
+      strut([x,h,z],[x,h+height/5,z],.41,i%2?0xa64c37:0xd9d3c4,true);
+      strut([x,h,z],[x,h+.07,z],.45,dark,true);
+    }
+    for(let i=0;i<4;i++){
+      const pt=(j,k)=>[x+Math.cos(Math.PI*.5*j+.785)*.95,lo+k,z+Math.sin(j*Math.PI*.5+.785)*.95];
+      strut(pt(i,0),pt(i,height*.88),.083,steel);
+      for(let j=0;j<4;j++){
+        const h=height*.22*j;
+        strut(pt(i,h),pt(i+1,h+height*.22),.045,steel);
+        strut(pt(i,h+height*.22),pt(i+1,h+height*.22),.07,steel);
+      }
+    }
+  }
+  if(clear){
+    rack(-5.75,9.72,7.88,-1.19,.67,6);
+    // Cold-side service gallery at the tower base.
+    if(winter)rack(-4.3,10.2,-8.93,.954,1.65,5);
+    for(const s of [-1,1]){
+      const z=4.89*s;
+      for(const x of [-4.6,2.1,8.35]){
+        for(const t of [-1,1])strut([x+.068*t-.018,.33,z],[x+.068*t+.018,.33,z],.117,steel,true);
+        strut([x-.09,.33,z],[x+.09,.33,z],.092,red,true);
+        strut([x,.33,z],[x,.63,z],.024,zinc,true);
+        for(let i=0;i<8;i++){
+          const pt=j=>[x+Math.cos(j*Math.PI/4)*.123,.615,z+Math.sin(j*Math.PI/4)*.123];
+          strut(pt(i),pt(i+1),.019,red);
+          if(i%2===0)strut(pt(i),[x,.615,z],.016,red);
+        }
+      }
+    }
+    // A metal ladder bolted to the shaft, entirely inside its side clearance.
+    for(const [x,z,w,d,label] of obstacles)if(label.includes('шахта')){
+      const u=x-.21*w,v=z-Math.sign(z)*(d/2+.065);
+      for(const a of [-.132,.132]){
+        box(u+a,.784,v,.024,1.38,.026,steel,true);
+        for(const h of [.22,.77,1.31])box(u+a,h,v+.04*Math.sign(z),.026,.028,.088,red,true);
+      }
+      for(let i=0;i<7;i++)box(u,.202+i*.19,v,.262,.015,.017,zinc,true);
+    }
+    return;
+  }
+  // Restrained variations between bays prevent the large glazed façades
+  // from reading as a single uniformly tinted block.
+  for(const s of [-1,1]){
+    const z=s>0?8.91:-7.91, y=s>0?1.1:2.4;
+    const start=s>0?-14:-12.5,length=s>0?24:29;
+    for(let i=0;i<length/1.38-1;i++){
+      const x=start+.69+1.38*i;
+      for(const h of [-1.24,-3.39]){
+        const glass=[0x304350,0x263844,0x445661,0x4d626b,0x314552];
+        const shade=glass[Math.floor(rand()*glass.length)];
+        box(x,y+h,z,1.27,.91,.022,shade,true);
+        box(x,y+h+.135,z-s*.032,1.28,.032,.033,steel,true);
+        box(x,y+h-.465,z-s*.04,1.36,.055,.092,ice,true);
+      }
+      if(i%5===3){
+        const u=x-.59;
+        strut([u,y-4.9,z-s*.12],[u,y+.15,z-s*.12],.073,red,true);
+        for(let j=0;j<4;j++)strut([u,y-.3-j,z-s*.12],[u,y-.22-j,z-s*.12],.092,steel,true);
+      }
+    }
+    rack(-11.4,8.6,z+s*1.04,y+.08,y+.91,7);
+    stack(s>0?4.6:-5.2,y+.08,z+s*3.1,6.8);
+    for(let i=0;i<12;i++){
+      const x=-9.2+1.56*i;
+      box(x,y+.48,z+s*.1,.051,.77,.051,steel,true);
+      if(i<11)for(const h of [.45,.85])box(x+.78,y+h,z+s*.1,1.56,.038,.038,steel,true);
+    }
+  }
+}
+
 export function createSurface(T,yard,first) {
   const layers=new Map();
   let stone,steel,active='';
@@ -300,7 +518,7 @@ export function createSurface(T,yard,first) {
       o.children.some(c=>c.geometry?.type==='RingGeometry')));
     if(!target)return null;
     stone??=finish(T,false);steel??=finish(T,true);
-    const group=new T.Group(), changes=[];
+    const group=new T.Group(), changes=[], weather=weathering(T,clear,!first);
     group.name='Поверхности и детали · '+task;
     if(clear){
       const cache=new Map();
@@ -314,10 +532,8 @@ export function createSurface(T,yard,first) {
           // Keep the live colour map: the archived texture loader may finish
           // after this pass. Only the microrelief and local gloss are added.
           if(floor) {
-            for(const key of ['normalMap','roughnessMap']){
-              mat[key]=maps[key].clone();mat[key].repeat.set(12,7.5);mat[key].needsUpdate=true;
-            }
-            mat.normalScale.setScalar(.78);
+            mat.normalMap=maps.normalMap.clone();mat.normalMap.repeat.set(12,7.5);mat.normalMap.needsUpdate=true;
+            mat.roughnessMap=weather.roughness;mat.normalScale.setScalar(.78);
           } else {
             mat.normalMap=maps.normalMap;mat.roughnessMap=maps.roughnessMap;
             mat.normalScale.setScalar(metal?.52:.6);
@@ -331,9 +547,10 @@ export function createSurface(T,yard,first) {
     const rand=randomStream((first?1986:1987)+(clear?0:100));
     const batch=masonry(T,group,stone,steel);
     (clear?clearance:survey)(batch,rand,!first);
-    batch.bake();stains(T,group,clear,rand,!first);
+    services(batch,clear,!first,rand);
+    batch.bake();stains(T,group,clear,rand,!first,weather);
     target.add(group);
-    return {group,changes};
+    return {group,changes,trace:clear?null:createTreadMarks(T,group,first,true)};
   }
   function set(task){
     if(task===active)return;
@@ -353,5 +570,5 @@ export function createSurface(T,yard,first) {
     for(const [o,,m] of layer.changes)o.material=m;
     active=task;
   }
-  return {set};
+  return {set,track(survey){layers.get(active)?.trace?.(survey,survey.trail)}};
 }

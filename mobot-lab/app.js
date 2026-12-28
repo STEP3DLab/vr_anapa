@@ -60,6 +60,7 @@ function storeView() {
   clearTimeout(urlTimer);
   urlTimer=setTimeout(()=>{
     const url=new URL(link(location.href));url.hash=location.hash;
+    if(mission!=='clear')url.searchParams.set('task',mission);
     history.replaceState(null,'',url);
     lastSceneSearch=url.search;
   },180);
@@ -305,9 +306,11 @@ function setExplosion(amount,{fit=true,announce=true}={}) {
 }
 const tasks={
   clear:['Расчистка кровли ЧАЭС','Перенесите обломок на площадку и расчистите полосу ковшом.'],
-  survey:['Радиационная разведка','Проведите робота по маршруту и следите за показаниями дозиметра.']
+  survey:['Радиационная разведка','Проведите робота по маршруту и следите за показаниями дозиметра.'],
+  curb:['Переезд через бордюр','Поднимитесь по трамплину и остановитесь у края. Опустите ковш, чтобы сместить центр тяжести. Плавно поднимите ковш и съезжайте с бордюра.']
 };
-let mission='clear';
+let mission=Object.hasOwn(tasks,params.get('task'))?params.get('task'):'clear';
+const curbLink=auto=>'./curb.html?model='+year+'&auto='+auto;
 function updateMission(){
   const target='./1987.html?model='+year+'&view=desk&task='+mission;
   $('missionRobot').textContent=year===1986?'Ч-ХВ':'Ч-ХВ-2';
@@ -316,13 +319,16 @@ function updateMission(){
   if($('missionTitle').textContent!==title)$('missionTitle').textContent=title;
   $('missionNote').textContent=note;
   for(const button of all('[data-task-choice]'))press(button,button.dataset.taskChoice===mission);
-  document.querySelector('[data-drive]').href=target;
-  document.querySelector('#modes [data-run]').href=target+'&auto=1&post=1';
+  const curb=mission==='curb', demo=document.querySelector('#modes [data-run]');
+  document.querySelector('[data-drive]').href=curb?curbLink(0):target;
+  demo.href=curb?curbLink(1):target+'&auto=1&post=1';
+  demo.textContent=curb?'Смотреть переезд':'Смотреть с пульта';
 }
 document.querySelector('.missions').hidden=false;
 for(const button of all('[data-task-choice]'))button.onclick=()=>{
   mission=button.dataset.taskChoice;
   updateMission();
+  storeView();
 };
 function showVersion() {
   const simulator='./1987.html?model='+year+'&view=desk&task=';
@@ -331,6 +337,7 @@ function showVersion() {
   for(const link of all('[data-manual]'))link.href=simulator+'clear';
   document.querySelector('[data-wire]').href=simulator+'clear&auto=1&camera=wire';
   document.querySelector('[data-survey]').href=simulator+'survey';
+  document.querySelector('[data-curb]').href=curbLink(1);
   for(const link of document.querySelectorAll('[data-viewer-entry]'))link.href='./1987.html?model='+year;
   for(const link of document.querySelectorAll('[data-desk-entry]'))link.href='./1987.html?view=desk&near=1&model='+year;
   for(const link of document.querySelectorAll('[data-photo-entry]'))link.href='./1987.html?view=compare&model='+year;

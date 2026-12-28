@@ -1,8 +1,10 @@
 // The cache and the fetch handler are confined to this laboratory's directory.
 const prefix='mobot-lab:'+self.registration.scope+':';
-const release=212;
-const cacheName=prefix+'2026-12-28.212-mission-lighting';
+const release=213;
+const cacheName=prefix+'2026-12-28.213-curb';
 const files=[
+  'curb.html','curb.css','curb.js','curb-physics.js','curb-yard.js',
+  'debris.js','mission-sound.js','mission-tracks.js',
   'running-gear87.js',
   'likeness-199.html',
   'likeness-200.js',

@@ -7,13 +7,13 @@ export class Tracks {
     this.pull=first?4000:5200;
     this.mass=first?450:580;
     this.capacity=first?88:100;
-    this.gauge=first?.87:.84;
+    this.gauge=first?1.184:.8442*.747;
     this.grip=first?.62:.35;
     this.stop();
   }
-  stop(){this.left=this.right=this.force=this.slip=0}
+  stop(){this.left=this.right=this.force=this.slip=this.effort=0}
   get speed(){return (this.left+this.right)/2}
-  step(dt,throttle,steer,payload,pushed,drag=0){
+  step(dt,throttle,steer,payload=0,pushed=0,drag=0){
     const mass=this.mass+payload;
     const available=Math.min(this.pull,mass*gravityMS*this.grip);
     const demand=drag+gravityMS*(mass*(.048+.11*Math.abs(steer))+.64*pushed);
@@ -21,6 +21,7 @@ export class Tracks {
     this.slip=Math.max(0,load-.45)/.55;
     this.force=throttle||steer?Math.min(demand,available):0;
     const limit=this.maxSpeed*(1-load**2);
+    this.effort=(throttle||steer)?load:0;
     const approach=(v,t)=>{
       const target=limit*Math.max(-1,Math.min(1,t));
       const accel=(v*t<=0||Math.abs(target)<Math.abs(v))?.26:.15;

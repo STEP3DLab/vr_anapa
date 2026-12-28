@@ -18,6 +18,7 @@ export function createMissionGraphics(T,R,S,yard,robot,first,routeGroup){
   });
   const rig=S.children.filter(o=>o.isDirectionalLight||o.isHemisphereLight);
   const original=rig.map(o=>({power:o.intensity,color:o.color.clone(),position:o.position.clone()}));
+  const axes=rig.map(o=>o.position.clone());
   const energy=S.environmentIntensity, shadow=rig.find(o=>o.isDirectionalLight).shadow.camera;
   const lenses=[];
   if(first)robot.traverse(o=>{
@@ -44,12 +45,18 @@ export function createMissionGraphics(T,R,S,yard,robot,first,routeGroup){
       const tint=[0xc0d7ef,first?0xffdda8:0xffeed9,0xaccbee,0xffddb5];
       rig.forEach((o,i)=>{o.intensity=power[i];o.color.setHex(tint[i])});
       rig[1].position.set(first?4.6:-4.6,4.1,next==='survey'?(first?-3.8:3.8):-3.8);
+      rig.forEach((o,i)=>axes[i].copy(o.position));
       S.environmentIntensity=.43;
       Object.assign(shadow,{left:-4,right:4,bottom:-4,top:4});
     }
     shadow.updateProjectionMatrix();task=next;
   }
   function prepare(){
+    // The yard turns opposite to the tracked chassis. Rotate the daylight rig
+    // with the roof so that its shadows keep a fixed compass bearing.
+    rig.forEach((o,i)=>{
+      if(o.isDirectionalLight)o.position.copy(axes[i]).applyQuaternion(yard.quaternion);
+    });
     const active=first?lenses:exhibitHeadlights(robot)?.lamps||[];
     lights.forEach((o,i)=>{
       const lamp=active[i];
@@ -85,5 +92,8 @@ export function createMissionGraphics(T,R,S,yard,robot,first,routeGroup){
     }
   }
   return {set,render,get active(){return task!==''},
-    step(dt,work,survey){return !!task&&!reduced.matches&&dust.step(dt,work,survey)}};
+    step(dt,work,survey){
+      if(task==='survey'&&!work)surface.track(survey);
+      return !!task&&!reduced.matches&&dust.step(dt,work,survey)
+    }};
 }
