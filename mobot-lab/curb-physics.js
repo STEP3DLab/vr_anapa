@@ -1,141 +1,168 @@
-// Planar training model. Local +X is the direction of travel. Joint and
-// cutting-edge positions come from the v31 / v44 meshes. The mass fractions,
-// inertia, damping, kerb and acceleration are assumptions, not factory data.
-const rad=Math.PI/180, {sin,cos,hypot,atan2,asin,min,max}=Math;
-const clamp=(v,l,h)=>max(l,min(h,v));
-const blend=t=>(t=clamp(t,0,1))*t*(3-2*t);
-const rotate=(x,y,a)=>[x*cos(a)-y*sin(a),x*sin(a)+y*cos(a)];
-export function rig(first,q) {
-  const [x0,y0]=first?[1.397312,.450979]:[1.155167,.326907];
-  const base=first?.12:.136;
-  // The second parallelogram has a moving origin. Fit the scoop pin arc
-  // through the three measured positions at 0, 50 and 100% of travel.
-  const [dx,dy]=first?rotate(x0+.105,y0-.543,16*q*rad):rotate(x0-.113,y0-.380,34*q*rad);
-  const x=dx+(first?-.105:.113),y=dy+(first?.543:.380)-base;
-  function point(a,b){
-    const [u,v]=rotate(a-x0,b-y0,q*(first?46:55)*rad);
-    return [x+u,y+v];
-  }
-  const [bx,by]=point(first?1.58:1.315,.485);
-  const [ax,ay]=first?[-.105,.543-base]:[.113,.380-base];
-  // Fixed chassis (including the parked crane), lifting links, scoop.
-  const cx=.74*(first?-.315:-.241)+.10*(ax+x)/2+.16*bx;
-  const cy=.74*(first?.653:.575)+.10*(ay+y)/2+.16*by;
-  // Lower convex envelope of the visible scoop in its lowered pose.
-  // Contact migrates from the tip to the floor sheet, then the heel.
-  const lip=first?point(1.9535482,.1220768):point(1.5881295,.1492815);
-  const heel=first?point(1.3113302,.1819375):point(1.1890448,.1901179);
-  const underside=first
-    ?[lip,point(1.9607067,.1234018),point(1.9215506,.1236275),heel,point(1.3050557,.1854054)]
-    :[lip,point(1.5938283,.1544906),point(1.5584059,.1508788),heel,point(1.1722749,.1940253)];
-  return {cx,cy,lip,heel,underside};
-}
+import {curbProfile} from './curb-profile.js';
+
+// A hypothesis for a training exercise. The CAD poses set the track profile,
+// pin locus and the transport position of the loader. Neither mass breakdown
+// nor curb dimensions are archival data. +X is travel, Y is up, Z is lateral.
+const {sin,cos,tan,abs,min,max,sqrt,PI}=Math, rad=PI/180;
+const clamp=(x,a,b)=>max(a,min(b,x));
+const approach=(x,goal,d)=>x+clamp(goal-x,-d,d);
+const raisedBlade=[
+  // lower envelope of the raised loader, including the rear of the scoop
+  [[1.13,.498],[1.53,.498],[1.987,.878]],
+  [[.807,.701],[1.076,.701],[1.405,.970]]
+];
 export function course(first){
-  const unit=first?1:.747;
-  const a=rig(first,1),b=rig(first,0);
-  return {first,unit,h:.14/unit,run:1.65/unit,top:.51/unit,
-    front:first?.4874:.475,rear:first?.7263:.610,
-    pivot:a.cx+.66*(b.cx-a.cx),start:-3.35/unit,end:1.55/unit};
+  const unit=first?1:.747,track=curbProfile(first);
+  const h=.12/unit,top=.16/unit;
+  // At the instructor stop the portion of the straight run between near
+  // and far pins is precisely the width of the stone when the body levels.
+  const far=first?.135:.088,near=far-top;
+  function endAngle(u,sign){
+    let lo=0,hi=.77;
+    for(let i=0;i<34;i++){
+      const a=sign*(lo+hi)*.5;
+      if(h-u*sin(a)+track.support(tan(a)).y>0)lo=abs(a);else hi=abs(a);
+    }
+    return sign*lo;
+  }
+  const up=endAngle(near,1),down=endAngle(far,-1);
+  return {first,unit,h,top,track,near,far,up,down,stop:-top-near*cos(up),
+    start:first?-2.48:-2.57,end:first?1.67:1.55,
+    nominalSpeed:(first?.24:.25)/3.6,maxSwing:first?152:118};
+}
+
+// Normalized mass groups. Lengths measured in the v31 and v44 models at the
+// poses below. The fixed group includes the unmoving front bucket and turret
+// axis. The other two centres move with the actual azimuth of the boom.
+export function rig(first,degrees){
+  const a=degrees*rad,dir=first?1:-1;
+  const base=first?.29:.14,reach=first?1.52707:1.05219;
+  const arm=first?.094:.10,grip=first?.061:.079;
+  const fixed=1-arm-grip;
+  const radius=reach*(arm*.53+grip);
+  const cx=fixed*(first?.025:.058)+base*(arm+grip)-radius*cos(a);
+  const cy=fixed*(first?.575:.513)+arm*(first?1.97:1.385)+grip*(first?1.46:1.075);
+  const cz=dir*radius*sin(a);
+  return {cx,cy,cz,base,reach,gripX:base-reach*cos(a),gripZ:dir*reach*sin(a)};
+}
+export function armPose(first,swing){
+  return first?{yaw:swing,loader:16,tip:25,boom:12,grab:6,grabAzimuth:0,track:0}
+    :{yaw:180-swing,arm:0,wrist:90,claw:4,bucket:25.75,tip:-12,roll:0,track:0};
+}
+
+// Under traction, keep at least one foot on the roof and the other on the
+// curb if the belt overlaps it. This includes the sloping entry shoes and
+// the round return wheels, with no artificial wedge beneath the machine.
+function onRoof(cfg,x,direction){
+  const {track,top,h}=cfg;
+  function gap(a){
+    const t=tan(a),low=track.support(t),over=track.support(t,-top-x,-x);
+    return over?over.y-low.y-h:Infinity;
+  }
+  if(gap(0)>=0)return {pitch:0,y:0};
+  let l=0,r=.77;
+  for(let i=0;i<24;i++){
+    const m=(l+r)/2;
+    if(gap(direction*m)<0)l=m;else r=m;
+  }
+  const pitch=direction*r;
+  return {pitch,y:-track.support(tan(pitch)).y};
 }
 export class Crossing {
   constructor(first=true){this.cfg=course(first);this.nominal=false;this.reset()}
   reset(){
     this.x=this.cfg.start;this.y=this.pitch=this.omega=this.v=this.travel=this.age=0;
-    this.onBlade=false;this.q=1;this.phase='approach';this.impact=0;this.tool=0;this.duration=0;
+    this.swing=this.slew=this.tool=this.duration=this.impact=0;
+    this.phase='approach';this.crossed=false;
     this.report();
   }
+  stage(s){if(s!==this.phase){this.phase=s;this.age=0}}
   report(){
-    const {cx,cy,underside}=rig(this.cfg.first,this.q);
-    const [a,b]=rotate(cx,cy,this.pitch);
-    const [u,v]=underside.map(pt=>rotate(...pt,this.pitch)).reduce((a,b)=>a[1]<=b[1]?a:b);
-    this.lever=this.x+a;this.cy=this.y+b;this.bladeX=this.x+u;this.gap=this.y+v;
+    const {first,h,top}=this.cfg,a=this.pitch,cs=cos(a),sn=sin(a);
+    const m=this.mass=rig(first,this.swing);
+    this.cgX=this.x+m.cx*cs-m.cy*sn;
+    this.cy=this.y+m.cx*sn+m.cy*cs;this.cz=m.cz;
+    this.edge=this.crossed?0:-top;this.lever=this.cgX-this.edge;
+    // The front bucket is fixed throughout the manoeuvre.
+    this.gap=min(...raisedBlade[first?0:1].map(([x,y])=>{
+      const wx=this.x+x*cs-y*sn;
+      return this.y+x*sn+y*cs-(wx>=-top&&wx<=0?h:0);
+    }));
   }
-  stage(s){this.phase=s;this.age=0}
-  // Locked tracks at the instructor's stop. Rotation is driven solely by
-  // gravity about the ledge, limited by unilateral deck and blade contacts.
-  rock(dt){
-    const {h,unit,pivot:p,front,first}=this.cfg;
-    const {underside,cx,cy}=rig(first,this.q);
-    const limit=([a,b])=>-asin(min(1,h/hypot(a-p,b)))-atan2(b,a-p);
-    const nose=limit([front,0]),blade=max(...underside.map(limit)),floor=max(nose,blade);
-    const lever=(cx-p)*cos(this.pitch)-cy*sin(this.pitch);
-    const inertia=(first?.68:.58)**2+(cx-p)**2+cy**2;
-    this.omega+=(-9.81/unit*lever/inertia-1.6*this.omega)*dt;
-    const free=this.pitch>floor+1e-6;
-    this.pitch+=this.omega*dt;
-    if(this.pitch>=0){this.pitch=0;this.omega=min(0,this.omega)}
-    if(this.pitch<=floor){
-      if(free||this.phase==='balance')this.impact=max(this.impact,min(1,-this.omega*2.7));
-      this.pitch=floor;this.omega=0;
-      if(blade>nose&&this.phase==='balance')this.stage('support');
-      if(blade<=nose&&this.phase==='lift'&&this.q>=1)this.stage('exit');
+  drive(dt,cmd){
+    const c=this.cfg,leaving=this.phase==='exit';
+    const dir=cmd==='go'?1:cmd==='back'&&!leaving?-1:0;
+    const target=leaving?c.end:c.stop;
+    const accel=(this.nominal?.20:1.1)/c.unit;
+    const speed=(this.nominal?c.nominalSpeed:.56)/c.unit;
+    const left=max(0,target-this.x),brake=sqrt(2*accel*left);
+    // Ease down on the steep parts where only a few shoes are in contact.
+    const factor=leaving?(this.x<c.track.rear+.25?.60:1):this.x>-.98?.61:1;
+    this.v=approach(this.v,dir>0?min(brake,speed*factor):dir*.58*speed,accel*dt);
+    const prev=this.x;
+    this.x=clamp(prev+this.v*dt*cos(this.pitch),c.start,target);
+    if(this.x<=c.start)this.v=0;
+    if(target-this.x<1e-6){this.v=0;this.x=target}
+    this.travel+=(this.x-prev)/cos(this.pitch);
+    Object.assign(this,onRoof(c,this.x,leaving?-1:1));
+    if(leaving){
+      if(this.x===target)this.stage('done');
+    }else if(this.x===target){
+      this.pitch=c.up;this.y=c.h-c.near*sin(c.up);
+      this.stage('balance');
+    }else this.stage(this.pitch>1e-5?'climb':'approach');
+  }
+  rock(dt,cmd){
+    const c=this.cfg;
+    // Limit turntable motion independently from chassis motion.
+    const rate=cmd==='swing'?1:cmd==='return'?-1:0;
+    const maxRate=this.nominal?13:32;
+    this.slew=approach(this.slew,rate*maxRate,dt*maxRate*3.5);
+    this.swing=clamp(this.swing+dt*this.slew,0,c.maxSwing);
+    if(this.swing===0||this.swing===c.maxSwing)this.slew=0;
+    this.tool=abs(this.slew)/maxRate;
+    const {cx,cy}=rig(c.first,this.swing);
+    // With no track advance the body rocks about the entry corner. On a
+    // level top the contact changes to a patch and then the departure edge.
+    // Loss of support depends on the gravity moment, never on a yaw trigger.
+    if(this.pitch===0){
+      this.crossed=cx>c.far||(cx>=c.near&&this.crossed);
+      if(cx>=c.near&&cx<=c.far)this.omega=0;
+    }else this.crossed=this.pitch<0;
+    const u=this.crossed?c.far:c.near;
+    const arm=(cx-u)*cos(this.pitch)-cy*sin(this.pitch);
+    const inertia=(c.first?.65:.56)**2+(cx-u)**2+cy**2;
+    if(this.pitch!==0||cx<c.near||cx>c.far){
+      this.omega+=(-9.81/c.unit*arm/inertia-2.7*this.omega)*dt;
+      const next=this.pitch+this.omega*dt;
+      if((this.pitch>0&&next<=0)||(this.pitch<0&&next>=0)){
+        this.pitch=0;this.omega=0;
+        this.crossed=cx>c.far;
+      }else if(next>=c.up){
+        this.pitch=c.up;this.omega=0;
+      }else if(next<=c.down){
+        this.impact=min(1,abs(this.omega));this.pitch=c.down;this.omega=0;
+        this.stage('exit');this.slew=0;
+      }else this.pitch=next;
     }
-    this.x=-p*cos(this.pitch);this.y=h-p*sin(this.pitch);
-    this.onBlade=blade>nose&&this.pitch<=floor+1e-10;
+    const pin=this.crossed?c.far:c.near;
+    this.x=(this.crossed?0:-c.top)-pin*cos(this.pitch);
+    this.y=c.h-pin*sin(this.pitch);
+    if(this.phase!=='exit')this.stage(this.pitch<c.up-1e-6?'pivot':'balance');
   }
-  approach(){
-    const {h,run,top,front,rear,first}=this.cfg;
-    const a=Math.atan(h/run),d=this.x+top;
-    const r=rig(first,1);
-    // At the foot the lowest front and rear shoes bridge the change of grade.
-    if(d+front<=-run){this.pitch=this.y=0;return}
-    if(d-rear*cos(a)<-run){
-      this.pitch=asin(clamp((d+run)*sin(a)/(front+rear)+front*sin(a)/(front+rear),0,1));
-      for(let i=0;i<4;i++)this.pitch=asin(clamp((d+run+front*cos(this.pitch))*h/run/(front+rear),0,1));
-      this.y=rear*sin(this.pitch);return;
-    }
-    // Rock down onto the landing once the mass passes the ramp's upper end.
-    this.pitch=a*(1-blend((d+r.cx*cos(a)-r.cy*sin(a))/.235));
-    this.y=h+Math.tan(this.pitch)*d;
-  }
-  descent(){
-    const {h,front,rear}=this.cfg;
-    // Keep the front shoe on the landing. The edge then moves under the
-    // inclined rear return run. Solve both contacts in chassis coordinates.
-    let low=0,high=.83;
-    for(let i=0;i<20;i++){
-      const a=(low+high)*.5;
-      const excess=max(0,this.x-rear*cos(a));
-      const height=(front+rear)*sin(a)+(excess?excess*Math.tan(.69+a):(this.x-rear*cos(a))*Math.tan(a));
-      if(height<h)low=a;else high=a;
-    }
-    this.pitch=low<.00001?0:-low;this.y=-front*sin(this.pitch);
-  }
-  step(dt,command=''){
+  step(dt,cmd){
     if(this.phase==='done')return;
-    const {unit,pivot,start,end}=this.cfg;
     this.age+=dt;this.duration+=dt;this.tool=0;
-    if(this.phase==='approach'||this.phase==='exit'){
-      const entering=this.phase==='approach',dir=command==='go'?1:command==='back'&&entering?-1:0;
-      const stop=entering?-pivot:end;
-      const topSpeed=this.nominal?(this.cfg.first?.24:.25)/3.6:.65;
-      const speed=min(topSpeed/unit,Math.sqrt(max(0,2*1.1/unit*(stop-this.x))));
-      this.v+=clamp((dir>0?speed:dir*topSpeed*.63/unit)-this.v,-(this.nominal?.19:1.4)*dt/unit,(this.nominal?.19:1.4)*dt/unit);
-      const old=this.x;
-      this.x=clamp(old+this.v*dt*cos(this.pitch),start,stop);
-      this.travel+=(this.x-old)/cos(this.pitch);
-      if(entering)this.approach();else this.descent();
-      if(this.x<=start)this.v=0;
-      if(stop-this.x<.00001){this.v=0;this.stage(entering?'balance':'done')}
-    }else{
-      const k=this.q;
-      if(command==='down')this.q=max(0,this.q-dt*.42);
-      if(command==='up'){
-        if(this.phase==='support')this.stage('lift');
-        this.q=min(1,this.q+dt*.35);
-      }
-      this.tool=(this.q-k)/dt;
-      this.rock(dt);
-    }
+    if(this.phase==='balance'||this.phase==='pivot')this.rock(dt,cmd);
+    else this.drive(dt,cmd);
     this.report();
   }
   automatic(){
     switch(this.phase){
-      case 'approach':return this.duration>.7?'go':'';
-      case 'balance':return this.age>2?'down':'';
-      case 'support':return this.age>1.8?'up':'';
-      case 'lift':return 'up';
-      case 'exit':return this.age>1.2?'go':'';
+      case 'approach':case 'climb':return this.duration>.7?'go':'';
+      case 'balance':return this.age>1.55?'swing':'';
+      case 'pivot':return 'swing';
+      case 'exit':return this.age>1.25?'go':'';
       default:return '';
     }
   }

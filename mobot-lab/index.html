@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./home.css">
   <script type="module" src="./agent-workspace.js"></script>
   <script type="module">
-    import('./app.js?v=213').catch(() => {
+    import('./app.js?v=214').catch(() => {
       const movingFrom = document.activeElement;
       const insideUnavailable = movingFrom?.closest('#workbench, .launch, .footer-actions, #compareModels, .model-entry');
       const enteringUnavailable = movingFrom === document.body && ['#modelView', '#labControls'].includes(location.hash);
@@ -53,10 +53,10 @@
     #workbench, .launch, .footer-actions {display:none!important}
     .static-exhibit {display:block}
   </style></noscript>
-<meta name="mobot-release" content="213"><script type="module" src="./offline-revision.js"></script><link rel="stylesheet" href="./site.css">
+<meta name="mobot-release" content="214"><script type="module" src="./offline-revision.js"></script><link rel="stylesheet" href="./site.css">
 <link rel="stylesheet" href="./workbench.css">
 <link rel="stylesheet" href="./archive-view.css">
-<script type="module" src="./site.js?v=213"></script>
+<script type="module" src="./site.js?v=214"></script>
 </head>
 <body class="rgsu-themed mobot-home">
 <a href="#lab" class="skip" data-model-entry>К модели</a>
@@ -271,7 +271,7 @@
       <a href="./1987.html?view=desk&amp;near=1&amp;model=1986" data-desk-entry>Пульт оператора</a>
       <a href="./1987.html?model=1986&amp;view=desk&amp;task=clear" data-manual>Расчистка кровли</a>
       <a href="./1987.html?model=1986&amp;view=desk&amp;task=survey" data-survey>Радиационная разведка</a>
-      <a href="./curb.html?model=1986&amp;auto=1" data-curb>Переезд через бордюр</a>
+      <a href="./curb.html?model=1986&amp;auto=1&amp;v=214" data-curb>Переезд через бордюр</a>
       <a href="./1987.html?model=1986&amp;view=desk&amp;task=clear&amp;auto=1&amp;camera=wire" data-wire>Кабель питания</a>
       <a href="./operator.html" data-operator-entry>Пост в VR</a>
     </section>

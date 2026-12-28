@@ -505,7 +505,7 @@ function scenarioUI(){
  }
  audioState();audio.onclick=async()=>{await missionSound.toggle();audioState()};
  $('restartTask').before(audio);
- const curbURL='./curb.html?model='+year+'&v=213&auto=';
+ const curbURL='./curb.html?model='+year+'&v=214&auto=';
  const curb=document.createElement('button');curb.id='curbStart';curb.textContent='Переезд через бордюр';
  curb.onclick=()=>location.assign(curbURL+'0');
  if(!R.isCanvasFallback){

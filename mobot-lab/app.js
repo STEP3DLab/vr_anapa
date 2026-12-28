@@ -307,10 +307,10 @@ function setExplosion(amount,{fit=true,announce=true}={}) {
 const tasks={
   clear:['Расчистка кровли ЧАЭС','Перенесите обломок на площадку и расчистите полосу ковшом.'],
   survey:['Радиационная разведка','Проведите робота по маршруту и следите за показаниями дозиметра.'],
-  curb:['Переезд через бордюр','Поднимитесь по трамплину и остановитесь у края. Опустите ковш, чтобы сместить центр тяжести. Плавно поднимите ковш и съезжайте с бордюра.']
+  curb:['Переезд через бордюр','Заедьте на бетонный бордюр и поверните стрелу к носу машины. Следите за центром тяжести. Когда передние траки опустятся на кровлю, продолжайте движение.']
 };
 let mission=Object.hasOwn(tasks,params.get('task'))?params.get('task'):'clear';
-const curbLink=auto=>'./curb.html?model='+year+'&auto='+auto;
+const curbLink=auto=>'./curb.html?model='+year+'&auto='+auto+'&v=214';
 function updateMission(){
   const target='./1987.html?model='+year+'&view=desk&task='+mission;
   $('missionRobot').textContent=year===1986?'Ч-ХВ':'Ч-ХВ-2';

@@ -1,68 +1,153 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../engine/three.module.min.js';
-import {Crossing,course,rig} from '../curb-physics.js';
+import {Crossing,course,rig,armPose} from '../curb-physics.js';
 import {createCurbYard} from '../curb-yard.js';
+import {makeMobotV30} from '../first30.js';
+import {refine86} from '../first31.js';
+import {createV43} from '../second43.js';
+import {refine87} from '../second44.js';
 
 const near=(x,y,tol=1e-7)=>assert.ok(Math.abs(x-y)<=tol,`${x} vs ${y}`);
-const sequence=['approach','balance','support','lift','exit','done'];
+const sequence=['approach','climb','balance','pivot','exit','done'];
 
-// Check the independent piecewise deck profile at the shoes, every change
-// of grade spanned by the lower run, and both possible points of blade contact.
+// Clip every segment of the sampled lower track profile against both vertical
+// faces, independently of the solver's analytic roller and tangent queries.
+// The 1° chords lie up to 8 micrometres above the true contact on a wheel.
 function checkContacts(v){
-  const {h,run,top,rear,front,pivot,first}=v.cfg;
+  const {h,top,track,up,down}=v.cfg;
   const cs=Math.cos(v.pitch),sn=Math.sin(v.pitch);
-  const deck=x=>x>0||x< -top-run?0:x>=-top?h:h*(1+(x+top)/run);
-  function clearance([a,b]){
-    const x=v.x+a*cs-b*sn;
-    return v.y+a*sn+b*cs-deck(x);
+  let floor=Infinity,crown=Infinity,footX,prevX,prevY;
+  for(const [a,b] of track.points){
+    const x=v.x+a*cs-b*sn,y=v.y+a*sn+b*cs;
+    if(y<floor){floor=y;footX=x}
+    if(x>=-top&&x<=0)crown=Math.min(crown,y-h);
+    for(const edge of [-top,0]){
+      if((prevX<edge&&x>edge)||(prevX>edge&&x<edge)){
+        const t=(edge-prevX)/(x-prevX);
+        crown=Math.min(crown,prevY+t*(y-prevY)-h);
+      }
+    }
+    prevX=x;prevY=y;
   }
-  const {underside}=rig(first,v.q);
-  const blade=Math.min(...underside.map(clearance));
-  assert.ok(blade>=-1e-7);
-  assert.ok(clearance([front,0])>=-1e-7);
-  assert.ok(clearance([-rear,0])>=-1e-7);
-  for(const x of [-top-run,-top,0]){
-    if(x>=v.x-rear*cs&&x<=v.x+front*cs)
-      assert.ok(v.y+(x-v.x)*sn/cs>=deck(x)-2e-6);
+  assert.ok(floor>=-1e-8&&crown>=-1e-8,'track penetrated roof or curb');
+  // The driving solver brackets pitch in 24 bisections over 0.77 radians.
+  assert.ok(v.pitch<=up+5e-8&&v.pitch>=down-5e-8);
+  assert.ok(v.gap>0,'the raised loader must stay clear');
+  if(v.phase!=='pivot'){
+    near(floor,0,1e-5);
+    if(v.pitch>0)assert.ok(footX< -top,'rear shoes must still touch the approach');
+    if(v.pitch<0)assert.ok(footX>0,'front shoes must touch the landing');
   }
-  if(['balance','support','lift'].includes(v.phase)){
-    near(v.x+pivot*cs,0);
-    near(v.y+pivot*sn,h);
+  if(v.pitch||v.phase==='pivot')near(crown,0,1e-5);
+  if(v.phase==='balance'||v.phase==='pivot'){
     near(v.v,0);
-    assert.ok(v.pitch<=0);
+    // At level attitude the two edges simultaneously support the lower run.
+    if(v.pitch>=0){
+      near(v.x+v.cfg.near*cs,-top);
+      near(v.y+v.cfg.near*sn,h);
+    }
+    if(v.pitch<=0){
+      near(v.x+v.cfg.far*cs,0);
+      near(v.y+v.cfg.far*sn,h);
+    }
   }
-  if(v.onBlade)near(blade,0);
-  if(v.phase==='support'){
-    assert.ok(v.onBlade);
-    near(blade,0);
-  }
-  if(v.phase==='exit')near(v.y+front*sn,0);
 }
+
+function vehicle(first){
+  const previous=globalThis.document;
+  try {
+    globalThis.document={createElement:()=>({getContext:()=>null})};
+    return first?refine86(T,makeMobotV30(T)):refine87(T,createV43(T));
+  } finally {
+    if(previous)globalThis.document=previous;
+    else delete globalThis.document;
+  }
+}
+
+test('Equal swing can leave one chassis balanced on top while the other tips forward',()=>{
+  const [a,b]=[new Crossing(true),new Crossing(false)];
+  for(const v of [a,b]){
+    v.advance(10,'go');
+    const locked=v.travel;
+    v.advance(3.3,'swing');
+    // Let the turntable brake. Gravity alone must decide the final support.
+    v.advance(5);
+    near(v.slew,0);near(v.travel,locked);near(v.omega,0);
+    checkContacts(v);
+  }
+  near(a.swing,b.swing);
+  assert.ok(a.cgX> -a.cfg.top&&a.cgX<0);
+  near(a.pitch,0);near(a.y,a.cfg.h);
+  assert.ok(b.cgX>0);
+  near(b.pitch,b.cfg.down);
+  assert.equal(b.phase,'exit');
+  // The supported machine can rock back to its original contacts.
+  const locked=a.travel;
+  for(let i=0;i<720;i++){
+    a.advance(1/120,'return');
+    near(a.travel,locked);
+    checkContacts(a);
+  }
+  assert.equal(a.phase,'balance');
+  near(a.pitch,a.cfg.up);near(a.swing,0);
+});
 
 for(const first of [true,false]){
   const year=first?1986:1987;
-  test(year+' · rendered ramp and landing match the mechanical profile',()=>{
-    const cfg=course(first),scene=new T.Scene();
+  test(year+' · single 120 × 160 mm curb with two vertical faces and a level deck',()=>{
+    const cfg=course(first),{top,h,unit,start,end}=cfg,scene=new T.Scene();
+    near(h*unit,.12);near(top*unit,.16);near(cfg.far-cfg.near,top);
     const yard=createCurbYard(T,scene,cfg);
     scene.updateMatrixWorld(true);
-    const ramp=yard.getObjectByName('Настил аппарели');
-    const box=new T.Box3().setFromObject(ramp,true);
-    near(box.min.x,-cfg.top-cfg.run);
-    near(box.max.x,-cfg.top);
-    near(box.min.y,0);
-    near(box.max.y,cfg.h);
-    const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
-    for(const [x,y] of [[cfg.start,0],[-cfg.top-cfg.run*.5,cfg.h/2],[-cfg.top/2,cfg.h],[.01,0],[cfg.end,0]]){
-      ray.ray.origin.set(x,1,0);
-      near(ray.intersectObject(yard,true)[0].point.y,y);
+    const curb=yard.getObjectByName('Бордюр');
+    const box=new T.Box3().setFromObject(curb,true);
+    near(box.min.x,-top);near(box.max.x,0);near(box.min.y,0);near(box.max.y,h);
+    const ray=new T.Raycaster(),gauge=first?1.184:.8442;
+    for(const z of [-gauge/2,0,gauge/2]){
+      ray.ray.direction.set(0,-1,0);
+      for(const x of [start,-top-.4,-top-.001,-top+.001,-top/2,-.001,.001,.4,end]){
+        ray.ray.origin.set(x,1,z);
+        near(ray.intersectObject(yard,true)[0].point.y,x< -top||x>0?0:h);
+      }
+      for(const dir of [-1,1])for(const y of [.001,h*.5,h-.001]){
+        ray.ray.origin.set(-dir,y,z);ray.ray.direction.set(dir,0,0);
+        near(ray.intersectObject(curb)[0].point.x,dir>0?-top:0);
+      }
     }
     yard.dispose();
     assert.equal(scene.children.length,0);
   });
 
-  test(year+' · manual release, reverse, locked pivot, blade support, lift and reset',()=>{
-    const v=new Crossing(first),{start,pivot,h,end}=v.cfg;
+  test(year+' · gripper follows the CAD pin and clears the fixed bucket',()=>{
+    const model=vehicle(first),k=model.mechanisms,c=course(first);
+    const pin=first?k.grab:k.gripper,bucket=first?k.scoop:k.scoopShell;
+    const body=new T.Group();
+    model.root.rotation.y=first?0:Math.PI;
+    model.root.position.y=-c.track.ground;
+    body.add(model.root);
+    let initial;
+    for(const swing of [0,45,90,c.maxSwing]){
+      const pose=armPose(first,swing),r=rig(first,swing);
+      if(first)model.setPose(pose);else model.adjust('hero',pose);
+      body.updateMatrixWorld(true);
+      const p=pin.getWorldPosition(new T.Vector3());
+      near(p.x,r.gripX,5e-5);near(p.z,r.gripZ,5e-5);
+      const shell=new T.Box3().setFromObject(bucket,true);
+      initial??=shell;
+      assert.ok(shell.equals(initial));
+      assert.ok(!shell.intersectsBox(new T.Box3().setFromObject(pin,true)));
+    }
+    // Lowest attitude on the exit edge. Check the actual raised scoop mesh.
+    body.rotation.z=c.down;
+    body.position.y=c.h-c.far*Math.sin(c.down);
+    body.updateMatrixWorld(true);
+    assert.ok(new T.Box3().setFromObject(bucket,true).min.y>0);
+  });
+
+  test(year+' · manual brake, reverse, insufficient swing, return, unpowered pivot and exit',()=>{
+    const v=new Crossing(first),{start,stop,up,down,end,maxSwing}=v.cfg;
+    const initial={...v};
     v.advance(1,'back');
     near(v.x,start);near(v.v,0);
     v.advance(.4,'go');
@@ -75,77 +160,77 @@ for(const first of [true,false]){
     near(v.x,start);near(v.v,0);near(v.travel,0);
     v.advance(10,'go');
     assert.equal(v.phase,'balance');
-    near(v.x,-pivot);near(v.y,h);near(v.pitch,0);near(v.v,0);
+    near(v.x,stop);near(v.pitch,up);near(v.v,0);
     assert.ok(v.lever<0);
-    const locked=v.travel;
-    v.advance(2,'go');
-    near(v.x,-pivot);near(v.pitch,0);near(v.q,1);
-    v.advance(.2,'down');
-    assert.ok(v.q>0&&v.q<1);
-    const partial=v.q;
-    v.advance(.7);
-    near(v.q,partial);
-    v.advance(5,'down');
-    assert.equal(v.phase,'support');
-    assert.ok(v.impact>0&&v.lever>0&&v.pitch<0);
     checkContacts(v);
-    const tilted=v.pitch;
-    v.advance(1,'go');
-    near(v.travel,locked);near(v.pitch,tilted);
-    near(v.impact,0);
-    v.advance(.5,'up');
-    assert.equal(v.phase,'lift');
-    v.advance(5,'up');
+    const locked=v.travel,initialCG=v.cgX;
+    v.advance(2,'go');v.advance(1,'back');
+    near(v.x,stop);near(v.travel,locked);near(v.swing,0);
+    v.advance(2,'swing');v.advance(1);
+    assert.ok(v.swing>50&&v.swing<80&&v.cgX>initialCG&&v.lever<0);
+    near(v.slew,0);near(v.travel,locked);near(v.pitch,up);
+    v.advance(3,'return');
+    near(v.swing,0);near(v.cgX,initialCG);near(v.pitch,up);
+    assert.equal(v.phase,'balance');
+    let lift=false,level=false,fall=false;
+    for(let i=0;i<1200&&v.phase!=='exit';i++){
+      const before=v.pitch;
+      v.advance(1/120,'swing');
+      near(v.travel,locked);near(v.v,0);
+      checkContacts(v);
+      assert.ok(v.pitch<=before+1e-8&&before-v.pitch<.012);
+      if(v.phase!=='pivot')continue;
+      if(!lift){
+        assert.ok(v.swing>90&&v.swing<maxSwing&&v.lever>0);
+        lift=true;
+      }
+      if(v.pitch===0)level=true;
+      if(v.pitch<0){
+        assert.ok(level&&v.crossed&&v.lever>0);
+        fall=true;
+      }
+    }
+    assert.ok(lift&&level&&fall);
     assert.equal(v.phase,'exit');
-    assert.ok(v.pitch<tilted&&!v.onBlade);
-    near(v.travel,locked);near(v.q,1);
-    checkContacts(v);
+    near(v.pitch,down);near(v.omega,0);near(v.travel,locked);
+    assert.ok(v.impact>0&&v.impact<=1);
+    v.advance(1);
+    near(v.pitch,down);near(v.travel,locked);near(v.impact,0);
     v.advance(10,'go');
     assert.equal(v.phase,'done');
     near(v.x,end);near(v.pitch,0);near(v.y,0);near(v.v,0);
-    v.advance(1,'back');
-    near(v.x,end);
+    assert.ok(v.travel>locked);
+    v.advance(1,'back');near(v.x,end);
     v.reset();
-    assert.deepEqual(v,new Crossing(first));
+    assert.deepEqual({...v},initial);
   });
 
-  test(year+' · all contacts and transitions remain stable on slow or uneven frames',()=>{
-    let ref;
-    for(const steps of [[1/120],[.016],[.09],[.24],[.005,.31,.043,.1],[1.92]]){
-      const v=new Crossing(first),phases=[v.phase];
-      let rise=0,dip=0,impact=0;
-      for(let i=0;i<5000&&v.duration<35&&v.phase!=='done';i++){
-        v.advance(steps[i%steps.length],'auto');
-        checkContacts(v);
-        assert.ok(v.q>=0&&v.q<=1);
-        assert.ok(v.impact>=0&&v.impact<=1);
-        if(v.phase!==phases.at(-1))phases.push(v.phase);
-        rise=Math.max(rise,v.pitch);
-        dip=Math.min(dip,v.pitch);
-        impact=Math.max(impact,v.impact);
+  for(const nominal of [false,true]){
+    test(year+' · '+(nominal?'nominal':'training')+' auto crossing on steady and uneven frames',()=>{
+      let ref;
+      const limit=nominal?(first?.24:.25)/3.6:.56;
+      for(const steps of [[1/120],[.016],[.09],[.24],[.005,.31,.043,.1],[1.92]]){
+        const v=new Crossing(first),phases=[v.phase];
+        v.nominal=nominal;
+        let peak=0,impact=0;
+        for(let i=0;v.duration<120&&v.phase!=='done';i++){
+          v.advance(steps[i%steps.length],'auto');
+          checkContacts(v);
+          const speed=Math.abs(v.v)*v.cfg.unit;
+          assert.ok(speed<=limit+1e-7&&Math.abs(v.slew)<=(nominal?13:32)+1e-7);
+          assert.ok(v.swing>=0&&v.swing<=v.cfg.maxSwing);
+          assert.ok(v.impact>=0&&v.impact<=1);
+          peak=Math.max(peak,speed);impact=Math.max(impact,v.impact);
+          if(v.phase!==phases.at(-1))phases.push(v.phase);
+        }
+        assert.deepEqual(phases,sequence);
+        near(peak,limit);assert.ok(impact>0);
+        near(v.x,v.cfg.end);near(v.v,0);near(v.pitch,0);
+        assert.ok(v.duration>(v.cfg.end-v.cfg.start)*v.cfg.unit/limit);
+        ref??=v;
+        near(v.duration,ref.duration,.1);
+        near(v.travel,ref.travel,.0001);
       }
-      assert.deepEqual(phases,sequence);
-      assert.ok(rise>0&&dip<0&&impact>0);
-      assert.ok(v.travel>v.cfg.end-v.cfg.start);
-      // The stop detector is latched at a gap below 10⁻⁵ scene units.
-      near(v.x,v.cfg.end,1e-5);near(v.pitch,0);near(v.v,0);
-      ref??=v;
-      near(v.duration,ref.duration,.1);
-      near(v.travel,ref.travel,.0001);
-    }
-  });
-}
-
-for(const first of [true,false]){
-  test('Nominal travel is speed limited and requires the same bucket sequence '+(first?1986:1987),()=>{
-    const v=new Crossing(first);
-    v.nominal=true;
-    const seen=new Set();
-    for(let i=0;i<1100&&v.phase!=='done';i++){
-      v.advance(.1,'auto');seen.add(v.phase);checkContacts(v);
-      assert.ok(Math.abs(v.v)*v.cfg.unit<=(first?.24:.25)/3.6+1e-6);
-    }
-    assert.deepEqual([...seen],sequence);
-    assert.ok(v.duration>79);
-  });
+    });
+  }
 }

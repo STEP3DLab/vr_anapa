@@ -5,14 +5,14 @@ import {createV43} from './second43.js';
 import {refine87} from './second44.js';
 import {studio,finish} from './studio.js';
 import {makeCanvasRenderer} from './software.js';
-import {Crossing} from './curb-physics.js';
-import {createCurbYard} from './curb-yard.js';
+import {Crossing,armPose} from './curb-physics.js?v=214';
+import {createCurbYard} from './curb-yard.js?v=214';
 import {createMissionTracks} from './mission-tracks.js';
 import {createMissionSound} from './mission-sound.js';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 const first=params.get('model')!=='1987', year=first?'1986':'1987';
 const run=new Crossing(first),{unit,h}=run.cfg,sound=createMissionSound();
-let auto=params.get('auto')!=='0',pause=false,speed=1,cmd='',perspective=false,markers=true;
+let auto=params.get('auto')!=='0',pause=false,speed=1,cmd='',perspective=0,markers=true;
 $('model').textContent=(first?'Ч-ХВ':'Ч-ХВ-2')+' · '+year;
 $('home').href='./index.html?model='+year+'&task=curb#modes';
 $(first?'v86':'v87').setAttribute('aria-current','page');
@@ -37,12 +37,12 @@ const model=finish(T,first?refine86(T,makeMobotV30(T)):refine87(T,createV43(T)))
 const belts=createMissionTracks(T,model,first);
 const body=new T.Group(),orient=new T.Group();
 orient.add(model.root);orient.rotation.y=first?0:Math.PI;
-orient.position.y=first?-.12:-.136;body.add(orient);scene.add(body);
+orient.position.y=-run.cfg.track.ground;body.add(orient);scene.add(body);
 
 // A slack lead follows the roof back to the approach. Never leave the rigid
 // exhibition cable hanging in the air as the back of the vehicle rises.
-const cordStart=first?[-1.031,.666-.12,.435]:[-.903,.708-.136,.491];
-const cords=first?[cordStart]:[cordStart,[-.86,.753-.136,.442]];
+const cordStart=first?[-1.031,.666-.12,.435]:[-.903,.708-.13798,.491];
+const cords=first?[cordStart]:[cordStart,[-.86,.753-.13798,.442]];
 const tails=[];
 model.root.traverse(o=>{if(o.userData.trailing||o.name==='Наружный кабель связи')tails.push(o)});
 const segments=92,cord=new T.InstancedMesh(new T.CylinderGeometry(.0105,.0105,1,7),
@@ -57,10 +57,10 @@ function layCable(){
     let a=origin;
     for(let i=1;i<=segments;i++){
       const d=(origin.x+6.6)*Math.pow(i/segments,1.4);
-      const x=origin.x-d,{top,run:span}=run.cfg;
-      const roof=x>0?0:Math.min(1,Math.max(0,1+(x+top)/span))*h;
+      const x=origin.x-d,{top}=run.cfg;
+      const roof=Math.max(0,h-.68*Math.max(0,x,-top-x));
       const slack=origin.y*Math.exp(-2.8*d*d);
-      const y=Math.max(roof+.016,slack,x>0?Math.max(0,h+.016-.52*x):0);
+      const y=Math.max(roof+.016,slack);
       const z=origin.z+(j?-.31:.15)*(1-Math.exp(-1.5*d))+.062*Math.sin(x*3.1)*(1-Math.exp(-d));
       const b=new T.Vector3(x,y,z);
       delta.subVectors(b,a);link.position.lerpVectors(a,b,.5);
@@ -72,6 +72,9 @@ function layCable(){
   cord.instanceMatrix.needsUpdate=true;
 }
 let w=1,v=1,ratio=1,lastQ=-1,lastTravel=-1;
+const clamp=t=>Math.max(0,Math.min(1,t));
+function smooth(t){const a=clamp(t);return a*a*(3-2*a)}
+if(!first)$('arc').setAttribute('transform','translate(0 88) scale(1 -1)');
 function resize(){
   w=stage.clientWidth;v=stage.clientHeight;ratio=Math.min(devicePixelRatio,soft?1:1.55);
   R.setPixelRatio(soft?Math.min(1,660/w):ratio);R.setSize(w,v,false);
@@ -79,22 +82,32 @@ function resize(){
   camera.aspect=w/v;camera.updateProjectionMatrix();lastTravel=-1;paint();
 }
 function pose(){
-  const q=run.q;
+  const q=run.swing;
   if(q!==lastQ){
     belts.restore();
-    if(first)model.setPose({yaw:0,boom:6,grab:6,loader:16*q,tip:-5+30*q,grabAzimuth:0,track:0});
-    else model.adjust('hero',{yaw:180,arm:-1,wrist:90,claw:4,bucket:-8.25+34*q,tip:9-21*q,roll:0,track:0});
+    const pose=armPose(first,q);
+    if(first)model.setPose(pose);else model.adjust('hero',pose);
   }
   if(q!==lastQ||lastTravel!==run.travel){
     belts.sync({tether:run,frame:{x:run.travel,z:0,angle:0},beltTravel:{left:run.travel,right:run.travel}});
     lastQ=q;lastTravel=run.travel;
   }
   body.position.set(run.x,run.y,0);body.rotation.z=run.pitch;layCable();
-  const height=Math.max(first?3.47:2.99,(first?4.95:4.34)/camera.aspect);
+  // Ease up to an oblique angle during the azimuth change. Side and
+  // overhead views remain fixed relative to the chassis throughout.
+  const approach=smooth((-run.x-1)/1.45);
+  const orbit=smooth(run.swing/68)*(1-smooth((run.swing-79)/(run.cfg.maxSwing-79)));
+  const side=perspective===1,three=perspective===2,top=perspective===3;
+  const az=side||top?0:three?-.61:-.115-.13*approach-.32*orbit;
+  const tilt=side?.035:top?1.54:three?.44:.102+.044*approach+.37*orbit;
+  const tall=first?3.62:3.12;
+  const turned=first?smooth((run.swing-78)/62):0;
+  const broad=(first?4.7:4.08)+turned*.46+approach*(first?.6:1.12);
+  const height=Math.max(tall, broad/camera.aspect)*(top?1.1:1);
   const d=height*.5/Math.tan(camera.fov*Math.PI/360);
-  const x=run.x+(first?.22:-.03),y=(first?1.12:.94)+run.y*.52;
-  if(perspective)camera.position.set(x+d*.59,y+d*.38,d*.83);
-  else camera.position.set(x,y+.045*d,d);
+  const x=run.x+(first?.13:-.09)+approach*(first?.44:.68)+turned*.35;
+  const y=top?.5:(first?1.16:.97)+run.y*.52;
+  camera.position.set(x+d*Math.sin(az)*Math.cos(tilt),y+d*Math.sin(tilt),d*Math.cos(az)*Math.cos(tilt));
   camera.lookAt(x,y,0);camera.updateMatrixWorld(true);
   R.render(scene,camera);
 }
@@ -117,35 +130,36 @@ function label(t,x,y,col){
 }
 function draw(){
   c.clearRect(0,0,w,v);if(!markers)return;
-  const yellow='#ffca53',blue='#59edff',pivot=xy(0,h),cg=xy(run.lever,run.cy),base=xy(run.lever,h);
-  const rocking=!['approach','done'].includes(run.phase);
-  const foot=rocking&&Math.abs(run.lever)<.6?base:xy(run.lever,run.y);
+  const yellow='#ffca53',blue='#59edff',pivot=xy(run.edge,h,run.cz);
+  const cg=xy(run.cgX,run.cy,run.cz),active=run.pitch!==0||run.phase==='pivot';
+  const foot=xy(run.cgX,active?h:0,run.cz);
   c.save();c.shadowColor='#172b44';c.shadowBlur=3;
-  line(cg,foot,yellow,[5,4]);dot(cg,8,yellow);dot(cg,2,'#172b44');dot(foot,3.8,yellow);
-  const left=run.lever<=0;
-  label('ЦТ',cg[0]+(left?-48:14),cg[1]-27,yellow);
+  if(perspective!==3)line(cg,foot,yellow,[5,4]);
   const [x,y]=pivot;
-  if(x>8&&x<w-4){
-    line(pivot,[x,y-32],blue);dot(pivot,5.5,blue);
-    if(rocking&&Math.abs(run.lever)<.6){
-      const offset=left?1:-1;
+  if(x>6&&x<w-6&&run.phase!=='done'&&!(run.phase==='exit'&&!active)){
+    const half=first?.69:.52;
+    line(xy(run.edge,h,-half),xy(run.edge,h,half),blue,[3,4]);
+    if(active)line(pivot,foot,blue,[3,3]);
+    dot(pivot,5.5,blue);
+    if(!active&&run.phase==='approach'){
+      line(pivot,[x-15,y-24],blue);label('Бордюр 12 см',x-100,y-47,blue);
+    }else if(active&&perspective!==3){
+      const offset=run.lever<=0?1:-1;
       line(pivot,[x+offset*20,y+18],blue);
-      label('Кромка',x+(left?16:-80),y+9,blue);
+      label(run.crossed?'Дальняя кромка':'Ближняя кромка',x+(offset===1?17:-131),y+9,blue);
     }
-  }else if(x>=w-4)label('Бордюр →',w-101,v*.61,blue);
-  if(run.onBlade){
-    const p=xy(run.bladeX,0);dot(p,6,'#7cfbc7');
-    label('Упор ковша',p[0]-91,p[1]-42,'#7cfbc7');
   }
+  if(perspective!==3)dot(foot,3.8,yellow);
+  dot(cg,8,yellow);dot(cg,2,'#172b44');label('ЦТ',cg[0]+(run.lever<=0?-48:14),cg[1]-27,yellow);
   c.restore();
 }
 const prompts={
-  approach:['Наезд на трамплин','Двигайтесь вперёд. У кромки бордюра тренажёр остановит машину, чтобы вы могли оценить баланс.','go'],
-  balance:['Остановка на кромке','Центр тяжести пока позади кромки. Удерживайте «Опустить ковш». Он одновременно повернётся вперёд.','down'],
-  support:['Ковш принял нагрузку','Кромка ковша упёрлась в нижнюю площадку. Медленно поднимите ковш, чтобы опустить переднюю часть гусениц.','up'],
-  lift:['Перенос опоры','Продолжайте поднимать ковш. Корпус наклоняется под собственным весом до контакта передних траков с площадкой.','up'],
-  exit:['Съезд с бордюра','Передние траки на площадке. Двигайтесь вперёд, пока задняя часть гусениц не сойдёт с уступа.','go'],
-  done:['Бордюр пройден','Машина полностью на нижней площадке. Нажмите «В начало» и повторите манёвр вручную.','']
+  approach:['Подход к бордюру','Двигайтесь прямо. Стрела направлена к корме, ковш поднят. Впереди поперечный бетонный бордюр высотой 12 см.','go'],
+  climb:['Наезд гусеницами','Передние звенья заходят на ребро. Продолжайте движение до учебной остановки. Задние катки пока на кровле.','go'],
+  balance:['Остановка на ребре','Отпустите ход. Удерживайте «Стрела вперёд». Поворот манипулятора сместит центр тяжести к ближней кромке.','swing'],
+  pivot:['Перенос веса','Продолжайте поворот стрелы. Задние катки отрываются от кровли, и корпус наклоняется вперёд под собственным весом.','swing'],
+  exit:['Передние траки на кровле','Двигайтесь вперёд. Дальняя кромка поддерживает гусеницы, пока с бордюра не сойдёт корма.','go'],
+  done:['Бордюр пройден','Машина снова на ровной кровле. Нажмите «В начало», чтобы самостоятельно пройти этот участок.','']
 };
 const stages=Object.keys(prompts),keys=[...document.querySelectorAll('[data-cmd]')];
 $('steps').innerHTML=stages.map(()=>'<i></i>').join('');
@@ -159,30 +173,53 @@ function panel(){
   show('auto',done?'Повторить показ':pause?'Продолжить показ':auto?'Пауза':'Автопоказ');
   show('pitch',fmt(run.pitch*180/Math.PI)+'°');
   const cm=run.lever*unit*100;
-  show('distance',Math.abs(cm)>99?fmt(cm/100)+' м':fmt(cm)+' см');
-  $('marker').style.left=Math.min(100,Math.max(0,50+5*cm))+'%';
-  show('contact',run.onBlade?'Ковш и край':k==='balance'||k==='lift'&&run.y+run.cfg.front*Math.sin(run.pitch)>.0001?'Кромка':'Гусеницы');
-  show('step','Этап '+(i+1)+' из 6  ·  Учебный режим');
+  const past=run.crossed&&run.pitch===0&&run.phase!=='pivot';
+  show('distance',past?'Пройдено':Math.abs(cm)>99?fmt(cm/100)+' м':fmt(cm)+' см');
+  show('reference',past?'Бордюр':run.crossed?'ЦТ от дальней кромки':'ЦТ от ближней кромки');
+  $('marker').parentNode.style.visibility=past?'hidden':'visible';
+  $('marker').style.left=Math.min(100,Math.max(0,50+2*cm))+'%';
+  show('slew',Math.round(run.swing)+'°');
+  $('armIcon').setAttribute('transform','rotate('+(first?-1:1)*run.swing+' 48 44)');
+  $('massIcon').setAttribute('cx',48+(run.mass.cx-run.mass.base)*37/run.mass.reach);
+  $('massIcon').setAttribute('cy',44+run.cz*37/run.mass.reach);
+  show('step','Этап '+(i+1)+' из 6  ·  Учебная реконструкция');
   [...$('steps').children].forEach((el,j)=>el.classList.toggle('reached',j<=i));
   let [title,help,suggest]=prompts[k];
-  if(k==='balance'&&cm>0){
-    title='Центр тяжести впереди';help='Вес машины наклоняет корпус вперёд. Продолжайте опускать ковш до контакта с нижней площадкой.';
+  if(k==='balance'&&run.swing>1){
+    title='Поворот манипулятора';
+    help='Продолжайте поворот. Пока жёлтая точка позади кромки, машина опирается на задние траки.';
   }
-  if(k==='balance'&&cmd==='go')help='Ход заблокирован в учебной точке. Отпустите «Вперёд» и удерживайте «Опустить ковш».';
+  if(k==='balance'&&cmd==='go')help='Ход остановлен для упражнения. Отпустите «Вперёд» и удерживайте «Стрела вперёд».';
+  if(k==='pivot'&&run.pitch===0&&!run.crossed){
+    title='Равновесие на бордюре';help='Центр тяжести находится над камнем. Доверните стрелу вперёд для переноса опоры на дальнее ребро.';
+  }
+  if(k==='pivot'&&run.crossed){
+    title='Переход через дальнее ребро';help='Нос машины опускается. Подождите, пока передние траки коснутся кровли. Фронтальный ковш остаётся на весу.';
+  }
   if(k==='exit'&&run.x>.2)help='Продолжайте движение вперёд. Когда задние траки сойдут с кромки, корпус выровняется.';
+  if(k==='exit'&&run.pitch===0){title='Выезд на ровную кровлю';help='Обе гусеницы на кровле. Проедьте чуть дальше, чтобы полностью освободить проход.'}
+  if((cmd==='return'||cmd==='swing')&&['approach','climb'].includes(k))help='Поворот манипулятора доступен после остановки на бордюре. Сейчас удерживайте «Вперёд».';
+  if(auto){
+    if(k==='approach')help='На пути один ряд бетонных камней высотой 12 см. Стрела над кормой, фронтальный ковш поднят.';
+    if(k==='climb')help='Наклонная ветвь гусеницы заходит на вертикальную грань. Нос машины поднимается, задние катки остаются на кровле.';
+    if(k==='balance')help=run.swing<1?'Учебная остановка. Центр тяжести позади кромки. Сейчас повернётся стрела, а гусеницы останутся на месте.':'Стрела с захватом идёт от кормы вперёд. Жёлтая точка приближается к кромке. Ковш погрузчика остаётся поднятым.';
+    if(k==='pivot')help=run.crossed?'Опора перешла на дальнее ребро. Машина опускается на передние траки под действием собственного веса.':'Центр тяжести прошёл ближнюю кромку. Задние катки отрываются от кровли, при остановленных гусеницах.';
+    if(k==='exit')help=run.pitch===0?'Бордюр остался позади. Обе гусеницы полностью опираются на кровлю.':'Передние траки коснулись кровли. Ход возобновляется, корма плавно сходит с кромки.';
+    if(k==='done')help='Манипулятор переместил центр тяжести. Гусеницы преодолели бордюр без опоры на ковш. Теперь можно повторить вручную.';
+  }
   show('action',title);show('help',help);
   for(const key of keys){
     key.classList.toggle('pressed',key.dataset.cmd===cmd);
     key.classList.toggle('suggest',key.dataset.cmd===suggest);
   }
   for(const yr of ['1986','1987']){
-    const a=yr==='1986'?$('v86'):$('v87'),url='./curb.html?model='+yr+'&auto='+(auto?1:0)+'&v=213';
+    const a=yr==='1986'?$('v86'):$('v87'),url='./curb.html?model='+yr+'&auto='+(auto?1:0)+'&v=214';
     if(a.getAttribute('href')!==url)a.setAttribute('href',url);
   }
 }
 let previous='';
 function paint(){
-  const next=[run.x,run.y,run.q,run.pitch,perspective,w,v,ratio].join();
+  const next=[run.x,run.y,run.swing,run.pitch,perspective,w,v,ratio].join();
   if(previous!==next||lastTravel===-1){pose();previous=next;draw()}
   panel();
 }
@@ -194,7 +231,7 @@ for(const key of keys){
   key.oncontextmenu=e=>e.preventDefault();
   key.onclick=e=>{if(e.detail===0){take(key.dataset.cmd);setTimeout(stop,350)}};
 }
-const keymap={ArrowLeft:'back',ArrowRight:'go',ArrowDown:'down',ArrowUp:'up',KeyW:'go',KeyS:'back',KeyQ:'down',KeyE:'up'};
+const keymap={ArrowLeft:'back',ArrowRight:'go',ArrowDown:'return',ArrowUp:'swing',KeyW:'go',KeyS:'back',KeyQ:'return',KeyE:'swing'};
 window.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey)return;
   if(keymap[e.code]){e.preventDefault();if(!e.repeat)take(keymap[e.code])}
@@ -210,7 +247,7 @@ $('auto').onclick=()=>{
   paint();
 };
 $('speed').onclick=()=>{speed=speed===1?.5:speed===.5?2:1;show('speed','×'+String(speed).replace('.',','))};
-$('camera').onclick=()=>{perspective=!perspective;show('camera',perspective?'Вид ¾':'Вид сбоку');paint()};
+$('camera').onclick=()=>{perspective=(perspective+1)%4;show('camera',['Автокамера','Вид сбоку','Вид ¾','Вид сверху'][perspective]);paint()};
 $('lines').onclick=()=>{markers=!markers;$('lines').setAttribute('aria-pressed',String(markers));document.querySelector('.legend').style.display=markers?'flex':'none';draw()};
 $('sound').onclick=async()=>{const on=await sound.toggle();show('sound',on?'Звук вкл.':'Звук выкл.');$('sound').setAttribute('aria-pressed',String(on))};
 $('limit').textContent=first?'0,24 км/ч':'0,25 км/ч';
@@ -221,10 +258,10 @@ $('nominal').onchange=()=>{
 let last=0;
 function frame(now){
   const dt=last?Math.min(.18,(now-last)/1000):0;last=now;
-  if(!pause&&!document.hidden&&run.phase!=='done'&&(auto||cmd||run.v||run.omega||run.phase==='balance'||run.phase==='lift')){
+  if(!pause&&!document.hidden&&run.phase!=='done'&&(auto||cmd||run.v||run.omega||run.phase==='balance'||run.phase==='pivot')){
     run.advance(dt*speed,auto?'auto':cmd);paint();
   }
-  sound.update({speed:Math.abs(run.v)*unit/(run.nominal?(first?.24:.25)/3.6:.65),tool:Math.abs(run.tool)*2.3,impact:run.impact,load:Math.abs(run.pitch)*2,paused:pause||document.hidden||run.phase==='done'});
+  sound.update({speed:Math.abs(run.v)*unit/(run.nominal?run.cfg.nominalSpeed:.56),tool:run.tool,impact:run.impact,load:Math.abs(run.pitch)*2,paused:pause||document.hidden||run.phase==='done'});
   run.impact=0;run.tool=0;
   requestAnimationFrame(frame);
 }

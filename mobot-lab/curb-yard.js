@@ -1,9 +1,24 @@
-// Fixed teaching course in scene units. The ramp and ledge use the same
-// contact profile as the solver. Distant buildings only suggest the setting.
-export function createCurbYard(T,scene,{h,run,top,first}){
+// Single row of concrete kerbstones. Coordinates use the same running
+// surface y=0 and the same two vertical faces x=-top and x=0 as the solver.
+export function createCurbYard(T,scene,{h,top,first,unit=first?1:.747}){
   const root=new T.Group();
   root.name='Кровля · испытание ходовой';
-  const foot=-top-run,half=1.075,end=2.1,span=12;
+  const span=12, end=1.2/unit, pitch=.8/unit, joint=.009/unit;
+  // Raking daylight gives the two faces different values. Preserve the
+  // direction, colour and power of the shared studio rig on disposal.
+  const daylight=scene.children.filter(o=>o.isDirectionalLight||o.isHemisphereLight);
+  const old=daylight.map(o=>[o,o.position.clone(),o.color.clone(),o.intensity]);
+  const environment=scene.environmentIntensity;
+  const [sun,fill,rim]=daylight.filter(o=>o.isDirectionalLight);
+  if(sun){
+    sun.position.set(-5.9,first?4.65:3.88,2.95);
+    sun.color.setHex(first?0xffe6c1:0xfff1de);sun.intensity=first?3.12:2.55;
+    if(fill){fill.color.setHex(0xa6c9f0);fill.intensity=first?.71:.88}
+    if(rim)rim.intensity=.34;
+    const sky=daylight.find(o=>o.isHemisphereLight);
+    if(sky){sky.color.setHex(0xbdd8f6);sky.intensity=first?.77:.92}
+    scene.environmentIntensity=first?.48:.55;
+  }
   let seed=first?1986:1987;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const materials=new Set(),textures=new Set();
@@ -43,7 +58,7 @@ export function createCurbYard(T,scene,{h,run,top,first}){
   const graphite=surface(0x424e56,.43,.65),steel=surface(0x808d91,.41,.69),
         seam=surface(0x25333b,.32,.78),rust=surface(0x86513b,.37,.77),
         stone=surface(first?0x918b82:0xb6bfc3),zinc=surface(0xb7bfc0,.25,.58),
-        coral=surface(0xaf6350,.23,.69),ochre=surface(0xe4aa37,.08,.71);
+        coral=surface(0xaf6350,.23,.69);
   const siding=mapped(512,256,0xaab5b7,(g,w,d)=>{
     for(let i=0;i<92;i++){
       const x=rand()*w,y=Math.floor(7*rand())*d/7,b=rand()*94;
@@ -106,55 +121,135 @@ export function createCurbYard(T,scene,{h,run,top,first}){
       g.fillStyle='#eed19db5';
       for(let x=-6.93;x<6.6;x+=.52)if(x<-.68||x>.31)g.fillRect(x,z,.285,.033);
     }
-    for(const z of [-1.12,1.12]){
-      for(let i=0;i<10;i++)wash(foot+run*i/10,z,.24,.086,'35,31,26',.15);
+    // Dust and trapped moisture at both toes, worn bedding and a narrow
+    // penumbra on the unlit side. These stay under the stones at all times.
+    for(const x of [-top,0]){
+      const dir=x===0?1:-1;
+      const shade=g.createLinearGradient(x,0,x+dir*.074/unit,0);
+      shade.addColorStop(0,'#1b2025e5');shade.addColorStop(.24,'#1d1b1972');
+      shade.addColorStop(1,'#2e2a2600');
+      g.fillStyle=shade;g.fillRect(x,-end,dir*.074/unit,end*2);
+      for(let i=0;i<90;i++){
+        const z=rand()*2*end-end;
+        wash(x+dir*rand()*.035,z,.036+rand()*.092,.034+rand()*.13,'42,33,23',rand()*.32);
+      }
     }
-    for(let i=0;i<22;i++)wash(.019,-2.1+i*.2,.136,.19,'25,21,18',.44);
+    for(const s of [-1,1]){
+      wash(-top/2,s*end,top*.95,.075,'30,30,27',.76);
+      for(let j=0;j<14;j++){
+        const x=-top+rand()*top;
+        wash(x,s*end,.022,.038,'35,27,19',.38);
+      }
+    }
+    for(const x of [-5.95,4.52])wash(x,-2.39,1.29,.94,'27,27,31',.92);
+    for(let x=-11.2;x<=11.201;x+=1.4)wash(x,-3.11,.22,.33,'16,22,25',.73);
     for(let i=0;i<95;i++)wash(span*(2*rand()-1),-3.04,.47,.44,'51,44,37',.27);
     for(let i=0;i<16200;i++){
       g.fillStyle=i%2?'#fffbd76e':'#504c44a6';
       g.fillRect(span*(2*rand()-1),11*rand()-4,.004+rand()*.021,.003+rand()*.011);
     }
   });
-  const plate=mapped(512,768,0x899196,(g,w,d)=>{
-    for(let i=0;i<280;i++){
-      g.fillStyle=i%2?'#32323135':'#fff4d73e';g.fillRect(w*rand(),d*rand(),3+rand()*92,1+rand());
+  // One atlas for three individually weathered stones. Each row unwraps
+  // the two vertical faces and crown on the left, and both ends on the right.
+  const castStone=mapped(768,768,first?0xada99f:0xaeb4b6,(g,w,d)=>{
+    for(let i=0;i<3;i++){
+      g.save();g.translate(0,i*256);
+      g.fillStyle=['#7b57321a','#fff2c218','#392f251c'][i];g.fillRect(0,0,w,256);
+      function grime(a,b){
+        const shade=g.createLinearGradient(0,a,0,b);
+        shade.addColorStop(0,'#151c22d0');shade.addColorStop(.32,'#332c2459');
+        shade.addColorStop(1,'#64533e00');
+        g.fillStyle=shade;g.fillRect(0,a,w,b-a);
+      }
+      grime(0,60);grime(256,196);
+      // Old ochre edge paint has been rubbed away by the tracks. Leave
+      // isolated chips and a few thin strokes, exposing the aggregate.
+      for(const v of [75,178]){
+        g.fillStyle='#fffbecdf';g.fillRect(0,v-1.6,564,4.2);
+        for(let j=0;j<10;j++){
+          const x=rand()*557;
+          for(let k=0;k<28;k++){
+            g.fillStyle=rand()>.25?'#f4af2c9c':'#f9d36391';
+            g.fillRect(x+rand()*46-23,v+rand()*18-9,1+rand()*21,1+rand()*4);
+          }
+        }
+      }
+      for(const u of [4,560]){
+        const shade=g.createLinearGradient(u,0,u+(u===4?15:-15),0);
+        shade.addColorStop(0,'#24241fad');shade.addColorStop(1,'#594e4300');
+        g.fillStyle=shade;g.fillRect(u,0,u===4?15:-15,256);
+      }
+      for(const v of [14,140]){
+        const shade=g.createLinearGradient(0,v,0,v+102);
+        shade.addColorStop(0,'#fffae78e');shade.addColorStop(.12,'#fffae700');
+        shade.addColorStop(.54,'#2c221b00');shade.addColorStop(1,'#211d1abb');
+        g.fillStyle=shade;g.fillRect(565,v,203,102);
+        for(let k=0;k<26;k++){
+          g.fillStyle='#f0b22ad4';g.fillRect(577+rand()*100,v+rand()*16,7+rand()*39,2+rand()*5);
+        }
+      }
+      for(let j=0;j<78;j++){
+        const x=rand()*560,y=rand()>.5?76:178;
+        g.fillStyle='#40332428';g.fillRect(x,y,rand()*8,(y<100?-1:1)*rand()*50);
+      }
+      g.restore();
     }
-    // Longitudinal carrying channels, with transverse serrations below.
-    for(const k of [.5-.592/2.15,.5+.592/2.15]){
-      const z=first?k:.5+(k-.5)*.4221/.592;
-      g.fillStyle='#33271a42';g.fillRect(0,d*(z-.062),w,.124*d);
-    }
-    for(const k of [.016,.5,.984]){
-      g.fillStyle='#171715a0';g.fillRect(0,d*k-2,w,4);
-      g.fillStyle='#f7f3e590';g.fillRect(0,d*k+2,w,2);
-    }
-  },true);
-  const signal=mapped(1536,64,0xffffff,(g,w,d)=>{
-    g.globalCompositeOperation='multiply';g.fillStyle='#ffbf2f';g.fillRect(0,0,w,d);
-    for(let x=-90;x<w+90;x+=117){
-      g.fillStyle='#232725';g.beginPath();g.moveTo(x,0);g.lineTo(x+55,0);
-      g.lineTo(x+115,d);g.lineTo(x+60,d);g.fill();
-    }
-    g.globalCompositeOperation='source-over';
-    for(let i=0;i<960;i++){
-      g.fillStyle='#a4a19a91';g.fillRect(rand()*w,rand()*d,2+rand()*10,rand()*2);
+    for(let k=0;k<24000;k++){
+      const x=w*rand(),y=d*rand(),r=.5+rand()**3*3.4;
+      g.fillStyle=k%3===0?'#fdf6e3a1':'#453d3668';
+      g.fillRect(x,y,r,.54*r+.55);
+      if(k%7===0){
+        g.fillStyle='#fffae891';g.fillRect(x,y+r*.54,r,.75);
+      }
     }
   });
+  castStone.bumpScale=.009;
   function add(name,geometry,mat,cast=false){
     const mesh=new T.Mesh(geometry,mat);mesh.name=name;mesh.receiveShadow=true;
     mesh.castShadow=cast;root.add(mesh);return mesh;
   }
   const ground=add('Плоскость кровли',new T.PlaneGeometry(2*span,11,16,10),deck);
   ground.rotation.x=-Math.PI/2;ground.position.z=1.5;
-  const ramp=add('Настил аппарели',new T.PlaneGeometry(Math.hypot(run,h),2*half).rotateX(-Math.PI/2),plate);
-  ramp.position.set((foot-top)/2,h/2,0);ramp.rotation.z=Math.atan2(h,run);
-  for(const s of [-1,1]){
-    const shape=new T.Shape();
-    shape.moveTo(foot,0);shape.lineTo(-top,0);shape.lineTo(-top,h);shape.closePath();
-    const web=add('Треугольная опора',new T.ExtrudeGeometry(shape,{depth:.027,bevelEnabled:false}),graphite,true);
-    web.position.z=s*half-(s===1?.027:0);
+  // X/Y cross-sections are swept along Z. Preserve the exact full-height
+  // contact edges under the vehicle. Break the corners only beyond its tracks.
+  // Store in millimetres so whole dimensions remain exact in the Float32
+  // buffer, including at a contact edge. The solver supplies width and height.
+  const positions=[],uvs=[],mm=1000*unit;
+  function vertex(p){positions.push(p[0]*mm,p[1]*mm,p[2]*mm);uvs.push(p[3]/768,1-p[4]/768)}
+  function face(a,b,c){vertex(a);vertex(b);vertex(c)}
+  for(let i=0;i<3;i++){
+    const a=-end+pitch*i+(i?joint*.5:0),b=-end+pitch*(i+1)-(i<2?joint*.5:0);
+    const row=i*256;
+    let previous;
+    for(let j=0;j<=32;j++){
+      const t=j/32,z=a+(b-a)*t;
+      const exposed=Math.abs(z)*unit>.78;
+      const wear=()=>exposed?(.004+(rand()<.13?.013:.003)*rand())/unit:0;
+      const left=wear(),right=wear();
+      const p=[[-top,0,5],[-top,h-left,73],[-top+left,h,77],[-right,h,176],[0,h-right,180],[0,0,250]]
+        .map(([x,y,v])=>[x,y,z,4+556*t,row+v]);
+      if(previous){
+        for(let k=0;k<5;k++){
+          const l=previous[k],r=previous[k+1],u=p[k],v=p[k+1];
+          if(l[0]!==r[0]||l[1]!==r[1])face(l,u,r);
+          if(u[0]!==v[0]||u[1]!==v[1])face(r,u,v);
+        }
+      }
+      if(!j||j===32){
+        const cap=p.map(([x,y])=>[x,y,z,570+190*(1+x/top),row+(j?140:14)+102*(1-y/h)]);
+        for(let k=1;k<5;k++){
+          if(j)face(cap[0],cap[k+1],cap[k]);
+          else face(cap[0],cap[k],cap[k+1]);
+        }
+      }
+      previous=p;
+    }
   }
+  const curb=new T.BufferGeometry();
+  curb.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  curb.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
+  curb.computeVertexNormals();
+  add('Бордюр',curb,castStone,true).scale.setScalar(1/mm);
   const batches=new Map(),obj=new T.Object3D();
   const boxGeo=new T.BoxGeometry(),cylinder=new T.CylinderGeometry(1,1,1,14);
   function put(shape,mat){
@@ -173,33 +268,9 @@ export function createCurbYard(T,scene,{h,run,top,first}){
     obj.position.fromArray(a).addScaledVector(dir,.5);obj.quaternion.setFromUnitVectors(up,dir.normalize());
     put(pipe?cylinder:boxGeo,mat);
   }
-  // The actual bearing plane follows the solver. Narrow ribs pick up light.
-  const ribCount=Math.max(4,Math.round(run/.108));
-  const slope=Math.atan2(h,run);
-  for(let i=0;i<ribCount;i++){
-    const t=(i+.5)/ribCount,x=foot+run*t,y=h*t;
-    for(const sign of [-1,1]){
-      box(x,y+.0005,sign*.529,.028,.003,1.018,graphite,slope);
-      box(x+.009,y+.002,sign*.529,.006,.002,1.018,steel,slope);
-      if(i%2&&y>.044)box(x,y*.46,sign*(half+.003),.028,y*.88,.013,steel);
-    }
-  }
-  for(const z of [-1.045,1.045]){
-    box(foot+run*.5,h/2+.001,z,Math.hypot(run,h),.004,.047,ochre,slope);
-    for(let i=0;i<6;i++){
-      const t=(i+.5)/6;
-      box(foot+run*t,h*t+.004,z,.018,.006,.018,seam,slope);
-    }
-  }
-  box(-top/2,h/2,0,top,h,2*end,concrete);
-  box(-.037,h+.0009,0,.074,.0018,2*end,ochre);
-  const warning=add('Грань уступа',new T.PlaneGeometry(2*end,h*.79),signal);
-  warning.position.set(.0008,h*.51,0);warning.rotation.y=Math.PI/2;
-  for(const z of [-end,end]){
-    const mark=add('Торец уступа',new T.PlaneGeometry(top,h*.79),signal);
-    mark.position.set(-top/2,h*.51,z+Math.sign(z)*.0009);
-    mark.rotation.y=z>0?0:Math.PI;
-    mark.geometry.attributes.uv.array.forEach((v,i,a)=>{if(!(i%2))a[i]=v*top/(2*end)});
+  const mortar=surface(0x5b5750,0,.98);
+  for(const z of [-pitch/2,pitch/2]){
+    box(-top/2,h*.461,z,top-joint,h*.922,joint,mortar);
   }
   // Parapet, safety rails, dry main, flange clamps and roof vents.
   box(0,.162,-3.56,2*span,.324,.26,stone);
@@ -254,7 +325,7 @@ export function createCurbYard(T,scene,{h,run,top,first}){
   hall(-4,3.54,-21,23,7);hall(-19,4.15,-7,11,15);hall(18,3.78,-7,10,14);
   // A fragment of the striped VT-2 stack and its octagonal steel support.
   // Same lower sections as roof-scene.js; position in this yard is illustrative.
-  const X=6.7,Z=-29,unit=first?1:.747;
+  const X=6.7,Z=-29;
   const station=(j,y)=>{
     const r=(y<=0?8.5:y<=10.5?7:5.25)/unit;
     return [X+r*Math.cos((j+.5)*Math.PI/4),y/unit,Z+r*Math.sin((j+.5)*Math.PI/4)];
@@ -283,6 +354,10 @@ export function createCurbYard(T,scene,{h,run,top,first}){
     root.add(mesh);
   }
   root.dispose=()=>{
+    for(const [o,pos,color,intensity] of old){
+      o.position.copy(pos);o.color.copy(color);o.intensity=intensity;
+    }
+    scene.environmentIntensity=environment;
     root.removeFromParent();
     const geometries=new Set();
     root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)geometries.add(o.geometry)});

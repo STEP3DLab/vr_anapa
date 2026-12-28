@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="mobot-release" content="213">
+<meta name="mobot-release" content="214">
 <title>МОБОТ · Переезд через бордюр</title>
-<link rel="stylesheet" href="./curb.css?v=213">
+<link rel="stylesheet" href="./curb.css?v=214">
 <script type="module" src="./offline-revision.js"></script>
 </head>
 <body>
@@ -15,14 +15,24 @@
 <div id="stage">
 <div id="loading">Собираем сцену…</div>
 <canvas id="hud" aria-hidden="true"></canvas>
-<div class="floating"><button id="camera">Вид сбоку</button><button id="lines" aria-pressed="true">Разметка</button></div>
+<div class="floating"><button id="camera">Автокамера</button><button id="lines" aria-pressed="true">Разметка</button></div>
 <div class="clock"><i></i><span id="mode"></span> <time id="clock">00:00</time></div>
-<div class="legend"><span>Центр тяжести</span><span>Кромка</span></div>
+<div class="legend"><span>Центр тяжести</span><span>Опора</span></div>
 </div>
 <div class="readouts">
+<div class="turn"><svg id="plan" viewBox="0 0 96 88" aria-label="Положение стрелы сверху">
+<circle cx="48" cy="44" r="41" fill="#eff4fa" stroke="#d7e3ef"/>
+<g fill="#657c94"><rect x="22" y="27" width="46" height="8" rx="3"/><rect x="22" y="53" width="46" height="8" rx="3"/></g>
+<rect x="25" y="35" width="37" height="18" rx="3" fill="#abc0d6"/>
+<path d="M60 31h15v26H60M61 35h9v18h-9" fill="#849ab4" fill-rule="evenodd"/>
+<path d="M11 44A37 37 0 0 0 85 44" fill="none" stroke="#7ea2c7" stroke-width="1.5" stroke-dasharray="3 3" id="arc"/>
+<path d="M77 40l5 4-5 4" fill="none" stroke="#0f56a7" stroke-width="2"/>
+<g id="armIcon" fill="#104d98"><path d="M48 40L11 42v4l37 2z"/><circle cx="48" cy="44" r="6"/><circle cx="11" cy="44" r="4.8"/></g>
+<circle id="massIcon" cx="44" cy="44" r="4.3" fill="#ffca53" stroke="#593808" stroke-width="1.3"/>
+</svg><div><small>Поворот стрелы</small><strong id="slew">0°</strong></div></div>
 <div><small>Наклон корпуса</small><strong id="pitch">0°</strong></div>
-<div class="balance"><small>ЦТ от кромки</small><strong id="distance"></strong><div class="scale"><b id="marker"></b></div></div>
-<div><small>Опора</small><strong id="contact"></strong></div>
+<div class="balance"><small id="reference">ЦТ от ближней кромки</small><strong id="distance"></strong><div class="scale"><b id="marker"></b></div></div>
+
 </div>
 </section>
 <aside>
@@ -35,14 +45,16 @@
 <div class="manual"><div class="bar"><small>Удерживайте для управления</small><button id="sound" aria-pressed="false">Звук выкл.</button></div>
 <div class="keys">
 <button data-cmd="back">Назад <kbd>←</kbd></button><button data-cmd="go">Вперёд <kbd>→</kbd></button>
-<button data-cmd="down">Опустить ковш <kbd>↓</kbd></button><button data-cmd="up">Поднять ковш <kbd>↑</kbd></button>
+<button data-cmd="return">Стрела назад <kbd>↓</kbd></button><button data-cmd="swing">Стрела вперёд <kbd>↑</kbd></button>
 </div></div>
 <label class="nominal"><input id="nominal" type="checkbox"> Номинальная скорость хода<span id="limit"></span></label>
-<details><summary>Как устроена учебная модель</summary>
-<p>Учебная реконструкция по описанию манёвра. Приняты высота уступа 14 см и длина трамплина 1,65 м. В показе скорость движения увеличена до 0,65 м/с. Опция «Номинальная скорость хода» ограничивает скорость гусениц. Множитель рядом с кнопкой повтора меняет темп всей симуляции. Остановка у кромки и блокировка хода до переноса веса заданы тренажёром.</p>
-<p>Вид сбоку показывает продольный баланс. Жёлтая точка — расчётный центр тяжести (ЦТ), голубая — верхняя кромка. Знак «−» означает, что ЦТ ещё позади кромки. Шкала внизу увеличивает участок ±10 см.</p>
-<p>Условная развесовка по узлам — 74% на шасси и сложенный манипулятор, 10% на рычаги и 16% на ковш. В модели жёсткая опорная ветвь гусеницы. Упругость траков, боковой крен, проскальзывание и натяжение кабеля здесь не рассчитаны. Размеры препятствия и развесовка не подтверждены архивными измерениями.</p>
+<details><summary>Что известно о манёвре</summary>
+<p>Учебная реконструкция. В <a href="https://news.mail.ru/society/70674235/" target="_blank" rel="noopener">интервью А. Ф. Батанова</a> манипулятор и фронтальный погрузчик описаны как отдельные узлы. Подробностей именно этого переезда в доступных материалах мы не нашли. Здесь проверяется гипотеза о переносе веса поворотом стрелы.</p>
+<p>При движении вправо машина наезжает на бетонный бордюр высотой 12 см и шириной 16 см. Для упражнения ход останавливается у ближнего ребра. Угол стрелы отсчитывается от положения над кормой. Передний ковш остаётся поднятым.</p>
+<p>Жёлтая точка показывает расчётный центр тяжести (ЦТ), голубая — кромку, на которой машина опирается на бордюр. При переходе через горизонтальное положение опора смещается с ближнего на дальнее ребро. Расстояние отсчитывается от активной кромки, шкала охватывает ±25 см. Знак «−» означает, что центр тяжести ещё позади неё.</p>
+<p>Геометрия гусениц и вылет стрелы взяты из 3D-моделей. Размеры бордюра и распределение массы заданы для занятия. Принятые доли массы стрелы и захвата составляют 9,4% и 6,1% для Ч-ХВ, 10% и 7,9% для Ч-ХВ-2. Расчёт продольного поворота учитывает момент веса и затухание. Упругость звеньев, боковой крен и усилие в кабеле не моделируются.</p>
+<p>В показе ход ускорен до 0,56 м/с. Опция «Номинальная скорость хода» ограничивает скорость гусениц. Темп поворота стрелы условный.</p>
 </details>
 </aside>
 </main>
-<script type="module" src="./curb.js?v=213"></script></body></html>
+<script type="module" src="./curb.js?v=214"></script></body></html>
