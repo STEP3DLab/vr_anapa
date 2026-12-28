@@ -99,7 +99,22 @@ async function rgsuBrandPresentation(browser) {
           // Hidden fallback thumbnails are covered by the separate startup tests.
           for(const image of await page.locator('img[loading="lazy"]:visible').all()) {
             await image.scrollIntoViewIfNeeded();
-            await image.evaluate(img=>img.decode());
+            await image.evaluate(async img=>{
+              // data-thumb is assigned asynchronously by the archive's IntersectionObserver.
+              // A lazy image without src reports complete=true, but decode() rejects.
+              if (!img.getAttribute('src') && img.hasAttribute('data-thumb')) {
+                await new Promise((resolve,reject)=>{
+                  const check=()=>{if(img.getAttribute('src')){observer.disconnect();clearTimeout(timer);resolve()}};
+                  const observer=new MutationObserver(check);
+                  const timer=setTimeout(()=>{observer.disconnect();reject(new Error('Archive thumbnail did not start loading: '+img.getAttribute('data-thumb')))},5000);
+                  observer.observe(img,{attributes:true,attributeFilter:['src']});
+                  check();
+                });
+              }
+              try { await img.decode(); }
+              catch(error) { throw new Error('Could not decode '+(img.currentSrc||img.getAttribute('src')||img.getAttribute('data-thumb')||'(no image source)')+': '+error.message); }
+              if(!img.naturalWidth)throw new Error('Decoded image has no width: '+img.currentSrc);
+            });
           }
           await page.evaluate(async()=>{scrollTo({top:0,left:0,behavior:'instant'});await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))});
           await page.screenshot({path:directory+'/'+name+'-'+width+'-full.png',fullPage:true,animations:'disabled'});
