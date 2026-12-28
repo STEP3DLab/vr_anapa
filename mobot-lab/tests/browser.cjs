@@ -451,7 +451,7 @@ async function sharingClipboard(browser) {
     await share.click();await copy.click();
     await page.waitForFunction(()=>window.writes.length===2);
     await dialog.press('Escape');
-    await page.locator('[data-year="1987"]').click();
+    await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="1987"]').click();
     await share.click();
     await page.evaluate(async()=>{window.writes[1].reject(new DOMException('Denied','NotAllowedError'));await Promise.resolve()});
     assert.equal(await page.locator('#copyStatus').innerText(),'');
@@ -495,7 +495,7 @@ async function consolidatedSceneTransitions(browser) {
     await page.locator('#in').click();await page.locator('#in').click();
     const firstCamera=cameraFields(await shareURL());
     assert.equal(firstCamera[0],'side');assert(Number(firstCamera[1])>1);
-    await page.locator('[data-year="1987"]').click();
+    await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="1987"]').click();
     await page.locator('#tool').selectOption('breaker-arm');
     await page.locator('#j-yaw').press('ArrowRight');await page.locator('#j-arm').press('ArrowRight');
     await page.locator('[data-view="front"]').click();await page.locator('#in').click();
@@ -505,7 +505,7 @@ async function consolidatedSceneTransitions(browser) {
     for(const mode of ['drive','parts']) {
       await page.locator('#tab-'+mode).click();
       for(const [year,camera] of [[1986,firstCamera],[1987,secondCamera]]) {
-        await page.locator('[data-year="'+year+'"]').click();
+        await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="'+year+'"]').click();
         assert.equal(await page.locator('#workbench').getAttribute('data-mode'),mode);
         assert.deepEqual(cameraFields(await shareURL()),camera,'Each robot retains its view and zoom in '+mode);
       }
@@ -558,12 +558,12 @@ async function consolidatedSceneTransitions(browser) {
     await page.locator('[data-dual-open="1986"]').click();
     await dialog.waitFor({state:'hidden'});
     await page.locator('.dual-surface canvas').first().waitFor({state:'detached'});
-    assert.equal(await page.locator('[data-year="1986"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="1986"]').getAttribute('aria-pressed'),'true');
     assert(await page.locator('#tab-drive').evaluate(el=>el===document.activeElement),'Selecting a comparison model must focus its control tab');
     for(const year of [1987,1986]) {
       await page.locator('[data-research-model="'+year+'"]').click();
       assert.equal(await page.locator('#tab-drive').getAttribute('aria-selected'),'true');
-      assert(await page.locator('[data-year="'+year+'"]').evaluate(el=>el===document.activeElement),'Materials must focus the selected model button');
+      assert(await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="'+year+'"]').evaluate(el=>el===document.activeElement),'Materials must focus the selected model button');
       const passport=page.locator('[data-research-passport="'+year+'"]');
       await passport.click();
       const downloads=dialog.locator('a[download]');
@@ -586,9 +586,9 @@ async function consolidatedSceneTransitions(browser) {
     await page.locator('#in').click();await page.locator('#in').click();
     const beforeFirstPhoto=cameraFields(await shareURL());
     await page.locator('#tab-photo').click();
-    await page.locator('[data-year="1987"]').click();
+    await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="1987"]').click();
     await page.locator('#tab-drive').click();
-    await page.locator('[data-year="1986"]').click();
+    await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="1986"]').click();
     assert.equal(await page.locator('#workbench').getAttribute('data-mode'),'drive');
     assert.deepEqual(cameraFields(await shareURL()),beforeFirstPhoto,
       'A drive → first photo → B → drive → A must restore A\'s free camera');
@@ -613,7 +613,7 @@ async function compactControls(browser) {
     await page.locator('[data-view="top"]').click();
     assert.equal(await page.locator('[data-view="top"]').getAttribute('aria-pressed'),'true');
     await page.locator('#in').click();
-    await page.locator('[data-year="1987"]').click();
+    await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="1987"]').click();
     await page.locator('#tab-photo').click();
     await page.locator('[data-filter="1987"]').click();
     assert.equal(await page.locator('[data-filter="1987"]').getAttribute('aria-pressed'),'true');
@@ -637,8 +637,8 @@ async function fullscreenFallback(browser) {
     assert(await page.locator('#archive').evaluate(el=>el.inert),'Archive must not be reachable behind the full-window viewer');
     assert(await archive.evaluate(el=>{el.focus();return document.activeElement!==el}),'Keyboard focus escaped behind the viewer');
     assert(await page.locator('#dialog').evaluate(el=>!el.inert),'Dialog must not be isolated with the background');
-    await page.locator('[data-year="1987"]').click();
-    assert.equal(await page.locator('[data-year="1987"]').getAttribute('aria-pressed'),'true');
+    await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="1987"]').click();
+    assert.equal(await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="1987"]').getAttribute('aria-pressed'),'true');
     await page.keyboard.press('Escape');
     assert.equal(await button.getAttribute('aria-pressed'),'false');
     assert(await button.evaluate(el=>document.activeElement===el),'Escape must return focus to the full-screen button');
@@ -877,7 +877,7 @@ async function exercise(browser, width, height, software) {
         // renderer cleanup in a subsequent task.
         await page.locator('.dual-surface canvas').first().waitFor({state:'detached',timeout:3000});
         assert.equal(await page.locator('.dual-surface canvas').count(),0,'Closing the comparison removes its renderers');
-        assert.equal(await page.locator('[data-year="'+year+'"]').getAttribute('aria-pressed'),'true');
+        assert.equal(await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="'+year+'"]').getAttribute('aria-pressed'),'true');
         assert.equal(await page.locator('#tab-drive').getAttribute('aria-selected'),'true');
         assert.equal(await page.locator('#partChoices [data-part]').count(),7);
       }
@@ -890,7 +890,7 @@ async function exercise(browser, width, height, software) {
     const before=await page.locator('#surface canvas').screenshot();
     await page.locator('[data-view="side"]').click();
     const after=await page.locator('#surface canvas').screenshot();assert(!before.equals(after));
-    await page.locator('[data-year="1987"]').click();
+    await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="1987"]').click();
     await page.locator('#versionSelect').selectOption('baseline');
     await page.locator('#tool').selectOption('breaker-loader');
     assert.equal(await page.locator('#j-bucket').inputValue(),'36');
@@ -1035,7 +1035,7 @@ async function exercise(browser, width, height, software) {
     assert.match(await page.evaluate(()=>fetch('./data/1986-pose-audit.txt').then(r=>r.text())),/729 дискретных/);
 
     assert.equal(await page.locator('#photoSelect').inputValue(),'1');
-    await page.locator('[data-year="1987"]').click();
+    await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="1987"]').click();
     await page.locator('#photoSelect').selectOption('2');
     await page.waitForFunction(()=>document.querySelector('#photoEnlarge img').naturalWidth>800);
     assert.deepEqual(errors,[]);
@@ -1081,7 +1081,7 @@ async function directComparison(browser) {
     await scope.locator('summary').click();
     const viewState=()=>page.evaluate(()=>{const p=new URL(location.href).searchParams;return [p.get('view'),p.get('z')]});
     assert.deepEqual(await viewState(),['side','1.400']);
-    await page.locator('[data-year="1986"]').click();
+    await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="1986"]').click();
     await page.locator('#versionSelect').selectOption('baseline');
     assert(await scope.isVisible());
     await scope.locator('summary').click();
@@ -1095,12 +1095,12 @@ async function directComparison(browser) {
     await page.locator('[data-view="top"]').click();
     await page.locator('#in').click();
     await page.waitForFunction(()=>new URL(location.href).searchParams.get('view')==='top'&&new URL(location.href).searchParams.get('z')==='1.220');
-    await page.locator('[data-year="1987"]').click();
+    await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="1987"]').click();
     await page.waitForFunction(()=>new URL(location.href).searchParams.get('model')==='1987'&&new URL(location.href).searchParams.get('view')==='side');
     assert.deepEqual(await viewState(),['side','1.400']);
     assert.equal(await page.locator('#tool').inputValue(),'breaker-loader');
     assert.equal(await page.locator('#j-yaw').inputValue(),'12');
-    await page.locator('[data-year="1986"]').click();
+    await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="1986"]').click();
     await page.waitForFunction(()=>new URL(location.href).searchParams.get('model')==='1986'&&new URL(location.href).searchParams.get('view')==='top');
     assert.deepEqual(await viewState(),['top','1.220']);
     for(const card of await page.locator('.download-card').all())assert.equal(await card.getAttribute('target'),'_blank');
@@ -1146,7 +1146,7 @@ async function toolAuditScope(browser) {
       await page.waitForFunction(()=>new URL(location.href).searchParams.get('tool')==='breaker-loader');
       await page.reload();await scope.waitFor();
       assert.equal(await tool.getAttribute('aria-describedby'),'loaderOnlyScope');
-      await page.locator('[data-year="1986"]').click();
+      await page.locator('.model-switch[aria-label="Выбор робота"] [data-year="1986"]').click();
       assert(!await scope.isVisible());
       assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       assert.deepEqual(errors,[]);
