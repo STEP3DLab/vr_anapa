@@ -57,3 +57,16 @@ test('A cable bend clears a rectangular footing and a rock',()=>{
    assert.ok(Math.abs(p.x-q.x)>.115||Math.abs(p.z-q.z)>.155);
  }
 });
+
+test('The cable resists payout along its last segment and cannot push the chassis',()=>{
+  const frame={x:0,z:0,angle:0},t=new Tether(true,1),b=t.points.at(-1),a=t.points.at(-2);
+  t.force=75;
+  a.z=b.z;a.x=b.x-.1;
+  assert.ok(Math.abs(t.drag(frame,1,0,1)-75)<1e-9);
+  assert.equal(t.drag(frame,-1,0,1),0);
+  assert.equal(t.drag(frame,0,0,1),0);
+  a.z=b.z-.1;a.x=b.x;
+  assert.equal(t.drag(frame,1,0,1),0);
+  assert.equal(t.drag(frame,0,1,1),0);
+  assert.ok(t.drag(frame,0,-1,1)>75);
+});

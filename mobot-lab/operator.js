@@ -1,8 +1,9 @@
 import * as T from './engine/three.module.min.js';
-import {createOperatorState,keyCommands} from './operator-controls.js';
+import {stopDrill} from './precision.js';
+import {createOperatorState,keyCommands,metresPerUnit} from './operator-controls.js';
 import {modelDefinition} from './editions.js';
 import {createRoom} from './operator-room.js';
-import {createYard} from './operator-yard.js';
+import {createYard} from './operator-yard.js?v=215';
 import {specificationsHTML} from './technical-specs.js';
 import {setupOffline} from './offline-save.js';
 
@@ -32,6 +33,7 @@ $('retryOperator').onclick=()=>location.reload();
 
 function start() {
   const params=new URLSearchParams(location.search);
+  if(params.get('practice')==='stop'){ const clean=new URL(location.href);clean.searchParams.delete('practice');history.replaceState(null,'',clean); }
   const early=modelDefinition(1986),modern=modelDefinition(1987);
   const controls=createOperatorState(params.get('model')==='1987'?1987:1986,modern,early);
   const state=controls.state,headlightsByYear=new Map([[controls.state.year,params.get('lamps')==='on']]);
@@ -43,7 +45,7 @@ function start() {
   stage.append(canvas);
   const yards=new Map();
   function getYard(){
-    if(!yards.has(state.year))yards.set(state.year,createYard(state.definition,state.year));
+    if(!yards.has(state.year))yards.set(state.year,createYard(state.definition,state.year,()=>{feedDirty=true}));
     return yards.get(state.year);
   }
   let yard=getYard(),room=createRoom(yard.targets.map(t=>t.texture));
@@ -71,7 +73,40 @@ function start() {
     dirty=true;
   }
   new ResizeObserver(resize).observe(stage);
+  const practice=stopDrill();
+  const drills=$('brakeTest');
+  const toMM=n=>Math.round(n*1000);
+  function instruments(){
+    const x=state.x*metresPerUnit,z=-state.z*metresPerUnit;
+    const bearing=Math.round(Math.atan2(Math.sin(state.heading),Math.cos(state.heading))*180/Math.PI);
+    const moving=controls.moving()||['forward','reverse','left','right'].some(controls.active);
+    const prev=practice.phase;
+    practice.check(x,z,state.heading,!moving,state.limit==='Препятствие');
+    if(practice.phase===3&&prev!==3){drills.textContent='Повторить';drills.setAttribute('aria-pressed','false')}
+    const caption=practice.message(x,z,state.heading,moving);
+    const note=$('brakeCue');
+    if(note.textContent!==caption)note.textContent=caption;
+    note.hidden=!caption;
+    const coords='Курс '+bearing+'°  ·  Вперёд '+toMM(z)+' мм  ·  Вправо '+toMM(x)+' мм';
+    if($('yardPosition').textContent!==coords)$('yardPosition').textContent=coords;
+    const [,title,lo,hi]=state.joints[state.jointIndex];
+    const value=state.pose[state.joints[state.jointIndex][0]];
+    $('stroke').value=Math.max(0,Math.min(1,(value-lo)/(hi-lo)));
+    $('stroke').setAttribute('aria-valuetext',title+' '+Math.round(value)+'°');
+    const span='Диапазон от '+lo+'° до '+hi+'°';
+    if($('limits').textContent!==span)$('limits').textContent=span;
+  }
+  function endDrill(){
+    practice.reset();drills.textContent='Начать с нуля';drills.setAttribute('aria-pressed','false');
+  }
+  drills.onclick=()=>{
+    if(practice.phase===1||practice.phase===2){endDrill();stop();return}
+    press('exercise','reset');practice.start();
+    drills.textContent='Выйти';drills.setAttribute('aria-pressed','true');
+    direct=true;setView('2');status();
+  };
   function status(){
+    instruments();
     const [key]=state.joints[state.jointIndex];
     const angle=Math.round(state.pose[key])+'°';
     if($('angle').textContent!==angle)$('angle').textContent=angle;
@@ -179,7 +214,7 @@ function start() {
     clearTimeout(tapTimer);controls.stop();stickArmed=false;mechanismArmed=false;hover.clear();lastInputTime=performance.now();status();
   }
   function switchYear(year,retainFeed=direct&&focused!=='desk'?focused:null){
-    stop();controls.selectYear(year);yard=getYard();room.setYear(year);
+    endDrill();stop();controls.selectYear(year);yard=getYard();room.setYear(year);
     // Bind the screen texture after selection; the yard renders the active model below.
     setView(retainFeed??'desk');
     showSpecs(year);$('year').value=year;$('joint').replaceChildren(...state.joints.map(([,title])=>new Option(title)));
@@ -187,6 +222,7 @@ function start() {
     $('stationTitle').textContent=state.definition.short+' / '+year+' · '+state.definition.code;
     $('historicLimit').textContent=year===1986?'У Ч-ХВ можно поворачивать стойку, поднимать стрелу, работать грейфером и ковшом. Подъём стрелы 0–32° реализован отдельной учебной схемой; исторические ось и привод не подтверждены архивом.':'В тренажёре используется реконструкция '+state.definition.code+' по архивным снимкам. У Ч-ХВ-2 отдельно управляются стрела, головка, захват, подъём рычагов и наклон ковша. Для проверки обеих осей погрузчика нужен боковой чертёж или два кадра с одного борта, в нижней и поднятой позах, с видимыми пальцами рычага и ковша.';
     const [labLink,modelLink]=document.querySelectorAll('.labLinks .back');
+    $('toTraining').href='./?model='+year+'&v=215#modes';
     labLink.href='./?model='+year+'#modelView';
     if(modelLink){
       modelLink.href='./1987.html?model='+year;
@@ -222,7 +258,7 @@ function start() {
     if(command==='next'||command==='previous'){mechanismArmed=false;controls.release('stick-joint',false)}
     tickInput();
     controls.press(src,command);
-    if(command==='reset'){yard.sync(state);feedDirty=true;stickArmed=false}
+    if(command==='reset'){endDrill();yard.sync(state);feedDirty=true;stickArmed=false}
     if(command==='next'||command==='previous'||command==='reset')$('joint').selectedIndex=state.jointIndex;
     status();
   }
@@ -375,7 +411,7 @@ function start() {
   canvas.addEventListener('webglcontextrestored',()=>{suspended=false;stills(false,state.year);resize();feedDirty=true;dirty=true;announce('')});
   const requestedFeed=feedNames.indexOf(direct?params.get('feed'):params.get('view'));
   switchYear(state.year,requestedFeed<0?null:String(requestedFeed));
-  stills(false,state.year);if(params.get('view')==='panel'&&!direct)showPanel();resize();
+  stills(false,state.year);if(params.get('practice')==='stop')drills.click();if(params.get('view')==='panel'&&!direct)showPanel();resize();
 }
 try{start()}catch(error){
   console.error(error);stills(true,new URLSearchParams(location.search).get('model')==='1987'?1987:1986);

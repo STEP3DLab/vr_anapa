@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="mobot-release" content="214">
+<meta name="mobot-release" content="215">
 <title>МОБОТ · Переезд через бордюр</title>
-<link rel="stylesheet" href="./curb.css?v=214">
+<link rel="stylesheet" href="./curb.css?v=215">
 <script type="module" src="./offline-revision.js"></script>
 </head>
 <body>
@@ -17,7 +17,22 @@
 <canvas id="hud" aria-hidden="true"></canvas>
 <div class="floating"><button id="camera">Автокамера</button><button id="lines" aria-pressed="true">Разметка</button></div>
 <div class="clock"><i></i><span id="mode"></span> <time id="clock">00:00</time></div>
-<div class="legend"><span>Центр тяжести</span><span>Опора</span></div>
+<div class="legend"><span>Центр тяжести</span><span id="support">Опора</span></div>
+</div>
+<div class="review" aria-label="Лента автопоказа">
+<div class="scrub">
+<button id="earlier" aria-label="Предыдущий кадр" title="На один кадр назад"><svg viewBox="0 0 20 20"><path d="M5 4v12m10-12-8 6 8 6Z"/></svg></button>
+<input type="range" min="0" value="0" step="1" id="scrubber" aria-label="Кадр автопоказа">
+<button id="later" aria-label="Следующий кадр" title="На один кадр вперёд"><svg viewBox="0 0 20 20"><path d="M15 4v12M5 4l8 6-8 6Z"/></svg></button>
+<output id="filmClock" aria-live="off"></output>
+</div>
+<div class="chapters" id="chapters">
+<button data-cue="climb">Наезд</button><button data-cue="balance">Остановка</button><button data-cue="pivot">Перевал</button><button data-cue="exit">Выезд</button>
+<button id="trial" title="Сравнить перенос веса при одинаковом повороте стрелы">Опыт с углом</button>
+</div>
+<div class="chapters" id="angles" hidden>
+<button data-angle="90">90°</button><button data-angle="106">106°</button><button data-angle="118">118°</button><button id="leaveTrial">К заезду</button>
+</div>
 </div>
 <div class="readouts">
 <div class="turn"><svg id="plan" viewBox="0 0 96 88" aria-label="Положение стрелы сверху">
@@ -40,6 +55,7 @@
 <div class="guide">
 <div id="steps"></div><small id="step"></small>
 <h2 id="action" aria-live="polite"></h2><p id="help"></p>
+<div id="outcomes" hidden><div><b>1986</b><span id="result86"></span></div><div><b>1987</b><span id="result87"></span></div></div>
 </div>
 <div class="play"><button id="auto"></button><button id="reset" title="В начало" aria-label="В начало"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button><button id="speed" title="Темп симуляции">×1</button></div>
 <div class="manual"><div class="bar"><small>Удерживайте для управления</small><button id="sound" aria-pressed="false">Звук выкл.</button></div>
@@ -47,14 +63,20 @@
 <button data-cmd="back">Назад <kbd>←</kbd></button><button data-cmd="go">Вперёд <kbd>→</kbd></button>
 <button data-cmd="return">Стрела назад <kbd>↓</kbd></button><button data-cmd="swing">Стрела вперёд <kbd>↑</kbd></button>
 </div></div>
+<div id="finish" hidden>
+<button id="practice">Попробовать вручную</button>
+<a id="nextTask">Следующее задание · Расчистка →</a>
+</div>
 <label class="nominal"><input id="nominal" type="checkbox"> Номинальная скорость хода<span id="limit"></span></label>
 <details><summary>Что известно о манёвре</summary>
 <p>Учебная реконструкция. В <a href="https://news.mail.ru/society/70674235/" target="_blank" rel="noopener">интервью А. Ф. Батанова</a> манипулятор и фронтальный погрузчик описаны как отдельные узлы. Подробностей именно этого переезда в доступных материалах мы не нашли. Здесь проверяется гипотеза о переносе веса поворотом стрелы.</p>
 <p>При движении вправо машина наезжает на бетонный бордюр высотой 12 см и шириной 16 см. Для упражнения ход останавливается у ближнего ребра. Угол стрелы отсчитывается от положения над кормой. Передний ковш остаётся поднятым.</p>
-<p>Жёлтая точка показывает расчётный центр тяжести (ЦТ), голубая — кромку, на которой машина опирается на бордюр. При переходе через горизонтальное положение опора смещается с ближнего на дальнее ребро. Расстояние отсчитывается от активной кромки, шкала охватывает ±25 см. Знак «−» означает, что центр тяжести ещё позади неё.</p>
+<p>Жёлтая точка показывает расчётный центр тяжести (ЦТ), голубая — кромку, на которой машина опирается на бордюр. При переходе через горизонтальное положение опора смещается с ближнего на дальнее ребро. На горизонтальном участке обе кромки отмечены голубым. Расстояние отсчитывается до дальней кромки, на которую предстоит перенести опору. Шкала охватывает ±25 см. Знак «−» означает, что центр тяжести ещё позади неё.</p>
 <p>Геометрия гусениц и вылет стрелы взяты из 3D-моделей. Размеры бордюра и распределение массы заданы для занятия. Принятые доли массы стрелы и захвата составляют 9,4% и 6,1% для Ч-ХВ, 10% и 7,9% для Ч-ХВ-2. Расчёт продольного поворота учитывает момент веса и затухание. Упругость звеньев, боковой крен и усилие в кабеле не моделируются.</p>
+<p>Выберите этап под сценой или сдвиньте ползунок, чтобы остановить автопоказ на нужном кадре. Шаг стрелок рядом с ползунком составляет 1/30 секунды. В ручном режиме лента указывает соответствующий момент автопоказа. При выборе кадра она возвращает машину в расчётное состояние на этот момент. Удерживайте любую команду, чтобы перехватить управление.</p>
+<p>«Опыт с углом» запускает обе модели с учебной остановки. Стрела с пустым захватом поворачивается до выбранного угла и останавливается. Сравнение показывает, куда смещается опора после затухания качания без включения хода. Цифры относятся только к этой модели распределения масс.</p>
 <p>В показе ход ускорен до 0,56 м/с. Опция «Номинальная скорость хода» ограничивает скорость гусениц. Темп поворота стрелы условный.</p>
 </details>
 </aside>
 </main>
-<script type="module" src="./curb.js?v=214"></script></body></html>
+<script type="module" src="./curb.js?v=215"></script></body></html>

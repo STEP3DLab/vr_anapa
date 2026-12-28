@@ -1,5 +1,5 @@
-import {Cleanup,disposal,obstacles} from './cleanup.js';
-import {createRoof} from './roof-scene.js';
+import {Cleanup,disposal,obstacles} from './cleanup.js?v=215';
+import {createRoof} from './roof-scene.js?v=215';
 
 // Adapter between the vehicle's actual joints, the roof and the console.
 export function roofControls(T, first, yard, model, metresPerUnit, refresh) {
@@ -72,7 +72,8 @@ export function roofControls(T, first, yard, model, metresPerUnit, refresh) {
   function command(pose,kind){
     const action={reopen:['claw',1],grab:['claw',0],lift:['arm',1],release:['claw',1],lower:['bucket',0]}[kind];
     if(kind==='carry'||kind==='sweep'){
-      animation={key:'travel',end:work.frame.x+.16,t:0};
+      const end=work.aligned?(work.holding?2.55:7-work.lip):work.frame.x+.16;
+      animation={key:'travel',end,t:0};
       return true;
     }
     if(kind==='release'&&work.overBin){
@@ -91,8 +92,8 @@ export function roofControls(T, first, yard, model, metresPerUnit, refresh) {
     const a=animation;
     if(a.key==='travel'){
       a.t+=dt;
-      pose.track+=work.move(dt,1,0,work.gap<.30,work.aligned?Math.min(a.end,work.holding?2.55:7-work.lip):Infinity)/.015;
-      if(a.t>4||!work.motor.speed||work.done){animation=null;work.motor.stop()}
+      pose.track+=work.move(dt,1,0,work.gap<.30,a.end)/.015;
+      if(a.t>96||!work.motor.speed||work.done||work.holding&&work.overBin&&!work.aligned){animation=null;work.motor.stop()}
       return true;
     }
     a.t=Math.min(1,a.t+dt/({claw:3.2,arm:5,bucket:4}[a.key]));
@@ -106,7 +107,7 @@ export function roofControls(T, first, yard, model, metresPerUnit, refresh) {
     return true;
   }
   return {get sky(){return environment?.sky},work,reset,enable,sync,state,drive,command,advance,
-    cancel(){animation=null},get busy(){return !!animation},get active(){return open},
+    cancel(){animation=null},get travelling(){return animation?.key==='travel'},get busy(){return !!animation},get active(){return open},
     focus(){return hand.clone().add(new T.Vector3(0,first?-.95:-.77,0))}};
 }
 

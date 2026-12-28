@@ -1,6 +1,6 @@
-import {pushDebris,settleDebris} from './debris.js';
-import {Tether} from './tether.js';
-import {Tracks,gravityMS} from './traction.js';
+import {pushDebris,settleDebris} from './debris.js?v=215';
+import {Tether} from './tether.js?v=215';
+import {Tracks,gravityMS} from './traction.js?v=215';
 // Planar, swept collision model for the teaching scene. Units match the meshes,
 // not surveyed metres. Forward is +x and the left side of the robot is +z.
 export const roofBounds = [-6, 10, -5, 5];
@@ -12,6 +12,8 @@ export const obstacles = [
   [-1,-3.98,2.7,.74,'Трубопровод'],
   [-1.5,3.85,2.8,.85,'Завал']
 ];
+const lowLoad='Сначала поднимите стрелу',lowRim='Поднимите груз над бортиком приёмника';
+const format=(v,d=2)=>v.toFixed(d).replace('.',',');
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const inStrip=p=>p.x-p.r>=disposal.min&&p.x+p.r<=disposal.max&&Math.abs(p.z)+p.r<=disposal.half;
 export function localPoint(frame,x,z){
@@ -35,7 +37,6 @@ export class Cleanup {
   constructor(first,metresPerUnit=1){
     this.metres=metresPerUnit;
     this.first=first;
-    
     this.pickup=first?{x:.29,z:-1.62}:{x:.14,z:1.10};
     this.bin={x:this.pickup.x+2.55,z:this.pickup.z};
     this.reset();
@@ -46,6 +47,12 @@ export class Cleanup {
     this.gap=.002;
     this.beltTravel={left:0,right:0};
     this.distance=this.maxForce=this.impacts=this.landingSpeed=0;
+    this.maxPushedKg=this.peakTension=this.loadedDistance=this.missedDrops=0;
+    this.landingX=this.landingZ=this.impactEnergy=this.dropHeight=0;
+    this.peakLift=this.maxImpactEnergy=this.peakEffort=this.cableStops=0;
+    this.vx=this.vz=0;
+    this.releaseY=null;
+    this.grabHint='';
     this.tether=new Tether(this.first,this.metres);
     this.motor=new Tracks(this.first);
     this.loadKg=64;
@@ -66,7 +73,37 @@ export class Cleanup {
   }
   get count(){return this.rocks.filter(inStrip).length}
   get done(){return this.delivered&&this.count===this.rocks.length}
-  get overBin(){return Math.abs(this.load.x-this.bin.x)<.263&&Math.abs(this.load.z-this.bin.z)<.249}
+  get collectedKg(){return this.rocks.reduce((kg,p)=>kg+(inStrip(p)?p.mass:0),0)}
+  inBin(p){return Math.abs(p.x-this.bin.x)<.263&&Math.abs(p.z-this.bin.z)<.249}
+  get overBin(){return this.inBin(this.load)}
+  // The receiving pad has a raised deck and a lip. Count only a fully
+  // supported footprint; an edge landing remains available for another lift.
+  support(p){
+    if(this.inBin(p))return .035;
+    const dx=Math.max(0,Math.abs(p.x-this.bin.x)-.465);
+    const dz=Math.max(0,Math.abs(p.z-this.bin.z)-.455);
+    return dx*dx+dz*dz<.16**2?.13:0;
+  }
+  reportLines(){
+    return [
+      '',
+      'Перевозка и укладка',
+      'Путь шасси с грузом   '+format(this.loadedDistance)+' м',
+      'Наибольшая высота низа груза над кровлей   '+format(this.peakLift)+' м',
+      'Падение при последней укладке   '+format(this.dropHeight*100,1)+' см',
+      'Энергия при последнем касании   '+format(this.impactEnergy,1)+' Дж',
+      'Наибольшая энергия удара   '+format(this.maxImpactEnergy,1)+' Дж',
+      'Отклонение от центра приёмника   '+format(Math.hypot(this.landingX,this.landingZ)*100,1)+' см',
+      'Выгрузки мимо площадки   '+this.missedDrops,
+      '',
+      'Расчистка и привод',
+      'Масса мелких обломков в зоне   '+this.collectedKg+' кг',
+      'Максимальная масса толкаемых обломков   '+this.maxPushedKg+' кг',
+      'Максимальная нагрузка на привод   '+format(100*this.peakEffort,1)+' %',
+      'Пиковое натяжение кабеля   '+this.peakTension+' Н',
+      'Остановки из-за натяжения кабеля   '+this.cableStops
+    ];
+  }
   get aligned(){return Math.abs(this.frame.angle)<.015&&Math.abs(this.frame.z)<.06}
   // The actual pin position is read after the articulated model has moved.
   tool(pin,opening,lift){
@@ -76,33 +113,74 @@ export class Cleanup {
       this.holding=false;
       this.falling=true;
       this.velocity=0;
+      this.releaseY=this.load.y;
+      // Preserve the rigid-body velocity at the release point, including
+      // the tangential component of a chassis pivot.
+      const speed=this.motor.speed/this.metres,yaw=this.motor.yawRate;
+      this.vx=speed*Math.cos(this.frame.angle)-yaw*(this.load.z-this.frame.z);
+      this.vz=speed*Math.sin(this.frame.angle)+yaw*(this.load.x-this.frame.x);
     }
     if(opening>.55)this.clawOpen=true;
+    const separation=dist(this.load,at);
+    this.grabHint='';
+    if(!this.delivered&&!this.holding&&!this.falling){
+      if(separation>=.2){
+        this.grabHint='Совместите захват с грузом. Смещение '+Math.round(separation*this.metres*100)+' см.';
+      }else if(pin.y-this.load.y>.1||lift>=.22&&this.load.y<.1){
+        this.grabHint='Груз под захватом. Опустите стрелу.';
+      }else if(this.load.y-pin.y>.1){
+        this.grabHint='Груз на бортике. Приподнимите захват.';
+      }
+    }
     if(this.clawOpen&&opening<.32){
       this.clawOpen=false;
-      if(!this.delivered&&!this.holding&&!this.falling&&lift<.22&&dist(this.load,at)<.2){
+      if(!this.delivered&&!this.holding&&!this.falling&&!this.grabHint){
         if(this.loadKg>this.motor.capacity){this.blocked='Превышена грузоподъёмность';return}
         this.blocked='';
         this.holding=true;
-        this.gripOffset={x:this.load.x-at.x,z:this.load.z-at.z,y:this.load.y-pin.y};
+        const off=relative(this.frame,this.load);
+        this.gripOffset={x:off.x-pin.x,z:off.z-pin.z,y:this.load.y-pin.y};
       }
     }
     if(this.holding){
+      // A non-central grip is fixed in chassis coordinates, and rotates
+      // with the chassis rather than snapping back at the next renderer sync.
       const o=this.gripOffset;
-      this.load.x=at.x+o.x;this.load.z=at.z+o.z;this.load.y=Math.max(0,pin.y+o.y);
+      Object.assign(this.load,localPoint(this.frame,pin.x+o.x,pin.z+o.z));
+      this.load.y=Math.max(this.support(this.load),pin.y+o.y);
+      this.peakLift=Math.max(this.peakLift,this.load.y*this.metres);
+      if(this.blocked===lowLoad&&this.load.y>=.09||
+         this.blocked===lowRim&&this.load.y>=.13)this.blocked='';
     }
   }
   gravity(dt){
-    if(!this.falling)return false;
-    const g=gravityMS/this.metres;
-    const support=this.overBin?.035:0,fall=Math.max(0,this.load.y-support);
-    const contact=2*fall/(this.velocity+Math.sqrt(this.velocity**2+2*g*fall)||1);
-    const t=Math.min(dt,contact);
-    this.load.y-=t*(this.velocity+.5*g*t);this.velocity+=t*g;
-    if(dt>=contact){
-      this.landingSpeed=this.velocity*this.metres;
-      this.impacts++;this.load.y=support;this.velocity=0;this.falling=false;
-      this.delivered=this.overBin;
+    if(!this.falling||!(dt>0)||!Number.isFinite(dt))return false;
+    const g=gravityMS/this.metres,p=this.load;
+    // Solve the vertical contact time analytically. With horizontal drift,
+    // resample the support envelope before each small step across the rim.
+    const n=Math.max(1,Math.ceil(Math.hypot(this.vx,this.vz)*dt/.001));
+    for(let i=0;i<n;i++){
+      const support=this.support(p),fall=Math.max(0,p.y-support);
+      const contact=2*fall/(this.velocity+Math.sqrt(this.velocity**2+2*g*fall)||1);
+      const t=Math.min(dt/n,contact);
+      const next={x:p.x+t*this.vx,z:p.z+t*this.vz};
+      if(this.support(next)>p.y+1e-10||roofContact(next,.16)){
+        this.vx=this.vz=0;
+      }else Object.assign(p,next);
+      p.y-=t*(this.velocity+.5*g*t);this.velocity+=t*g;
+      const floor=this.support(p);
+      if(p.y<=floor+1e-10){
+        this.landingSpeed=Math.hypot(this.velocity,this.vx,this.vz)*this.metres;
+        this.impactEnergy=.5*this.loadKg*this.landingSpeed**2;
+        this.maxImpactEnergy=Math.max(this.maxImpactEnergy,this.impactEnergy);
+        this.dropHeight=Math.max(0,(this.releaseY??floor)-floor)*this.metres;
+        this.landingX=(p.x-this.bin.x)*this.metres;
+        this.landingZ=(p.z-this.bin.z)*this.metres;
+        this.impacts++;p.y=floor;this.velocity=this.vx=this.vz=0;this.falling=false;
+        this.delivered=this.overBin;
+        if(!this.delivered)this.missedDrops++;
+        break;
+      }
     }
     return true;
   }
@@ -119,9 +197,11 @@ export class Cleanup {
     }
     if(this.holding){
       const offset=relative(this.frame,this.load);
-      const hit=roofContact(localPoint(next,offset.x,offset.z),.22);
+      const candidate=localPoint(next,offset.x,offset.z);
+      const hit=roofContact(candidate,.22);
       if(hit)return hit;
-      if(this.load.y<.09)return 'Сначала поднимите стрелу';
+      if(this.load.y<.09)return lowLoad;
+      if(this.load.y<this.support(candidate))return lowRim;
     }
     for(const stone of this.rocks){
       const p=relative(next,stone);
@@ -134,22 +214,36 @@ export class Cleanup {
   // Limit substeps even under accelerated playback. No accumulated energy
   // is released on moving away from a wall.
   move(dt,throttle,steer,bladeDown,stopAt=Infinity){
+    if(!(dt>0)||!Number.isFinite(dt))return 0;
     const n=Math.max(1,Math.ceil(dt*60));
     let total=0;
     for(let i=0;i<n;i++){
       if(!bladeDown||throttle<0)this.pushed=0;
-      const {distance:metres,angle}=this.motor.step(dt/n,throttle,steer,this.holding?this.loadKg:0,this.pushed,throttle>0?this.tether.force:0);
+      const gauge=this.motor.gauge/this.motor.yawEfficiency;
+      const drag=this.tether.drag(this.frame,throttle,steer,gauge);
+      const remaining=stopAt-this.frame.x;
+      // Assistance requests a speed on the motor braking envelope. Leave
+      // reverse and turning free, and clip only the final fraction of travel.
+      const requested=throttle>0&&!steer&&Number.isFinite(remaining)
+        ?Math.min(throttle,this.motor.approachLimit(remaining*this.metres,dt/n,this.pushed))
+        :throttle;
+      const {distance:metres,angle}=this.motor.step(dt/n,requested,steer,this.holding?this.loadKg:0,this.pushed,drag);
+      this.peakEffort=Math.max(this.peakEffort,this.motor.effort);
       const distance=metres/this.metres;
       this.maxForce=Math.max(this.maxForce,this.motor.force);
       if(!distance&&!angle){this.settle(dt/n);continue}
-      const remaining=stopAt-this.frame.x;
       const braking=distance>0&&remaining<=distance+1e-8;
-      total+=this.drive(braking?Math.max(0,remaining):distance,angle,bladeDown,dt/n);
-      if(this.blocked||braking||this.done){this.motor.stop();break}
+      total+=this.drive(braking?Math.max(0,remaining):distance,angle,bladeDown,dt/n,steer,drag);
+      if(this.blocked||braking||this.done){
+        this.motor.stop();
+        // Let residual motion finish before confirming the final count.
+        if(this.done)this.settle(.25);
+        break;
+      }
     }
     return total;
   }
-  drive(distance,turn,bladeDown,dt=0){
+  drive(distance,turn,bladeDown,dt=0,steer=Math.sign(turn),drag=0){
     const steps=Math.max(1,Math.ceil(Math.abs(distance)/.035),Math.ceil(Math.abs(turn)/.018));
     const was=this.blocked;
     this.blocked='';
@@ -167,16 +261,33 @@ export class Cleanup {
         break;
       }
       if(dt&&(!bladeDown||ds<0&&!turn))this.settle(dt/steps);
-      if(!this.tether.follow(next,obstacles,this.rocks)){
+      if(bladeDown&&this.pushed>0){
+        // Evaluate the newly engaged mass before committing a step. A
+        // stalled motor must not creep through a pile after each restart.
+        const {available,demand}=this.motor.resistance(steer,this.holding?this.loadKg:0,this.pushed,drag);
+        this.peakEffort=Math.max(this.peakEffort,Math.min(1,demand/available));
+        this.maxForce=Math.max(this.maxForce,Math.min(available,demand));
+        if(demand>=available){
+          this.rocks=oldRocks;this.pushed=oldLoad;
+          this.blocked='Недостаточно тяги. Сдайте назад и толкайте часть завала.';
+          break;
+        }
+      }
+      const accepted=this.tether.follow(next,obstacles,this.rocks);
+      this.peakTension=Math.max(this.peakTension,this.tether.force);
+      if(!accepted){
+        if(!was.startsWith('Кабель'))this.cableStops++;
         this.rocks=oldRocks;this.pushed=oldLoad;
         this.blocked='Кабель натянут. Подайте кабель или сдайте назад.';
         break;
       }
+      this.maxPushedKg=Math.max(this.maxPushedKg,this.pushed);
       if(this.holding){
+        this.loadedDistance+=Math.abs(ds)*this.metres;
         const off=relative(f,this.load);
         Object.assign(this.load,localPoint(next,off.x,off.z));
       }
-      const gauge=this.first?1.184:.8442;
+      const gauge=this.motor.gauge/(this.metres*this.motor.yawEfficiency);
       const spin=1+.22*this.motor.slip;
       this.beltTravel.left+=(ds-da*gauge/2)*spin;
       this.beltTravel.right+=(ds+da*gauge/2)*spin;

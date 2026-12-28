@@ -1,9 +1,12 @@
+import {createInstruments} from './instruments.js';
+import {createGuide} from './mission-guide.js?v=215';
+import {recordPass,modes as logModes} from './training-log.js';
 import {createMissionTracks} from './mission-tracks.js';
 import {createMissionSound} from './mission-sound.js';
 import {trainingDose} from './console44.js';
 import {createMissionGraphics} from './mission-graphics.js';
-import {roofControls,paintPlan} from './roof-controls.js';
-import {Survey, marks, TRACK_SCALE} from './survey.js';
+import {roofControls,paintPlan} from './roof-controls.js?v=215';
+import {Survey, marks, TRACK_SCALE} from './survey.js?v=215';
 import * as T from './engine/three.module.min.js';
 import {OrbitControls} from './engine/controls/OrbitControls.js';
 import {makeMobot1986V29a} from './models/mobot-ch-hv-1986-v29a-sleeve.js';
@@ -157,7 +160,7 @@ function saveMissionReport(task,lines){
 }
 function arrangeRoute(){
  const p=$('panel'),box=document.createElement('section');box.id='routeBox';
- box.innerHTML='<div class="routeTop"><strong>Учебный маршрут</strong><button id="leaveRoute">Завершить</button></div><div class="routeBody"><canvas width="320" height="320" id="routeMap" aria-label="Схема движения робота"></canvas><div class="routeStep"><div id="phase" role="status"></div><strong id="liveDose"></strong><div id="guidance"></div><button id="routeAction"></button></div></div><div id="routeLog"></div><button hidden id="surveyReport">Отчёт · TXT</button>';
+ box.innerHTML='<div class="routeTop"><strong>Разведка</strong><button id="surveyRate" title="Темп моделирования" aria-label="Изменить темп разведки">×8</button><button id="leaveRoute">Завершить</button></div><div class="routeBody"><canvas width="320" height="320" id="routeMap" aria-label="Схема движения робота"></canvas><div class="routeStep"><div id="phase" role="status"></div><strong id="liveDose"></strong><div id="guidance"></div><button id="routeAction"></button></div></div><div id="routeLog"></div><button hidden id="surveyReport">Отчёт · TXT</button>';
  const dose=p.querySelector('.dose');
  dose.before(box);
  const start=document.createElement('button');start.id='train';start.innerHTML=symbol('meter')+'Пройти маршрут'+svg('next');
@@ -180,7 +183,7 @@ function arrangeRoute(){
   if(!exercise.done)return;
   const lines=['Лаборатория «Мобот»  /  Технопарк РГСУ',name+' · '+year,'Учебный маршрут пройден','',
     ...exercise.log.map((v,i)=>marks[i][2]+'   '+v+' Р/ч'),
-    'Максимум за маршрут   '+exercise.peak+' Р/ч','',
+    'Максимум за маршрут   '+exercise.peak+' Р/ч','',...timeline(),...exercise.reportLines(),'',
     'Показания получены в симуляторе. Они не отражают реальную радиационную обстановку.'];
   saveMissionReport('survey',lines)
  };
@@ -229,6 +232,7 @@ function drawCourse(force=true){
  set('phase',done?'Маршрут пройден':(step+1)+' / '+marks.length+'  ·  '+(finalPoint?'Возврат на базу':'Точка '+goal[2]));
  set('liveDose',reading+' Р/ч');set('guidance',msg);set('routeAction',actions[action]);
  set('routeLog',(e.log.length?e.log.map((v,i)=>marks[i][2]+'  '+v).join('   ·   ')+'   ·   Пик  '+e.peak+' Р/ч':'Два замера и возврат на базу. Данные учебные.'));
+ if($('routeData'))set('routeData','Путь '+(e.distance||0).toFixed(2).replace('.',',')+' м · Курс '+Math.round(e.bearing||0)+'° · До цели '+(e.remaining||0).toFixed(2).replace('.',',')+' м');
  setText($('leaveRoute'),done?'К пульту':'Выйти');
  $('routeBox').updateSteps?.(step);
  if(!allowPanelMap('survey',force))return;
@@ -308,17 +312,26 @@ function drawFeed(cam){
 }
 const robotBackground=new T.Color(0xc7d1d3);
 const roof=roofControls(T,first,yard,k,robot.userData.metersPerUnit||1,()=>{needsFeeds=true;dirty()});
-let timeScale=8,siteView=false;
+let timeScale=[1,4,8].includes(+param.get('tempo'))?+param.get('tempo'):8,siteView=false;
+let guide=null,instruments=null,runMode='manual',runTime=0;
+function timeline(){
+ return [logModes[runMode]+' · '+Math.round(runTime)+' с в тренажёре','Темп на финише   ×'+timeScale];
+}
+function setRate(){
+ timeScale=timeScale===8?1:timeScale===1?4:8;
+ for(const id of ['rate','surveyRate'])$(id).textContent='×'+timeScale;
+ shareState();
+}
 const autoplay={on:false,paused:false,wait:0,elapsed:0};
 const roofTexts={
  reopen:['Раскрыть захват','Захват пуст. Раскройте его и наведите на обломок.'],
  grab:['Захватить обломок','Сомкните захват на отмеченном фрагменте.'],
  lift:['Поднять стрелу','Поднимите обломок перед движением.'],
- carry:['К приёмнику','Перевезите груз на голубую площадку. Двигайтесь прямо.'],
+ carry:['К приёмнику','Нажмите для точной подачи или ведите груз стрелками к голубой площадке.'],
  release:['Разжать захват','Опустите груз в голубую зону.'],
  fall:['Выгрузка…','Дождитесь остановки обломка.'],
  lower:['Опустить ковш','Подведите режущую кромку к кровле.'],
- sweep:['Толкать ковшом','Удерживайте ↑, пока все обломки не окажутся в жёлтой зоне.'],
+ sweep:['Толкать ковшом','Нажмите для прохода по прямой. Соберите все фрагменты в жёлтой зоне.'],
  complete:['Повторить задание','Крупный фрагмент доставлен. Полоса расчищена.']
 };
 let shownLever=null;
@@ -340,6 +353,7 @@ function playerUI(){
  const a=autoplay;
  if(!$('player'))return;
  const hidden=!(roof.active||exercise.on);
+ guide?.update(true);
  if($('player').hidden!==hidden)$('player').hidden=hidden;
  if($('watchBox').hidden===hidden)$('watchBox').hidden=!hidden;
  if(!a.on)animateLever(null);
@@ -351,6 +365,7 @@ function playerUI(){
  if($('timerLabel').textContent!==label)$('timerLabel').textContent=label;
 }
 function manual(){
+ if(autoplay.on&&(roof.active||exercise.on))runMode='mixed';
  autoplay.on=autoplay.paused=false;animateLever(null);needsFeeds=true;dirty();
  exercise.turning=false;
  playerUI();updateRoof();drawCourse();shareState()
@@ -361,6 +376,7 @@ function playScenario(){
  if(roof.active){const tower=siteView;startRoof();siteView=tower}
  else if(exercise.on){reset();setDeskView('2')}
  setDeskView(previous);
+ runMode='auto';
  Object.assign(autoplay,{on:true,paused:false,wait:1,elapsed:0});
  playerUI();updateRoof();drawCourse();shareState()
 }
@@ -380,14 +396,15 @@ function updateRoof(force=true){
  if(!roof.active||!$('roofCard'))return;
  const w=roof.work,state=roof.state(pose),[action,hint]=roofTexts[state];
  const label=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v};
- label('roofAction',action);
- const disabled=!!(roof.busy||w.falling);
+ label('roofAction',roof.busy&&roof.travelling?'Стоп':action);
+ if($('navData'))label('navData','Путь '+w.distance.toFixed(2).replace('.',',')+' м · Собрано '+(w.collectedKg||0)+' кг · Кабель до '+Math.round(w.peakTension||0)+' Н');
+ const disabled=!!(roof.busy&&!roof.travelling||w.falling);
  if($('roofAction').disabled!==disabled)$('roofAction').disabled=disabled;
- label('roofHint',w.blocked||(autoplay.on&&!autoplay.paused?({grab:'Смыкание захвата',lift:'Подъём груза',carry:'Перевозка к приёмнику',release:'Разгрузка',lower:'Опускание ковша',sweep:'Перемещение обломков'})[state]:null)||hint);
+ label('roofHint',w.blocked||(state==='grab'&&w.grabHint)||(autoplay.on&&!autoplay.paused?({grab:'Смыкание захвата',lift:'Подъём груза',carry:'Перевозка к приёмнику',release:'Разгрузка',lower:'Опускание ковша',sweep:'Перемещение обломков'})[state]:null)||hint);
  label('roofScore',(w.delivered?'✓ Доставлен':w.holding?'В захвате':'Груз на кровле')+'  ·  '+w.count+' / 9');
  label('hitCount','Столкновения  '+w.hits);
  const m=w.motor;
- label('telemetry',Math.abs(m.speed*3.6).toFixed(2).replace('.',',')+' км/ч  ·  '+Math.round(m.force)+' Н  ·  '+(w.holding?w.loadKg:w.pushed)+' кг  ·  Нож '+Math.round(w.gap*w.metres*1000)+' мм');
+ label('telemetry',Math.abs(m.speed*3.6).toFixed(2).replace('.',',')+' км/ч  ·  '+Math.round(m.force)+' Н  ·  '+(w.holding?w.loadKg:w.pushed)+' кг  ·  Нож '+Math.round(w.gap*w.metres*1000)+' мм');
  if(w.tether){
    const line=w.tether;
    label('lineInfo','Кабель  '+line.paid.toFixed(1).replace('.',',')+' м  ·  '+line.force+' Н');
@@ -398,6 +415,7 @@ function updateRoof(force=true){
  if(allowPanelMap('roof',force))paintPlan($('plan'),w);
 }
 function roofAction(){
+ if(roof.travelling){roof.cancel();roof.work.motor.stop();updateRoof();return}
  const s=roof.state(pose);
  release();
  if(s==='complete'){startRoof();return}
@@ -411,10 +429,12 @@ function missionUI(panel){
  result.id='missionResult';result.hidden=true;
  result.innerHTML=`
   <div role="status"><h2 id="missionTitle"></h2><p id="missionSummary"></p></div>
+  <p id="missionStats"></p>
   <div class="missionOptions">
    <button id="nextMission"></button><button id="replayMission">Повторить</button>
    <button id="roofReport">Отчёт · TXT</button>
    <button id="finishMission">К пульту</button>
+   <a id="nextCurb">Бордюр →</a><a href="./?model=${year}&v=215#modes">Все задания</a>
   </div>`;
  panel.append(result);
  $('finishMission').before($('surveyReport'));
@@ -432,7 +452,7 @@ function missionUI(panel){
    'Пиковое сопротивление   '+Math.round(w.maxForce)+' Н',
    'Скорость груза при касании   '+w.landingSpeed.toFixed(2).replace('.',',')+' м/с',
    'Просвет под ножом   '+Math.round(w.gap*w.metres*1000)+' мм',
-   'Выдано кабеля   '+w.tether.paid.toFixed(1).replace('.',',')+' м','',
+   'Выдано кабеля   '+w.tether.paid.toFixed(1).replace('.',',')+' м','',...timeline(),...w.reportLines(),'',
    'Учебное задание. Данные получены в симуляторе.']);
  };
  function finish(clearing){
@@ -441,6 +461,12 @@ function missionUI(panel){
   $('missionSummary').textContent=clearing?
     'Груз '+w.loadKg+' кг доставлен. Собрано '+w.count+' из '+w.rocks.length+' обломков. '+(w.hits?'Столкновения — '+w.hits+'.':'Без столкновений.'):
     exercise.log.map((v,i)=>marks[i][2]+' · '+v+' Р/ч').join('   /   ')+' Пик за маршрут · '+exercise.peak+' Р/ч. Учебные данные.';
+  const fmt=(n,d=1)=>Number(n||0).toFixed(d).replace('.',',');
+  $('missionStats').textContent=logModes[runMode]+' · '+Math.round(runTime)+' с · '+fmt(clearing?w.distance:exercise.distance,2)+' м'+
+     (clearing?' · Собрано '+fmt(w.collectedKg,0)+' кг · Пик натяжения '+fmt(w.peakTension,0)+' Н':' · Суммарный поворот '+fmt(exercise.turnDegrees,0)+'°');
+  $('nextCurb').nextElementSibling.href='./?model='+year+'&v=215&task='+(clearing?'clear':'survey')+'#modes';
+  $('nextCurb').href='./curb.html?model='+year+'&v=215&auto='+(wasAuto?1:0);
+  recordPass(year,clearing?'clear':'survey',runMode,$('missionSummary').textContent+' '+$('missionStats').textContent);
   $('roofReport').hidden=!clearing;
   $('surveyReport').hidden=clearing;
   $('nextMission').textContent=clearing?'К разведке':'К расчистке';
@@ -495,6 +521,8 @@ function scenarioUI(){
  '<section id="roofCard" hidden><div class="roofTop"><strong id="roofScore"></strong><button id="exitRoof">Выйти</button></div><div class="roofTop"><output id="telemetry"></output><button id="rate" title="Темп моделирования">×8</button></div><div class="roofTop"><button id="wireView" title="Показать кабель питания"><span id="lineInfo"></span></button><button id="reel"></button></div><div class="roofRow"><canvas id="plan" width="216" height="130" aria-label="План рабочего участка"></canvas><div><div id="roofHint" role="status"></div><button id="roofAction"></button></div></div><div class="roofTop"><span id="hitCount"></span><button id="siteView">ВТ-2</button><button id="panorama">Обзор кровли</button></div></section>');
  p.insertAdjacentHTML('beforeend','<small id="roofNote"><details><summary>Реконструкция и расчёт движения</summary><p>×1 — натуральный темп, ×4 и ×8 ускоряют механику. Приборы показывают скорость, расчётное сопротивление и массу груза или сдвигаемых обломков.</p><p>Кровли блока № 3 · <a href="https://www.ratical.org/radiation/Chernobyl/FromChernobylToFukushima2012.pdf#page=15" target="_blank" rel="noopener">схема на 25.07.1986</a>. Аппарели и сухотруб · <a href="https://djvu.online/file/XUecoCGMwlUKm" target="_blank" rel="noopener">Планетоходцы, рис. 9.10</a>.</p><p>Архивные фото для визуального контекста: А. Рассказов / УНИАН, <a href="https://photo.unian.net/photo/35029-godovshchina-avarii-na-chernobylskoy-aes" target="_blank" rel="noopener">24.07.1986</a> и <a href="https://photo.unian.net/photo/35030-razrushennaya-vzryvom-krysha-4-go-energobloka-chaes" target="_blank" rel="noopener">24.09.1986</a> (изменение состояния кровли машинного зала и аварийного блока); И. Костин / РИА Новости, <a href="https://int.ibrae.ac.ru/docs/publictions/2026_Borovoy_book_web.pdf#page=133" target="_blank" rel="noopener">очистка кровли блока № 3 в 1986 г., с. 132</a>. Эти кадры не определяют размеры рабочей площадки и не являются обмерами роботов.</p><p>ВТ-2 · 75,5 м от основания, шесть площадок. <a href="https://urdisc.com.ua/media/Shymanovsky_Visotnie_sooruzhenia_2015.pdf#page=55" target="_blank" rel="noopener">Описание и фото 1996 г., рис. 1.26</a>.</p><p>Скорость, масса шасси с оборудованием, предельная тяга и грузоподъёмность по <a href="https://rmebrk.kz/bilim/association/kulgildinov-kolik.pdf#page=155" target="_blank" rel="noopener">таблице 7.1</a>. Геометрия участков, положение башни, завалы, масса груза, сцепление и динамика приводов приближённые. Разметка учебная. Показан участок кабеля на крыше. Подача, сопротивление и защитная остановка при натяжении условны. Фототекстуры по лицензии Unsplash · <a href="https://unsplash.com/photos/nxm0Zgy5bTo">бетон</a> и <a href="https://unsplash.com/photos/6TDWSpFfPZY">металл</a>, <a href="https://unsplash.com/photos/izUxVfFnufE">небо</a>.</p></details> <a href="./operations.html">История работ</a></small>');
  missionUI(p);
+ $('roofCard').insertAdjacentHTML('beforeend','<div id="navData"></div>');
+ $('routeLog').insertAdjacentHTML('beforebegin','<div id="routeData"></div>');
  const audio=document.createElement('button');
  audio.type='button';audio.id='missionAudio';
  function audioState(){
@@ -505,7 +533,7 @@ function scenarioUI(){
  }
  audioState();audio.onclick=async()=>{await missionSound.toggle();audioState()};
  $('restartTask').before(audio);
- const curbURL='./curb.html?model='+year+'&v=214&auto=';
+ const curbURL='./curb.html?model='+year+'&v=215&auto=';
  const curb=document.createElement('button');curb.id='curbStart';curb.textContent='Переезд через бордюр';
  curb.onclick=()=>location.assign(curbURL+'0');
  if(!R.isCanvasFallback){
@@ -551,10 +579,16 @@ function scenarioUI(){
    }
    updateRoof();dirty()
  };
- $('rate').onclick=()=>{
-  timeScale=timeScale===8?1:timeScale===1?4:8;
-  $('rate').textContent='×'+timeScale;shareState();
- };
+ $('surveyRate').onclick=$('rate').onclick=setRate;
+ $('surveyRate').textContent=$('rate').textContent='×'+timeScale;
+ $('rate').setAttribute('aria-label','Изменить темп расчистки');
+ const link=document.createElement('a');link.id='allTasks';link.textContent='Все задания';
+ link.href='./?model='+year+'&v=215#modes';
+ $('demoTask').parentElement.after(link);
+ instruments=createInstruments(p,year,roof.work,exercise,()=>reading);
+ guide=createGuide({T,year,roof,e:exercise,pose:()=>pose,view:()=>feedNumber,select:setDeskView,
+   refresh:()=>{needsFeeds=true;dirty()},settled:()=>settledFor});
+ guide.update(true);
  $('wireView').onclick=()=>{
   const back=feedNumber===3&&siteView==='wire';
   siteView=back?false:'wire';orbitAngle=0;setDeskView(back?'2':'3')
@@ -574,6 +608,7 @@ function scenarioUI(){
 function scenarioTick(dt){
  const a=autoplay;
  if(mode!=='desk'||a.paused)return;
+ if((roof.active&&!roof.work.done)||(exercise.on&&!exercise.done))runTime+=dt;
  meterTick(dt);
  if(roof.active&&!roof.work.done&&!active&&!roof.work.motor.left&&!roof.work.motor.right&&roof.work.settle(dt*timeScale)){
    roof.sync(pose);needsFeeds=true;dirty();updateRoof(false);
@@ -599,7 +634,8 @@ function scenarioTick(dt){
    if(roof.work.blocked.startsWith('Кабель')){
      a.paused=true;animateLever(null);playerUI();updateRoof();shareState();return
    }
-   if(state==='complete'||roof.work.blocked){manual();return}
+   if(state==='complete'){animateLever(null);a.on=false;return}
+   if(roof.work.blocked){manual();return}
    if(state==='fall'||roof.busy)return;
    if(state==='carry'||state==='sweep'){
      animateLever('track');roof.drive(pose,dt*timeScale,1,0,true);
@@ -609,7 +645,7 @@ function scenarioTick(dt){
    const [id,dir]={reopen:['claw',1],grab:['claw',-1],lift:['arm',1],release:['claw',1],lower:['bucket',-1]}[state];
    animateLever(id,dir);roofAction();a.wait=1.6;
  }else if(exercise.on){
-   if(exercise.done){manual();return}
+   if(exercise.done){animateLever(null);a.on=false;return}
    if(exercise.turning){animateLever('turn',Math.sign(exercise.error));return}
    if(exercise.arrived){animateLever(null);if(settledFor<.65)return;exercise.record(reading);settledFor=0;readMeter();needsFeeds=true;dirty();a.wait=1.3;return}
    if(exercise.action==='align'){exercise.turning=true;return}
@@ -683,6 +719,7 @@ function feeds(direct=false,w=0,h=0,stagger=false){
   if(feedNumber!==3||!siteView)S.fog=new T.Fog(0xafc0ca,exercise.on?6:9,exercise.on?30:62);
  }
  if(direct){
+  if(feedNumber===2)guide?.camera(cams[2]);
   const cam=feedNumber===3?panorama:cams[feedNumber];
   if(cam===panorama)cam.fov=siteView&&w<h?64:54;
   const normalFov=cam.fov;
@@ -783,6 +820,7 @@ function stop(){
  if($('spin'))$('spin').setAttribute('aria-pressed','false')
 }
 function reset(){
+ runTime=0;runMode='manual';guide?.reset();instruments?.reset();
  feedsInitialized=false;feedCursor=0;
  if(desk){for(const item of desk.controls){item.pivot.rotation.set(0,0,0);item.pivot.position.set(0,0,0)}}
  release();exercise.reset();filtered=trainingDose(0,0);settledFor=0;fast=false;stop();pose={...archive.hero};variant='hero';if(roof.active){siteView=false;roof.reset(pose)}apply(false);updateRoof();drawCourse();if(mode==='model')selectView('iso');
@@ -891,7 +929,7 @@ function buildViewURL(href,state){
    if(state.task==='clear'&&state.feed===3)q.set('camera',state.site==='wire'?'wire':state.site?'tower':'roof');
    else if(state.feed<3)q.set('feed',String(state.feed));
   }else if(state.deskView==='meter'||state.deskView==='near')q.set('near',state.deskView==='meter'?'meter':'1');
-  if(state.task==='clear'&&[1,4].includes(state.tempo))q.set('tempo',String(state.tempo));
+  if(state.task&&[1,4].includes(state.tempo))q.set('tempo',String(state.tempo));
   if(state.task&&state.feed<0&&state.deskView==='wide')q.set('post','1');
   if(state.task&&state.auto)q.set('auto','1');
  }else if(state.mode==='model'){
@@ -907,6 +945,7 @@ function shareState(){
   task:mode==='desk'?(roof.active?'clear':exercise.on?'survey':''):'',
   auto:autoplay.on&&!autoplay.paused
  });
+ if(mode==='desk'&&guide&&!guide.follow)url.searchParams.set('guide','0');else url.searchParams.delete('guide');
  history.replaceState(null,'',url)
 }
 function showCompare(){
@@ -989,7 +1028,8 @@ function showDesk(){
  for(const e of all('[data-key],[data-dir]')){e.onpointerdown=ev=>{e.setPointerCapture(ev.pointerId);e.classList.add('pressed');if(e.dataset.key)runKey(e.dataset.key);else engage(currentCommand,Number(e.dataset.dir))};e.onlostpointercapture=e.onpointercancel=()=>{e.classList.remove('pressed');release()};e.onkeydown=ev=>{if(['Enter',' '].includes(ev.key))e.onpointerKey=true};e.onclick=ev=>{if(e.onpointerKey||!ev.detail){e.onpointerKey=false;e.dataset.key?runKey(e.dataset.key):engage(currentCommand,+e.dataset.dir);release()}}}
  $('doseZoom').onclick=()=>setDeskView(deskView==='meter'?'wide':'meter');readMeter();selectAction(currentCommand);setDeskView(deskView)
 }
-function setDeskView(key){release();feedNumber=/^\d$/.test(key)?+key:-1;if(feedNumber<0)deskView=key;
+function setDeskView(key){guide?.reset();release();feedNumber=/^\d$/.test(key)?+key:-1;if(feedNumber<0)deskView=key;
+ guide?.update(true);
  if($('panorama')){
   $('panorama').textContent=feedNumber===3&&!siteView?'К роботу':'Обзор кровли';
   for(const [id,view] of [['siteView',true],['panorama',false],['wireView','wire']]){
@@ -1036,7 +1076,7 @@ function pick(e){
 }
 cvs.onpointerdown=e=>{
  if(mode==='model'){if(spin)stop();return}
- if(mode!=='desk')return;if(feedNumber===3){
+ if(mode!=='desk')return;if(guide?.grab(e))return;if(feedNumber===3){
    orbitDrag={x:e.clientX,angle:orbitAngle};
    cvs.setPointerCapture(e.pointerId);return
  }
@@ -1046,7 +1086,9 @@ cvs.onpointerdown=e=>{
  if(o.action==='reset'){manual();reset();return}
  selectAction(o.action);info(o.name+' · потяните рычаг');press={o,x:e.clientX,y:e.clientY};cvs.setPointerCapture(e.pointerId)
 };
+cvs.addEventListener('wheel',ev=>guide?.wheel(ev),{passive:false});
 cvs.onpointermove=e=>{
+ if(guide?.move(e))return;
  if(orbitDrag){
    orbitAngle=orbitDrag.angle+(orbitDrag.x-e.clientX)*.009;
    needsFeeds=true;dirty();return
@@ -1058,13 +1100,29 @@ cvs.onpointermove=e=>{
  const item=pick(e);cvs.style.cursor=item||feedNumber>=0?'pointer':'default';
  if(item!==hover&&!active){hover=item;info(item?.name??(item?.screen!==undefined?'Канал '+(item.screen+1):''))}
 };
-cvs.onlostpointercapture=cvs.onpointercancel=()=>{orbitDrag=null;release()};
+cvs.onlostpointercapture=cvs.onpointercancel=()=>{if(orbitDrag||press)release();orbitDrag=null;guide?.drop()};
 document.addEventListener('keydown',e=>{
- if(mode!=='desk'||e.repeat||e.ctrlKey||e.metaKey)return;
+ if(mode!=='desk'||e.ctrlKey||e.metaKey)return;
+ if(e.code==='Escape')guide?.close();
+ if(e.target.closest?.('select,input,textarea,dialog,[contenteditable=true]'))return;
+ if(e.code==='Space'&&(active||roof.busy||exercise.turning||autoplay.on&&!e.target.closest?.('button,a,summary'))){
+   e.preventDefault();if(e.repeat)return;
+   if(autoplay.on)playScenario();
+   else {release();exercise.turning=false;roof.cancel();roof.work.motor.stop();exercise.motor.stop();updateRoof();drawCourse();dirty()}
+   return
+ }
+ if(e.repeat){if(e.code.startsWith('Arrow'))e.preventDefault();return}
  const key=({ArrowLeft:'a',ArrowRight:'d',ArrowDown:'s',ArrowUp:'w',KeyA:'a',KeyD:'d',KeyW:'w',KeyS:'s',KeyQ:'q',KeyE:'e'})[e.code];
  if(key&&e.target.tagName!=='SELECT'){e.preventDefault();runKey(key);document.querySelector('[data-key="'+key+'"]')?.classList.add('pressed')}
 });
-document.addEventListener('keyup',e=>{if(e.code.startsWith('Arrow')||/^Key[WASDQE]$/.test(e.code))release()});window.addEventListener('blur',()=>{exercise.turning=false;release();drawCourse()});
+document.addEventListener('keyup',e=>{if(e.code.startsWith('Arrow')||/^Key[WASDQE]$/.test(e.code))release()});window.addEventListener('blur',()=>{if(!autoplay.on)exercise.turning=false;release();drawCourse()});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&mode==='desk'){
+   release();
+   if(autoplay.on&&!autoplay.paused&&$('missionResult')?.hidden)playScenario();
+   else if(!autoplay.on){exercise.turning=false;roof.cancel();exercise.motor.stop();roof.work.motor.stop();updateRoof();drawCourse()}
+ }
+});
 // For the export snapshot only, after expanding instanced objects.
 // Re-index each mesh that contains triangles of zero area. Preserve the
 // source geometry, normals, UV seams and the draw groups of other objects.
@@ -1226,6 +1284,7 @@ function syncViews(){
 }
 
 function go(to,near='wide'){
+ guide?.destroy();guide=null;instruments=null;
  manual();
  if(roof.active){Object.assign(key.shadow.camera,{left:-2.5,right:2.5,bottom:-2.5,top:2.5});key.shadow.camera.updateProjectionMatrix();roof.enable(false);$('panel').classList.remove('clearing','training');reset()}
 
@@ -1269,6 +1328,8 @@ function tick(t){
  scenarioTick(dt);
  if(mode==='desk'&&!autoplay.paused&&exercise.on&&(exercise.turning||(!autoplay.on&&active?.id!=='track'&&active?.id!=='turn'&&exercise.moving))&&exercise.drive(dt*timeScale))apply(false);
  if(active)moveCmd(dt);
+ guide?.update();
+ if(!autoplay.paused)instruments?.tick(roof.active?'clear':exercise.on?'survey':'',dt,timeScale);
  soundTick();
  const drifting=graphics?.active&&graphicsTask()&&!autoplay.paused&&
   graphics.step(dt,roof.active?roof.work:null,exercise);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../engine/three.module.min.js';
-import {Crossing,course,rig,armPose} from '../curb-physics.js';
+import {Crossing,course,rig,armPose,crossingFilm,trialAngles} from '../curb-physics.js';
 import {createCurbYard} from '../curb-yard.js';
 import {makeMobotV30} from '../first30.js';
 import {refine86} from '../first31.js';
@@ -233,4 +233,53 @@ for(const first of [true,false]){
       }
     });
   }
+}
+
+for(const first of [true,false])for(const nominal of [false,true]){
+  const name=(first?'1986':'1987')+' · '+(nominal?'nominal':'training');
+  test(name+' · single-frame review preserves reversible motion and manual takeover',()=>{
+    const film=crossingFilm(first,nominal);
+    const v=new Crossing(first);
+    assert.deepEqual(Object.keys(film.cues),sequence);
+    assert.throws(()=>film.seek(new Crossing(!first),0));
+    for(const k of sequence){
+      const index=film.cues[k];
+      film.seek(v,index);
+      assert.equal(v.phase,k);near(v.impact,0);checkContacts(v);
+      if(index===0)continue;
+      film.seek(v,index-1);
+      assert.notEqual(v.phase,k);
+      v.advance(1/film.fps,'auto');
+      assert.equal(v.phase,k);checkContacts(v);
+    }
+    const idx=film.cues.pivot+3;
+    film.seek(v,idx);const copied={...v};
+    assert.ok(v.omega<0&&v.slew>0);
+    film.seek(v,0);film.seek(v,idx);assert.deepEqual({...v},copied);
+    film.seek(v,film.cues.balance);
+    const odometer=v.travel;v.advance(.8,'swing');v.advance(2);
+    assert.equal(v.phase,'balance');near(v.travel,odometer);
+    assert.ok(film.locate(v)>film.cues.balance);
+    v.advance(16,'swing');assert.equal(v.phase,'exit');
+    v.advance(60,'go');assert.equal(v.phase,'done');
+  });
+  test(name+' · identical azimuth trials compare final support without driving',()=>{
+    assert.throws(()=>crossingFilm(first,nominal,125));
+    for(const angle of trialAngles){
+      const film=crossingFilm(first,nominal,angle),v=new Crossing(first);
+      film.seek(v,0);const odometer=v.travel;
+      near(v.swing,0);assert.equal(v.phase,'balance');
+      const target=angle===90?'balance':angle===106&&first?'pivot':'exit';
+      for(let i=0;i<=film.last;i++){
+        film.seek(v,i);checkContacts(v);near(v.travel,odometer);near(v.v,0);
+      }
+      near(v.swing,angle,.001);near(v.omega,0);near(v.slew,0);
+      assert.equal(v.phase,target);
+      const pitch=v.pitch;
+      v.advance(2);near(v.pitch,pitch);
+      if(target==='pivot')near(pitch,0);
+      if(target!=='exit')v.advance(10,'swing');
+      assert.equal(v.phase,'exit');v.advance(60,'go');assert.equal(v.phase,'done');
+    }
+  });
 }

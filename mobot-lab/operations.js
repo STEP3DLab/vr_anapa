@@ -7,6 +7,17 @@ const h=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':
 const parameters=new URLSearchParams(location.search);
 let year=parameters.get('model')==='1987'?1987:1986,stage=0,progress=0;
 let data,scene,viewer,playing=false,animation=0,started=0,lastDraw=0,lastSave=0;
+let showingArchive=parameters.get('archive')==='1',labels=parameters.get('labels')!=='0',angle='iso';
+let speed=[.5,1,2].includes(+parameters.get('speed'))?+parameters.get('speed'):1;
+function duration(){return 6500/speed}
+function layout(){
+  $('opsStage').classList.toggle('split',showingArchive);
+  $('opsLabels').hidden=!labels;
+  $('opsLabelsToggle').setAttribute('aria-pressed',String(labels));
+  $('opsStillToggle').setAttribute('aria-pressed',String(showingArchive));
+  $('opsStill').hidden=!showingArchive;
+  $('opsTempo').value=String(speed);
+}
 const scenes=new Map(),envelopes=new Map(),saved=new Map();
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const references={
@@ -39,6 +50,10 @@ function status(text){$('opsStatus').textContent=text;}
 function url(base=location.href) {
   const result=new URL(base);result.search='';if(result.hash!=='#chronology')result.hash='';
   result.searchParams.set('model',year);result.searchParams.set('step',route().stages[stage].id);
+  if(showingArchive)result.searchParams.set('archive',1);
+  if(!labels)result.searchParams.set('labels',0);
+  if(speed!==1)result.searchParams.set('speed',speed);
+  result.searchParams.set('v','215');
   if(progress)result.searchParams.set('p',Math.round(progress*1000));
   return result.href;
 }
@@ -72,7 +87,7 @@ function envelope() {
   }
   return envelopes.get(key);
 }
-function fit(view='iso') {viewer?.frame(view,{bounds:envelope()});}
+function fit(view=angle) {angle=view;viewer?.frame(view,{bounds:envelope()});}
 function applyProgress(value,{save=true}={}) {
   progress=Math.max(0,Math.min(1,Number.isFinite(value)?value:0));
   scene?.setStage(stage,progress);viewer?.draw();
@@ -105,6 +120,16 @@ function selectStage(index,value=0,{announce=true}={}) {
   const [photo,caption]=references[year][stage];$('opsPhoto').src='./media/'+photo;$('opsPhoto').alt=caption;
   $('opsPhotoLink').href='./media/'+photo;$('opsPhotoLink').target='_blank';$('opsPhotoLink').rel='noopener';
   $('opsPhotoCaption').textContent=caption;
+  const still=$('opsStill');
+  still.querySelector('img').src=$('opsPhoto').src;
+  still.querySelector('img').alt=caption;
+  still.querySelector('figcaption').textContent=caption;
+  const measure=year===1986?stage===4:stage===3;
+  const task=measure?'survey':'clear';
+  const base='./1987.html?model='+year+'&v=215&view=desk&task='+task;
+  $('opsDrive').href=base;
+  $('relatedTask').textContent=measure?'Пройти разведку →':(stage>=4?'Попробовать расчистку →':'Рассмотреть машину в 3D →');
+  $('relatedTask').href=measure||stage>=4?base:'./1987.html?model='+year+'&v=215';
   $('opsSources').innerHTML=item.sources.map(id=>{
     const source=data.sources.find(s=>s.id===id),title=source.url?'<a target="_blank" rel="noopener" href="'+h(source.url)+'">'+h(source.title)+'</a>':h(source.title);
     return '<p><strong>'+title+'</strong><br>'+h(source.kind)+(source.date?' · '+h(source.date.split('-').reverse().join('.')):'')+'<br>'+h(source.scope)+'</p>';
@@ -130,11 +155,11 @@ function play() {
   if(playing){pause();saveURL();status('Показ приостановлен.');return;}
   if(stage===5&&progress>=1)selectStage(0);
   else if(progress>=1)selectStage(Math.min(5,stage+1));
-  playing=true;started=performance.now()-progress*6500;lastDraw=0;lastSave=0;
+  playing=true;started=performance.now()-progress*duration();lastDraw=0;lastSave=0;
   $('opsPlay').setAttribute('aria-pressed','true');$('opsPlay').textContent='Приостановить';
   const tick=now=>{
     if(!playing)return;
-    const p=Math.min(1,(now-started)/6500);
+    const p=Math.min(1,(now-started)/duration());
     if(now-lastDraw>(viewer.mode==='cpu'?120:40)||p===1){applyProgress(reduced?(p===1?1:0):p,{save:false});lastDraw=now;}
     if(now-lastSave>800){saveURL();lastSave=now;}
     if(p>=1) {
@@ -152,7 +177,15 @@ async function start() {
     contextLost(){pause();$('opsFallback').hidden=false;status('3D временно недоступно. Можно продолжить по описаниям и фотографиям.');},
     cameraChanged(){updateLabels();},viewChanged(view){for(const button of document.querySelectorAll('[data-ops-view]'))button.setAttribute('aria-pressed',String(button.dataset.opsView===view));}
   },{xr:false});}catch{$('opsFallback').hidden=false;}
-  selectYear(year,{first:true});
+  layout();selectYear(year,{first:true});
+  $('opsLabelsToggle').onclick=()=>{labels=!labels;layout();saveURL()};
+  $('opsStillToggle').onclick=()=>{showingArchive=!showingArchive;layout();saveURL();updateLabels()};
+  $('opsStill').querySelector('button').onclick=()=>{$('opsStillToggle').click();$('opsStillToggle').focus({preventScroll:true})};
+  $('opsTempo').onchange=()=>{
+    speed=Number($('opsTempo').value);
+    if(playing)started=performance.now()-progress*duration();
+    saveURL();
+  };
   if(!viewer)for(const button of [...document.querySelectorAll('[data-ops-view]'),$('opsFit'),$('opsPlay'),$('opsReset')])button.disabled=true;
   $('opsProgress').disabled=!viewer;
   if(matchMedia('(pointer:coarse)').matches)$('hint').textContent='Один палец — вращение · два — масштаб';
@@ -160,13 +193,14 @@ async function start() {
   for(const button of document.querySelectorAll('[data-ops-view]'))button.onclick=()=>fit(button.dataset.opsView);
   $('opsPrevious').onclick=()=>{pause();selectStage(stage-1);};$('opsNext').onclick=()=>{pause();selectStage(stage+1);};
   $('opsProgress').oninput=e=>{pause();applyProgress(Number(e.target.value)/1000);};
-  $('opsFit').onclick=()=>fit();$('opsPlay').onclick=play;
+  $('opsFit').onclick=()=>fit('iso');$('opsPlay').onclick=play;
   $('opsReset').onclick=()=>{pause();applyProgress(0);fit();status('Этап возвращён в начало.');};
   $('opsShare').onclick=async()=>{
     const address=url('https://step3dlab.github.io/vr_anapa/mobot-lab/operations.html');
     try{await navigator.clipboard.writeText(address);status('Ссылка на выбранную машину, этап и положение скопирована.');}
     catch{status('Ссылка на сцену: '+address);}
   };
+  if(parameters.get('play')==='1'&&!reduced)play();
   document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();saveURL();}});
   window.addEventListener('pagehide',event=>{pause();if(!event.persisted)viewer?.dispose();});
 }

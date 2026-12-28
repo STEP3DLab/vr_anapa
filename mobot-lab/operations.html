@@ -4,12 +4,13 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#082567"><title>Сцены работ · Лаборатория «Мобот»</title>
   <meta name="description" content="Две пошаговые истории: Ч-ХВ 1986 года — заезд, фиксация и вертолёт; Ч-ХВ-2 1987 года — кран, снег, разведка и контейнирование.">
-  <link rel="icon" href="./mark.svg?v=20261130-rgsu" type="image/svg+xml"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./operations.css">
-  <script type="module" src="./operations.js"></script>
+  <link rel="icon" href="./mark.svg?v=20261130-rgsu" type="image/svg+xml"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./operations.css?v=215">
+  <script type="module" src="./operations.js?v=215"></script>
 <link rel="stylesheet" href="./rgsu-brand.css">
 <link rel="stylesheet" href="./rgsu-pages.css">
-<link rel="stylesheet" href="./site.css">
-<script type="module" src="./site.js"></script>
+<link rel="stylesheet" href="./site.css?v=215">
+<script type="module" src="./site.js?v=215"></script>
+<meta name="mobot-release" content="215"><script type="module" src="./offline-revision.js"></script>
 </head>
 <body class="operations-page rgsu-themed rgsu-pages rgsu-operations">
 <a class="skip" href="#operations">К сцене</a>
@@ -31,12 +32,17 @@
     <ol id="opsSteps" class="ops-steps" aria-label="Этапы исторической последовательности"></ol>
     <div class="ops-layout">
       <div class="ops-visual">
-        <div class="ops-stage" id="opsStage"><div class="ops-stage-title"><span class="stage-tag">ИЛЛЮСТРАТИВНАЯ СЦЕНА</span><strong id="opsSceneTitle">Ч-ХВ · 1986</strong></div><div id="opsSurface" class="ops-surface"></div><div id="opsLabels" class="ops-labels" aria-label="Пояснения к сцене"></div><p id="opsFallback" hidden>3D-просмотр недоступен. Описание этапов и архивные фотографии доступны ниже.</p><div class="ops-view-controls" role="group" aria-label="Ракурс сцены"><button type="button" data-ops-view="iso" aria-pressed="true">Общий</button><button type="button" data-ops-view="side" aria-pressed="false">Сбоку</button><button type="button" data-ops-view="top" aria-pressed="false">Сверху</button><button type="button" id="opsFit" aria-label="Вписать сцену">Вписать</button></div></div>
+        <div class="ops-stage" id="opsStage"><div class="ops-stage-title"><span class="stage-tag">ИЛЛЮСТРАТИВНАЯ СЦЕНА</span><strong id="opsSceneTitle">Ч-ХВ · 1986</strong></div><div id="opsSurface" class="ops-surface"></div><figure id="opsStill" hidden><img alt=""><figcaption></figcaption><button type="button" aria-label="Закрыть фотографию">×</button></figure><div id="opsLabels" class="ops-labels" aria-label="Пояснения к сцене"></div><p id="opsFallback" hidden>3D-просмотр недоступен. Описание этапов и архивные фотографии доступны ниже.</p><div class="ops-view-controls" role="group" aria-label="Ракурс сцены"><button type="button" data-ops-view="iso" aria-pressed="true">Общий</button><button type="button" data-ops-view="side" aria-pressed="false">Сбоку</button><button type="button" data-ops-view="top" aria-pressed="false">Сверху</button><button type="button" id="opsFit" aria-label="Вписать сцену">Вписать</button></div></div>
         <div class="ops-scene-caption"><span id="hint">Перетащите для вращения · Колесо для масштаба</span><span>Окружение и расстояния условны</span></div>
         <p id="keyboardHelp" class="visually-hidden">Стрелки — поворот камеры; плюс и минус — масштаб; Home — общий вид.</p>
-        <div class="ops-playback"><div class="ops-range-label"><label for="opsProgress">Ход этапа</label><output id="opsPercent" for="opsProgress">0%</output></div><input type="range" id="opsProgress" min="0" max="1000" step="1" value="0"><div class="ops-play-buttons"><button type="button" id="opsPlay" class="major" aria-pressed="false">Смотреть последовательность</button><button type="button" id="opsReset" class="secondary">В начало этапа</button><span id="opsCount">Этап 1 из 6</span></div></div>
+        <div class="ops-playback">
+        <div class="ops-review">
+          <button id="opsLabelsToggle" type="button" aria-pressed="true" aria-controls="opsLabels">Подписи</button>
+          <button id="opsStillToggle" type="button" aria-pressed="false" aria-controls="opsStill">Архив рядом</button>
+          <label>Темп <select id="opsTempo"><option value="0.5">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option></select></label>
+        </div><div class="ops-range-label"><label for="opsProgress">Ход этапа</label><output id="opsPercent" for="opsProgress">0%</output></div><input type="range" id="opsProgress" min="0" max="1000" step="1" value="0"><div class="ops-play-buttons"><button type="button" id="opsPlay" class="major" aria-pressed="false">Смотреть последовательность</button><button type="button" id="opsReset" class="secondary">В начало этапа</button><span id="opsCount">Этап 1 из 6</span></div></div>
       </div>
-      <article class="ops-story" aria-labelledby="opsTitle"><div class="ops-story-copy"><p class="overline" id="opsNumber">ЭТАП 1 / 6</p><h2 id="opsTitle">Загрузка сцены</h2><p id="opsDescription">Загружаются материалы.</p><div class="ops-observation"><span>Обратите внимание</span><p id="opsObservation"></p></div><p id="opsQualification" class="ops-qualification"></p><div class="ops-next"><button type="button" id="opsPrevious" class="secondary" disabled>Предыдущий</button><button type="button" id="opsNext" class="major">Следующий этап</button></div></div><figure class="ops-reference"><a id="opsPhotoLink" href="./#archive"><img id="opsPhoto" src="./media/archive/1986-transport.webp" alt="Транспортно-посадочный модуль на архивной фотографии"></a><figcaption id="opsPhotoCaption">Архивный ориентир · транспортно-посадочный модуль, рис. 8, 2019.</figcaption></figure><details class="ops-sources"><summary>На чём основан этот этап</summary><div id="opsSources"></div></details><a id="opsModelLink" class="ops-model-link" href="./?model=1986">Открыть машину в лаборатории</a></article>
+      <article class="ops-story" aria-labelledby="opsTitle"><div class="ops-story-copy"><p class="overline" id="opsNumber">ЭТАП 1 / 6</p><h2 id="opsTitle">Загрузка сцены</h2><p id="opsDescription">Загружаются материалы.</p><div class="ops-observation"><span>Обратите внимание</span><p id="opsObservation"></p></div><p id="opsQualification" class="ops-qualification"></p><a class="tryTask" id="relatedTask" href="./#modes">Упражнения</a><div class="ops-next"><button type="button" id="opsPrevious" class="secondary" disabled>Предыдущий</button><button type="button" id="opsNext" class="major">Следующий этап</button></div></div><figure class="ops-reference"><a id="opsPhotoLink" href="./#archive"><img id="opsPhoto" src="./media/archive/1986-transport.webp" alt="Транспортно-посадочный модуль на архивной фотографии"></a><figcaption id="opsPhotoCaption">Архивный ориентир · транспортно-посадочный модуль, рис. 8, 2019.</figcaption></figure><details class="ops-sources"><summary>На чём основан этот этап</summary><div id="opsSources"></div></details><a id="opsModelLink" class="ops-model-link" href="./?model=1986">Открыть машину в лаборатории</a></article>
     </div>
     <p id="opsStatus" class="ops-status" role="status" aria-live="polite"></p>
   </section>

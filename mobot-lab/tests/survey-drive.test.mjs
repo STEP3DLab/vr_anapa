@@ -77,3 +77,49 @@ for(const first of [true,false]){
     }
   });
 }
+
+for(const first of [true,false]){
+  const year=first?1986:1987;
+  test(year+' · survey keeps a metric log for each leg, including a manual detour',()=>{
+    const s=Object.assign(new Survey(first),{on:true});
+    near(s.remaining,(1.1-.115)*s.metres);
+    s.drive(2,reverse);s.drive(2);
+    assert.ok(s.reverseDistance>0);
+    for(let i=0;i<500&&!s.done;i++){
+      if(s.arrived){
+        assert.equal(s.record(NaN),false);
+        assert.equal(s.record(meter(s)),true);
+      }else{
+        if(s.action==='align')s.turning=true;
+        s.drive(.5,s.turning?null:forward);
+      }
+    }
+    assert.ok(s.done&&s.turnDegrees>180);
+    near(s.remaining,0);
+    near(s.legs.reduce((sum,l)=>sum+l.distance,0),s.distance);
+    near(s.legs.reduce((sum,l)=>sum+l.seconds,0),s.driveSeconds);
+    assert.ok(s.driveSeconds>0);
+    near(s.legs[0].distance,.985*s.metres+2*s.reverseDistance);
+    assert.deepEqual(s.legs.map(l=>l.reading),s.log);
+    assert.doesNotMatch(s.reportLines().join('\n'),/NaN|undefined|Infinity/);
+  });
+  test(year+' · positive cross-track error is to the left of the current guide line',()=>{
+    const s=Object.assign(new Survey(first),{on:true});
+    s.rotate(Math.PI/2);s.travel(.16);
+    near(s.bearing,90);near(s.crossTrack,.16*s.metres);
+    s.rotate(-Math.PI);s.travel(.28);
+    near(s.bearing,-90);near(s.crossTrack,-.12*s.metres);
+    near(s.maxDeviation,.16*s.metres);
+  });
+}
+
+test('A near-miss maintains track speed instead of applying the arrival brake',()=>{
+  const s=Object.assign(new Survey(),{on:true});
+  s.rotate(Math.PI/2);s.travel(.1151);s.rotate(-Math.PI/2);
+  assert.equal(s.entryDistance(1),Infinity);
+  s.drive(2,forward);
+  const speed=s.motor.speed;
+  s.drive(15,forward);
+  assert.ok(s.forward>1.1&&!s.arrived);
+  near(s.motor.speed,speed);
+});

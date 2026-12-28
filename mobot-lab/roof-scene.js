@@ -1,5 +1,5 @@
 import {roofFinish} from './roof-materials.js';
-import {obstacles,disposal,roofBounds} from './cleanup.js';
+import {obstacles,disposal,roofBounds} from './cleanup.js?v=215';
 
 // Illustrative roof, not a survey of the plant. No archive images are embedded.
 // The geometry uses the same scene coordinates as the collision and debris model.

@@ -1,8 +1,8 @@
 // Planar rigid fragments. Distances are in roof units, velocities per simulated
 // second. Only gravity/friction depend on the scene scale. Coefficients describe
 // rough angular rubble, not measured properties of a particular roof.
-import {localPoint, relative, roofContact} from './cleanup.js';
-import {gravityMS} from './traction.js';
+import {localPoint, relative, roofContact, roofBounds, obstacles} from './cleanup.js?v=215';
+import {gravityMS} from './traction.js?v=215';
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 // Leave one order of magnitude between solver precision and the geometric
@@ -87,6 +87,41 @@ function blocked(work,p){
     Math.hypot(work.load.x-p.x,work.load.z-p.z)<p.r+.16;
 }
 
+// A free fragment loses normal speed when it hits the parapet. Unrelated
+// rolling fragments keep their own momentum. A driven pile remains subject
+// to the atomic rejection rule below, so the blade cannot pass through a wall.
+function rimContact(work,p){
+  let depth=0;
+  function repel(nx,nz,overlap){
+    if(overlap<0)return;
+    const correction=overlap+4*epsilon;
+    depth=Math.max(depth,correction);
+    p.x+=nx*correction;p.z+=nz*correction;
+    const approach=-(p.vx*nx+p.vz*nz);
+    if(approach<=0)return;
+    const impulse=approach*(approach>.04?1.09:1);
+    const tangent=clamp(p.vz*nx-p.vx*nz,-.3*impulse,.3*impulse);
+    p.vx+=nx*impulse+nz*tangent;
+    p.vz+=nz*impulse-nx*tangent;
+  }
+  function box(x,z,u,v,r=p.r){
+    const dx=p.x-x,dz=p.z-z;
+    if(Math.abs(dx)>=u+r||Math.abs(dz)>=v+r)return;
+    const ax=dx-clamp(dx,-u,u),az=dz-clamp(dz,-v,v);
+    const d=Math.hypot(ax,az);
+    if(d>0)repel(ax/d,az/d,r-d);
+    else if(u-Math.abs(dx)<v-Math.abs(dz))repel(Math.sign(dx||1),0,r+u-Math.abs(dx));
+    else repel(0,Math.sign(dz||1),r+v-Math.abs(dz));
+  }
+  const [x0,x1,z0,z1]=roofBounds;
+  repel(1,0,x0+p.r-p.x);repel(-1,0,p.x+p.r-x1);
+  repel(0,1,z0+p.r-p.z);repel(0,-1,p.z+p.r-z1);
+  for(const [x,z,w,d] of obstacles)box(x,z,w/2,d/2);
+  if(work.bin)box(work.bin.x,work.bin.z,.465,.455);
+  if(work.load&&!work.holding&&!work.falling)box(work.load.x,work.load.z,0,0,p.r+.16);
+  return depth;
+}
+
 function solve(work,next,h,driven){
   const friction=(work.first ? .51 : .32)*gravityMS/(work.metres||1);
   const pieces=work.rocks.map(p=>predict(p,h,friction));
@@ -102,6 +137,7 @@ function solve(work,next,h,driven){
         if(depth)compressed.add(i);
         maxDepth=Math.max(maxDepth,depth);
       }
+      if(!driven&&blocked(work,p))maxDepth=Math.max(maxDepth,rimContact(work,p));
       for(let j=0;j<i;j++){
         const depth=pairContact(pieces[j],p,c,s,compressed.has(j)||compressed.has(i));
         if(!depth)continue;

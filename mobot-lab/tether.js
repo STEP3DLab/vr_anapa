@@ -17,8 +17,8 @@ function project(p,boxes,rocks){
   for(const r of rocks){
     const dx=p.x-r.x,dz=p.z-r.z,limit=r.r+.065;
     if(dx*dx+dz*dz>=limit*limit)continue;
-    const d=Math.hypot(dx,dz)||1;
-    p.x=r.x+limit*dx/d;p.z=r.z+limit*dz/d;
+    const d=Math.hypot(dx,dz);
+    p.x=r.x+limit*(d?dx/d:1);p.z=r.z+limit*(d?dz/d:0);
   }
 }
 export class Tether{
@@ -38,6 +38,20 @@ export class Tether{
     const x=this.first?-1.65:-1.85,z=this.first?-.312:-.48039;
     const c=Math.cos(frame.angle),s=Math.sin(frame.angle);
     return {x:frame.x+c*x-s*z,z:frame.z+s*x+c*z};
+  }
+  // Project tension onto the motion of the rear cable outlet. The last
+  // segment, not the straight line to the anchor, determines the direction.
+  // Payout can oppose a pivot as well as a translation. A slack cable cannot
+  // push the chassis. Convert resisting power to equivalent tractive force.
+  drag(frame,throttle,steer,gauge){
+    if(!this.force||(!throttle&&!steer))return 0;
+    const a=this.points[links-1],b=this.points[links],d=length(a,b);
+    if(d<1e-8)return 0;
+    const rate=2*steer*this.scale/gauge;
+    const vx=throttle*Math.cos(frame.angle)-rate*(b.z-frame.z);
+    const vz=throttle*Math.sin(frame.angle)+rate*(b.x-frame.x);
+    const velocity=(b.x-a.x)*vx+(b.z-a.z)*vz;
+    return this.force*Math.max(0,velocity)/(d*(Math.abs(throttle)+Math.abs(steer)));
   }
   arc(){
     let sum=0;

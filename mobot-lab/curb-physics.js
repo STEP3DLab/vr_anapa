@@ -171,3 +171,67 @@ export class Crossing {
     for(let rest=t;rest>1e-8;rest-=1/120)this.step(min(rest,1/120),cmd==='auto'?this.automatic():cmd);
   }
 }
+
+// Review frames are solver states, not interpolated poses. Releasing a paused
+// frame to the operator must preserve both drive and angular momentum.
+export const trialAngles=[90,106,118];
+export function crossingFilm(first=true,nominal=false,angle=0){
+  if(angle&&!trialAngles.includes(angle))throw new RangeError('Unsupported trial angle');
+  const sim=new Crossing(first),frames=[],cues={},fps=30;
+  sim.nominal=nominal;
+  const capture=()=>{
+    if(cues[sim.phase]===undefined)cues[sim.phase]=frames.length;
+    const {x,y,pitch,omega,v,travel,age,swing,slew,tool,duration,impact,phase,crossed}=sim;
+    frames.push({x,y,pitch,omega,v,travel,age,swing,slew,tool,duration,impact,phase,crossed});
+  };
+  if(angle){
+    // Identical instructor stop, identical unloaded turn. Symmetric ramp-up
+    // and coast-down under the slew limiter give the requested final angle.
+    while(sim.phase!=='balance'&&sim.duration<120)sim.step(1/120,sim.automatic());
+    if(sim.phase!=='balance')throw Error('Missing stop');
+    sim.duration=0;
+    const release=.5+angle/(nominal?13:32);
+    let elapsed=0;
+    do{
+      capture();
+      const until=elapsed+1/fps;
+      while(elapsed<until-1e-10){
+        const stop=elapsed<.5?.5:elapsed<release?release:Infinity;
+        const to=min(until,stop);
+        sim.advance(to-elapsed,elapsed<.5||elapsed>=release?'':'swing');
+        elapsed=to;
+      }
+      // Allow the chassis to settle without adding any drive command.
+    }while(elapsed<release+6&&(elapsed<release+.6||sim.slew||sim.omega||
+      (sim.phase==='pivot'&&(sim.cgX>0||sim.cgX< -sim.cfg.top))));
+    capture();
+  }else{
+    capture();
+    while(sim.phase!=='done'&&sim.duration<120){
+      sim.advance(1/fps,'auto');capture();
+    }
+    if(sim.phase!=='done')throw Error('Missing finish');
+  }
+  const last=frames.length-1,final=frames[last];
+  return {angle,fps,cues,last,final,
+    seek(run,index){
+      if(run.cfg.first!==first)throw new Error('Vehicle mismatch');
+      const frame=frames[clamp(Math.round(index)||0,0,last)];
+      Object.assign(run,frame,{nominal,impact:0});
+      run.report();
+    },
+    // A manually driven passage has its own clock. Locate the corresponding
+    // part of the demonstration by pose, not by elapsed operator time.
+    locate(run){
+      const k=run.phase,from=cues[k]??0;
+      const value=p=>k==='pivot'?-p.pitch:k==='balance'?p.swing:p.x;
+      let l=from,r=last;
+      while(l<r){
+        const m=(l+r)>>1;
+        if(frames[m].phase===k&&value(frames[m])<value(run))l=m+1;
+        else r=m;
+      }
+      return frames[l].phase===k?l:max(from,l-1);
+    }
+  };
+}

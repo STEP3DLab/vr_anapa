@@ -353,3 +353,41 @@
 .mobot-home .glass.head>div:first-child{background:#10263eee;border:1px solid #ffffff33;border-radius:11px;padding:8px 13px;color:white}
 .mobot-home .glass.head h2{color:#fff;text-shadow:none}
 @media(max-width:760px){.mobot-home .glass.head>div:first-child{padding:5px 9px}.mobot-home .glass.head h2{font-size:17px}}
+
+#missionHub{display:grid;grid-template-columns:42% minmax(0,1fr);align-items:stretch;overflow:hidden;padding:0;gap:0;margin:6px 0 12px;background:#102e4c}
+#missionHub .missionArt{position:relative;overflow:hidden;min-height:265px}
+#missionPreview{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
+#missionHub .missionBrief{padding:24px 28px 26px;align-self:center}
+#missionHub .machineLine{display:flex;justify-content:space-between;align-items:center}
+#missionHub .model-switch{display:inline-flex;width:auto;padding:3px;border:1px solid #ffffff3b;background:#ffffff0f;border-radius:10px}
+#missionHub .model-switch button{font:600 14px var(--sans);min-height:32px;padding:4px 12px;color:#e0eafa}
+#missionHub .model-switch button[aria-pressed=true]{color:#102f47;background:#fff}
+#missionHub .scenario-choices a{min-height:42px;padding:8px 14px;font-size:14px}
+#missionHub #secondRun{background:none;color:#ebfafc;box-shadow:inset 0 0 0 1px #7291ae}
+#missionHub #secondRun:hover{background:#315176}
+#objectives{margin:14px 0 20px;display:flex;flex-wrap:wrap;gap:5px 9px;color:#a6eada;font:550 13px/1.35 var(--sans)}
+#objectives span+span:before{content:'·';margin-right:9px;color:#90b3bd}
+#passBook{background:#f1f5f9;color:#203e5c;border-radius:10px;border:1px solid #d5e0ec;margin-bottom:20px;line-height:1.55}
+#passBook summary{padding:13px 18px;font-size:14px;font-weight:600;cursor:pointer}
+#passRows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:10px 18px}
+#passRows p{color:#334c61;font-size:14px;margin:6px 0}
+#passRows b{display:block;color:#126856}
+#passBook .journalFoot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#4b6176;padding:10px 18px 16px}
+#clearJournal{background:transparent;text-decoration:underline;color:#154e91;padding:0}
+@media(max-width:1020px){
+ #missionHub{grid-template-columns:39% minmax(0,1fr)}
+ #missionHub .missionBrief{padding:16px 18px}
+ #missionHub .scenario-choices a{padding:8px 11px;font-size:13px}
+}
+@media(max-width:790px){
+ #missionHub,#passRows{grid-template-columns:1fr}
+ #missionHub .missionArt{height:clamp(142px,43vw,245px);min-height:0}
+ #missionHub .scenario-choices{gap:7px}
+ #missionHub .scenario-choices a{flex:1}
+ #missionHub .missionBrief{padding:13px 16px 16px}
+ #missionHub h3{margin:6px 0}
+ #missionHub p{font-size:14px}
+ #objectives{margin:10px 0 13px}
+ #passBook summary{font-size:13px;padding:12px}
+}
+#modes:focus{outline:none}

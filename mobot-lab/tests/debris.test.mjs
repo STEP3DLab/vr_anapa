@@ -105,3 +105,12 @@ test('A wall or receiving tray rejects the entire step',()=>{
     assert.equal(w.pushed,30);
   }
 });
+
+test('Loose fragment rebounds from the parapet independently of its neighbours',()=>{
+  const w=yard();
+  w.rocks=[{...stone(9.874,0),vx:.7,vz:.25},{...stone(5,0),vx:.6}];
+  assert.ok(settleDebris(w,1/60));
+  const [a,b]=w.rocks;
+  assert.ok(a.x+a.r<10&&a.vx<0&&a.vz>=0&&a.vz<.25);
+  assert.ok(b.x>5&&b.vx>.45);
+});

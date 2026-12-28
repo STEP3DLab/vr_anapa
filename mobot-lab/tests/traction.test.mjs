@@ -59,3 +59,44 @@ test('Free fall is independent of the frame interval',()=>{
  assert.ok(Math.abs(r.load.y-.8038)<1e-8);
  r.gravity(.26);assert.equal(r.load.y,0);
 });
+
+for(const first of [true,false]){
+ const year=first?1986:1987;
+ test(year+' · exact drive integral through braking and reversal',()=>{
+   const trace=n=>{
+     const {motor}=new Cleanup(first);
+     let x=0;
+     for(const [seconds,dir] of [[1.7,1],[2.5,-1],[1,0]]){
+       for(let i=0;i<n;i++)x+=motor.step(seconds/n,dir,0).distance;
+     }
+     assert.equal(motor.speed,0);
+     return x;
+   };
+   assert.ok(trace(1)<0);
+   assert.ok(Math.abs(trace(1)-trace(1000))<1e-10);
+ });
+ test(year+' · a jam cannot be overcome by tapping the lever repeatedly',()=>{
+   const w=new Cleanup(first);
+   w.rocks=[{x:w.lip+.125,z:0,r:.125,mass:900,spin:0}];
+   const before=structuredClone([w.frame,w.rocks,w.beltTravel,w.tether.points]);
+   for(let i=0;i<5;i++){
+     assert.equal(w.move(.3,1,0,true),0);
+     assert.match(w.blocked,/тяги/);
+     assert.deepEqual([w.frame,w.rocks,w.beltTravel,w.tether.points],before);
+   }
+   assert.equal(w.peakEffort,1);
+   assert.ok(w.move(.1,-1,0,true)<0);
+ });
+ test(year+' · assistance ramps down before arriving at the tray',()=>{
+   const w=new Cleanup(first,first?1:.747);
+   let max=0,previous=0;
+   for(let i=0;i<4000&&w.frame.x<2.55-1e-8;i++){
+     previous=w.motor.speed;
+     max=Math.max(max,previous);
+     w.move(1/60,1,0,false,2.55);
+   }
+   assert.ok(Math.abs(w.frame.x-2.55)<1e-8);
+   assert.ok(max>.05&&previous<max*.2);
+   assert.equal(w.motor.speed,0);
+ });
+}

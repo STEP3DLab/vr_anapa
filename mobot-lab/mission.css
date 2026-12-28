@@ -68,3 +68,47 @@
 
 .layout #panel:not(.training,.clearing) .manual-scenarios{display:grid;grid-template-columns:1fr 1fr}
 .layout #panel:not(.training,.clearing) .manual-scenarios #curbStart{font-size:13px;border:1px solid #d7e1ed}
+/* Operator aids belong to the stage, outside all camera and export buffers. */
+#guide{position:absolute;inset:0;pointer-events:none;isolation:isolate;overflow:hidden;border-radius:12px;z-index:3}
+#guide .guideNav{display:flex;gap:5px;position:absolute;z-index:2;top:11px;left:11px}
+#guide .guideNav button{pointer-events:auto;font:600 13px/1.2 Inter,Arial,sans-serif;cursor:pointer;min-height:36px;border-radius:9px;padding:8px 13px;background:#0b233be6;color:#f8fbff;border:1px solid #ffffff36;box-shadow:0 2px 6px #061e3322}
+#guide button[aria-pressed=true]:before{display:inline-block;width:7px;height:7px;background:#75e5c4;content:'';margin-right:7px;border-radius:50%;vertical-align:1px}
+#guide .guideNav button:hover,#guide .guideNav [aria-expanded=true]{background:#1760b8}
+#guide .guideReadout{position:absolute;display:flex;align-items:center;gap:12px;left:12px;bottom:12px;padding:10px 13px;border-radius:9px;max-width:calc(100% - 24px);background:#0b233bed;color:#f4f8ff;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.32}
+#guide .guideReadout strong{color:#8bf4d9}
+#guide .guideReadout span{border-left:1px solid #5b778a;padding-left:12px}
+#guide #mapSheet{position:absolute;inset:0;background:#0d2236;pointer-events:auto}
+#guide #mapSheet canvas{position:absolute;width:100%;height:calc(100% - 98px);inset:51px 0 47px;object-fit:contain;touch-action:pan-y}
+.layout:has(.training) #viewport>canvas{cursor:grab}
+#plan[role=button],#routeMap[role=button]{cursor:zoom-in}
+#panel #surveyRate{font-weight:600;color:white;background:#173957;min-width:42px;padding:3px 8px;min-height:28px}
+#navData,#routeData{font-size:12px;font-variant-numeric:tabular-nums;color:#375877;line-height:1.45}
+#panel #missionResult p#missionStats{margin:0;color:#16665c;font-variant-numeric:tabular-nums;font-weight:600}
+#panel #missionResult a,#panel #allTasks{font-size:13px;color:#114d99;font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:7px 4px;min-height:32px}
+#panel #missionResult a:hover,#panel #allTasks:hover{text-decoration:underline}
+#panel #allTasks{justify-content:start;padding:8px 0 0}
+#panel :is(#plan,#routeMap):focus-visible,#guide button:focus-visible{outline:3px solid #2184e7}
+@media(max-width:900px),(max-height:540px){
+ #guide .guideNav{left:6px;top:6px}
+ #guide .guideNav button{padding:5px 9px;font-size:11px;min-height:30px}
+ #guide .guideReadout{left:6px;bottom:5px;gap:7px;padding:6px 9px;font-size:11px}
+ #guide .guideReadout span{padding-left:7px}
+ #guide #mapSheet canvas{height:calc(100% - 74px);inset:38px 0 36px}
+ #navData,#routeData{font-size:11px}
+}
+#panel:not(.training) #instruments{display:none}
+#instruments{order:1;font-size:12px;background:#f6f9fc;padding:10px 12px;border:1px solid #d5e0ec;border-radius:12px;line-height:1.3}
+#panel.training #instruments{order:-1}
+#instruments>div{display:flex;justify-content:space-between;align-items:center;color:#405f79;gap:8px;flex-wrap:wrap}
+#instruments strong{color:#1b3d5d;font-size:13px;font-weight:650}
+#panel #instruments button{background:none;color:#1654ad;font-size:12px;min-height:31px;padding:4px 0}
+#instruments canvas{position:static;width:100%;height:auto;display:block;margin:4px 0 7px;box-shadow:none}
+#instruments output{font-variant-numeric:tabular-nums}
+#panel.training:not(.autoplaying) #instruments{order:0}
+#panel.training:has(#missionResult:not([hidden])) #instruments{order:-2}
+#guide:has(#mapSheet:not([hidden])) .guideNav #followCam{display:none}
+@media(max-width:720px),(max-height:520px){
+ #guide #mapSheet canvas{inset:0;width:100%;height:100%}
+ #guide:has(#mapSheet:not([hidden])) .guideReadout{display:none}
+ #panel.training #instruments{padding:7px 10px}
+}

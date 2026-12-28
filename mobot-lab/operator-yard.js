@@ -10,12 +10,20 @@ function block(parent,material,size,position){
   const m=new T.Mesh(new T.BoxGeometry(...size),material);m.position.set(...position);parent.add(m);return m;
 }
 const vents=[[-5,-7],[4,-5],[-5,5],[6,4]];
-function yardGeometry(scene) {
+function yardGeometry(scene,refresh) {
   const solids=[];
   function solid(name,material,size,position){
     solids.push(fixedObstacle(block(scene,material,size,position),name));
   }
   const floor=concrete(0x9d9c88),joint=concrete(0x656758),wall=concrete(0xc6c5ab),cap=concrete(0x817e69);
+  if(typeof document!=='undefined'&&typeof Image!=='undefined'){
+    new T.TextureLoader().load('./media/roof/concrete.jpg',image=>{
+      image.colorSpace=T.SRGBColorSpace;
+      image.wrapS=image.wrapT=T.RepeatWrapping;image.repeat.set(5,5);image.anisotropy=4;
+      floor.map=image;floor.bumpMap=image;floor.bumpScale=.014;floor.color.setHex(0xc3c7c5);floor.needsUpdate=true;
+      refresh();
+    });
+  }
   block(scene,floor,[19,.22,19],[0,-.12,0]);
   for(let n=-5;n<=5;n++){
     const i=n/metresPerUnit;
@@ -89,11 +97,11 @@ function differentialTracks(model,year){
   };
 }
 
-export function createYard(definition,year) {
-  const scene=new T.Scene();scene.name='Рабочая площадка';scene.background=new T.Color(0xb7c9cd);scene.fog=new T.FogExp2(0xb7c9cd,.037);
+export function createYard(definition,year,refresh=()=>{}) {
+  const scene=new T.Scene();scene.name='Рабочая площадка';scene.background=new T.Color(0xb7c9cd);scene.fog=new T.FogExp2(0xb7c9cd,.018);
   const sky=new T.HemisphereLight(0xf3f4e7,0x788677,2.35);scene.add(sky);
   const sun=new T.DirectionalLight(0xfff1d4,2.35);sun.position.set(5,9,3);scene.add(sun);
-  const solids=yardGeometry(scene);
+  const solids=yardGeometry(scene,refresh);
   const model=definition.create(T),kit=installExhibitHeadlights(T,model,year,definition.revision.id);
   if(model.hull) {
     definition.gaugeFactor=model.hull.scale.z;
@@ -129,9 +137,24 @@ export function createYard(definition,year) {
     scene.background.setHex(atmosphere);scene.fog.color.setHex(atmosphere);
     sky.intensity=on?.48:2.35;sun.intensity=on?.24:2.35;
   }
+  // The six small ground shadows do not enter the collision mesh, lighting buffers or export.
+  const texels=new Uint8Array(64*64*4);
+  for(let i=0;i<4096;i++){
+    const u=((i%64)-31.5)/32,v=(Math.floor(i/64)-31.5)/32;
+    texels.set([255,255,255,Math.round(230*Math.max(0,1-u*u-v*v)**1.4)],i*4);
+  }
+  const fade=new T.DataTexture(texels,64,64);fade.magFilter=T.LinearFilter;fade.needsUpdate=true;
+  const shade=new T.MeshBasicMaterial({color:0x101616,transparent:true,map:fade,depthWrite:false,opacity:.66});
+  for(const z of [-.54,0,.54])for(const x of [-.36,.36]){
+    const m=new T.Mesh(new T.PlaneGeometry(1.62,.84),shade);
+    m.rotation.x=-Math.PI/2;m.position.set(x,.002,z*(year===1986?1:.84));body.add(m);
+    // Geometry below the cabinet follows the chassis transform only.
+    m.position.y=definition.ground+.002;
+  }
   // Camera mounts and the batched display occupy the same model-local coordinate space.
   body.add(batch.root);vehicle.add(body);scene.add(vehicle);
   body.rotation.y=year===1986?Math.PI/2:-Math.PI/2;body.position.y=-(model.groundY??definition.ground);
+  for(const shadow of body.children)if(shadow.material===shade)shadow.position.y=.002-body.position.y;
   const driveCam=new T.PerspectiveCamera(63,4/3,.045,70);
   const toolCam=new T.PerspectiveCamera(67,4/3,.045,70);
   driveCam.name='Ходовая камера';toolCam.name='Камера захвата';body.add(driveCam);
@@ -159,7 +182,7 @@ export function createYard(definition,year) {
   overviewCam.name='Камера общего вида';overviewCam.position.set(13,5.3,4);scene.add(overviewCam);
   const overviewTarget=new T.Vector3();
   const cameras=[driveCam,toolCam,overviewCam];
-  const targets=cameras.map(()=>new T.WebGLRenderTarget(512,384,{colorSpace:T.SRGBColorSpace,generateMipmaps:false,depthBuffer:true}));
+  const targets=cameras.map(()=>new T.WebGLRenderTarget(640,480,{colorSpace:T.SRGBColorSpace,generateMipmaps:false,depthBuffer:true}));
   const tracks=differentialTracks(model,year);
   const guard=createMechanicalGuard(model,year,'gripper',definition.ground);
   const collision=createYardCollision(model,body,solids);

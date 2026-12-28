@@ -10,10 +10,10 @@
   <link rel="icon" href="./mark.svg?v=20261130-rgsu" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./rgsu-brand.css">
-  <link rel="stylesheet" href="./home.css">
+  <link rel="stylesheet" href="./home.css?v=215">
   <script type="module" src="./agent-workspace.js"></script>
   <script type="module">
-    import('./app.js?v=214').catch(() => {
+    import('./app.js?v=215').catch(() => {
       const movingFrom = document.activeElement;
       const insideUnavailable = movingFrom?.closest('#workbench, .launch, .footer-actions, #compareModels, .model-entry');
       const enteringUnavailable = movingFrom === document.body && ['#modelView', '#labControls'].includes(location.hash);
@@ -53,10 +53,10 @@
     #workbench, .launch, .footer-actions {display:none!important}
     .static-exhibit {display:block}
   </style></noscript>
-<meta name="mobot-release" content="214"><script type="module" src="./offline-revision.js"></script><link rel="stylesheet" href="./site.css">
+<meta name="mobot-release" content="215"><script type="module" src="./offline-revision.js"></script><link rel="stylesheet" href="./site.css?v=215">
 <link rel="stylesheet" href="./workbench.css">
 <link rel="stylesheet" href="./archive-view.css">
-<script type="module" src="./site.js?v=214"></script>
+<script type="module" src="./site.js?v=215"></script>
 </head>
 <body class="rgsu-themed mobot-home">
 <a href="#lab" class="skip" data-model-entry>К модели</a>
@@ -215,17 +215,31 @@
       <button data-task-choice="curb" aria-pressed="false">Бордюр</button>
     </div>
   </div>
-  <div class="scenario-bar">
-    <div><small><span id="missionRobot">Ч-ХВ</span> &nbsp; / &nbsp; <span id="scenarioYear">1986</span></small><h3 id="missionTitle" aria-live="polite">Расчистка кровли ЧАЭС</h3>
-    <p id="missionNote">Поднимите обломок, перенесите его на площадку и расчистите полосу ковшом.</p></div>
-    <div class="scenario-choices"><a data-drive href="./1987.html?model=1986&amp;view=desk&amp;task=clear">Управлять вручную</a><a data-run href="./1987.html?model=1986&amp;view=desk&amp;task=clear&amp;auto=1&amp;post=1">Смотреть с пульта</a></div>
+  <div class="scenario-bar" id="missionHub">
+    <div class="missionArt">
+      <img id="missionPreview" src="./media/modes/clear1986.webp" width="720" height="430" loading="lazy" alt="Расчистка кровли">
+    </div>
+    <div class="missionBrief">
+      <div class="machineLine"><small><span id="missionRobot">Ч-ХВ</span> &nbsp; / &nbsp; <span id="scenarioYear">1986</span></small>
+        <div class="model-switch" role="group" aria-label="Машина для задания">
+          <button data-year="1986" aria-pressed="true">1986</button><button data-year="1987" aria-pressed="false">1987</button>
+        </div>
+      </div>
+      <h3 id="missionTitle" aria-live="polite">Расчистка кровли ЧАЭС</h3>
+      <p id="missionNote">Перенесите обломок на площадку и расчистите полосу ковшом.</p>
+      <div id="objectives"></div>
+      <div class="scenario-choices"><a data-drive href="./1987.html?model=1986&amp;view=desk&amp;task=clear">Управлять</a><a data-run href="./1987.html?model=1986&amp;view=desk&amp;task=clear&amp;auto=1">Автопоказ</a><a id="secondRun" href="./1987.html?model=1986&amp;view=desk&amp;task=clear&amp;auto=1&amp;post=1">Вид с пульта</a></div>
+    </div>
   </div>
+  <details id="passBook"><summary id="journalTitle">Журнал прохождений</summary><div id="passRows"></div>
+    <div class="journalFoot">Последнее прохождение в каждом режиме хранится в этом браузере. Показания учебные.<button id="clearJournal" hidden>Очистить журнал машины</button></div>
+  </details>
   <div class="mode-grid">
     <a class="mode-card" href="./operator.html" data-operator-entry>
       <img src="./media/modes/operator.webp" width="720" height="320" loading="lazy" alt="">
       <div class="mode-copy"><h3>Пост оператора в VR</h3><i data-i="arrowUpRight"></i><p>Ведите робота по трём камерам с клавиатуры, с экрана или в VR.</p></div>
     </a>
-    <a class="mode-card" href="./operations.html">
+    <a class="mode-card" id="opsLink" href="./operations.html">
       <img src="./media/modes/roof.webp" width="720" height="320" loading="lazy" alt="">
       <div class="mode-copy"><h3>Работа на кровле</h3><i data-i="arrowUpRight"></i><p>Проследите путь каждой машины от доставки до расчистки кровли.</p></div>
     </a>
@@ -271,7 +285,7 @@
       <a href="./1987.html?view=desk&amp;near=1&amp;model=1986" data-desk-entry>Пульт оператора</a>
       <a href="./1987.html?model=1986&amp;view=desk&amp;task=clear" data-manual>Расчистка кровли</a>
       <a href="./1987.html?model=1986&amp;view=desk&amp;task=survey" data-survey>Радиационная разведка</a>
-      <a href="./curb.html?model=1986&amp;auto=1&amp;v=214" data-curb>Переезд через бордюр</a>
+      <a href="./curb.html?model=1986&amp;auto=1&amp;v=215" data-curb>Переезд через бордюр</a>
       <a href="./1987.html?model=1986&amp;view=desk&amp;task=clear&amp;auto=1&amp;camera=wire" data-wire>Кабель питания</a>
       <a href="./operator.html" data-operator-entry>Пост в VR</a>
     </section>
