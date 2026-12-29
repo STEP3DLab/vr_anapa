@@ -77,11 +77,12 @@ test('Optional archive quota failure reports the cause and preserves the complet
   assert.equal(refreshed.profile,'exhibition');
 });
 
-test('Existing release refreshes its changed offline UI without discarding cached archive files',async()=>{
-  const {archive,cached,attempts,install}=fixture();
+test('Existing release refreshes changed exhibit pages without discarding cached archive files',async()=>{
+  const {archive,core,cached,attempts,install}=fixture();
   cached.add(archive[0]);
   await install();
-  assert.equal(attempts.length,1);
-  assert(attempts[0].endsWith('/offline-save.js'));
+  assert.deepEqual(attempts.map(url=>new URL(url).pathname.split('/').pop()),['offline-save.js','index.html','showcase.html','variants-audit.html']);
+  assert(core.some(url=>url.endsWith('/en.html')));
+  assert(core.some(url=>url.endsWith('/media/share/mobot-1986-1987-v31-v44.jpg')));
   assert(cached.has(archive[0]));
 });

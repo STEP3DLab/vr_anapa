@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
+const en=read('en.html'),ru=read('showcase.html'),home=read('index.html');
+const base='https://step3dlab.github.io/vr_anapa/mobot-lab/';
+test('Static English introduction is language-tagged, reciprocal and reachable',()=>{
+  assert.match(en,/<html lang="en">/);
+  assert.match(en,/<a href="\.\/showcase\.html" hreflang="ru" lang="ru">Русская версия<\/a>/);
+  for(const page of [en,ru]){
+    assert.ok(page.includes('rel="alternate" hreflang="ru" href="'+base+'showcase.html"'));
+    assert.ok(page.includes('rel="alternate" hreflang="en" href="'+base+'en.html"'));
+  }
+  for(const page of [ru,home]) assert.match(page,/<a href="\.\/en\.html" hreflang="en" lang="en">English overview<\/a>/);
+  assert.ok(en.includes('rel="canonical" href="'+base+'en.html"'));
+  assert.doesNotMatch(en,/<script\b/i);
+});
+test('The two public current renderings are labelled and not presented as archive photos',()=>{
+  assert.match(en,/src="\.\/media\/posters\/1986-v31\.webp" width="1160" height="870" alt="[^"]+"/);
+  assert.match(en,/src="\.\/media\/posters\/1987-v44\.webp" width="1160" height="870" alt="[^"]+"/);
+  assert.match(en,/These are digital models, not original photographs or measured engineering drawings/);
+  assert.match(en,/Russian State Social University/);
+  assert.match(en,/https:\/\/library\.bmstu\.ru\/News\/Details\/1819/);
+  assert.match(en,/https:\/\/sktbpr\.ru\/node\/23/);
+  assert.match(en,/href="\.\/downloads\/mobot-compare-offline\.html"/);
+});
