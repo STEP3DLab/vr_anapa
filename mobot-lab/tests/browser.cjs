@@ -656,18 +656,25 @@ async function offlineStartup(browser) {
   let release, seen;
   const gate=new Promise(resolve=>{release=resolve;});
   const requested=new Promise(resolve=>{seen=resolve;});
-  await page.route('**/mobot-lab/app.js',async route=>{seen();await gate;await route.continue();});
+  // The live module is versioned (app.js?v=...). Match its pathname rather
+  // than the whole URL, so the startup gate tests the actual requested module.
+  await page.route(url=>url.pathname.endsWith('/mobot-lab/app.js'),async route=>{seen();await gate;await route.continue();});
   try {
-    await page.goto(base,{waitUntil:'commit'});
-    await requested;
+    await page.goto(base,{waitUntil:'commit',timeout:20000});
+    let timeout;
+    try{
+      await Promise.race([requested,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Offline startup: versioned app.js request did not reach test gate')),15000)})]);
+    }finally{clearTimeout(timeout)}
+    console.log('Offline startup: versioned module request reached the gate');
     const button=page.locator('#offline');
-    await button.waitFor();
+    await button.waitFor({timeout:15000});
     assert(await button.isDisabled(),'Do not offer offline saving until the action is ready');
     assert.match(await button.textContent(),/Подготовка офлайн-режима/);
     release();
     await button.click();
-    await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('сохранены'));
-    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    await page.waitForFunction(()=>/сохранены|Сохранение не завершено|Обновление не завершено/.test(document.querySelector('#offlineStatus').textContent),undefined,{timeout:90000});
+    assert.match(await page.locator('#offlineStatus').innerText(),/Обе модели.*сохранены/,'Core must save successfully');
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller,undefined,{timeout:15000});
     const savedURLs=async()=>page.evaluate(async()=>{
       const names=(await caches.keys()).filter(n=>n.startsWith('mobot-lab:'));
       return (await Promise.all(names.map(async n=>(await (await caches.open(n)).keys()).map(r=>r.url)))).flat();
@@ -683,6 +690,7 @@ async function offlineStartup(browser) {
     assert(lite.some(url=>url.endsWith('/first31.js')));
     assert(lite.some(url=>url.endsWith('/second44.js')));
     assert(!lite.some(url=>url.endsWith('.glb')),'Default exhibition should not preload archival GLB files');
+    console.log('Offline startup: core is complete without optional GLBs');
     // The new educational route must open on both 3D scenes from the lightweight copy,
     // before saving a single optional archived GLB.
     await page.context().setOffline(true);
@@ -696,9 +704,11 @@ async function offlineStartup(browser) {
     await page.context().setOffline(false);
     await page.goto(base);
     await page.getByRole('button',{name:'Сохранить архив GLB (~82 МБ)',exact:true}).click();
-    await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('Архивные GLB также сохранены'));
+    await page.waitForFunction(()=>/Архивные GLB также сохранены|Архив GLB сохранился не полностью|Сохранение не завершено|Обновление не завершено/.test(document.querySelector('#offlineStatus').textContent),undefined,{timeout:90000});
+    assert.match(await page.locator('#offlineStatus').innerText(),/Архивные GLB также сохранены/,'Optional GLB cache must be complete in CI');
     const full=await savedURLs();
     assert.equal(full.filter(url=>url.endsWith('.glb')).length,27);
+    console.log('Offline startup: all 27 optional GLB files are available in the cache');
     await page.locator('footer a[href="#my-folder"]').click();
     assert.equal(new URL(page.url()).hash,'#my-folder');
     await page.locator('#personalNote').fill('Сверить рычаг');
