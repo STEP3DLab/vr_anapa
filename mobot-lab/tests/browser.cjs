@@ -702,8 +702,11 @@ async function offlineStartup(browser) {
       const routeHeading=page.locator('#routeBox .routeTop strong');
       await routeHeading.waitFor({state:'visible',timeout:15000});
       assert.equal(await routeHeading.innerText(),'Разведка');
-      assert.equal(await page.locator('#routeMap').getAttribute('aria-label'),'Схема движения робота');
-      assert(await page.locator('#routeBox #routeAction').isVisible(),'Survey route action must be available offline');
+      // The guide upgrades the canvas to an accessible map-expansion button.
+      const routeMap=page.locator('#routeBox #routeMap[role="button"][aria-label="Развернуть карту"]');
+      await routeMap.waitFor({state:'visible',timeout:15000});
+      assert.equal(await routeMap.getAttribute('tabindex'),'0');
+      await page.locator('#routeBox #routeAction').waitFor({state:'visible',timeout:15000});
       console.log('Offline startup: survey exhibition opened for '+year);
     }
     await page.context().setOffline(false);
