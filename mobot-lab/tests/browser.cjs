@@ -694,6 +694,36 @@ async function offlineStartup(browser) {
     // The new educational route must open on both 3D scenes from the lightweight copy,
     // before saving a single optional archived GLB.
     await page.context().setOffline(true);
+    // The static bilingual exhibit and its optional silent clip must actually
+    // work when the browser has network disabled, not just exist in the manifest.
+    const english=await page.goto(base+'en.html');
+    assert(english.fromServiceWorker(),'English overview must open offline');
+    assert.equal(await page.locator('html').getAttribute('lang'),'en');
+    await page.locator('.grid img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+    assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth),'English overview fits 320px');
+    const exhibit=await page.goto(base+'showcase.html#exhibit-video');
+    assert(exhibit.fromServiceWorker(),'Showcase must open offline');
+    const media=await page.evaluate(async()=>{
+      const v=document.querySelector('#exhibit-video video'),url=v.querySelector('source').src;
+      const part=await fetch(url,{headers:{Range:'bytes=0-11'}});
+      const bytes=new Uint8Array(await part.arrayBuffer());
+      return {status:part.status,range:part.headers.get('Content-Range'),bytes:bytes.length,header:String.fromCharCode(...bytes.slice(4,8)),canPlay:!!v.canPlayType('video/mp4; codecs="avc1.640028"')};
+    });
+    assert.equal(media.status,206);
+    assert.match(media.range,/^bytes 0-11\/\d+$/);
+    assert.equal(media.bytes,12);
+    assert.equal(media.header,'ftyp');
+    if(media.canPlay){
+      const video=page.locator('#exhibit-video video');
+      await video.evaluate(v=>{v.muted=true;v.preload='auto';v.load();});
+      await page.waitForFunction(()=>document.querySelector('#exhibit-video video').readyState>=1,undefined,{timeout:12000});
+      assert.equal(await video.evaluate(v=>v.duration),12);
+      await video.evaluate(v=>{v.currentTime=8;});
+      await page.waitForFunction(()=>{const v=document.querySelector('#exhibit-video video');return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-8)<.25;},undefined,{timeout:12000});
+      assert.equal(await video.evaluate(v=>v.videoWidth),1920);
+      assert.equal(await video.evaluate(v=>v.videoHeight),1080);
+      console.log('Offline startup: silent museum clip decoded and sought to 8s without network');
+    }else console.log('Offline startup: cached MP4 range verified; Chromium build does not advertise H.264 decode');
     for(const year of ['1986','1987']){
       const route=await page.goto(base+'1987.html?model='+year+'&view=desk&task=survey');
       assert(route.fromServiceWorker(),'Current route must open from the core offline cache');
