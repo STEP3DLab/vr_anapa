@@ -126,7 +126,7 @@ const files=[
   'research/outer-faces-release.json','research/outer-faces-results.json','media/compare/outer-faces-f6.webp',
   'media/compare/outer-faces-m02.webp','media/compare/outer-faces-s04.webp','media/compare/outer-faces-s06-winter.webp',
   'media/compare/outer-faces-s06.webp',
-  'operator-stills.html','showcase.html','en.html','media/share/mobot-1986-1987-v31-v44.jpg','downloads/mobot-showcase-a4.pdf','downloads/mobot-showcase-current-a4.pdf','downloads/mobot-visual-comparison-a4.pdf','downloads/mobot-headlights-a4.pdf','downloads/mobot-headlights-offline.html','media/modes/1986-dusk-off.webp','media/modes/1986-dusk-on.webp',
+  'operator-stills.html','showcase.html','en.html','media/share/mobot-1986-1987-v31-v44.jpg','downloads/mobot-exhibit-v31-v44-12s.mp4','downloads/mobot-showcase-a4.pdf','downloads/mobot-showcase-current-a4.pdf','downloads/mobot-visual-comparison-a4.pdf','downloads/mobot-headlights-a4.pdf','downloads/mobot-headlights-offline.html','media/modes/1986-dusk-off.webp','media/modes/1986-dusk-on.webp',
   'media/modes/1987-dusk-off.webp','media/modes/1987-dusk-on.webp',
   'operator.html','operator.css','operator.js','operator-controls.js','operator-room.js','operator-yard.js','offline-save.js',
   'models/mobot-ch-hv-1986-v23a-folds.js','models/mobot-engineering-v35-frame.js',
@@ -269,6 +269,22 @@ self.addEventListener('activate',event=>{
     await self.clients.claim();
   })());
 });
+// A cached MP4 must support media-element byte-range requests for offline playback.
+async function cachedVideoRange(response,range) {
+  const blob=await response.blob(),size=blob.size;
+  const rejected=()=>new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size,'Accept-Ranges':'bytes'}});
+  const match=/^bytes=(\d*)-(\d*)$/i.exec(range.trim());
+  if(!match || (!match[1]&&!match[2]) || size===0)return rejected();
+  const first=match[1]?Number(match[1]):null,last=match[2]?Number(match[2]):null;
+  if((first!==null&&!Number.isSafeInteger(first))||(last!==null&&!Number.isSafeInteger(last)))return rejected();
+  const start=first===null?Math.max(0,size-last):first;
+  const end=first===null?size-1:last===null?size-1:Math.min(last,size-1);
+  if(start<0||start>=size||end<start)return rejected();
+  const type=response.headers.get('Content-Type')||'video/mp4';
+  return new Response(blob.slice(start,end+1,type),{status:206,headers:{
+    'Content-Type':type,'Accept-Ranges':'bytes','Content-Length':String(end-start+1),'Content-Range':`bytes ${start}-${end}/${size}`
+  }});
+}
 self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET')return;
@@ -277,7 +293,10 @@ self.addEventListener('fetch',event=>{
   if(!assets.has(key))return;
   event.respondWith((async()=>{
     const cache=await caches.open(cacheName);
-    return (await cache.match(key))||fetch(request);
+    const cached=await cache.match(key);
+    const range=request.headers?.get('range');
+    if(cached&&range&&url.pathname.endsWith('/downloads/mobot-exhibit-v31-v44-12s.mp4'))return cachedVideoRange(cached,range);
+    return cached||fetch(request);
   })());
 });
 

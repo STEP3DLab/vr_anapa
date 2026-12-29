@@ -88,6 +88,14 @@ ol{margin:.25rem 0 .7rem;padding-left:1.4rem}li{margin:.35rem 0}a{color:#234f3e;
 @media(max-width:520px){.share-kit{padding:12px}.share-kit .share-actions{align-items:stretch;flex-direction:column}.share-kit button,.share-kit .share-actions a{justify-content:center}}
 @media screen{.sheet:target .share-kit{display:none}}
 @media print{.share-kit{display:none}}
+
+.exhibit-video{margin:1.25rem 0;padding:14px 16px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.exhibit-video h2{margin:0 0 .4rem}
+.exhibit-video p{margin:.5rem 0}
+.exhibit-video video{display:block;width:100%;aspect-ratio:16/9;background:#102c51;border-radius:6px}
+.exhibit-video a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+@media screen{.sheet:target .exhibit-video{display:none}}
+@media print{.exhibit-video{display:none}}
 </style>
 <link rel="stylesheet" href="./site.css">
 <script type="module" src="./site.js"></script>
@@ -122,6 +130,15 @@ ol{margin:.25rem 0 .7rem;padding-left:1.4rem}li{margin:.35rem 0}a{color:#234f3e;
 <li>Показать работу камер и фар на живом пульте: <a href="./operator.html?model=1986&amp;feed=overview&amp;light=dusk&amp;lamps=on">Ч-ХВ</a> или <a href="./operator.html?model=1987&amp;feed=overview&amp;light=dusk&amp;lamps=on">Ч-ХВ-2</a>.</li>
 <li>Если 3D не запустилось, открыть <a href="./operator-stills.html">стоп-кадры «фары выключены / включены»</a>. <a href="./downloads/mobot-headlights-a4.pdf" download>Скачать четыре стоп-кадра фар (PDF, 114 КБ)</a>, если нужен один файл без 3D и сети. <a href="./downloads/mobot-headlights-offline.html" download>Скачать переключатель фар одним HTML-файлом</a> для показа без сети и 3D. Для живого пульта без сети заранее сохраните автономную копию.</li>
 </ol>
+<section class="exhibit-video" id="exhibit-video" aria-labelledby="exhibit-video-title">
+<h2 id="exhibit-video-title">Ролик для показа</h2>
+<p>Ч-ХВ (1986), Ч-ХВ-2 (1987) и общий вид обеих цифровых реконструкций. 12 секунд, Full HD, без звука.</p>
+<video controls playsinline preload="none" poster="./media/share/mobot-1986-1987-v31-v44.jpg" aria-label="Короткий ролик о цифровых реконструкциях двух машин">
+<source src="./downloads/mobot-exhibit-v31-v44-12s.mp4" type="video/mp4">
+<a href="./downloads/mobot-exhibit-v31-v44-12s.mp4" download>Скачать ролик (MP4)</a>
+</video>
+<p><a href="./downloads/mobot-exhibit-v31-v44-12s.mp4" download>Скачать MP4 для презентации и монтажа (0,8 МБ)</a></p>
+</section>
 <section class="share-kit" id="share-kit" aria-labelledby="share-kit-title">
 <h2 id="share-kit-title">Поделиться проектом</h2>
 <p>Скопируйте готовый текст и при необходимости приложите обложку.</p>
