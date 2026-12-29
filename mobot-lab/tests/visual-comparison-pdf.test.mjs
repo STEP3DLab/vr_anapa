@@ -11,3 +11,10 @@ test('Comparison has a direct printable PDF download and caches it offline',()=>
  assert.ok(pdf.length<1000000);
  assert.equal((html.match(/<b>95 \/ 100<\/b>/g)||[]).length,2);
 });
+
+test('Printable archive photo opens a stable same-origin copy',()=>{
+ const bytes=pdf.toString('latin1');
+ assert.ok(bytes.includes('https://step3dlab.github.io/vr_anapa/mobot-lab/media/1987-snow-side.webp'));
+ assert.ok(!bytes.includes('https://sktbpr.ru/sites/default/files/foto_album/4.jpg'));
+ assert.match(worker,/const refreshed=\[[^\]]*'downloads\/mobot-visual-comparison-a4\.pdf'/);
+});

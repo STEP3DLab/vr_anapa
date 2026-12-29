@@ -243,7 +243,7 @@ async function installCopy() {
   await fillMissing(coreAssets,16);
   // Keep release 215 and the cached archive. Refresh the changed entry and
   // exhibit pages on devices with an already complete core.
-  const refreshed=['offline-save.js','index.html','showcase.html','variants-audit.html'];
+  const refreshed=['offline-save.js','index.html','showcase.html','variants-audit.html','downloads/mobot-visual-comparison-a4.pdf'];
   await addBatch(await caches.open(cacheName),refreshed.map(file=>new URL(file,self.registration.scope).href));
 }
 self.addEventListener('message',event=>{
