@@ -18,3 +18,10 @@ test('Printable archive photo opens a stable same-origin copy',()=>{
  assert.ok(!bytes.includes('https://sktbpr.ru/sites/default/files/foto_album/4.jpg'));
  assert.match(worker,/const refreshed=\[[^\]]*'downloads\/mobot-visual-comparison-a4\.pdf'/);
 });
+
+// The printed QR has a matching clickable target in the same PDF.
+test('Printed comparison has a stable QR landing page',()=>{
+ const target='https://step3dlab.github.io/vr_anapa/mobot-lab/likeness.html';
+ const bytes=pdf.toString('latin1');
+ assert.ok(bytes.includes('/URI('+target+')') || bytes.includes('/URI ('+target+')'));
+});
