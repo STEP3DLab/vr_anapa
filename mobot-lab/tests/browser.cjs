@@ -699,7 +699,12 @@ async function offlineStartup(browser) {
       assert(route.fromServiceWorker(),'Current route must open from the core offline cache');
       assert.equal(Number(await page.locator('meta[name="mobot-release"]').getAttribute('content')),releaseNumber);
       await page.locator('#routeMap').waitFor({state:'visible'});
-      assert(await page.getByText('Учебный маршрут',{exact:true}).isVisible());
+      const routeHeading=page.locator('#routeBox .routeTop strong');
+      await routeHeading.waitFor({state:'visible',timeout:15000});
+      assert.equal(await routeHeading.innerText(),'Разведка');
+      assert.equal(await page.locator('#routeMap').getAttribute('aria-label'),'Схема движения робота');
+      assert(await page.locator('#routeBox #routeAction').isVisible(),'Survey route action must be available offline');
+      console.log('Offline startup: survey exhibition opened for '+year);
     }
     await page.context().setOffline(false);
     await page.goto(base);
