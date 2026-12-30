@@ -179,7 +179,7 @@ const files=[
   'data/1986-passport.json','data/1986-pose-audit.txt','data/chassis-camera-check.json','data/1987-passport.json','data/release-data.json',
   'data/operations.json','data/photo-observations.json',
   'media/five-views/1986-v29a-iso.webp','media/five-views/1987-v41-iso.webp','media/five-views/1986-v29a-side.webp','media/five-views/1987-v41-side.webp','media/five-views/1986-v29a-opposite.webp','media/five-views/1987-v41-opposite.webp','media/five-views/1986-v29a-front.webp','media/five-views/1987-v41-front.webp','media/five-views/1986-v29a-top.webp','media/five-views/1987-v41-top.webp',
-  'downloads/mobot-compare-offline.html','downloads/','downloads/index.html','downloads/download.js','downloads/README-RU.txt','downloads/manifest.json',
+  'downloads/mobot-compare-offline.html','downloads/mobot-compare-offline-en.html','downloads/','downloads/index.html','downloads/download.js','downloads/README-RU.txt','downloads/manifest.json',
   'engine/three.core.min.js','engine/three.module.min.js','engine/controls/OrbitControls.js',
   'engine/orthographic-raster.js','engine/qr.js',
   'models/mobot-ch-hv-1986-research-v6-model.js','models/mobot-ch-hv-1986-research-v7-model.js',

@@ -736,6 +736,20 @@ async function offlineStartup(browser) {
       assert.equal(await englishFilm.evaluate(v=>v.videoHeight),1080);
       console.log('English overview: localized silent film decoded and sought to 8s offline');
     }
+    const englishCompare=await page.goto(base+'downloads/mobot-compare-offline-en.html');
+    assert(englishCompare.fromServiceWorker(),'English self-contained comparison must open offline');
+    assert.equal(await page.locator('html').getAttribute('lang'),'en');
+    for(const view of ['iso','side','opposite','front','top']){
+      await page.locator('label[for="'+view+'"]').click();
+      assert(await page.locator('input#'+view).isChecked());
+      assert.equal(await page.locator('.view:visible').count(),1);
+      const pair=page.locator('.view.'+view+' img');
+      assert.equal(await pair.count(),2);
+      await pair.evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+      assert(await pair.evaluateAll(images=>images.every(img=>img.naturalWidth===1160&&img.naturalHeight===870)));
+      assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth),'English comparison fits 320px');
+    }
+    console.log('English static comparison: all five views and ten embedded images work offline at 320px');
     const exhibit=await page.goto(base+'showcase.html#exhibit-video');
     assert(exhibit.fromServiceWorker(),'Showcase must open offline');
     const media=await page.evaluate(async()=>{

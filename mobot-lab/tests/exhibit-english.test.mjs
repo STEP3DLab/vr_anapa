@@ -39,3 +39,21 @@ test('The English exhibition has the optional silent film without requiring the 
   assert.match(en,/It is not archival footage/);
   assert.match(en,/\.masthead a,\.actions,\.skip,\.exhibit-video\{display:none\}/);
 });
+
+test('English offline comparison preserves every current image and requires no scripts or network',()=>{
+  const path='downloads/mobot-compare-offline-en.html';
+  const localized=read(path),original=read('downloads/mobot-compare-offline.html'),worker=read('offline-worker.js');
+  assert.ok(en.includes('href="./'+path+'">Compare five views (EN)'));
+  assert.ok(en.includes('href="./'+path+'" download'));
+  assert.ok(worker.includes("'"+path+"'"));
+  assert.match(localized,/<html lang="en">/);
+  assert.match(localized,/default-src 'none'; img-src data:/);
+  assert.doesNotMatch(localized,/<script\b/i);
+  const images=html=>[...html.matchAll(/src="(data:image\/webp;base64,[^"]+)"/g)].map(m=>m[1]);
+  assert.equal(images(localized).length,10);
+  assert.deepEqual(images(localized),images(original));
+  assert.equal((localized.match(/name="view"/g)||[]).length,5);
+  assert.equal((localized.match(/<span>v31<\/span>/g)||[]).length,5);
+  assert.equal((localized.match(/<span>v44<\/span>/g)||[]).length,5);
+  assert.match(localized,/not archival photographs or measured engineering drawings/);
+});
