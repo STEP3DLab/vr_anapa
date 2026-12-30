@@ -24,3 +24,15 @@ test('The two public current renderings are labelled and not presented as archiv
   assert.match(en,/https:\/\/sktbpr\.ru\/node\/23/);
   assert.match(en,/href="\.\/downloads\/mobot-compare-offline\.html"/);
 });
+
+test('The English exhibition has the optional silent film without requiring the Russian interface',()=>{
+  const video=en.match(/<video[^>]*>[\s\S]*?<\/video>/)[0];
+  assert.match(video,/controls playsinline preload="none"/);
+  assert.doesNotMatch(video,/autoplay/);
+  assert.ok(video.includes('aria-describedby="exhibit-video-description"'));
+  assert.ok(video.includes('src="./downloads/mobot-exhibit-v31-v44-12s.mp4" type="video/mp4"'));
+  assert.ok(video.includes('href="./downloads/mobot-exhibit-v31-v44-12s.mp4" download'));
+  assert.match(en,/A 12-second silent film/);
+  assert.match(en,/It is not archival footage/);
+  assert.match(en,/\.masthead a,\.actions,\.skip,\.exhibit-video\{display:none\}/);
+});

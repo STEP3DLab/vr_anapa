@@ -701,6 +701,25 @@ async function offlineStartup(browser) {
     assert.equal(await page.locator('html').getAttribute('lang'),'en');
     await page.locator('.grid img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth),'English overview fits 320px');
+    const englishFilm=page.locator('#exhibit-video video');
+    await englishFilm.waitFor({state:'visible'});
+    assert.equal(await englishFilm.getAttribute('preload'),'none');
+    assert.equal(await englishFilm.getAttribute('autoplay'),null);
+    assert.equal(await englishFilm.getAttribute('aria-describedby'),'exhibit-video-description');
+    assert(await page.locator('#exhibit-video .actions a[download]').isVisible());
+    const englishMedia=await englishFilm.evaluate(v=>{
+      const box=v.getBoundingClientRect();
+      return {width:box.width,height:box.height,canPlay:!!v.canPlayType('video/mp4; codecs="avc1.640028"')};
+    });
+    assert(englishMedia.width>0&&Math.abs(englishMedia.width/englishMedia.height-16/9)<.03);
+    if(englishMedia.canPlay){
+      await englishFilm.evaluate(v=>{v.muted=true;v.preload='auto';v.load();});
+      await page.waitForFunction(()=>document.querySelector('#exhibit-video video').readyState>=1,undefined,{timeout:12000});
+      assert.equal(await englishFilm.evaluate(v=>v.duration),12);
+      await englishFilm.evaluate(v=>{v.currentTime=8;});
+      await page.waitForFunction(()=>{const v=document.querySelector('#exhibit-video video');return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-8)<.25;},undefined,{timeout:12000});
+      console.log('English overview: responsive silent film decoded and sought to 8s offline');
+    }
     const exhibit=await page.goto(base+'showcase.html#exhibit-video');
     assert(exhibit.fromServiceWorker(),'Showcase must open offline');
     const media=await page.evaluate(async()=>{
