@@ -57,3 +57,13 @@ test('English offline comparison preserves every current image and requires no s
   assert.equal((localized.match(/<span>v44<\/span>/g)||[]).length,5);
   assert.match(localized,/not archival photographs or measured engineering drawings/);
 });
+
+test('Printable five-view comparison is discoverable in both languages and the offline core',()=>{
+  const path='downloads/mobot-five-views-a4.pdf';
+  for(const page of [en,ru,home]) assert.ok(page.includes('href="./'+path+'" download'));
+  assert.ok(read('offline-worker.js').includes("'"+path+"'"));
+  const bytes=readFileSync(new URL('../'+path,import.meta.url));
+  assert.equal(bytes.subarray(0,5).toString(),'%PDF-');
+  assert.equal((bytes.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,2);
+  assert.ok(bytes.length<2_000_000);
+});

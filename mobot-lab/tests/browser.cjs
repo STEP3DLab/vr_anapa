@@ -701,6 +701,15 @@ async function offlineStartup(browser) {
     assert.equal(await page.locator('html').getAttribute('lang'),'en');
     await page.locator('.grid img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth),'English overview fits 320px');
+    const printable=page.locator('a[href="./downloads/mobot-five-views-a4.pdf"][download]');
+    assert(await printable.isVisible(),'Printable five-view PDF must be reachable at 320px');
+    const pdf=await printable.evaluate(async link=>{
+      const response=await fetch(link.href);
+      const bytes=new Uint8Array(await response.arrayBuffer());
+      return {status:response.status,header:String.fromCharCode(...bytes.slice(0,5)),size:bytes.length};
+    });
+    assert.deepEqual(pdf,{status:200,header:'%PDF-',size:1579220});
+    console.log('Printable five-view PDF is available offline and fits mobile entry');
     const englishFilm=page.locator('#exhibit-video video');
     await englishFilm.waitFor({state:'visible'});
     assert.equal(await englishFilm.getAttribute('preload'),'none');

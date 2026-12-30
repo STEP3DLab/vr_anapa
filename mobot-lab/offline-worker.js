@@ -126,7 +126,7 @@ const files=[
   'research/outer-faces-release.json','research/outer-faces-results.json','media/compare/outer-faces-f6.webp',
   'media/compare/outer-faces-m02.webp','media/compare/outer-faces-s04.webp','media/compare/outer-faces-s06-winter.webp',
   'media/compare/outer-faces-s06.webp',
-  'operator-stills.html','showcase.html','en.html','media/share/mobot-1986-1987-v31-v44.jpg','downloads/mobot-exhibit-v31-v44-12s.mp4','downloads/mobot-exhibit-v31-v44-en-12s.mp4','media/share/mobot-exhibit-v31-v44-en-poster.jpg','downloads/mobot-showcase-a4.pdf','downloads/mobot-showcase-current-a4.pdf','downloads/mobot-showcase-en-a4.pdf','downloads/mobot-visual-comparison-a4.pdf','downloads/mobot-headlights-a4.pdf','downloads/mobot-headlights-offline.html','media/modes/1986-dusk-off.webp','media/modes/1986-dusk-on.webp',
+  'operator-stills.html','showcase.html','en.html','media/share/mobot-1986-1987-v31-v44.jpg','downloads/mobot-exhibit-v31-v44-12s.mp4','downloads/mobot-exhibit-v31-v44-en-12s.mp4','media/share/mobot-exhibit-v31-v44-en-poster.jpg','downloads/mobot-showcase-a4.pdf','downloads/mobot-showcase-current-a4.pdf','downloads/mobot-showcase-en-a4.pdf','downloads/mobot-visual-comparison-a4.pdf','downloads/mobot-five-views-a4.pdf','downloads/mobot-headlights-a4.pdf','downloads/mobot-headlights-offline.html','media/modes/1986-dusk-off.webp','media/modes/1986-dusk-on.webp',
   'media/modes/1987-dusk-off.webp','media/modes/1987-dusk-on.webp',
   'operator.html','operator.css','operator.js','operator-controls.js','operator-room.js','operator-yard.js','offline-save.js',
   'models/mobot-ch-hv-1986-v23a-folds.js','models/mobot-engineering-v35-frame.js',

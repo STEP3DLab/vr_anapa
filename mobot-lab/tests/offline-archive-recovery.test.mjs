@@ -89,9 +89,9 @@ test('Existing release refreshes changed exhibit pages without discarding cached
   assert(cached.has(archive[0]));
 });
 
-test('An existing offline copy adds the localized film, poster and comparison before refreshing the English page',async()=>{
+test('An existing offline copy adds the localized film, poster, comparison and printable views before refreshing the English page',async()=>{
   const {archive,core,cached,attempts,install}=fixture();
-  const newFiles=['/downloads/mobot-exhibit-v31-v44-en-12s.mp4','/media/share/mobot-exhibit-v31-v44-en-poster.jpg','/downloads/mobot-compare-offline-en.html'].map(suffix=>core.find(url=>url.endsWith(suffix)));
+  const newFiles=['/downloads/mobot-exhibit-v31-v44-en-12s.mp4','/media/share/mobot-exhibit-v31-v44-en-poster.jpg','/downloads/mobot-compare-offline-en.html','/downloads/mobot-five-views-a4.pdf'].map(suffix=>core.find(url=>url.endsWith(suffix)));
   assert(newFiles.every(Boolean));
   const russian=core.find(url=>url.endsWith('/downloads/mobot-exhibit-v31-v44-12s.mp4'));
   assert(russian);cached.add(archive[0]);
