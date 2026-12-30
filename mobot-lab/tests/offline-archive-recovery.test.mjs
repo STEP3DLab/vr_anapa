@@ -81,7 +81,7 @@ test('Existing release refreshes changed exhibit pages without discarding cached
   const {archive,core,cached,attempts,install}=fixture();
   cached.add(archive[0]);
   await install();
-  assert.deepEqual(attempts.map(url=>new URL(url).pathname.slice('/mobot-lab/'.length)),['offline-save.js','index.html','showcase.html','variants-audit.html','en.html','downloads/mobot-visual-comparison-a4.pdf']);
+  assert.deepEqual(attempts.map(url=>new URL(url).pathname.slice('/mobot-lab/'.length)),['offline-save.js','index.html','showcase.html','variants-audit.html','en.html','downloads/mobot-visual-comparison-a4.pdf','downloads/mobot-compare-offline.html','downloads/mobot-compare-offline-en.html']);
   assert(core.some(url=>url.endsWith('/downloads/mobot-visual-comparison-a4.pdf')));
   assert(core.some(url=>url.endsWith('/en.html')));
   assert(core.some(url=>url.endsWith('/downloads/mobot-showcase-en-a4.pdf')));

@@ -759,6 +759,21 @@ async function offlineStartup(browser) {
       assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth),'English comparison fits 320px');
     }
     console.log('English static comparison: all five views and ten embedded images work offline at 320px');
+    for(const suffix of ['mobot-compare-offline-en.html','mobot-compare-offline.html']){
+      const response=await page.goto(base+'downloads/'+suffix);
+      assert(response.fromServiceWorker(),'Text alternative must work offline');
+      const text=page.locator('#text-compare');
+      const summary=text.locator('summary');
+      await summary.focus();
+      await summary.press('Enter');
+      assert(await text.evaluate(d=>d.open),'Text alternative opens from keyboard');
+      assert.equal(await text.locator('li:visible').count(),5);
+      assert.equal(await text.locator('li strong:visible').count(),10);
+      assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth),'Text alternative fits 320px');
+      await summary.press('Enter');
+      assert(!(await text.evaluate(d=>d.open)));
+    }
+    console.log('RU and EN five-view text alternatives: keyboard, offline, 320px');
     const exhibit=await page.goto(base+'showcase.html#exhibit-video');
     assert(exhibit.fromServiceWorker(),'Showcase must open offline');
     const media=await page.evaluate(async()=>{

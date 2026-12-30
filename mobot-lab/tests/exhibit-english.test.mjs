@@ -67,3 +67,16 @@ test('Printable five-view comparison is discoverable in both languages and the o
   assert.equal((bytes.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,2);
   assert.ok(bytes.length<2_000_000);
 });
+
+test('Both offline comparisons provide five text descriptions and ten informative alternative texts',()=>{
+  for (const path of ['downloads/mobot-compare-offline.html','downloads/mobot-compare-offline-en.html']) {
+    const page=read(path),details=page.match(/<details class="text-compare" id="text-compare">([\s\S]+?)<\/details>/)[1];
+    assert.equal((details.match(/<li>/g)||[]).length,5);
+    assert.equal((details.match(/<strong>/g)||[]).length,10);
+    const alts=[...page.matchAll(/<img[^>]+ alt="([^"]+)"/g)].map(m=>m[1]);
+    assert.equal(alts.length,10);
+    assert.equal(new Set(alts).size,10);
+    assert(alts.every(a=>a.length>65));
+    assert.doesNotMatch(page,/<script\b/i);
+  }
+});
