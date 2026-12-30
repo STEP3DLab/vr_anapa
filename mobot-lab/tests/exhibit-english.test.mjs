@@ -30,8 +30,11 @@ test('The English exhibition has the optional silent film without requiring the 
   assert.match(video,/controls playsinline preload="none"/);
   assert.doesNotMatch(video,/autoplay/);
   assert.ok(video.includes('aria-describedby="exhibit-video-description"'));
-  assert.ok(video.includes('src="./downloads/mobot-exhibit-v31-v44-12s.mp4" type="video/mp4"'));
-  assert.ok(video.includes('href="./downloads/mobot-exhibit-v31-v44-12s.mp4" download'));
+  assert.ok(video.includes('src="./downloads/mobot-exhibit-v31-v44-en-12s.mp4" type="video/mp4"'));
+  assert.ok(video.includes('href="./downloads/mobot-exhibit-v31-v44-en-12s.mp4" download'));
+  assert.ok(video.includes('poster="./media/share/mobot-exhibit-v31-v44-en-poster.jpg"'));
+  assert.match(en,/English title cards/);
+  assert.match(ru,/downloads\/mobot-exhibit-v31-v44-12s\.mp4/);
   assert.match(en,/A 12-second silent film/);
   assert.match(en,/It is not archival footage/);
   assert.match(en,/\.masthead a,\.actions,\.skip,\.exhibit-video\{display:none\}/);

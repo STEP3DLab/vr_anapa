@@ -712,13 +712,29 @@ async function offlineStartup(browser) {
       return {width:box.width,height:box.height,canPlay:!!v.canPlayType('video/mp4; codecs="avc1.640028"')};
     });
     assert(englishMedia.width>0&&Math.abs(englishMedia.width/englishMedia.height-16/9)<.03);
+    const englishRange=await englishFilm.evaluate(async v=>{
+      const source=v.querySelector('source').src;
+      const part=await fetch(source,{headers:{Range:'bytes=0-11'}});
+      const bytes=new Uint8Array(await part.arrayBuffer());
+      const poster=new Image();poster.src=v.poster;await poster.decode();
+      return {source,poster:poster.src,posterWidth:poster.naturalWidth,status:part.status,range:part.headers.get('Content-Range'),bytes:bytes.length,header:String.fromCharCode(...bytes.slice(4,8))};
+    });
+    assert(englishRange.source.endsWith('/downloads/mobot-exhibit-v31-v44-en-12s.mp4'));
+    assert(englishRange.poster.endsWith('/media/share/mobot-exhibit-v31-v44-en-poster.jpg'));
+    assert.equal(englishRange.posterWidth,1280);
+    assert.equal(englishRange.status,206);
+    assert.equal(englishRange.range,'bytes 0-11/861145');
+    assert.equal(englishRange.bytes,12);
+    assert.equal(englishRange.header,'ftyp');
     if(englishMedia.canPlay){
       await englishFilm.evaluate(v=>{v.muted=true;v.preload='auto';v.load();});
       await page.waitForFunction(()=>document.querySelector('#exhibit-video video').readyState>=1,undefined,{timeout:12000});
       assert.equal(await englishFilm.evaluate(v=>v.duration),12);
       await englishFilm.evaluate(v=>{v.currentTime=8;});
       await page.waitForFunction(()=>{const v=document.querySelector('#exhibit-video video');return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-8)<.25;},undefined,{timeout:12000});
-      console.log('English overview: responsive silent film decoded and sought to 8s offline');
+      assert.equal(await englishFilm.evaluate(v=>v.videoWidth),1920);
+      assert.equal(await englishFilm.evaluate(v=>v.videoHeight),1080);
+      console.log('English overview: localized silent film decoded and sought to 8s offline');
     }
     const exhibit=await page.goto(base+'showcase.html#exhibit-video');
     assert(exhibit.fromServiceWorker(),'Showcase must open offline');
