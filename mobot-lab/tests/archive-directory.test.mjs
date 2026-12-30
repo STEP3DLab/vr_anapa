@@ -22,9 +22,9 @@ test('Directory filter supports multiple words, Cyrillic case, reset and no resu
  const events={};
  const control={hidden:true}, query={value:'',addEventListener:(n,f)=>events[n]=f,focus(){this.focused=true}}, clear={addEventListener:(n,f)=>events[n]=f}, count={textContent:''};
  const links=navEntries.map(e=>({hash:'#'+e.id,textContent:e.text,hidden:false}));
- const byId={'va-search-controls':control,'va-query':query,'va-clear':clear,'va-count':count};
+ const byId={'va-search-controls':control,'va-query':query,'va-clear':clear,'va-count':count,'va-links':{addEventListener:()=>{}}};
  const document={getElementById:id=>byId[id]||{querySelector:()=>null},querySelectorAll:()=>links};
- vm.runInNewContext(script,{document});
+ vm.runInNewContext(script,{document,window:{addEventListener:()=>{}},location:{hash:''},requestAnimationFrame:()=>{}});
  assert.equal(control.hidden,false);
  assert.equal(links.filter(l=>!l.hidden).length,navEntries.length);
  query.value='архив БАТАНОВА';events.input();
