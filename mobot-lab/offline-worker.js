@@ -250,6 +250,7 @@ async function installCopy() {
   // Refresh the three presentation entries to expose the offline ZIP; the ZIP itself is an explicit download, not a core cache asset.
   // Refresh the comparison HTML to expose the ranked observation chart, retaining the same CSV, model assets and cache.
   // Refresh the archive HTML for the 127-row score filter; the original CSV is unchanged.
+  // Refresh the archive HTML for shareable score filters and the reduced CSV export.
   const refreshed=['offline-save.js','index.html','showcase.html','variants-audit.html','en.html','likeness.html','downloads/mobot-visual-comparison-a4.pdf','downloads/mobot-compare-offline.html','downloads/mobot-compare-offline-en.html'];
   await addBatch(await caches.open(cacheName),refreshed.map(file=>new URL(file,self.registration.scope).href));
 }

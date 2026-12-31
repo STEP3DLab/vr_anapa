@@ -36,18 +36,65 @@ test('The explorer includes all 127 original historical scores exactly, without 
  assert.equal(display.filter(r=>r.band==='low').length,16);
  assert.match(section,/не итоговая визуальная шкала выпуска 200/);
 });
-test('Filtering historical scores combines model, score band and search; clear restores all rows',()=>{
+function setup(href='https://example.test/mobot-lab/variants-audit.html?v=abc#score-explorer', clipboard=null){
+ const event={},controls={}, downloads=[],clips=[],blobs=[];
+ function control(id,value=''){return {value,hidden:true,disabled:false,focus(){this.focused=true},select(){this.selected=true},addEventListener:(n,f)=>event[id+':'+n]=f};}
+ for(const [id,value] of Object.entries({'controls':'','year':'all','band':'attention','query':'','count':'','reset':'','actions':'','export':'','share':'','action-status':'','fallback':'','link-field':''})){
+  controls['se-'+id]=control(id,value);
+ }
+ function decode(t){return t.replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#x27;|&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');}
+ const rows=display.map(r=>{
+  const pattern=new RegExp('<li class="se-row" data-year="'+r.year+'" data-row="'+r.row+'"[^>]*>(.*?)</li>','s');
+  const card=section.match(pattern)[1];
+  return {dataset:{year:r.year,band:r.band,score:String(r.score),row:r.row},textContent:r.text,hidden:false,querySelector:sel=>({textContent:decode(card.match(new RegExp('class="'+sel.slice(1)+'">(.*?)</span>','s'))[1])})};
+ });
+ class TestURL extends URL{
+  static createObjectURL(blob){blobs.push(blob);return 'blob:selection'}
+  static revokeObjectURL(){}
+ }
  const script=html.match(/<script id="se-script">([\s\S]*?)<\/script>/)[1];
- const event={};
- function control(id,value=''){return {value,hidden:true,focus(){this.focused=true},addEventListener:(n,f)=>event[id+':'+n]=f};}
- const controls={'se-controls':control('controls'),'se-year':control('year','all'),'se-band':control('band','attention'),'se-query':control('query'),'se-count':control('count'),'se-reset':control('reset')};
- const rows=display.map(r=>({dataset:{year:r.year,band:r.band},textContent:r.text,hidden:false}));
- vm.runInNewContext(script,{document:{getElementById:id=>controls[id],querySelectorAll:()=>rows}});
- function visible(){return rows.filter(r=>!r.hidden)}
+ vm.runInNewContext(script,{URL:TestURL,location:{href},navigator:clipboard?{clipboard:{writeText:async v=>{clips.push(v);return clipboard(v)}}}:{},Blob,setTimeout(){},
+  document:{getElementById:id=>controls[id],querySelectorAll:()=>rows,body:{append(){}},createElement(){return {click(){downloads.push(this.download)},remove(){}}}}});
+ return {event,controls,visible:()=>rows.filter(r=>!r.hidden),clips,downloads,blobs};
+}
+test('Filtering historical scores combines model, score band and search; clear restores all rows',()=>{
+ const {event,controls,visible}=setup();
  assert.equal(visible().length,23);
  controls['se-year'].value='1986';event['year:change']();assert.equal(visible().length,11);
  controls['se-band'].value='unknown';event['band:change']();assert.equal(visible().length,4);
  controls['se-query'].value='ОСВЕЩЕНИЯ';event['query:input']();assert.equal(visible().length,1);
- controls['se-query'].value='нет такой строки';event['query:input']();assert.equal(visible().length,0);assert.match(controls['se-count'].textContent,/Нет совпадений/);
- event['reset:click']();assert.equal(visible().length,127);assert.ok(controls['se-query'].focused);
+ controls['se-query'].value='нет такой строки';event['query:input']();assert.equal(visible().length,0);assert.match(controls['se-count'].textContent,/Нет совпадений/);assert(controls['se-export'].disabled);
+ event['reset:click']();assert.equal(visible().length,127);assert.ok(controls['se-query'].focused);assert(!controls['se-export'].disabled);
+});
+test('Shareable score filters reopen exactly, preserve the release query and allow manual copy offline',async()=>{
+ const a=setup('https://example.test/mobot-lab/variants-audit.html?v=abc&scoreYear=1986&scoreBand=unknown&scoreQ='+encodeURIComponent('освещения')+'#score-explorer');
+ assert.equal(a.visible().length,1);
+ await a.event['share:click']();
+ assert.equal(a.controls['se-fallback'].hidden,false);assert(a.controls['se-link-field'].selected);
+ const url=new URL(a.controls['se-link-field'].value);
+ assert.equal(url.searchParams.get('v'),'abc');assert.equal(url.searchParams.get('scoreYear'),'1986');assert.equal(url.searchParams.get('scoreBand'),'unknown');assert.equal(url.searchParams.get('scoreQ'),'освещения');assert.equal(url.hash,'#score-explorer');
+ assert.equal(setup(url.href).visible().length,1);
+ assert.equal(setup('https://example.test/mobot-lab/variants-audit.html?scoreYear=invalid&scoreBand=invalid#score-explorer').visible().length,23);
+ const b=setup(undefined,async()=>{});
+ await b.event['share:click']();assert.equal(b.clips.length,1);assert.match(b.controls['se-action-status'].textContent,/скопирована/);assert(b.controls['se-fallback'].hidden);
+});
+test('The reduced CSV exports exactly the visible historical rows, preserving null and component scores',async()=>{
+ const a=setup('https://example.test/mobot-lab/variants-audit.html?scoreYear=1986&scoreBand=unknown&scoreQ='+encodeURIComponent('освещения')+'#score-explorer');
+ a.event['export:click']();
+ assert.deepEqual(a.downloads,['mobot-historical-audit-selection-1.csv']);
+ const bytes=Buffer.from(await a.blobs[0].arrayBuffer());assert.deepEqual([...bytes.subarray(0,3)],[239,187,191]);
+ const selected=parseCSV(bytes.toString('utf8').replace(/^\uFEFF/,''));
+ assert.equal(selected.length,1);assert.equal(selected[0]['Строка машины'],'61');assert.equal(selected[0]['Версия исторического аудита'],'v29a');assert.equal(selected[0]['Итого /100'],'н/о');
+ a.event['reset:click']();a.event['export:click']();
+ const all=parseCSV((await a.blobs[1].text()).replace(/^\uFEFF/,''));
+ assert.equal(all.length,127);
+ for(const r of all){
+  const o=originals.find(x=>x['Год']===r['Год']&&x['Строка машины']===r['Строка машины']);
+  assert.ok(o);assert.equal(r['Итого /100'],o['После /100']);
+  if(r['Итого /100']!=='н/о'){
+   assert.equal(r['Контур /40'],o['После контур /40']);
+   assert.equal(r['Пропорции /30'],o['После пропорции /30']);
+   assert.equal(r['Детали /30'],o['После детали /30']);
+  }else assert.deepEqual([r['Контур /40'],r['Пропорции /30'],r['Детали /30']],['н/о','н/о','н/о']);
+ }
 });

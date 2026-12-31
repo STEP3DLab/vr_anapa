@@ -46,6 +46,15 @@
 #score-explorer .se-row[data-band="low"] .se-badge{color:#852e18;background:#fff0e8;border-color:#e6b3a0}
 #score-explorer [hidden]{display:none!important}
 #score-explorer .se-count{font-weight:650;color:#16364e;margin:12px 0}
+#score-explorer .se-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.75rem 0}
+#score-explorer .se-actions button,#score-explorer #se-link-field{min-height:44px;box-sizing:border-box;padding:8px 12px;border:1px solid #849db6;border-radius:8px;background:#fff;color:#153f8a;font:inherit;max-width:100%}
+#score-explorer .se-actions button{cursor:pointer;font-weight:700}
+#score-explorer .se-actions button:disabled{opacity:.55;cursor:default}
+#score-explorer .se-actions button:focus-visible,#score-explorer #se-link-field:focus-visible{outline:2px solid #124d7a;outline-offset:3px}
+#score-explorer #se-link-field{width:100%;margin-top:.4rem}
+#score-explorer .se-action-status{font-size:.83rem;color:#38556b;margin:.3rem 0}
+@media(max-width:400px){#score-explorer .se-actions button{width:100%}}
+@media print{#score-explorer .se-actions,#score-explorer .se-action-status,#score-explorer #se-fallback{display:none!important}}
 @media(max-width:760px){#score-explorer .se-controls{grid-template-columns:repeat(2,minmax(0,1fr))}#score-explorer .se-controls label:nth-child(3){grid-column:1/-1}#score-explorer .se-controls button{grid-column:1/-1}#score-explorer .se-rows{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:400px){#score-explorer .se-summary{grid-template-columns:minmax(0,1fr)}#score-explorer .se-controls{grid-template-columns:minmax(0,1fr)}#score-explorer .se-row{padding:10px}}
 @media print{#score-explorer .se-controls,#score-explorer .se-count{display:none!important}#score-explorer .se-row{break-inside:avoid}}
@@ -91,8 +100,11 @@
 <details id="score-explorer"><summary>Найти любую из 127 архивных оценок</summary><p><strong>Исторический аудит v29a / v41, не итоговая визуальная шкала выпуска 200.</strong> Здесь 127 исходных строк. Из них 16 имеют менее 60 баллов, ещё 7 не оценены из-за недостатка данных. Низкий балл не равен дефекту: это оценка по доступным источникам. Неоценённые элементы не получают ноль и исключены из среднего.</p>
 <div class="se-summary"><div><strong>1986 · v29a</strong>57 из 61 имеют оценку · 7 ниже 60 · 4 без оценки</div><div><strong>1987 · v41</strong>63 из 66 имеют оценку · 9 ниже 60 · 3 без оценки</div></div>
 <p><a href="./data/archive-audit-revision.csv" download>Исходная таблица всех строк, источников и погрешностей (CSV)</a>. Во всех карточках сохранены номера строк и исходная структура: контур /40, пропорции /30, детали /30.</p>
-<div class="se-controls" id="se-controls" hidden><label>Машина<select id="se-year"><option value="all">Обе машины</option><option value="1986">1986 · Ч-ХВ</option><option value="1987">1987 · Ч-ХВ-2</option></select></label><label>Баллы<select id="se-band"><option value="attention" selected>Ниже 60 / нет оценки</option><option value="all">Все оценки</option><option value="unknown">Без оценки</option><option value="low">До 59</option><option value="middle">60–79</option><option value="high">80–100</option></select></label><label>Деталь или узел<input type="search" id="se-query" placeholder="Например, освещение" autocomplete="off"></label><button id="se-reset" type="button">Все строки</button></div>
-<p class="se-count" id="se-count" role="status" aria-live="polite" hidden></p><ul class="se-rows" id="se-rows" aria-label="Архивные оценки деталей"><li class="se-row" data-year="1986" data-row="42" data-score="-1" data-band="unknown"><div><span class="se-label">1986 · №42 · Грейфер</span><span class="se-name">Скрытая передача раскрытия</span><span class="se-scores">Без оценки: недостаточно подтверждений.</span></div><span class="se-badge">н/о</span></li>
+<div class="se-controls" id="se-controls" hidden><label>Машина<select id="se-year"><option value="all">Обе машины</option><option value="1986">1986 · Ч-ХВ</option><option value="1987">1987 · Ч-ХВ-2</option></select></label><label>Баллы<select id="se-band"><option value="attention" selected>Ниже 60 / нет оценки</option><option value="all">Все оценки</option><option value="unknown">Без оценки</option><option value="low">До 59</option><option value="middle">60–79</option><option value="high">80–100</option></select></label><label>Деталь или узел<input type="search" id="se-query" placeholder="Например, освещение" autocomplete="off" maxlength="120"></label><button id="se-reset" type="button">Все строки</button></div>
+<p class="se-count" id="se-count" role="status" aria-live="polite" hidden></p>
+<div class="se-actions" id="se-actions" hidden><button id="se-export" type="button">Скачать выборку (CSV)</button><button id="se-share" type="button">Скопировать ссылку</button></div>
+<p class="se-action-status" id="se-action-status" role="status" aria-live="polite"></p>
+<label id="se-fallback" hidden>Ссылка на выбранные фильтры<input type="text" id="se-link-field" readonly></label><ul class="se-rows" id="se-rows" aria-label="Архивные оценки деталей"><li class="se-row" data-year="1986" data-row="42" data-score="-1" data-band="unknown"><div><span class="se-label">1986 · №42 · Грейфер</span><span class="se-name">Скрытая передача раскрытия</span><span class="se-scores">Без оценки: недостаточно подтверждений.</span></div><span class="se-badge">н/о</span></li>
 <li class="se-row" data-year="1986" data-row="59" data-score="-1" data-band="unknown"><div><span class="se-label">1986 · №59 · Наружное оснащение</span><span class="se-name">Внутренний кабелеукладчик</span><span class="se-scores">Без оценки: недостаточно подтверждений.</span></div><span class="se-badge">н/о</span></li>
 <li class="se-row" data-year="1986" data-row="60" data-score="-1" data-band="unknown"><div><span class="se-label">1986 · №60 · Наружное оснащение</span><span class="se-name">Дозиметр семейства ИМД-21 и крепление</span><span class="se-scores">Без оценки: недостаточно подтверждений.</span></div><span class="se-badge">н/о</span></li>
 <li class="se-row" data-year="1986" data-row="61" data-score="-1" data-band="unknown"><div><span class="se-label">1986 · №61 · Наружное оснащение</span><span class="se-name">Система освещения и крепления</span><span class="se-scores">Без оценки: недостаточно подтверждений.</span></div><span class="se-badge">н/о</span></li>
@@ -641,7 +653,7 @@
 <figure><img loading="lazy" src="./media/compare/plate-edges-controls.webp" alt="Отметки на контрольных кадрах №3 и №4, проекции для v32 и v33"><figcaption>Нижний угол на №3 и №4. Крест — наблюдение, кольцо — погрешность чтения точки, синяя точка — проекция модели по четырём другим ориентирам.</figcaption></figure></div>
 <h3>Источники и открытые измерения</h3>
 <p>Ч-ХВ снят с пустым опущенным ковшом и в ангаре с поднятым грузом. Перепечатки M01, J06, J19 повторяют рис. 6. Для Ч-ХВ-2 сопоставлена наружная губка в довыездном и двух отдельных снежных кадрах СКТБ. На сравнительных иллюстрациях использованы собственные рендеры и координаты отметок. <a href="https://elib.biblioatom.ru/data/ovchinnikov_roboty-v-chernobyle_2019/jpg/0074.jpg">Рис. 6</a> · <a href="https://arsenal-otechestva.ru/article/2375-chernobylskaya-krysha">Батанов и Лосицкий, рис. 3</a> · <a href="http://sktbpr.ru/sites/default/files/foto_album/2.jpg">СКТБ №2</a> · <a href="http://sktbpr.ru/sites/default/files/foto_album/3.jpg">№3</a> · <a href="http://sktbpr.ru/sites/default/files/foto_album/4.jpg">№4</a></p>
-<p>Рис. 2 на с. 70 статьи С. В. Резника и В. В. Моисеенко (2025) воспроизводит кадр №8 из технического очерка СКТБ. У издателя снимок 1249 × 927 пикселей, у СКТБ 292 × 232. После совмещения по семи участкам шасси четыре другие области — оголовок стрелы, подвес, пятка ковша и режущая кромка — совпали с корреляцией 0,951–0,976. На сетке шириной 292 пикселя максимум во всех четырёх случаях пришёлся на исходную точку. Обе публикации дают одну экспозицию. У T01 стрела направлена к ковшу, на №8 — над кожухом. Дополнительные баллы за перепечатку не начислялись. <a href="https://www.almavest.ru/articles/studencheskie-konstruktorskie-byuro-chast-2-perspektivy-razvitiya">Статья с PDF</a> · <a href="http://sktbpr.ru/sites/default/files/chernobyl/08.png">СКТБ, рис. 8</a> · <a href="./research/plate-edges-reprint.json">Координаты сверки</a></p>
+<p>Рис. 2 на с. 70 статьи С. В. Резника и В. В. Моисеенко (2025) воспроизводит кадр №8 из технического очерка СКТБ. У издателя снимок 1249 × 927 пикселей, у СКТБ 292 × 232. После совмещения по семи участкам шасси четыре другие области — оголовок стрелы, подвес, пятка ковша и режущая кромка — совпали с корреляцией 0,951–0,976. На сетке шириной 292 пикселя максимум во всех четырёх случаях пришёлся на исходную точку. Обе публикации дают одну экспозицию. У T01 стрела направлена к ковшу, на №8 — над кожухом. Дополнительные баллы за перепечатку не начислялись. <a href="https://www.almavest.ru/articles/studencheskie-konstruktorskie-byuro-chast-2-perspektivy-razvitiya">Статья с PDF</a> (опубликована 26.05.2025, DOI <a href="https://doi.org/10.20339/am.06-25.068">10.20339/am.06-25.068</a>) · <a href="http://sktbpr.ru/sites/default/files/chernobyl/08.png">СКТБ, рис. 8</a> · <a href="./research/plate-edges-reprint.json">Координаты сверки</a></p>
 <p>Для Ч-ХВ нужен снимок пустого ковша на уровне цапфы, с ближайшей ступицей, пальцем рычага и обоими углами боковины. Для стойки нужен согласованный вид с противоположного борта при том же положении стрелы, где видны пята, вертикальные пояса и траверса. Для Ч-ХВ-2 нужны боковой кадр пустого поднятого ковша с неподвижной осью подъёма, обоими пальцами привода и цапфой наклона, а также прямой и боковой виды раскрытого схвата в одной позе с торцом муфты и концами пальцев.</p>
 <p>На моделях проверены 62 и 124 отсчёта рабочих циклов. У проверенных пар в этих циклах подтверждённых пересечений нет. У Ч-ХВ дополнительно проверена 31 предельная и промежуточная поза. У Ч-ХВ-2 по 9 из 35 предельных и промежуточных поз в каждой из трёх комплектаций дают контакт или выход за плоскость опоры. 31 положение полосы относительно гильзы и 25 раскрытий противоположных губок также проверены по поверхностям.</p>
 <p><a download href="./downloads/mobot-1986-v20.glb">GLB · Ч-ХВ v20</a> · <a download href="./downloads/mobot-1987-v33.glb">GLB · Ч-ХВ-2 v33</a> · <a download href="./data/plate-edges-revision.csv">127 позиций до и после (CSV)</a> · <a href="./research/plate-edges-marks.json">Разметка</a> · <a href="./research/plate-edges-results.json">Остатки, погрешности и опыт с муфтой</a> · <a href="./research/plate-edges-motion.json">Проверенные позы</a> · <a href="./research/plate-edges-release.json">Баллы по критериям и контрольные суммы GLB</a></p>
@@ -4016,22 +4028,84 @@
 </script>
 <script id="se-script">
 (()=>{
- const controls=document.getElementById('se-controls'),year=document.getElementById('se-year'),band=document.getElementById('se-band'),query=document.getElementById('se-query'),reset=document.getElementById('se-reset'),count=document.getElementById('se-count');
+ const get=id=>document.getElementById(id);
+ const controls=get('se-controls'),year=get('se-year'),band=get('se-band'),query=get('se-query'),reset=get('se-reset'),count=get('se-count');
+ const actions=get('se-actions'),exportButton=get('se-export'),shareButton=get('se-share'),status=get('se-action-status'),fallback=get('se-fallback'),linkField=get('se-link-field');
  const norm=v=>String(v).toLowerCase().replace(/ё/g,'е').replace(/[‐‑‒–—−]/g,'-').trim();
  const rows=Array.from(document.querySelectorAll('#se-rows .se-row')).map(row=>({row,year:row.dataset.year,band:row.dataset.band,search:norm(row.textContent)}));
+ const years=['all','1986','1987'],bands=['attention','all','unknown','low','middle','high'];
+ const initial=new URL(location.href);
+ // Invalid or unrelated parameters leave the original priority view intact.
+ if(years.includes(initial.searchParams.get('scoreYear')))year.value=initial.searchParams.get('scoreYear');
+ if(bands.includes(initial.searchParams.get('scoreBand')))band.value=initial.searchParams.get('scoreBand');
+ if(initial.searchParams.has('scoreQ'))query.value=initial.searchParams.get('scoreQ').slice(0,120);
+ let selected=[];
+ let shareGeneration=0;
+ function selectionURL(){
+   const url=new URL(location.href);
+   url.searchParams.set('scoreYear',year.value);
+   url.searchParams.set('scoreBand',band.value);
+   if(query.value.trim())url.searchParams.set('scoreQ',query.value.slice(0,120));
+   else url.searchParams.delete('scoreQ');
+   url.hash='score-explorer';
+   return url.href;
+ }
  function render(){
+   shareGeneration++;
    const terms=norm(query.value).split(/\s+/).filter(Boolean);
-   let shown=0;
+   selected=[];
    for(const item of rows){
      const bandMatch=band.value==='all'||band.value===item.band||band.value==='attention'&&['unknown','low'].includes(item.band);
      const match=(year.value==='all'||year.value===item.year)&&bandMatch&&terms.every(term=>item.search.includes(term));
-     item.row.hidden=!match;if(match)shown++;
+     item.row.hidden=!match;if(match)selected.push(item);
    }
+   const shown=selected.length;
    count.textContent=shown?'Показано '+shown+' из '+rows.length+' строк.':'Нет совпадений. Измените фильтр или покажите все строки.';
+   exportButton.disabled=shown===0;
+   status.textContent='';fallback.hidden=true;linkField.value=selectionURL();
  }
+ // This is a reduced view of the published historical rows, not a new rating.
+ function csvValue(value){
+   let s=String(value);
+   if(/^[\s]*[=+@-]/.test(s))s="'"+s;
+   return /[;"\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+ }
+ function selectedCSV(){
+   const header=['Год','Версия исторического аудита','Строка машины','Узел','Элемент','Контур /40','Пропорции /30','Детали /30','Итого /100'];
+   const data=selected.map(({row,year})=>{
+     const label=row.querySelector('.se-label').textContent.trim().split(' · ').slice(2).join(' · ');
+     const name=row.querySelector('.se-name').textContent.trim();
+     const score=row.dataset.score;
+     const m=row.querySelector('.se-scores').textContent.match(/Контур (\d+)\/40 · пропорции (\d+)\/30 · детали (\d+)\/30/);
+     return [year,year==='1986'?'v29a':'v41',row.dataset.row,label,name,...(m?m.slice(1):['н/о','н/о','н/о']),score==='-1'?'н/о':score];
+   });
+   return '\uFEFF'+[header,...data].map(r=>r.map(csvValue).join(';')).join('\r\n')+'\r\n';
+ }
+ exportButton.addEventListener('click',()=>{
+   if(!selected.length)return;
+   const blob=new Blob([selectedCSV()],{type:'text/csv;charset=utf-8'});
+   const href=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=href;a.download='mobot-historical-audit-selection-'+selected.length+'.csv';
+   document.body.append(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(href),30000);
+   status.textContent='Выгружено строк: '+selected.length+'. Исходная таблица выше содержит полный состав источников.';
+ });
+ shareButton.addEventListener('click',async()=>{
+   const value=selectionURL(),generation=++shareGeneration;
+   try{
+     if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');
+     await navigator.clipboard.writeText(value);
+     if(generation!==shareGeneration)return;
+     fallback.hidden=true;status.textContent='Ссылка на выборку скопирована.';
+   }catch{
+     if(generation!==shareGeneration)return;
+     linkField.value=value;fallback.hidden=false;status.textContent='Скопируйте ссылку из поля.';
+     linkField.focus();linkField.select();
+   }
+ });
  year.addEventListener('change',render);band.addEventListener('change',render);query.addEventListener('input',render);
  reset.addEventListener('click',()=>{year.value='all';band.value='all';query.value='';render();query.focus();});
- controls.hidden=false;count.hidden=false;render();
+ controls.hidden=false;count.hidden=false;actions.hidden=false;render();
 })();
 </script>
 </body>
