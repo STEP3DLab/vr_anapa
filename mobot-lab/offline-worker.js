@@ -19,6 +19,7 @@ const files=[
   'running-gear87.js',
   'likeness-199.html',
   'likeness-200.js',
+  'data/visual-points-199-200.csv',
   'media/likeness/1986-alt200.webp',
   'media/likeness/1986-next200.webp',
   'media/likeness/1986-prevAngle200.webp',
@@ -246,7 +247,7 @@ async function installCopy() {
   // exhibit pages and the QR-enabled comparison PDF on devices with an already complete core.
   // Refresh the English film entry; leave the unchanged English PDF in the existing cache.
   // Refresh the three presentation entries to expose the offline ZIP; the ZIP itself is an explicit download, not a core cache asset.
-  const refreshed=['offline-save.js','index.html','showcase.html','variants-audit.html','en.html','downloads/mobot-visual-comparison-a4.pdf','downloads/mobot-compare-offline.html','downloads/mobot-compare-offline-en.html'];
+  const refreshed=['offline-save.js','index.html','showcase.html','variants-audit.html','en.html','likeness.html','downloads/mobot-visual-comparison-a4.pdf','downloads/mobot-compare-offline.html','downloads/mobot-compare-offline-en.html'];
   await addBatch(await caches.open(cacheName),refreshed.map(file=>new URL(file,self.registration.scope).href));
 }
 self.addEventListener('message',event=>{

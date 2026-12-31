@@ -117,6 +117,21 @@ footer{padding:22px 0 45px;font-size:14px;color:#50657d}
  .overview-photos figcaption{font-size:9pt;color:#333}
  .overview-note{font-size:10pt;color:#222}
 }
+
+.csv-download{background:#fff;color:#153a61}
+.metric-export{margin-top:1rem;background:#fff;border:1px solid #cdd9e7;border-radius:12px;padding:12px 16px}
+.metric-export summary{min-height:44px;padding:8px 0;line-height:1.3;overflow-wrap:anywhere}
+.metric-export p{font-size:14px}
+.metric-export-scroll{overflow-x:auto;max-width:100%;border-radius:6px}
+.metric-export-scroll:focus-visible{outline:3px solid #3c8ae9;outline-offset:3px}
+.metric-export table{font-size:13px;min-width:510px;margin:0}
+.metric-export caption{font-size:13px;text-align:left;color:#405978;padding:6px 0}
+.metric-export th[scope=row]{font-weight:600}
+.metric-export th[scope=row] small{font-weight:400;color:#405978}
+.metric-export td{white-space:nowrap}
+.metric-export td b{color:#0c6d63}
+@media(max-width:640px){.metric-export{padding:10px}.metric-export table{min-width:480px}.metric-export td,.metric-export th{padding:7px 5px}}
+@media print{.metric-export{display:none!important}}
 </style></head>
 <body><nav><a href="./">← Лаборатория «Мобот»</a><a href="./#archive">Фотоархив</a></nav>
 <main><h1>Сходство с архивными снимками</h1>
@@ -124,7 +139,7 @@ footer{padding:22px 0 45px;font-size:14px;color:#50657d}
 <p><strong>Две разные шкалы:</strong> здесь визуальная оценка выпуска 200; в <a href="./variants-audit.html#archive-audit">истории версий и оценок деталей</a> сохранена прежняя шкала 40 / 30 / 30. Баллы этих шкал не сопоставимы напрямую.</p>
 <p>Нажмите «Было» или «Стало», чтобы сравнить две версии с одной точки наблюдения. Включите метки, чтобы увидеть расхождения в пикселях. По этим же снимкам подгоняли модели.</p>
 <section id="overview" aria-labelledby="overview-title">
-<div class="overview-head"><h2 id="overview-title">Обе машины · текущая визуальная сверка</h2><div class="overview-tools"><a class="pdf-download" href="./downloads/mobot-visual-comparison-a4.pdf" download>Скачать PDF A4</a><button type="button" hidden id="print-overview">Печать</button></div></div>
+<div class="overview-head"><h2 id="overview-title">Обе машины · текущая визуальная сверка</h2><div class="overview-tools"><a class="pdf-download" href="./downloads/mobot-visual-comparison-a4.pdf" download>Скачать PDF A4</a><a class="pdf-download csv-download" href="./data/visual-points-199-200.csv" download>Исходные метки CSV</a><button type="button" hidden id="print-overview">Печать</button></div></div>
 <div class="overview-grid">
 <article class="overview-card">
 <div class="overview-score"><h3>Ч-ХВ · 1986</h3><b>95 / 100</b></div>
@@ -137,6 +152,18 @@ footer{padding:22px 0 45px;font-size:14px;color:#50657d}
 <div class="overview-actions"><a href="#robot-1987">Подробное сравнение</a><a href="./?model=1987">Открыть 3D</a></div>
 </article></div>
 <p class="overview-note">Выпуск 200: пять визуальных критериев по 20 баллов. Оба результата 95/100 основаны на снимках, использованных при подгонке. Не являются процентом совпадения физических размеров; инструментальных обмеров нет. <a href="./variants-audit.html#archive-audit">История и методика оценок.</a></p>
+<details class="metric-export" id="point-metrics"><summary>Проверяемые отклонения в пикселях и исходные данные</summary>
+<p>Повторный расчёт по опубликованным меткам выпусков 199 и 200, без новой разметки и без изменения моделей. Каждая строка рассматривается отдельно: семь точек профиля каждой машины, два центра и две высоты во фронтальном кадре Ч-ХВ-2.</p>
+<div class="metric-export-scroll" role="region" aria-label="Сводка отклонений по четырём группам, в пикселях" tabindex="0"><table>
+<caption>199 → 200, пиксели при ширине кадра 800 пикселей</caption><thead><tr><th scope="col">Группа</th><th scope="col">Среднее</th><th scope="col">RMS</th><th scope="col">Максимум</th></tr></thead>
+<tbody><tr data-metric-group="profile-1986"><th scope="row">Ч-ХВ · профиль <small>(n=7)</small></th><td>11,06 → <b>10,01</b></td><td>13,88 → <b>13,71</b></td><td>25,96 → <b>25,96</b></td></tr>
+<tr data-metric-group="profile-1987"><th scope="row">Ч-ХВ-2 · профиль <small>(n=7)</small></th><td>4,37 → <b>3,86</b></td><td>5,03 → <b>4,75</b></td><td>9,00 → <b>9,00</b></td></tr>
+<tr data-metric-group="front-centres-1987"><th scope="row">Ч-ХВ-2 · фронт, 2 центра <small>(n=2)</small></th><td>3,87 → <b>3,87</b></td><td>4,58 → <b>4,58</b></td><td>6,32 → <b>6,32</b></td></tr>
+<tr data-metric-group="front-heights-1987"><th scope="row">Ч-ХВ-2 · фронт, 2 высоты <small>(n=2)</small></th><td>27,50 → <b>5,00</b></td><td>27,54 → <b>6,40</b></td><td>29,00 → <b>9,00</b></td></tr></tbody></table></div>
+<p>На профиле Ч-ХВ максимальное отклонение осталось 25,96 пикс. (конец ножа), на профиле Ч-ХВ-2 — 9,00 пикс. (верхний угол ковша). Для точек вычисляется расстояние между двумя отметками в плоскости изображения, для высот — абсолютная разность. RMS — корень из среднего квадрата отклонений. Группы не объединяются в один балл.</p>
+<p><a href="./data/visual-points-199-200.csv" download>Скачать исходные 18 наблюдений (CSV для Excel и Google Таблиц)</a>. В файле указаны исходные координаты или высоты, до/после, источники и метод. CSV: UTF-8, разделитель «;», десятичная запятая.</p>
+<p>Эти же архивные снимки использованы при подгонке. Отклонения зависят от ракурса, разметки и перекрытий; они не определяют физический размер, метрологическую точность или независимую степень сходства.</p>
+</details>
 </section>
 <div id="ratings"></div>
 <noscript><p>Для переключения видов включите JavaScript. <a href="./media/likeness/1986-next200.webp">Ч-ХВ 95/100</a> · <a href="./media/likeness/1987-next200.webp">Ч-ХВ-2 95/100</a></p></noscript>
@@ -268,5 +295,6 @@ for(const m of machines){
 const printOverview=document.getElementById('print-overview');
 printOverview.hidden=false;
 printOverview.addEventListener('click',()=>window.print());
+if(location.hash==='#point-metrics')document.getElementById('point-metrics').open=true;
 if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
 </script></body></html>
