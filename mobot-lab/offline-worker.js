@@ -26,6 +26,8 @@ const files=[
   'data/source-provenance-20261231-r4.csv',
   'data/source-provenance-20261231-r5.csv',
   'data/source-provenance-20261231-r6.csv',
+  'data/source-provenance-20270101-r7.csv',
+  'history.html','history-en.html',
   'source-provenance.js',
   'evidence-gaps.html',
   'kuzin-review.html','media/compare/h05-v44-workshop.webp',
