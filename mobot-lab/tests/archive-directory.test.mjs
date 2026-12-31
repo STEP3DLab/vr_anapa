@@ -10,7 +10,7 @@ const mainEntries=navEntries.filter(e=>!e.subsection);
 const subsectionEntries=navEntries.filter(e=>e.subsection);
 test('Directory reaches every historical section once and preserves return links',()=>{
  assert.deepEqual(mainEntries.map(e=>e.id),sectionIds);
- assert.deepEqual(subsectionEntries.map(e=>e.id),['score-explorer','source-provenance-register','historic-1987','sktb-photo-album','museum-chornobyl','museum-industrial-culture']);
+ assert.deepEqual(subsectionEntries.map(e=>e.id),['score-explorer','source-provenance-register','kuzin-photo-60933','historic-1987','sktb-photo-album','museum-chornobyl','museum-industrial-culture']);
  for(const {id} of subsectionEntries)assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
  assert.equal(new Set(navEntries.map(e=>e.id)).size,navEntries.length);
  assert.equal(new Set(sectionIds).size,sectionIds.length);
@@ -39,6 +39,8 @@ test('Directory filter supports multiple words, Cyrillic case, reset and no resu
  assert.deepEqual(links.filter(l=>!l.hidden).map(l=>l.hash),['#score-explorer']);
  query.value='реестр происхождения';events.input();
  assert.deepEqual(links.filter(l=>!l.hidden).map(l=>l.hash),['#source-provenance-register']);
+ query.value='кузин 60933';events.input();
+ assert.deepEqual(links.filter(l=>!l.hidden).map(l=>l.hash),['#kuzin-photo-60933']);
  query.value='1997';events.input();
  assert.deepEqual(links.filter(l=>!l.hidden).map(l=>l.hash),['#historic-1987']);
  query.value='несуществующий запрос';events.input();
@@ -63,11 +65,11 @@ test('The developer album identifies four public slides, preserves provenance, a
 
 test('The provenance register has distinct families and a data export; late and animated evidence stay distinct',()=>{
  const register=html.split('<details id="source-provenance-register">')[1].split('</details>')[0];
- const csv=readFileSync(new URL('../data/source-provenance-20261231-r5.csv',import.meta.url),'utf8');
+ const csv=readFileSync(new URL('../data/source-provenance-20261231-r6.csv',import.meta.url),'utf8');
  const ids=[...register.matchAll(/data-source-group="([^"]+)"/g)].map(m=>m[1]);
- assert.equal(ids.length,20);assert.equal(new Set(ids).size,20);
+ assert.equal(ids.length,21);assert.equal(new Set(ids).size,21);
  assert.equal(csv.charCodeAt(0),0xfeff);
- assert.equal(csv.trim().split(/\r?\n/).length,21);
+ assert.equal(csv.trim().split(/\r?\n/).length,22);
  for(const id of ids)assert.match(csv,new RegExp('^'+id+';', 'm'));
  assert.match(register,/Дата публикации|Публикация:/);
  assert.match(register,/Материал:/);
@@ -75,8 +77,8 @@ test('The provenance register has distinct families and a data export; late and 
  assert.match(register,/X01 · Исключённый кадр/);
  assert.match(register,/надпись «СТР-1»/);
  assert.match(csv,/^X01;/m);
- const previous=readFileSync(new URL('../data/source-provenance-20261231-r4.csv',import.meta.url),'utf8');
- assert.ok(csv.startsWith(previous),'Revision 5 must preserve all 19 earlier rows');
+ const previous=readFileSync(new URL('../data/source-provenance-20261231-r5.csv',import.meta.url),'utf8');
+ assert.ok(csv.startsWith(previous),'Revision 6 must preserve all 20 earlier rows');
  assert.match(register,/B01 · Библиографический след/);
  assert.match(register,/LCCN 2003692744/);
  assert.match(register,/OCLC 43622199/);
@@ -88,7 +90,7 @@ test('The provenance register has distinct families and a data export; late and 
  assert.match(csv,/^X02;/m);
  assert.match(register,/не число независимых снимков/);
  assert.match(register,/Реестр не меняет баллы или 3D-модели/);
- assert.match(register,/href=".\/data\/source-provenance-20261231-r5.csv" download/);
+ assert.match(register,/href=".\/data\/source-provenance-20261231-r6.csv" download/);
  assert.doesNotMatch(register,/<img|<video|<iframe/);
  assert.match(register,/B02 · Архивный след, снимок не просмотрен/);
  assert.match(register,/20200829094953/);
@@ -98,4 +100,9 @@ test('The provenance register has distinct families and a data export; late and 
  assert.match(register,/06:10 и 06:19/);
  assert.match(register,/не все девять частей/);
  assert.match(csv,/^X03;.*06:10 и 06:19.*СТР-1/m);
+ assert.match(register,/H05 · Архивный снимок с шифром/);
+ assert.match(register,/ОХАД 1-60933/);
+ assert.match(register,/вероятный Ч-ХВ-2/);
+ assert.match(register,/Пока не включён в расчёт баллов/);
+ assert.match(csv,/^H05;.*1-60933.*1980-е.*79 изображений.*вероятный Ч-ХВ-2/m);
 });

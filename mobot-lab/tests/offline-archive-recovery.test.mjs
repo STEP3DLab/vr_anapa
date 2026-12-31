@@ -198,7 +198,7 @@ test('Only archive navigations revalidate; other requests and external pages rem
 
 test('Portable provenance register is added to existing cache before the revised archive page',async()=>{
  const {archive,core,cached,attempts,install}=fixture();
- const exports=['data/source-provenance-20261231.csv','data/source-provenance-20261231-r2.csv','data/source-provenance-20261231-r3.csv','data/source-provenance-20261231-r4.csv','data/source-provenance-20261231-r5.csv','evidence-gaps.html'].map(file=>core.find(url=>url.endsWith('/'+file)));
+ const exports=['data/source-provenance-20261231.csv','data/source-provenance-20261231-r2.csv','data/source-provenance-20261231-r3.csv','data/source-provenance-20261231-r4.csv','data/source-provenance-20261231-r5.csv','data/source-provenance-20261231-r6.csv','evidence-gaps.html'].map(file=>core.find(url=>url.endsWith('/'+file)));
  assert.ok(exports.every(Boolean));
  for(const csv of exports)cached.delete(csv);
  cached.add(archive[0]);
