@@ -27,6 +27,7 @@ const files=[
   'data/source-provenance-20261231-r5.csv',
   'data/source-provenance-20261231-r6.csv',
   'evidence-gaps.html',
+  'kuzin-review.html','media/compare/h05-v44-workshop.webp',
   'media/likeness/1986-alt200.webp',
   'media/likeness/1986-next200.webp',
   'media/likeness/1986-prevAngle200.webp',

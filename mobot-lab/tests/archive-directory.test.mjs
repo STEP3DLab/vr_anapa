@@ -106,3 +106,21 @@ test('The provenance register has distinct families and a data export; late and 
  assert.match(register,/Пока не включён в расчёт баллов/);
  assert.match(csv,/^H05;.*1-60933.*1980-е.*79 изображений.*вероятный Ч-ХВ-2/m);
 });
+
+
+test('H05 review preserves the original source and distinguishes the observed configuration from v44',()=>{
+ const review=readFileSync(new URL('../kuzin-review.html',import.meta.url),'utf8');
+ const h05=html.split('id="kuzin-photo-60933"')[1].split('</li>')[0];
+ assert.ok(h05.includes('href="./kuzin-review.html"'));
+ assert.equal((review.match(/data-observation=/g)||[]).length,6);
+ assert.match(review,/ОХАД 1-60933/);
+ assert.match(review,/не совмещение камер, не обмер и не новая оценка сходства/);
+ assert.match(review,/Изображение H05 не добавлено в расчёт баллов/);
+ assert.match(review,/href="https:\/\/static\.wixstatic\.com\/media\/81d88a_bf8bb93b33124b778d9177df9f98444a\.jpg"/);
+ const images=[...review.matchAll(/<img[^>]+src="([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(images,['./media/compare/h05-v44-workshop.webp']);
+ const webp=readFileSync(new URL('../media/compare/h05-v44-workshop.webp',import.meta.url));
+ assert.equal(webp.subarray(8,12).toString(),'WEBP');
+ assert.match(review,/version=v44&amp;cycle=breaker-loader/);
+ assert.match(review,/href="\.\/variants-audit\.html#kuzin-photo-60933"/);
+});

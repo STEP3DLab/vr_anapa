@@ -929,6 +929,16 @@ async function offlineStartup(browser) {
     assert.match(await page.locator('#kuzin-photo-60933').innerText(),/Пока не включён в расчёт баллов/);
     assert.equal(await page.locator('#kuzin-photo-60933 img').count(),0);
     console.log('Provenance register: 21 records, archival Kuzin photo with original link and limitations, CSV and keyboard, 320px offline');
+    await page.locator('#kuzin-photo-60933 a[href="./kuzin-review.html"]').click();
+    await page.waitForURL('**/kuzin-review.html');
+    assert.equal(await page.locator('[data-observation]:visible').count(),6);
+    assert.equal(await page.locator('img').count(),1);
+    await page.waitForFunction(()=>document.querySelector('img').complete&&document.querySelector('img').naturalWidth===866);
+    assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'H05 review fits 320px');
+    assert.match(await page.locator('.notice').innerText(),/сохранить v44 без изменений/);
+    await page.locator('a.back').click();
+    await page.waitForFunction(()=>location.hash==='#kuzin-photo-60933'&&document.querySelector('#source-provenance-register').open);
+    console.log('H05 review: six observations, model-only render, scope limitations, re-entry and 320px offline');
     // The research queue is a static projection of the old assessment, not
     // a new evaluation. Reach it from the archive while completely offline.
     await page.goto(base+'variants-audit.html#score-explorer');
