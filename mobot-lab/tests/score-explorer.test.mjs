@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import vm from 'node:vm';
 const html=readFileSync(new URL('../variants-audit.html',import.meta.url),'utf8');
 const csv=readFileSync(new URL('../data/archive-audit-revision.csv',import.meta.url),'utf8').replace(/^\uFEFF/,'');
@@ -39,7 +39,7 @@ test('The explorer includes all 127 original historical scores exactly, without 
 function setup(href='https://example.test/mobot-lab/variants-audit.html?v=abc#score-explorer', clipboard=null){
  const event={},controls={}, downloads=[],clips=[],blobs=[];
  function control(id,value=''){return {value,hidden:true,disabled:false,focus(){this.focused=true},select(){this.selected=true},addEventListener:(n,f)=>event[id+':'+n]=f};}
- for(const [id,value] of Object.entries({'controls':'','year':'all','band':'attention','query':'','count':'','reset':'','actions':'','export':'','share':'','action-status':'','fallback':'','link-field':''})){
+ for(const [id,value] of Object.entries({'controls':'','year':'all','band':'attention','query':'','count':'','reset':'','actions':'','export':'','sheet':'','share':'','action-status':'','fallback':'','link-field':''})){
   controls['se-'+id]=control(id,value);
  }
  function decode(t){return t.replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#x27;|&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');}
@@ -63,8 +63,8 @@ test('Filtering historical scores combines model, score band and search; clear r
  controls['se-year'].value='1986';event['year:change']();assert.equal(visible().length,11);
  controls['se-band'].value='unknown';event['band:change']();assert.equal(visible().length,4);
  controls['se-query'].value='ОСВЕЩЕНИЯ';event['query:input']();assert.equal(visible().length,1);
- controls['se-query'].value='нет такой строки';event['query:input']();assert.equal(visible().length,0);assert.match(controls['se-count'].textContent,/Нет совпадений/);assert(controls['se-export'].disabled);
- event['reset:click']();assert.equal(visible().length,127);assert.ok(controls['se-query'].focused);assert(!controls['se-export'].disabled);
+ controls['se-query'].value='нет такой строки';event['query:input']();assert.equal(visible().length,0);assert.match(controls['se-count'].textContent,/Нет совпадений/);assert(controls['se-export'].disabled);assert(controls['se-sheet'].disabled);
+ event['reset:click']();assert.equal(visible().length,127);assert.ok(controls['se-query'].focused);assert(!controls['se-export'].disabled);assert(!controls['se-sheet'].disabled);
 });
 test('Shareable score filters reopen exactly, preserve the release query and allow manual copy offline',async()=>{
  const a=setup('https://example.test/mobot-lab/variants-audit.html?v=abc&scoreYear=1986&scoreBand=unknown&scoreQ='+encodeURIComponent('освещения')+'#score-explorer');
@@ -97,4 +97,32 @@ test('The reduced CSV exports exactly the visible historical rows, preserving nu
    assert.equal(r['Детали /30'],o['После детали /30']);
   }else assert.deepEqual([r['Контур /40'],r['Пропорции /30'],r['Детали /30']],['н/о','н/о','н/о']);
  }
+});
+
+test('The printable sheet contains precisely the filtered rows, preserves all scores and provides a blank notes column',async()=>{
+ const a=setup('https://example.test/mobot-lab/variants-audit.html?scoreYear=1986&scoreBand=unknown&scoreQ='+encodeURIComponent('освещения')+'#score-explorer');
+ a.event['sheet:click']();
+ assert.deepEqual(a.downloads,['mobot-expert-review-1.html']);
+ let report=await a.blobs[0].text();
+ assert.match(report,/data-year="1986" data-row="61"/);
+ assert.equal((report.match(/<tr data-year=/g)||[]).length,1);
+ assert.equal((report.match(/>н\/о</g)||[]).length,4);
+ assert.match(report,/Новый источник \/ замечание/);assert.match(report,/@page\{size:A4 landscape/);
+ assert.match(report,/не оценки последних v31 \/ v44/);
+ assert.match(report,/scoreYear=1986&amp;scoreBand=unknown&amp;scoreQ=/);
+ assert.doesNotMatch(report,/<script|<img|<iframe|<link rel=/);
+ if(process.env.MOBOT_CAPTURE_REPORT)writeFileSync(process.env.MOBOT_CAPTURE_REPORT,report);
+ a.event['reset:click']();a.event['sheet:click']();
+ report=await a.blobs[1].text();
+ assert.equal((report.match(/<tr data-year=/g)||[]).length,127);
+ for(const o of originals){
+  const row=report.match(new RegExp('<tr data-year="'+o['Год']+'" data-row="'+o['Строка машины']+'">(.*?)</tr>','s'))?.[1];
+  assert.ok(row);
+  const found=[...row.matchAll(/<td class="num">(?:<strong>)?([^<]+)(?:<\/strong>)?<\/td>/g)].map(m=>m[1]);
+  assert.deepEqual(found,['После контур /40','После пропорции /30','После детали /30','После /100'].map(k=>o[k]||'н/о'));
+  assert.match(row,/<td class="notes"><\/td>/);
+ }
+ if(process.env.MOBOT_CAPTURE_ALL_REPORT)writeFileSync(process.env.MOBOT_CAPTURE_ALL_REPORT,report);
+ a.controls['se-query'].value='<script>alert(1)</script>';a.event['query:input']();
+ assert.equal(a.visible().length,0);a.event['sheet:click']();assert.equal(a.downloads.length,2);
 });

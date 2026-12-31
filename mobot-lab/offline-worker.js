@@ -21,6 +21,7 @@ const files=[
   'likeness-200.js',
   'data/visual-points-199-200.csv',
   'data/source-provenance-20261231.csv',
+  'data/source-provenance-20261231-r2.csv',
   'media/likeness/1986-alt200.webp',
   'media/likeness/1986-next200.webp',
   'media/likeness/1986-prevAngle200.webp',
@@ -250,7 +251,7 @@ async function installCopy() {
   // Refresh the three presentation entries to expose the offline ZIP; the ZIP itself is an explicit download, not a core cache asset.
   // Refresh the comparison HTML to expose the ranked observation chart, retaining the same CSV, model assets and cache.
   // Refresh the archive HTML for the 127-row score filter; the original CSV is unchanged.
-  // Refresh the archive HTML for shareable score filters and the reduced CSV export.
+  // Refresh the archive HTML for the printable expert review and excluded photo; revised provenance CSV is a new core asset.
   const refreshed=['offline-save.js','index.html','showcase.html','variants-audit.html','en.html','likeness.html','downloads/mobot-visual-comparison-a4.pdf','downloads/mobot-compare-offline.html','downloads/mobot-compare-offline-en.html'];
   await addBatch(await caches.open(cacheName),refreshed.map(file=>new URL(file,self.registration.scope).href));
 }

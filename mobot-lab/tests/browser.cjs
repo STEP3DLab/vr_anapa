@@ -818,6 +818,32 @@ async function offlineStartup(browser) {
     const csvRows=csvBytes.toString('utf8').trim().split(/\r?\n/);
     assert.equal(csvRows.length,2);
     assert.match(csvRows[1],/^1986;v29a;61;.*;н\/о;н\/о;н\/о;н\/о$/);
+    const sheetDownload=page.waitForEvent('download');
+    await scoreExplorer.locator('#se-sheet').click();
+    const sheetFile=await sheetDownload;
+    assert.equal(sheetFile.suggestedFilename(),'mobot-expert-review-1.html');
+    const sheetText=await require('node:fs/promises').readFile(await sheetFile.path(),'utf8');
+    const sheetCheck=await page.evaluate(text=>{
+      const doc=new DOMParser().parseFromString(text,'text/html');
+      const tr=doc.querySelector('tbody tr');
+      return {rows:doc.querySelectorAll('tbody tr').length,year:tr.dataset.year,row:tr.dataset.row,scores:[...tr.querySelectorAll('.num')].map(td=>td.textContent),notes:!!tr.querySelector('.notes'),remoteResources:doc.querySelectorAll('script,img,iframe,link').length};
+    },sheetText);
+    assert.deepEqual(sheetCheck,{rows:1,year:'1986',row:'61',scores:['н/о','н/о','н/о','н/о'],notes:true,remoteResources:0});
+    assert(sheetText.includes('@page{size:A4 landscape'));
+    // Print the same downloaded artifact in an offline browser, not a separate layout.
+    const review=await page.context().newPage();
+    try{
+      await review.setViewportSize({width:1122,height:794});
+      await review.setContent(sheetText);
+      await review.emulateMedia({media:'print'});
+      const reviewLayout=await review.locator('table').evaluate(el=>({width:el.getBoundingClientRect().width,scrollWidth:el.scrollWidth,bodyWidth:document.body.clientWidth,cols:[...el.querySelectorAll('thead th')].map(t=>t.getBoundingClientRect().width)}));
+      assert(reviewLayout.width<=reviewLayout.bodyWidth+1&&reviewLayout.scrollWidth<=reviewLayout.width+1&&reviewLayout.cols.every(w=>w>30));
+      await require('node:fs/promises').mkdir('test-results/mobot-brand',{recursive:true});
+      const paper=await review.pdf({path:'test-results/mobot-brand/expert-review-one-row.pdf',preferCSSPageSize:true,printBackground:true});
+      assert(paper.length>1000&&paper.subarray(0,4).toString()==='%PDF');
+      await review.screenshot({path:'test-results/mobot-brand/expert-review-one-row.png',fullPage:true});
+    }finally{await review.close();}
+    console.log('Expert review sheet: downloadable, printable A4 offline, exact filtered row and blank notes');
     const filteredResponse=await page.goto(selectedPath);
     assert(filteredResponse?.fromServiceWorker(),'A shared selection opens without network');
     await page.waitForFunction(()=>document.getElementById('score-explorer').open);
@@ -839,20 +865,20 @@ async function offlineStartup(browser) {
     const registerResponse=await page.reload();
     assert(registerResponse?.fromServiceWorker(),'The provenance register deep link must reload offline');
     await page.waitForFunction(()=>location.hash==='#source-provenance-register'&&document.getElementById('source-provenance-register').open);
-    assert.equal(await provenance.locator('[data-source-group]:visible').count(),15);
+    assert.equal(await provenance.locator('[data-source-group]:visible').count(),16);
     assert(await provenance.locator('[data-source-group]').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().left>=0&&c.getBoundingClientRect().right<=innerWidth+1)),'Provenance cards fit 320px without clipping');
     const provenanceCSV=await provenance.locator('a.sp-csv').evaluate(async a=>{
       const r=await fetch(a.href);
       const table=await r.text();
-      return {status:r.status,lines:table.trim().split(/\r?\n/).length,header:table.startsWith('Код записи;'),historic:table.includes('H01;'),animation:table.includes('A01;')};
+      return {status:r.status,lines:table.trim().split(/\r?\n/).length,header:table.startsWith('Код записи;'),historic:table.includes('H01;'),animation:table.includes('A01;'),excluded:table.includes('X01;')};
     });
-    assert.deepEqual(provenanceCSV,{status:200,lines:16,header:true,historic:true,animation:true});
+    assert.deepEqual(provenanceCSV,{status:200,lines:17,header:true,historic:true,animation:true,excluded:true});
     await provenance.locator('summary').focus();
     await provenance.locator('summary').press('Enter');
     assert(!(await provenance.evaluate(d=>d.open)));
     await provenance.locator('summary').press('Enter');
     assert(await provenance.evaluate(d=>d.open));
-    console.log('Provenance register: 15 records, direct link, CSV and keyboard, 320px offline');
+    console.log('Provenance register: 16 records, direct link, CSV and keyboard, 320px offline');
 
     const exhibit=await page.goto(base+'showcase.html#exhibit-video');
     assert(exhibit.fromServiceWorker(),'Showcase must open offline');
