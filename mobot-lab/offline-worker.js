@@ -23,6 +23,7 @@ const files=[
   'data/source-provenance-20261231.csv',
   'data/source-provenance-20261231-r2.csv',
   'data/source-provenance-20261231-r3.csv',
+  'data/source-provenance-20261231-r4.csv',
   'evidence-gaps.html',
   'media/likeness/1986-alt200.webp',
   'media/likeness/1986-next200.webp',

@@ -63,11 +63,11 @@ test('The developer album identifies four public slides, preserves provenance, a
 
 test('The provenance register has distinct families and a data export; late and animated evidence stay distinct',()=>{
  const register=html.split('<details id="source-provenance-register">')[1].split('</details>')[0];
- const csv=readFileSync(new URL('../data/source-provenance-20261231-r3.csv',import.meta.url),'utf8');
+ const csv=readFileSync(new URL('../data/source-provenance-20261231-r4.csv',import.meta.url),'utf8');
  const ids=[...register.matchAll(/data-source-group="([^"]+)"/g)].map(m=>m[1]);
- assert.equal(ids.length,18);assert.equal(new Set(ids).size,18);
+ assert.equal(ids.length,19);assert.equal(new Set(ids).size,19);
  assert.equal(csv.charCodeAt(0),0xfeff);
- assert.equal(csv.trim().split(/\r?\n/).length,19);
+ assert.equal(csv.trim().split(/\r?\n/).length,20);
  for(const id of ids)assert.match(csv,new RegExp('^'+id+';', 'm'));
  assert.match(register,/Дата публикации|Публикация:/);
  assert.match(register,/Материал:/);
@@ -75,8 +75,8 @@ test('The provenance register has distinct families and a data export; late and 
  assert.match(register,/X01 · Исключённый кадр/);
  assert.match(register,/надпись «СТР-1»/);
  assert.match(csv,/^X01;/m);
- const previous=readFileSync(new URL('../data/source-provenance-20261231-r2.csv',import.meta.url),'utf8');
- assert.ok(csv.startsWith(previous),'Revision 3 must preserve all 16 earlier rows');
+ const previous=readFileSync(new URL('../data/source-provenance-20261231-r3.csv',import.meta.url),'utf8');
+ assert.ok(csv.startsWith(previous),'Revision 4 must preserve all 18 earlier rows');
  assert.match(register,/B01 · Библиографический след/);
  assert.match(register,/LCCN 2003692744/);
  assert.match(register,/OCLC 43622199/);
@@ -88,6 +88,10 @@ test('The provenance register has distinct families and a data export; late and 
  assert.match(csv,/^X02;/m);
  assert.match(register,/не число независимых снимков/);
  assert.match(register,/Реестр не меняет баллы или 3D-модели/);
- assert.match(register,/href=".\/data\/source-provenance-20261231-r3.csv" download/);
+ assert.match(register,/href=".\/data\/source-provenance-20261231-r4.csv" download/);
  assert.doesNotMatch(register,/<img|<video|<iframe/);
+ assert.match(register,/B02 · Архивный след, снимок не просмотрен/);
+ assert.match(register,/20200829094953/);
+ assert.match(register,/Сам снимок не просмотрен/);
+ assert.match(csv,/^B02;.*Ахламов.*1986.*404.*429.*не просмотрен/m);
 });
