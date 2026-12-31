@@ -809,10 +809,15 @@ async function offlineStartup(browser) {
     assert.equal(await scoreExplorer.locator('#se-query').evaluate(e=>e===document.activeElement),true);
     console.log('Archive scores: 127 baseline records, 23 priority rows, model filter, text search and clear at 320px offline');
 
-    const registerResponse=await page.goto(base+'variants-audit.html#source-provenance-register');
-    assert(registerResponse.fromServiceWorker(),'The provenance register must open offline');
+    // Both destinations are fragments in the same archive document. Playwright
+    // returns null for a same-document navigation, not a network response.
+    await page.goto(base+'variants-audit.html#source-provenance-register');
     const provenance=page.locator('#source-provenance-register');
-    await page.waitForFunction(()=>document.getElementById('source-provenance-register').open);
+    await page.waitForFunction(()=>location.hash==='#source-provenance-register'&&document.getElementById('source-provenance-register').open);
+    // Reload the deep link to prove the actual document is served offline.
+    const registerResponse=await page.reload();
+    assert(registerResponse?.fromServiceWorker(),'The provenance register deep link must reload offline');
+    await page.waitForFunction(()=>location.hash==='#source-provenance-register'&&document.getElementById('source-provenance-register').open);
     assert.equal(await provenance.locator('[data-source-group]:visible').count(),15);
     assert(await provenance.locator('[data-source-group]').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().left>=0&&c.getBoundingClientRect().right<=innerWidth+1)),'Provenance cards fit 320px without clipping');
     const provenanceCSV=await provenance.locator('a.sp-csv').evaluate(async a=>{
