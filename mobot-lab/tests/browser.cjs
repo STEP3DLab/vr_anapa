@@ -887,6 +887,30 @@ async function offlineStartup(browser) {
     await page.waitForFunction(()=>location.hash==='#excluded-kaibysheva'&&document.querySelector('#source-provenance-register').open);
     assert.match(await page.locator('#excluded-kaibysheva').innerText(),/31 изображение/);
     console.log('Provenance register: 18 records, bibliography and exclusions, direct links, CSV and keyboard, 320px offline');
+    // The research queue is a static projection of the old assessment, not
+    // a new evaluation. Reach it from the archive while completely offline.
+    await page.goto(base+'variants-audit.html#score-explorer');
+    await page.waitForFunction(()=>document.querySelector('#score-explorer').open);
+    await page.locator('#score-explorer a[href="./evidence-gaps.html"]').click();
+    await page.waitForURL('**/evidence-gaps.html');
+    assert.equal(await page.locator('article.card:visible').count(),14);
+    assert.equal(await page.locator('article.card li[data-row]:visible').count(),23);
+    assert.equal(await page.locator('article.card li[data-score="н/о"]:visible').count(),7);
+    assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Research queue fits 320px');
+    assert(await page.locator('article.card').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().right<=innerWidth+1)),'All research cards fit');
+    const evidence=page.locator('article.card .evidence').first();
+    await evidence.locator('summary').press('Enter');
+    assert(await evidence.evaluate(d=>d.open),'Keyboard evidence disclosure');
+    await evidence.locator('summary').press('Enter');
+    assert(!(await evidence.evaluate(d=>d.open)));
+    const paper=await page.pdf({path:'test-results/mobot-brand/evidence-gaps-print.pdf',preferCSSPageSize:true,printBackground:true});
+    assert(paper.length>1000&&paper.subarray(0,4).toString()==='%PDF');
+    await page.locator('article[data-year="1986"] li[data-row="61"] a').click();
+    await page.waitForFunction(()=>location.hash==='#score-explorer'&&document.querySelector('#score-explorer').open);
+    assert.equal(await page.locator('#score-explorer .se-row:visible').count(),1);
+    assert.equal(await page.locator('#score-explorer .se-row:visible').getAttribute('data-row'),'61');
+    console.log('Research queue: 14 groups, 23 historical rows, seven unscored, exact row links and A4 print, 320px offline');
+
 
     const exhibit=await page.goto(base+'showcase.html#exhibit-video');
     assert(exhibit.fromServiceWorker(),'Showcase must open offline');
