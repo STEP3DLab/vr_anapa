@@ -831,9 +831,11 @@ async function offlineStartup(browser) {
     assert.deepEqual(sheetCheck,{rows:1,year:'1986',row:'61',scores:['н/о','н/о','н/о','н/о'],notes:true,remoteResources:0});
     assert(sheetText.includes('@page{size:A4 landscape'));
     // Print the same downloaded artifact in an offline browser, not a separate layout.
-    const review=await page.context().newPage();
+    // browser.newPage owns a single-page context. Use an independent
+    // offline context so the downloaded HTML is tested without the site's cache.
+    const reviewContext=await browser.newContext({offline:true,viewport:{width:1122,height:794}});
     try{
-      await review.setViewportSize({width:1122,height:794});
+      const review=await reviewContext.newPage();
       await review.setContent(sheetText);
       await review.emulateMedia({media:'print'});
       const reviewLayout=await review.locator('table').evaluate(el=>({width:el.getBoundingClientRect().width,scrollWidth:el.scrollWidth,bodyWidth:document.body.clientWidth,cols:[...el.querySelectorAll('thead th')].map(t=>t.getBoundingClientRect().width)}));
@@ -842,7 +844,7 @@ async function offlineStartup(browser) {
       const paper=await review.pdf({path:'test-results/mobot-brand/expert-review-one-row.pdf',preferCSSPageSize:true,printBackground:true});
       assert(paper.length>1000&&paper.subarray(0,4).toString()==='%PDF');
       await review.screenshot({path:'test-results/mobot-brand/expert-review-one-row.png',fullPage:true});
-    }finally{await review.close();}
+    }finally{await reviewContext.close();}
     console.log('Expert review sheet: downloadable, printable A4 offline, exact filtered row and blank notes');
     const filteredResponse=await page.goto(selectedPath);
     assert(filteredResponse?.fromServiceWorker(),'A shared selection opens without network');
