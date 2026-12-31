@@ -124,3 +124,40 @@ test('H05 review preserves the original source and distinguishes the observed co
  assert.match(review,/version=v44&amp;cycle=breaker-loader/);
  assert.match(review,/href="\.\/variants-audit\.html#kuzin-photo-60933"/);
 });
+
+test('Source register search groups evidence, restores a shared selection and reveals an old direct link',()=>{
+ const source=readFileSync(new URL('../source-provenance.js',import.meta.url),'utf8');
+ const register=html.split('<details id="source-provenance-register">')[1].split('</details>')[0];
+ assert.match(html,/defer src="\.\/source-provenance\.js"/);
+ assert.match(register,/id="sp-filters" hidden/);
+ const cards=[...register.matchAll(/<li data-source-group="([^"]+)" id="([^"]+)">([\s\S]*?)<\/li>/g)].map(m=>({
+   dataset:{sourceGroup:m[1]},id:m[2],textContent:m[3].replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&'),hidden:false,scrollIntoView(){this.scrolled=true;}
+ }));
+ assert.equal(cards.length,21);
+ const events={},windowEvents={};
+ const query={value:'',addEventListener:(n,f)=>events.query=f,focus(){this.focused=true;}};
+ const type={value:'all',options:['all','H','L','M','B','A','X'].map(value=>({value,textContent:value})),addEventListener:(n,f)=>events.type=f};
+ const root={open:false,querySelectorAll:()=>cards},form={hidden:true},count={textContent:''},share={href:''};
+ const clear={addEventListener:(n,f)=>events.clear=f};
+ const byId={'source-provenance-register':root,'sp-filters':form,'sp-family':type,'sp-query':query,'sp-clear':clear,'sp-count':count,'sp-share':share};
+ const loc={href:'https://example.test/mobot/variants-audit.html?sourceFamily=H&sourceQ='+encodeURIComponent('КУЗИН 60933')+'#source-provenance-register',hash:'#source-provenance-register'};
+ vm.runInNewContext(source,{document:{getElementById:id=>byId[id]},window:{addEventListener:(n,f)=>windowEvents[n]=f},location:loc,URL,requestAnimationFrame:f=>f()});
+ const visible=()=>cards.filter(c=>!c.hidden).map(c=>c.dataset.sourceGroup);
+ assert.equal(form.hidden,false);
+ assert.deepEqual(visible(),['H05']);
+ assert.equal(type.value,'H');
+ assert.equal(query.value,'КУЗИН 60933');
+ assert.match(count.textContent,/Показано 1 из 21/);
+ assert.match(type.options.find(o=>o.value==='M').textContent,/\(8\)/);
+ assert.equal(new URL(share.href).searchParams.get('sourceQ'),'КУЗИН 60933');
+ query.value='xyz-нет-совпадений';events.query();assert.equal(visible().length,0);assert.match(count.textContent,/Нет совпадений/);
+ type.value='B';query.value='';events.type();assert.deepEqual(visible(),['B01','B02']);
+ loc.hash='#kuzin-photo-60933';windowEvents.hashchange();
+ assert.equal(root.open,true);assert.equal(visible().length,21);assert.equal(type.value,'all');
+ type.value='X';events.type();assert.deepEqual(visible(),['X01','X02','X03']);
+ events.clear();assert.equal(visible().length,21);assert.equal(query.focused,true);
+ assert.equal(new URL(share.href).searchParams.has('sourceFamily'),false);
+ assert.equal(new URL(share.href).searchParams.has('sourceQ'),false);
+ loc.href='https://example.test/mobot/variants-audit.html?sourceFamily=invalid&sourceQ='+encodeURIComponent('ТАСС')+'#source-provenance-register';loc.hash='#source-provenance-register';windowEvents.popstate();
+ assert.equal(type.value,'all');assert.deepEqual(visible(),['H01']);
+});
