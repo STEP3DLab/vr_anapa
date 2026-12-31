@@ -867,20 +867,26 @@ async function offlineStartup(browser) {
     const registerResponse=await page.reload();
     assert(registerResponse?.fromServiceWorker(),'The provenance register deep link must reload offline');
     await page.waitForFunction(()=>location.hash==='#source-provenance-register'&&document.getElementById('source-provenance-register').open);
-    assert.equal(await provenance.locator('[data-source-group]:visible').count(),16);
+    assert.equal(await provenance.locator('[data-source-group]:visible').count(),18);
     assert(await provenance.locator('[data-source-group]').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().left>=0&&c.getBoundingClientRect().right<=innerWidth+1)),'Provenance cards fit 320px without clipping');
     const provenanceCSV=await provenance.locator('a.sp-csv').evaluate(async a=>{
       const r=await fetch(a.href);
       const table=await r.text();
-      return {status:r.status,lines:table.trim().split(/\r?\n/).length,header:table.startsWith('Код записи;'),historic:table.includes('H01;'),animation:table.includes('A01;'),excluded:table.includes('X01;')};
+      return {status:r.status,lines:table.trim().split(/\r?\n/).length,header:table.startsWith('Код записи;'),historic:table.includes('H01;'),animation:table.includes('A01;'),excluded:table.includes('X01;')&&table.includes('X02;'),bibliography:table.includes('B01;')&&table.includes('2003692744')&&table.includes('43622199')};
     });
-    assert.deepEqual(provenanceCSV,{status:200,lines:17,header:true,historic:true,animation:true,excluded:true});
+    assert.deepEqual(provenanceCSV,{status:200,lines:19,header:true,historic:true,animation:true,excluded:true,bibliography:true});
     await provenance.locator('summary').focus();
     await provenance.locator('summary').press('Enter');
     assert(!(await provenance.evaluate(d=>d.open)));
     await provenance.locator('summary').press('Enter');
     assert(await provenance.evaluate(d=>d.open));
-    console.log('Provenance register: 16 records, direct link, CSV and keyboard, 320px offline');
+    await page.goto(base+'variants-audit.html#batanov-1999-proceedings');
+    await page.waitForFunction(()=>location.hash==='#batanov-1999-proceedings'&&document.querySelector('#source-provenance-register').open);
+    assert.match(await page.locator('#batanov-1999-proceedings').innerText(),/9780894486470/);
+    await page.goto(base+'variants-audit.html#excluded-kaibysheva');
+    await page.waitForFunction(()=>location.hash==='#excluded-kaibysheva'&&document.querySelector('#source-provenance-register').open);
+    assert.match(await page.locator('#excluded-kaibysheva').innerText(),/31 изображение/);
+    console.log('Provenance register: 18 records, bibliography and exclusions, direct links, CSV and keyboard, 320px offline');
 
     const exhibit=await page.goto(base+'showcase.html#exhibit-video');
     assert(exhibit.fromServiceWorker(),'Showcase must open offline');
