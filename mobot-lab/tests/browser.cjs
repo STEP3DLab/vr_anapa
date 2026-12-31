@@ -774,6 +774,24 @@ async function offlineStartup(browser) {
       assert(!(await text.evaluate(d=>d.open)));
     }
     console.log('RU and EN five-view text alternatives: keyboard, offline, 320px');
+    const residual=await page.goto(base+'likeness.html#point-residuals');
+    assert(residual.fromServiceWorker(),'Ranked visual observations must load offline');
+    await page.locator('#point-residuals').waitFor({state:'visible'});
+    assert(await page.locator('#point-metrics').evaluate(d=>d.open));
+    assert.equal(await page.locator('[data-residual-group]').count(),4);
+    assert.equal(await page.locator('[data-observation]:visible').count(),18);
+    assert.match(await page.locator('[data-observation="profile-1986-07"]').innerText(),/25,96.*25,96/s);
+    assert.match(await page.locator('[data-observation="front-centres-1987-02"]').innerText(),/6,32.*6,32/s);
+    assert(await page.locator('.residual-card').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().left>=0&&c.getBoundingClientRect().right<=innerWidth+1)),'Residual cards fit 320px without clipping');
+    assert(await page.locator('.residual-values .numbers').evaluateAll(labels=>labels.every(l=>l.getBoundingClientRect().right<=innerWidth+1)),'Exact values fit the mobile viewport');
+    const observationCSV=await page.locator('a[href="./data/visual-points-199-200.csv"]').first().evaluate(async a=>{
+      const r=await fetch(a.href);return {status:r.status,size:(await r.arrayBuffer()).byteLength};
+    });
+    assert.deepEqual(observationCSV,{status:200,size:8654});
+    await page.locator('[data-residual-group="front-heights-1987"] a').click();
+    await page.waitForFunction(()=>location.hash==='#cameras'&&document.getElementById('cameras').open);
+    console.log('Ranked observation chart opens by direct link and navigates to source, all 18 labels and CSV fit 320px offline');
+
     const exhibit=await page.goto(base+'showcase.html#exhibit-video');
     assert(exhibit.fromServiceWorker(),'Showcase must open offline');
     const media=await page.evaluate(async()=>{

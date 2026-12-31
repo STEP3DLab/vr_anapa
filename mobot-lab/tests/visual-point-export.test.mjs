@@ -74,3 +74,32 @@ test('Offline users can retain the small CSV and get the revised explanation',()
  const refresh=worker.match(/const refreshed=\[([^\]]+)\]/)?.[1];
  assert(refresh?.includes("'likeness.html'"));
 });
+
+test('All 18 residual bars are ranked within their own group, reproduce exact errors and share the 0–30 px scale',()=>{
+ const html=read('likeness.html');
+ const region=html.match(/<div class="residuals" id="point-residuals"[\s\S]*?<\/div><p>Это карта остаточных расхождений/)?.[0];
+ assert(region,'static residual chart');
+ const entries=[...region.matchAll(/<article class="residual-card" data-residual-group="([^"]+)">([\s\S]*?)<\/article>/g)];
+ assert.equal(entries.length,4);
+ assert.equal(new Set(entries.map(c=>c[1])).size,4);
+ for(const [,id,card] of entries){
+   const g=groups[id];assert(g,id);
+   const expected=g.data.map((p,index)=>({id:id+'-'+String(index+1).padStart(2,'0'),p,a:err(g,p,'prev'),b:err(g,p,'next')})).sort((a,b)=>b.b-a.b);
+   const rows=[...card.matchAll(/<li data-observation="([^"]+)"><div class="residual-values"><span>([^<]+)<\/span><span class="numbers">([^<]+) → <b>([^<]+)<\/b><\/span><\/div><div class="residual-bars" aria-hidden="true"><i><em style="width:([\d.]+)%"><\/em><\/i><i><em style="width:([\d.]+)%"><\/em><\/i><\/div><\/li>/g)];
+   assert.equal(rows.length,expected.length,id);
+   rows.forEach((row,i)=>{
+     const v=expected[i];
+     assert.equal(row[1],v.id);
+     assert.equal(row[2],v.p.label);
+     assert.equal(row[3],fmt(v.a));
+     assert.equal(row[4],fmt(v.b));
+     assert(Math.abs(+row[5]-v.a*100/30)<0.000501);
+     assert(Math.abs(+row[6]-v.b*100/30)<0.000501);
+   });
+   assert(card.includes('href="#'+(id.startsWith('front-')?'cameras':'robot-'+g.year)+'"'));
+ }
+ assert.equal((region.match(/data-observation=/g)||[]).length,18);
+ assert.match(html,/Одна шкала от 0 до 30 пикс/);
+ assert.match(html,/не новые измерения/);
+ assert.match(html,/#point-metrics','#point-residuals/);
+});

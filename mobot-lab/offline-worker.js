@@ -247,6 +247,7 @@ async function installCopy() {
   // exhibit pages and the QR-enabled comparison PDF on devices with an already complete core.
   // Refresh the English film entry; leave the unchanged English PDF in the existing cache.
   // Refresh the three presentation entries to expose the offline ZIP; the ZIP itself is an explicit download, not a core cache asset.
+  // Refresh the comparison HTML to expose the ranked observation chart, retaining the same CSV, model assets and cache.
   const refreshed=['offline-save.js','index.html','showcase.html','variants-audit.html','en.html','likeness.html','downloads/mobot-visual-comparison-a4.pdf','downloads/mobot-compare-offline.html','downloads/mobot-compare-offline-en.html'];
   await addBatch(await caches.open(cacheName),refreshed.map(file=>new URL(file,self.registration.scope).href));
 }
