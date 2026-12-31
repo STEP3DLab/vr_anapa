@@ -6,6 +6,7 @@ import vm from 'node:vm';
 const source=readFileSync(new URL('../offline-worker.js',import.meta.url),'utf8');
 function fixture() {
   const handlers=new Map(),cached=new Set(),attempts=[],failures=new Map(),progress=[];
+  let cacheExists=true,opens=0,currentCache;
   const cache={
     keys:async()=>[...cached].map(url=>({url})),
     async addAll(requests){
@@ -23,9 +24,10 @@ function fixture() {
     addEventListener:(event,handler)=>handlers.set(event,handler),
     clients:{matchAll:async()=>[{postMessage:message=>progress.push(message)}]}
   };
-  const {archiveAssets,coreAssets}=vm.runInNewContext(source+'\n;({archiveAssets,coreAssets})',{
-    self,URL,Request,caches:{open:async()=>cache},setTimeout:fn=>fn()
+  const {archiveAssets,coreAssets,cacheName,release}=vm.runInNewContext(source+'\n;({archiveAssets,coreAssets,cacheName,release})',{
+    self,URL,Request,caches:{keys:async()=>cacheExists?[currentCache]:['other'],open:async()=>{opens++;return cache}},setTimeout:fn=>fn()
   });
+  currentCache=cacheName;
   for(const url of coreAssets)cached.add(url);
   async function send(data){
     let task,reply;
@@ -35,7 +37,7 @@ function fixture() {
   async function install(){
     let task;handlers.get('install')({waitUntil:value=>task=value});await task;
   }
-  return {archive:[...archiveAssets],core:[...coreAssets],cached,attempts,failures,progress,send,install};
+  return {release,archive:[...archiveAssets],core:[...coreAssets],cached,attempts,failures,progress,send,install,noCache:()=>{cacheExists=false},get opens(){return opens}};
 }
 
 test('A single broken optional GLB does not interrupt the rest, and retries only the missing member',async()=>{
@@ -206,4 +208,26 @@ test('Portable provenance register is added to existing cache before the revised
    assert.ok(attempts.indexOf(csv)<attempts.findIndex(url=>url.endsWith('/variants-audit.html')));
  }
  assert.ok(cached.has(archive[0]));
+});
+
+test('Offline readiness inventories core and optional archive without downloads or mutation',async()=>{
+  const f=fixture();f.cached.add(f.archive[0]);f.cached.delete(f.core[0]);
+  // Unrelated cache entries must not count towards either expected profile.
+  f.cached.add('https://example.test/unrelated');
+  const before=[...f.cached].sort();
+  const result=await f.send('exhibition-cache-status-v1');
+  assert.equal(result.type,'exhibition-cache-status-v1');assert.equal(result.release,f.release);
+  assert.equal(result.exists,true);
+  assert.equal(result.core.present,f.core.length-1);assert.equal(result.core.total,f.core.length);
+  assert.equal(result.archive.present,1);assert.equal(result.archive.total,f.archive.length);
+  assert.deepEqual([...f.cached].sort(),before);assert.deepEqual(f.attempts,[]);
+  f.cached.add(f.core[0]);
+  const repaired=await f.send('exhibition-cache-status-v1');
+  assert.equal(repaired.core.present,repaired.core.total);
+});
+test('Offline readiness reports a missing cache without recreating it',async()=>{
+  const f=fixture();f.noCache();
+  const result=await f.send('exhibition-cache-status-v1');
+  assert.equal(result.exists,false);assert.equal(result.core.present,0);assert.equal(result.archive.present,0);
+  assert.equal(f.opens,0);assert.deepEqual(f.attempts,[]);
 });

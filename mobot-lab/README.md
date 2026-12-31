@@ -6,6 +6,8 @@
 - [Карточка для показа](https://step3dlab.github.io/vr_anapa/mobot-lab/showcase.html), [PDF для печати](https://step3dlab.github.io/vr_anapa/mobot-lab/downloads/mobot-showcase-current-a4.pdf) и [режим проектора](https://step3dlab.github.io/vr_anapa/mobot-lab/showcase.html#ekran).
 - [Визуальная сверка выпуска 200](https://step3dlab.github.io/vr_anapa/mobot-lab/likeness.html) и [одностраничный PDF сравнения](https://step3dlab.github.io/vr_anapa/mobot-lab/downloads/mobot-visual-comparison-a4.pdf) — 95/100 у обеих машин по визуальной шкале, не точность обмеров. [Архив прежних оценок](https://step3dlab.github.io/vr_anapa/mobot-lab/variants-audit.html#va-directory) использует другую шкалу; баллы не сопоставимы напрямую.
 
+- Перед демонстрацией в том же браузере откройте [автономный режим](https://step3dlab.github.io/vr_anapa/mobot-lab/#offline) и нажмите «Проверить копию». Проверка без сети считает сохранённые файлы действующего выпуска отдельно для основного показа и необязательных архивных GLB; она не скачивает файлы и не проверяет фактический запуск 3D. Если копия неполная, обновите её при подключении к интернету.
+
 ## Тренажёр · выпуск 215
 
 [Выбрать задание и машину](./?model=1986&v=215#modes). Для каждой пары в браузере сохраняется последняя запись отдельно по показу, работе с поддержкой и самостоятельному прохождению. Журнал не содержит персональных данных и не синхронизируется. Вкладка без доступа к хранилищу позволяет проходить упражнения без сохранения.

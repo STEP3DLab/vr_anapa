@@ -259,8 +259,23 @@ async function installCopy() {
   const refreshed=['offline-save.js','index.html','showcase.html','variants-audit.html','en.html','likeness.html','downloads/mobot-visual-comparison-a4.pdf','downloads/mobot-compare-offline.html','downloads/mobot-compare-offline-en.html'];
   await addBatch(await caches.open(cacheName),refreshed.map(file=>new URL(file,self.registration.scope).href));
 }
+// Read-only inventory of the active release. Do not create an empty cache,
+// fetch any resources or confuse optional GLB files with the exhibition core.
+async function cacheInventory() {
+  const exists=(await caches.keys()).includes(cacheName);
+  const saved=new Set(exists?(await (await caches.open(cacheName)).keys()).map(request=>request.url):[]);
+  const count=target=>({present:[...target].filter(url=>saved.has(url)).length,total:target.size});
+  return {type:'exhibition-cache-status-v1',release,exists,core:count(coreAssets),archive:count(archiveAssets)};
+}
 self.addEventListener('message',event=>{
   if(!event.ports[0])return;
+  if(event.data==='exhibition-cache-status-v1'){
+    event.waitUntil(cacheInventory().then(
+      result=>event.ports[0].postMessage(result),
+      ()=>event.ports[0].postMessage({type:'exhibition-cache-status-v1',error:true})
+    ));
+    return;
+  }
   if(event.data==='exhibition-release'){event.ports[0].postMessage({release});return;}
   const target=event.data==='refresh-exhibition'?coreAssets:event.data==='cache-archive-glb'?archiveAssets:null;
   if(!target)return;

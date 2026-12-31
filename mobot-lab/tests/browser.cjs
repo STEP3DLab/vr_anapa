@@ -671,6 +671,13 @@ async function offlineStartup(browser) {
     assert(await button.isDisabled(),'Do not offer offline saving until the action is ready');
     assert.match(await button.textContent(),/Подготовка офлайн-режима/);
     release();
+    const check=page.locator('#offlineCheck');
+    await check.waitFor({state:'visible',timeout:15000});
+    assert((await check.boundingBox()).height>=44,'Readiness action must be touch-friendly');
+    await check.focus();await check.press('Enter');
+    await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('Активная копия не найдена'));
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'offlineCheck');
+    assert.equal(await page.evaluate(async()=>(await caches.keys()).filter(n=>n.startsWith('mobot-lab:')).length),0,'Check must not create a cache');
     await button.click();
     await page.waitForFunction(()=>/сохранены|Сохранение не завершено|Обновление не завершено/.test(document.querySelector('#offlineStatus').textContent),undefined,{timeout:90000});
     assert.match(await page.locator('#offlineStatus').innerText(),/Обе модели.*сохранены/,'Core must save successfully');
@@ -694,6 +701,29 @@ async function offlineStartup(browser) {
     // The new educational route must open on both 3D scenes from the lightweight copy,
     // before saving a single optional archived GLB.
     await page.context().setOffline(true);
+    // Readiness inventory also works with no network and detects actual eviction.
+    await check.click();
+    await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('Все файлы основного показа на месте.'));
+    assert.match(await page.locator('#offlineStatus').innerText(),/Архив GLB: 0 из 27/);
+    assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth));
+    const evictionTarget=lite.find(url=>url.endsWith('/media/posters/1986-v31.webp'));
+    assert(evictionTarget);
+    await page.evaluate(async url=>{
+      const name=(await caches.keys()).find(n=>n.startsWith('mobot-lab:'));
+      const cache=await caches.open(name);window.evictedForTest=await cache.match(url);
+      if(!window.evictedForTest||!await cache.delete(url))throw Error('Unable to simulate eviction');
+    },evictionTarget);
+    await check.click();
+    await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('Основная копия неполная.'));
+    assert(!await check.getAttribute('aria-disabled'),'Focus and readiness action must recover after check');
+    await page.evaluate(async url=>{
+      const name=(await caches.keys()).find(n=>n.startsWith('mobot-lab:'));
+      await (await caches.open(name)).put(url,window.evictedForTest);delete window.evictedForTest;
+    },evictionTarget);
+    await check.focus();await check.press('Enter');
+    await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('Все файлы основного показа на месте.'));
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'offlineCheck');
+    console.log('Offline readiness: fresh cache, complete core, simulated missing member and recovery at 320px, without network');
     // The static bilingual exhibit and its optional silent clip must actually
     // work when the browser has network disabled, not just exist in the manifest.
     const english=await page.goto(base+'en.html');
@@ -964,7 +994,9 @@ async function offlineStartup(browser) {
     assert.match(await page.locator('#offlineStatus').innerText(),/Архивные GLB также сохранены/,'Optional GLB cache must be complete in CI');
     const full=await savedURLs();
     assert.equal(full.filter(url=>url.endsWith('.glb')).length,27);
-    console.log('Offline startup: all 27 optional GLB files are available in the cache');
+    await page.locator('#offlineCheck').click();
+    await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('Архив GLB: 27 из 27'));
+    console.log('Offline startup: all 27 optional GLB files are available in the cache and the readiness inventory confirms them');
     await page.locator('footer a[href="#my-folder"]').click();
     assert.equal(new URL(page.url()).hash,'#my-folder');
     await page.locator('#personalNote').fill('Сверить рычаг');
