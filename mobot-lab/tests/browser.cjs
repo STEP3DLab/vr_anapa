@@ -792,6 +792,23 @@ async function offlineStartup(browser) {
     await page.waitForFunction(()=>location.hash==='#cameras'&&document.getElementById('cameras').open);
     console.log('Ranked observation chart opens by direct link and navigates to source, all 18 labels and CSV fit 320px offline');
 
+    const scoresResponse=await page.goto(base+'variants-audit.html#score-explorer');
+    assert(scoresResponse.fromServiceWorker(),'The score explorer opens offline');
+    const scoreExplorer=page.locator('#score-explorer');
+    await page.waitForFunction(()=>document.getElementById('score-explorer').open);
+    assert.equal(await scoreExplorer.locator('.se-row:visible').count(),23);
+    assert(await scoreExplorer.locator('.se-row:visible').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().left>=0&&c.getBoundingClientRect().right<=innerWidth+1)),'Score rows fit 320px');
+    await scoreExplorer.locator('#se-year').selectOption('1986');
+    assert.equal(await scoreExplorer.locator('.se-row:visible').count(),11);
+    await scoreExplorer.locator('#se-band').selectOption('unknown');
+    assert.equal(await scoreExplorer.locator('.se-row:visible').count(),4);
+    await scoreExplorer.locator('#se-query').fill('освещения');
+    assert.equal(await scoreExplorer.locator('.se-row:visible').count(),1);
+    await scoreExplorer.locator('#se-reset').click();
+    assert.equal(await scoreExplorer.locator('.se-row:visible').count(),127);
+    assert.equal(await scoreExplorer.locator('#se-query').evaluate(e=>e===document.activeElement),true);
+    console.log('Archive scores: 127 baseline records, 23 priority rows, model filter, text search and clear at 320px offline');
+
     const registerResponse=await page.goto(base+'variants-audit.html#source-provenance-register');
     assert(registerResponse.fromServiceWorker(),'The provenance register must open offline');
     const provenance=page.locator('#source-provenance-register');

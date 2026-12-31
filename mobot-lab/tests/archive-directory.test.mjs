@@ -10,7 +10,7 @@ const mainEntries=navEntries.filter(e=>!e.subsection);
 const subsectionEntries=navEntries.filter(e=>e.subsection);
 test('Directory reaches every historical section once and preserves return links',()=>{
  assert.deepEqual(mainEntries.map(e=>e.id),sectionIds);
- assert.deepEqual(subsectionEntries.map(e=>e.id),['source-provenance-register','historic-1987','sktb-photo-album','museum-chornobyl','museum-industrial-culture']);
+ assert.deepEqual(subsectionEntries.map(e=>e.id),['score-explorer','source-provenance-register','historic-1987','sktb-photo-album','museum-chornobyl','museum-industrial-culture']);
  for(const {id} of subsectionEntries)assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
  assert.equal(new Set(navEntries.map(e=>e.id)).size,navEntries.length);
  assert.equal(new Set(sectionIds).size,sectionIds.length);
@@ -35,6 +35,8 @@ test('Directory filter supports multiple words, Cyrillic case, reset and no resu
  assert.deepEqual(links.filter(l=>!l.hidden).map(l=>l.hash),['#museum-chornobyl']);
  query.value='СКТБ анимация';events.input();
  assert.deepEqual(links.filter(l=>!l.hidden).map(l=>l.hash),['#sktb-photo-album']);
+ query.value='127 оценкам';events.input();
+ assert.deepEqual(links.filter(l=>!l.hidden).map(l=>l.hash),['#score-explorer']);
  query.value='реестр происхождения';events.input();
  assert.deepEqual(links.filter(l=>!l.hidden).map(l=>l.hash),['#source-provenance-register']);
  query.value='1997';events.input();
