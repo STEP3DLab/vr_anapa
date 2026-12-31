@@ -792,6 +792,25 @@ async function offlineStartup(browser) {
     await page.waitForFunction(()=>location.hash==='#cameras'&&document.getElementById('cameras').open);
     console.log('Ranked observation chart opens by direct link and navigates to source, all 18 labels and CSV fit 320px offline');
 
+    const registerResponse=await page.goto(base+'variants-audit.html#source-provenance-register');
+    assert(registerResponse.fromServiceWorker(),'The provenance register must open offline');
+    const provenance=page.locator('#source-provenance-register');
+    await page.waitForFunction(()=>document.getElementById('source-provenance-register').open);
+    assert.equal(await provenance.locator('[data-source-group]:visible').count(),15);
+    assert(await provenance.locator('[data-source-group]').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().left>=0&&c.getBoundingClientRect().right<=innerWidth+1)),'Provenance cards fit 320px without clipping');
+    const provenanceCSV=await provenance.locator('a.sp-csv').evaluate(async a=>{
+      const r=await fetch(a.href);
+      const table=await r.text();
+      return {status:r.status,lines:table.trim().split(/\r?\n/).length,header:table.startsWith('Код записи;'),historic:table.includes('H01;'),animation:table.includes('A01;')};
+    });
+    assert.deepEqual(provenanceCSV,{status:200,lines:16,header:true,historic:true,animation:true});
+    await provenance.locator('summary').focus();
+    await provenance.locator('summary').press('Enter');
+    assert(!(await provenance.evaluate(d=>d.open)));
+    await provenance.locator('summary').press('Enter');
+    assert(await provenance.evaluate(d=>d.open));
+    console.log('Provenance register: 15 records, direct link, CSV and keyboard, 320px offline');
+
     const exhibit=await page.goto(base+'showcase.html#exhibit-video');
     assert(exhibit.fromServiceWorker(),'Showcase must open offline');
     const media=await page.evaluate(async()=>{

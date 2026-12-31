@@ -193,3 +193,14 @@ test('Only archive navigations revalidate; other requests and external pages rem
   assert.equal(await f.navigate('https://elsewhere.example/mobot-lab/variants-audit.html'),undefined);
   assert.equal(f.requests.length,0);
 });
+
+test('Portable provenance register is added to existing cache before the revised archive page',async()=>{
+ const {archive,core,cached,attempts,install}=fixture();
+ const csv=core.find(url=>url.endsWith('/data/source-provenance-20261231.csv'));
+ assert.ok(csv);
+ cached.delete(csv);cached.add(archive[0]);
+ await install();
+ assert.ok(cached.has(csv));
+ assert.ok(attempts.indexOf(csv)<attempts.findIndex(url=>url.endsWith('/variants-audit.html')));
+ assert.ok(cached.has(archive[0]));
+});

@@ -10,7 +10,7 @@ const mainEntries=navEntries.filter(e=>!e.subsection);
 const subsectionEntries=navEntries.filter(e=>e.subsection);
 test('Directory reaches every historical section once and preserves return links',()=>{
  assert.deepEqual(mainEntries.map(e=>e.id),sectionIds);
- assert.deepEqual(subsectionEntries.map(e=>e.id),['historic-1987','sktb-photo-album','museum-chornobyl','museum-industrial-culture']);
+ assert.deepEqual(subsectionEntries.map(e=>e.id),['source-provenance-register','historic-1987','sktb-photo-album','museum-chornobyl','museum-industrial-culture']);
  for(const {id} of subsectionEntries)assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
  assert.equal(new Set(navEntries.map(e=>e.id)).size,navEntries.length);
  assert.equal(new Set(sectionIds).size,sectionIds.length);
@@ -35,6 +35,8 @@ test('Directory filter supports multiple words, Cyrillic case, reset and no resu
  assert.deepEqual(links.filter(l=>!l.hidden).map(l=>l.hash),['#museum-chornobyl']);
  query.value='СКТБ анимация';events.input();
  assert.deepEqual(links.filter(l=>!l.hidden).map(l=>l.hash),['#sktb-photo-album']);
+ query.value='реестр происхождения';events.input();
+ assert.deepEqual(links.filter(l=>!l.hidden).map(l=>l.hash),['#source-provenance-register']);
  query.value='1997';events.input();
  assert.deepEqual(links.filter(l=>!l.hidden).map(l=>l.hash),['#historic-1987']);
  query.value='несуществующий запрос';events.input();
@@ -55,4 +57,21 @@ test('The developer album identifies four public slides, preserves provenance, a
  assert.match(album,/не кинохроника 1986–1987 годов/);
  assert.match(album,/Новых баллов не начисляли, геометрию не изменяли/);
  assert.doesNotMatch(album,/<img|<video|<iframe/);
+});
+
+test('The provenance register has distinct families and a data export; late and animated evidence stay distinct',()=>{
+ const register=html.split('<details id="source-provenance-register">')[1].split('</details>')[0];
+ const csv=readFileSync(new URL('../data/source-provenance-20261231.csv',import.meta.url),'utf8');
+ const ids=[...register.matchAll(/data-source-group="([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(ids.length,15);assert.equal(new Set(ids).size,15);
+ assert.equal(csv.charCodeAt(0),0xfeff);
+ assert.equal(csv.trim().split(/\r?\n/).length,16);
+ for(const id of ids)assert.match(csv,new RegExp('^'+id+';', 'm'));
+ assert.match(register,/Дата публикации|Публикация:/);
+ assert.match(register,/Материал:/);
+ assert.match(register,/Не кинохроника/);
+ assert.match(register,/не число независимых снимков/);
+ assert.match(register,/Реестр не меняет баллы или 3D-модели/);
+ assert.match(register,/href=".\/data\/source-provenance-20261231.csv" download/);
+ assert.doesNotMatch(register,/<img|<video|<iframe/);
 });

@@ -20,6 +20,7 @@ const files=[
   'likeness-199.html',
   'likeness-200.js',
   'data/visual-points-199-200.csv',
+  'data/source-provenance-20261231.csv',
   'media/likeness/1986-alt200.webp',
   'media/likeness/1986-next200.webp',
   'media/likeness/1986-prevAngle200.webp',
