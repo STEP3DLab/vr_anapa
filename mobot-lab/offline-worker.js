@@ -195,6 +195,7 @@ const assets=new Set(files.map(file=>new URL(file,self.registration.scope).href)
 const archiveAssets=new Set([...assets].filter(url=>new URL(url).pathname.endsWith('.glb')));
 const coreAssets=new Set([...assets].filter(url=>!archiveAssets.has(url)));
 const entry=new URL('index.html',self.registration.scope).href;
+const researchArchive=new URL('variants-audit.html',self.registration.scope).href;
 async function addBatch(cache,urls) {
   const load=()=>cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})));
   try {await load()} catch {
@@ -286,6 +287,26 @@ async function cachedVideoRange(response,range) {
     'Content-Type':type,'Accept-Ranges':'bytes','Content-Length':String(end-start+1),'Content-Range':`bytes ${start}-${end}/${size}`
   }});
 }
+// The research archive receives frequent independent source corrections. Do not
+// require a new worker release to see its latest published HTML. Keep all
+// other exhibition assets on the coherent cache-first path.
+async function latestResearchArchive(cache,key,request,cached) {
+  const controller=new AbortController();
+  const timer=cached?setTimeout(()=>controller.abort(),2500):null;
+  try {
+    const response=await fetch(request.url,{cache:'no-cache',signal:controller.signal});
+    if(timer!==null)clearTimeout(timer);
+    if(response.status===200&&!response.redirected&&/^text\/html\b/i.test(response.headers.get('content-type')||'')){
+      // A full quota must never hide a successfully retrieved current page.
+      try {await cache.put(key,response.clone());} catch {}
+      return response;
+    }
+    return cached||response;
+  } catch(error) {
+    if(cached)return cached;
+    throw error;
+  } finally {if(timer!==null)clearTimeout(timer);}
+}
 self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET')return;
@@ -295,6 +316,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
     const cache=await caches.open(cacheName);
     const cached=await cache.match(key);
+    if(key===researchArchive&&request.mode==='navigate')return latestResearchArchive(cache,key,request,cached);
     const range=request.headers?.get('range');
     if(cached&&range&&/\/downloads\/mobot-exhibit-v31-v44(?:-en)?-12s\.mp4$/.test(url.pathname))return cachedVideoRange(cached,range);
     return cached||fetch(request);

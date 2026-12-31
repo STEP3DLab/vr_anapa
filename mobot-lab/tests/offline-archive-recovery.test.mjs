@@ -103,3 +103,78 @@ test('An existing offline copy adds the localized film, poster, comparison and p
   assert(cached.has(russian)&&cached.has(archive[0]));
   assert(!attempts.includes(russian));
 });
+
+function navigationFixture({network,cachedHTML='old archive',quota=false,cachedEntry='coherent index'}={}){
+  const handlers=new Map(),scope='https://example.test/mobot-lab/';
+  const archiveURL=new URL('variants-audit.html',scope).href;
+  const indexURL=new URL('index.html',scope).href;
+  const stored=new Map(),requests=[];
+  const html=(s,status=200)=>new Response(s,{status,headers:{'content-type':'text/html; charset=utf-8'}});
+  if(cachedHTML!==null)stored.set(archiveURL,html(cachedHTML));
+  if(cachedEntry!==null)stored.set(indexURL,html(cachedEntry));
+  const cache={
+    match:async key=>stored.get(key)?.clone(),
+    put:async(key,response)=>{if(quota)throw new DOMException('Full','QuotaExceededError');stored.set(key,response.clone());}
+  };
+  const self={registration:{scope},addEventListener:(event,handler)=>handlers.set(event,handler)};
+  vm.runInNewContext(source,{self,URL,Request,Response,AbortController,setTimeout,clearTimeout,caches:{open:async()=>cache},fetch:async(url,options)=>{
+    requests.push({url,options});
+    if(typeof network==='function')return network(url,options);
+    if(network instanceof Error)throw network;
+    return network?.clone()||html('current archive');
+  }});
+  async function navigate(path,mode='navigate') {
+    let result;
+    const request={url:new URL(path,scope).href,method:'GET',mode,headers:new Headers()};
+    handlers.get('fetch')({request,respondWith:promise=>result=promise});
+    return result;
+  }
+  return {archiveURL,indexURL,stored,requests,navigate,html};
+}
+
+test('Online archive navigation replaces an existing stale cached HTML without a worker version change',async()=>{
+  const f=navigationFixture(), response=await f.navigate('variants-audit.html?v=new#museum-chornobyl');
+  assert.equal(await response.text(),'current archive');
+  assert.equal(await f.stored.get(f.archiveURL).clone().text(),'current archive');
+  assert.equal(f.requests.length,1);
+  assert.equal(new URL(f.requests[0].url).search,'?v=new');
+  assert.equal(f.requests[0].options.cache,'no-cache');
+  assert.equal(await (await f.navigate('index.html')).text(),'coherent index');
+  assert.equal(f.requests.length,1,'other cached entry remains cache-first');
+});
+
+test('Offline and unavailable server preserve the last successful archive',async()=>{
+  for(const network of [new TypeError('offline'),new Response('unavailable',{status:503,headers:{'content-type':'text/html'}}),new Response('not HTML',{headers:{'content-type':'text/plain'}})]){
+    const f=navigationFixture({network});
+    assert.equal(await (await f.navigate('variants-audit.html')).text(),'old archive');
+    assert.equal(await f.stored.get(f.archiveURL).clone().text(),'old archive');
+  }
+});
+
+test('A full cache still displays fresh archive; later offline fallback retains previously saved copy',async()=>{
+  const f=navigationFixture({quota:true});
+  assert.equal(await (await f.navigate('variants-audit.html')).text(),'current archive');
+  assert.equal(await f.stored.get(f.archiveURL).clone().text(),'old archive');
+});
+
+test('An uncached archive loads online and does not replace a missing page with fake content offline',async()=>{
+  const online=navigationFixture({cachedHTML:null});
+  assert.equal(await (await online.navigate('variants-audit.html')).text(),'current archive');
+  assert(online.stored.has(online.archiveURL));
+  const offline=navigationFixture({cachedHTML:null,network:new TypeError('offline')});
+  await assert.rejects(offline.navigate('variants-audit.html'),/offline/);
+});
+
+test('An unresponsive archive server falls back to a cached copy after bounded wait',async()=>{
+  const f=navigationFixture({network:(_url,{signal})=>new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(new Error('aborted')),{once:true}))});
+  const started=Date.now();
+  assert.equal(await (await f.navigate('variants-audit.html')).text(),'old archive');
+  assert(Date.now()-started<4000);
+});
+
+test('Only archive navigations revalidate; other requests and external pages remain isolated',async()=>{
+  const f=navigationFixture();
+  assert.equal(await (await f.navigate('variants-audit.html','cors')).text(),'old archive');
+  assert.equal(await f.navigate('https://elsewhere.example/mobot-lab/variants-audit.html'),undefined);
+  assert.equal(f.requests.length,0);
+});
