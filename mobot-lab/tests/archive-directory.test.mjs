@@ -10,7 +10,7 @@ const mainEntries=navEntries.filter(e=>!e.subsection);
 const subsectionEntries=navEntries.filter(e=>e.subsection);
 test('Directory reaches every historical section once and preserves return links',()=>{
  assert.deepEqual(mainEntries.map(e=>e.id),sectionIds);
- assert.deepEqual(subsectionEntries.map(e=>e.id),['historic-1987','museum-chornobyl','museum-industrial-culture']);
+ assert.deepEqual(subsectionEntries.map(e=>e.id),['historic-1987','sktb-photo-album','museum-chornobyl','museum-industrial-culture']);
  for(const {id} of subsectionEntries)assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
  assert.equal(new Set(navEntries.map(e=>e.id)).size,navEntries.length);
  assert.equal(new Set(sectionIds).size,sectionIds.length);
@@ -33,6 +33,8 @@ test('Directory filter supports multiple words, Cyrillic case, reset and no resu
  assert.deepEqual(links.filter(l=>!l.hidden).map(l=>l.hash),['#museum-chornobyl','#museum-industrial-culture']);
  query.value='музей 2021';events.input();
  assert.deepEqual(links.filter(l=>!l.hidden).map(l=>l.hash),['#museum-chornobyl']);
+ query.value='СКТБ анимация';events.input();
+ assert.deepEqual(links.filter(l=>!l.hidden).map(l=>l.hash),['#sktb-photo-album']);
  query.value='1997';events.input();
  assert.deepEqual(links.filter(l=>!l.hidden).map(l=>l.hash),['#historic-1987']);
  query.value='несуществующий запрос';events.input();
@@ -40,4 +42,17 @@ test('Directory filter supports multiple words, Cyrillic case, reset and no resu
  assert.match(count.textContent,/Ничего не найдено/);
  events.click();assert.equal(query.value,'');assert.equal(query.focused,true);
  assert.equal(links.filter(l=>!l.hidden).length,navEntries.length);
+});
+
+test('The developer album identifies four public slides, preserves provenance, and excludes modern animation from historic evidence',()=>{
+ const album=html.split('<li id="sktb-photo-album">')[1].split('<li id="museum-chornobyl">')[0];
+ for(const post of [91,92,93,94])assert.ok(album.includes('href="https://t.me/sktbpr/'+post+'?single"'));
+ assert.ok(album.includes('href="https://t.me/sktbpr/95"'));
+ assert.ok(album.includes('href="https://t.me/sktbpr/172"'));
+ assert.match(album,/26 апреля 2025 года/);
+ assert.match(album,/26 апреля 2026 года/);
+ assert.match(album,/независимость ракурсов[^.]*не доказана/);
+ assert.match(album,/не кинохроника 1986–1987 годов/);
+ assert.match(album,/Новых баллов не начисляли, геометрию не изменяли/);
+ assert.doesNotMatch(album,/<img|<video|<iframe/);
 });
