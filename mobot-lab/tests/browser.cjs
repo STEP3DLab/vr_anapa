@@ -867,14 +867,14 @@ async function offlineStartup(browser) {
     const registerResponse=await page.reload();
     assert(registerResponse?.fromServiceWorker(),'The provenance register deep link must reload offline');
     await page.waitForFunction(()=>location.hash==='#source-provenance-register'&&document.getElementById('source-provenance-register').open);
-    assert.equal(await provenance.locator('[data-source-group]:visible').count(),19);
+    assert.equal(await provenance.locator('[data-source-group]:visible').count(),20);
     assert(await provenance.locator('[data-source-group]').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().left>=0&&c.getBoundingClientRect().right<=innerWidth+1)),'Provenance cards fit 320px without clipping');
     const provenanceCSV=await provenance.locator('a.sp-csv').evaluate(async a=>{
       const r=await fetch(a.href);
       const table=await r.text();
-      return {status:r.status,lines:table.trim().split(/\r?\n/).length,header:table.startsWith('Код записи;'),historic:table.includes('H01;'),animation:table.includes('A01;'),excluded:table.includes('X01;')&&table.includes('X02;'),bibliography:table.includes('B01;')&&table.includes('2003692744')&&table.includes('43622199'),lead:table.includes('B02;')&&table.includes('Ахламов')&&table.includes('сам снимок не просмотрен')};
+      return {status:r.status,lines:table.trim().split(/\r?\n/).length,header:table.startsWith('Код записи;'),historic:table.includes('H01;'),animation:table.includes('A01;'),excluded:table.includes('X01;')&&table.includes('X02;')&&table.includes('X03;')&&table.includes('06:10 и 06:19'),bibliography:table.includes('B01;')&&table.includes('2003692744')&&table.includes('43622199'),lead:table.includes('B02;')&&table.includes('Ахламов')&&table.includes('сам снимок не просмотрен')};
     });
-    assert.deepEqual(provenanceCSV,{status:200,lines:20,header:true,historic:true,animation:true,excluded:true,bibliography:true,lead:true});
+    assert.deepEqual(provenanceCSV,{status:200,lines:21,header:true,historic:true,animation:true,excluded:true,bibliography:true,lead:true});
     await provenance.locator('summary').focus();
     await provenance.locator('summary').press('Enter');
     assert(!(await provenance.evaluate(d=>d.open)));
@@ -889,7 +889,11 @@ async function offlineStartup(browser) {
     await page.goto(base+'variants-audit.html#akhlamov-1986-photo');
     await page.waitForFunction(()=>location.hash==='#akhlamov-1986-photo'&&document.querySelector('#source-provenance-register').open);
     assert.match(await page.locator('#akhlamov-1986-photo').innerText(),/Сам снимок не просмотрен/);
-    console.log('Provenance register: 19 records, bibliography, unverified photo lead and exclusions, direct links, CSV and keyboard, 320px offline');
+    await page.goto(base+'variants-audit.html#excluded-bell-film');
+    await page.waitForFunction(()=>location.hash==='#excluded-bell-film'&&document.querySelector('#source-provenance-register').open);
+    assert.match(await page.locator('#excluded-bell-film').innerText(),/06:10 и 06:19/);
+    assert.match(await page.locator('#excluded-bell-film').innerText(),/СТР-1/);
+    console.log('Provenance register: 20 records, exact film timecodes, bibliography, photo lead and exclusions, direct links, CSV and keyboard, 320px offline');
     // The research queue is a static projection of the old assessment, not
     // a new evaluation. Reach it from the archive while completely offline.
     await page.goto(base+'variants-audit.html#score-explorer');
