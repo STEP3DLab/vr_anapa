@@ -1066,6 +1066,41 @@ async function offlineStartup(browser) {
 
     const exhibit=await page.goto(base+'showcase.html#exhibit-video');
     assert(exhibit.fromServiceWorker(),'Showcase must open offline');
+    // A presenter must be able to show both reconstructions and the visitor QR
+    // together; the older projector layout hid the only QR entirely.
+    await page.locator('.screen-entry a[href="#ekran"]').click();
+    await page.waitForFunction(()=>location.hash==='#ekran');
+    assert.equal(await page.locator('.qr-line svg:visible').count(),1);
+    assert.equal(await page.locator('.qr-line a').first().getAttribute('href'),'https://step3dlab.github.io/vr_anapa/mobot-lab/showcase.html');
+    assert.equal(await page.locator('.qr-line svg').getAttribute('viewBox'),'0 0 41 41');
+    assert.match(await page.locator('.screen-credit').innerText(),/рендеры, а не архивные фото/);
+    for(const size of [{width:320,height:800},{width:1280,height:720},{width:1366,height:768}]){
+      await page.setViewportSize(size);
+      await page.evaluate(()=>window.scrollTo(0,0));
+      await page.locator('.screen-qr-label').waitFor({state:'visible'});
+      assert.equal(await page.locator('.grid figure img:visible').count(),2);
+      const geometry=await page.evaluate(()=>{
+        const rect=s=>document.querySelector(s).getBoundingClientRect();
+        const qr=rect('.qr-line svg'),header=rect('.sheet'),grid=rect('.grid'),actions=rect('.screen-actions');
+        return {width:qr.width,height:qr.height,left:qr.left,right:qr.right,top:qr.top,bottom:qr.bottom,gridTop:grid.top,gridBottom:grid.bottom,actionsBottom:actions.bottom,screenWidth:innerWidth,screenHeight:innerHeight,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,headerRight:header.right};
+      });
+      assert(!geometry.overflow,'Projector layout must not overflow at '+size.width);
+      assert(geometry.width>=111&&Math.abs(geometry.width-geometry.height)<1,'Visitor QR must be square and sufficiently large');
+      assert(geometry.left>=0&&geometry.right<=geometry.screenWidth,'Complete QR must fit horizontally');
+      if(size.width>700){
+        assert(geometry.top>=0&&geometry.bottom<=geometry.screenHeight,'QR must fit in the first projector viewport');
+        assert(geometry.bottom<=geometry.gridTop+1,'QR must stay above both models');
+        assert(geometry.gridBottom<=geometry.screenHeight&&geometry.actionsBottom<=geometry.screenHeight,'Both reconstructions and primary links must fit without scrolling');
+      }
+    }
+    await page.setViewportSize({width:320,height:800});
+    await page.locator('.screen-actions a[href="./showcase.html"]').click();
+    await page.waitForFunction(()=>location.hash==='');
+    assert(await page.locator('.qr-normal-label').isVisible());
+    assert(!(await page.locator('.screen-qr-label').isVisible()));
+    assert(!(await page.locator('.screen-actions').isVisible()));
+    await page.goto(base+'showcase.html#exhibit-video');
+    console.log('Visitor QR: offline screen mode, 320px and both 720p/768p projector viewports; normal view restored');
     const media=await page.evaluate(async()=>{
       const v=document.querySelector('#exhibit-video video'),url=v.querySelector('source').src;
       const part=await fetch(url,{headers:{Range:'bytes=0-11'}});
