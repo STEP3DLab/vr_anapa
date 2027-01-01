@@ -1059,7 +1059,11 @@ async function offlineStartup(browser) {
     assert.match(await page.locator('#archive-rsl').innerText(),/Ц\/421/);
     assert.match(await page.locator('#archive-b02').innerText(),/Книжная репродукция H06 просмотрена/);
     assert.equal(await page.locator('#archive-b02 a[href="./variants-audit.html#akhlamov-legasov-photo"]').count(),1);
-    assert.equal(await page.locator('.checked li:visible').count(),3);
+    assert.equal(await page.locator('.checked li:visible').count(),5);
+    assert.match(await page.locator('#checked-1996').innerText(),/все 33 страницы/);
+    assert.match(await page.locator('#checked-sus1997').innerText(),/с. 258–273/);
+    assert.match(await page.locator('#archive-b03').innerText(),/Наличие подшивок нужных годов/);
+    assert.match(await page.locator('#archive-b02').innerText(),/точный печатный лист H06 не установлен/);
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Archive search fits 320px offline');
     const sourcePaper=await page.pdf({path:'test-results/mobot-brand/archive-search-print.pdf',preferCSSPageSize:true,printBackground:true});
     assert(sourcePaper.length>1000&&sourcePaper.subarray(0,4).toString()==='%PDF');
@@ -1075,7 +1079,7 @@ async function offlineStartup(browser) {
     console.log('Photo duplicate review: 20 groups, 43 records, both CSVs and return at 320px offline');
     await page.locator('nav a[href="./evidence-gaps.html"]').click();
     await page.waitForURL('**/evidence-gaps.html');
-    console.log('Archive search: five leads, three checked collections, print and offline return at 320px');
+    console.log('Archive search: five leads, five checked collections and bounded book/newspaper routes, print and offline return at 320px');
     await page.locator('article[data-year="1986"] li[data-row="61"] a').click();
     await page.waitForFunction(()=>location.hash==='#score-explorer'&&document.querySelector('#score-explorer').open);
     assert.equal(await page.locator('#score-explorer .se-row:visible').count(),1);
