@@ -24,6 +24,17 @@
   <meta name="twitter:image" content="https://step3dlab.github.io/vr_anapa/mobot-lab/media/share/mobot-1986-1987-v31-v44.jpg">
   <meta name="twitter:image:alt" content="Цифровые реконструкции Ч-ХВ (1986) и Ч-ХВ-2 (1987)">
   <link rel="icon" href="./mark.svg?v=20261130-rgsu" type="image/svg+xml">
+  <script id="compare-startup-detect">
+    // The current museum pair has lightweight, real model posters. Render
+    // them during a direct comparison's cold start, without waiting for WebGL.
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const pair = params.get('pair');
+      if (params.get('compare') === '1' && (pair === null || pair === 'v31-v44')) {
+        document.documentElement.classList.add('mobot-compare-wait');
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./rgsu-brand.css">
   <link rel="stylesheet" href="./home.css?v=215">
@@ -45,10 +56,26 @@
           if (document.activeElement === document.body) heading.focus();
         }, {once:true});
       }
-    });
+    }).finally(() => document.documentElement.classList.remove('mobot-compare-wait'));
   </script>
   <style>
     .static-exhibit, .startup-note {display:none}
+    .compare-bootstrap{display:none}
+    .mobot-compare-wait:not(.mobot-start-failed) .compare-bootstrap{display:block}
+    .compare-bootstrap {margin:10px 0 18px;padding:clamp(10px,2vw,18px);border:1px solid #b8cce1;border-radius:12px;background:#fff;color:#173554}
+    .cb-head {display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+    .compare-bootstrap h2 {font-size:clamp(18px,3vw,25px);margin:0;line-height:1.2;color:#173554}
+    .cb-status {font-size:13px;font-weight:650;color:#335e82;margin:0}
+    .cb-models {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .cb-models figure {min-width:0;margin:0;overflow:hidden;border:1px solid #d3dfed;border-radius:8px;background:#f0f5fb}
+    .cb-models img {display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
+    .cb-models figcaption {padding:8px 10px;font-size:clamp(12px,2vw,15px);font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+    .cb-actions {display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-top:8px}
+    .cb-actions a {display:inline-flex;min-height:44px;align-items:center;font-size:14px;font-weight:650;color:#0d4a87;text-decoration:underline;text-underline-offset:.18em}
+    .cb-actions a:focus-visible {outline:3px solid currentColor;outline-offset:3px}
+    .cb-note {font-size:12px;color:#49647e;margin:4px 0 0}
+    @media(max-width:420px){.cb-models{gap:6px}.cb-models figcaption{padding:7px 6px}.cb-actions{gap:2px 8px}}
+
     .mobot-start-failed :is(#workbench, .launch, .footer-actions, #compareModels, #compareStudy, #compareProfile, #compareContour) {display:none!important}
     .mobot-start-failed .static-exhibit,
     .mobot-start-failed .startup-note {display:block}
@@ -110,6 +137,15 @@
       <a class="home-button" href="./1987.html?model=1986&amp;view=desk&amp;task=clear" data-manual>Взять управление</a>
     </div>
   </div>
+  <section class="compare-bootstrap" id="compareBootstrap" aria-labelledby="compareBootstrapTitle">
+    <div class="cb-head"><h2 id="compareBootstrapTitle">Два «Мобота» рядом</h2><p class="cb-status" role="status">Открывается интерактивное сравнение…</p></div>
+    <div class="cb-models">
+      <figure><img src="./media/posters/1986-v31.webp" loading="lazy" width="1160" height="870" alt="Готовый рендер цифровой модели Ч-ХВ 1986 года"><figcaption>Ч-ХВ · 1986 · v31</figcaption></figure>
+      <figure><img src="./media/posters/1987-v44.webp" loading="lazy" width="1160" height="870" alt="Готовый рендер цифровой модели Ч-ХВ-2 1987 года"><figcaption>Ч-ХВ-2 · 1987 · v44</figcaption></figure>
+    </div>
+    <p class="cb-note">Пока загружается 3D, показаны рендеры актуальных моделей, не архивные фотографии.</p>
+    <nav class="cb-actions" aria-label="Резервные варианты показа"><a href="./downloads/mobot-compare-offline.html">Пять ракурсов без 3D</a><a href="./showcase.html">Карточка показа</a></nav>
+  </section>
   <section class="static-exhibit" aria-labelledby="staticExhibitTitle">
       <h2 id="staticExhibitTitle" tabindex="-1">Обзор обеих моделей</h2>
       <p class="startup-note">Интерактивная сцена не загрузилась. Можно обновить страницу или посмотреть снимки ниже.</p>

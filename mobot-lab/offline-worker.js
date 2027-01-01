@@ -262,7 +262,8 @@ async function installCopy() {
   // Refresh the comparison HTML to expose the ranked observation chart, retaining the same CSV, model assets and cache.
   // Refresh the archive HTML for the 127-row score filter; the original CSV is unchanged.
   // Refresh the archive HTML for the printable expert review and excluded photo; revised provenance CSV is a new core asset.
-  const refreshed=['offline-save.js','index.html','showcase.html','variants-audit.html','en.html','likeness.html','downloads/mobot-visual-comparison-a4.pdf','downloads/mobot-compare-offline.html','downloads/mobot-compare-offline-en.html'];
+  // Refresh already saved historical research views and their filter so new links work offline; index includes the comparison preview.
+  const refreshed=['offline-save.js','index.html','showcase.html','variants-audit.html','en.html','likeness.html','downloads/mobot-visual-comparison-a4.pdf','downloads/mobot-compare-offline.html','downloads/mobot-compare-offline-en.html','history.html','history-en.html','evidence-gaps.html','kuzin-review.html','archive-search.html','archive-duplicates.html','source-provenance.js'];
   await addBatch(await caches.open(cacheName),refreshed.map(file=>new URL(file,self.registration.scope).href));
 }
 // Read-only inventory of the active release. Do not create an empty cache,

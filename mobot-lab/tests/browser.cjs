@@ -651,6 +651,35 @@ async function fullscreenFallback(browser) {
   console.log('Full-window fallback blocks the background, preserves model controls, and restores focus on exit');
 }
 
+async function comparisonStartupPreview(browser) {
+  const page=await browser.newPage({viewport:{width:320,height:800},hasTouch:true});
+  let release,seen;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const requested=new Promise(resolve=>{seen=resolve;});
+  await page.route(url=>url.pathname.endsWith('/mobot-lab/app.js'),async route=>{seen();await gate;await route.continue();});
+  try {
+    await page.goto(base+'?compare=1',{waitUntil:'commit',timeout:20000});
+    let timeout;
+    try{await Promise.race([requested,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Comparison module gate did not receive app.js')),15000)})]);}
+    finally{clearTimeout(timeout);}
+    const preview=page.locator('#compareBootstrap');
+    await preview.waitFor({state:'visible',timeout:15000});
+    await page.waitForFunction(()=>[...document.querySelectorAll('#compareBootstrap img')].every(i=>i.complete&&i.naturalWidth===1160),undefined,{timeout:15000});
+    assert.equal(await preview.locator('figure:visible').count(),2);
+    assert.match(await preview.innerText(),/v31/);assert.match(await preview.innerText(),/v44/);
+    assert(await preview.locator('a[href="./downloads/mobot-compare-offline.html"]').isVisible());
+    assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Lightweight comparison fits 320px before application code');
+    assert(!(await page.locator('#dialog').isVisible()));
+    await page.screenshot({path:'test-results/mobot-brand/compare-startup-320.png'});
+    release();
+    await page.locator('#dialog').waitFor({state:'visible',timeout:40000});
+    await preview.waitFor({state:'hidden',timeout:20000});
+    assert.match(await page.locator('#dialog').innerText(),/v31/);
+    assert.match(await page.locator('#dialog').innerText(),/v44/);
+    console.log('Comparison startup: two static current posters at 320px while app.js is held, offline link, live dialog replaces preview');
+  } finally {release();await page.close();}
+}
+
 async function offlineStartup(browser) {
   const page=await browser.newPage({viewport:{width:320,height:800},hasTouch:true});
   let release, seen;
@@ -2378,6 +2407,7 @@ async function keyboardExport(browser){
     await sharingClipboard(browser);
     await consolidatedSceneTransitions(browser);
     await require('./model-pair.browser.cjs').rejectCorruptModelPair(browser,base);
+    await comparisonStartupPreview(browser);
     await offlineStartup(browser);
     await offlineUpdate(browser);
   } finally {await browser.close()}
