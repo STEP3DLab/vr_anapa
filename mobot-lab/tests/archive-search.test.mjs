@@ -41,3 +41,29 @@ test('Museum and TASS leads separate holdings, inspected media and non-Mobot res
  assert.match(tass,/2 июня 1987/);
  assert.match(review,/67 растровых файлов/);assert.match(review,/Видеоматериалы этим просмотром не охвачены/);
 });
+
+test('English archival roadmap mirrors the seven research leads and links without changing status',()=>{
+ const en=read('archive-search-en.html');
+ assert.match(en,/<html lang="en">/);
+ const ids=x=>[...x.matchAll(/<li class="route" id="([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(ids(en),ids(html));
+ assert.deepEqual([...en.matchAll(/<li id="(checked-[^"]+)"/g)].map(m=>m[1]),[...html.matchAll(/<li id="(checked-[^"]+)"/g)].map(m=>m[1]));
+ const external=x=>[...new Set([...x.matchAll(/href="(https?:[^"]+)"/g)].map(m=>m[1]))].sort();
+ assert.deepEqual(external(en),external(html));
+ for(const id of ids(html)) {
+  assert(html.includes('href="./archive-search-en.html#'+id+'" hreflang="en"'));
+  assert(en.includes('href="./archive-search.html#'+id+'" hreflang="ru"'));
+ }
+ assert.match(en,/No open image inventory was located/);
+ assert.match(en,/target page not inspected/);
+ assert.match(en,/18220076.*depicts a different machine/);
+ assert.match(en,/67 raster files/);
+ assert.match(en,/Videos were outside the scope/);
+ assert.match(en,/Neither geometry nor visual score has changed/);
+ assert.doesNotMatch(en,/<script|<iframe|<img|<form/);
+ assert.match(en,/@page\{size:A4 portrait/);
+ assert.match(read('history-en.html'),/href=".\/archive-search-en\.html">Where to find the originals/);
+ assert.match(read('en.html'),/href=".\/archive-search-en\.html">Archival research roadmap/);
+ assert.match(read('offline-worker.js'),/'evidence-gaps.html','archive-search.html','archive-search-en.html'/);
+ assert.match(read('offline-worker.js'),/'archive-search.html','archive-search-en.html','archive-duplicates.html'/);
+});
