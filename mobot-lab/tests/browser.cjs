@@ -1139,6 +1139,29 @@ async function offlineStartup(browser) {
     assert(await page.locator('.route').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().right<=innerWidth+1)),'All archive route cards fit 320px');
 
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Archive search fits 320px offline');
+    // The compact index must navigate to an exact research record even without network.
+    assert.equal(await page.locator('#jump-routes a:visible').count(),8);
+    assert.equal(await page.locator('#jump-checked a:visible').count(),0);
+    await page.locator('#jump-routes a[href="#archive-novosibirsk"]').click();
+    await page.waitForFunction(()=>location.hash==='#archive-novosibirsk');
+    assert.equal(await page.locator('#archive-novosibirsk:target').count(),1);
+    await page.locator('#archive-novosibirsk .jump-return').click();
+    await page.waitForFunction(()=>location.hash==='#archive-overview');
+    await page.locator('#jump-checked summary').click();
+    assert.equal(await page.locator('#jump-checked a:visible').count(),9);
+    await page.locator('#jump-checked a[href="#checked-nsk-panels"]').click();
+    await page.waitForFunction(()=>location.hash==='#checked-nsk-panels');
+    assert.equal(await page.locator('#checked-nsk-panels:target').count(),1);
+    await page.locator('#checked-nsk-panels .jump-return').click();
+    await page.waitForFunction(()=>location.hash==='#archive-overview');
+    assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Expanded bilingual research index fits 320px');
+    await page.locator('#jump-checked summary').click();
+    assert.equal(await page.locator('#jump-checked a:visible').count(),0);
+    await page.emulateMedia({media:'print'});
+    assert(!(await page.locator('.jump-nav').isVisible()),'Skip screen-only index in printed evidence');
+    assert.equal(await page.locator('.route:visible').count(),8);
+    assert.equal(await page.locator('.checked li:visible').count(),9);
+    await page.emulateMedia({media:'screen'});
     const sourcePaper=await page.pdf({path:'test-results/mobot-brand/archive-search-print.pdf',preferCSSPageSize:true,printBackground:true});
     assert(sourcePaper.length>1000&&sourcePaper.subarray(0,4).toString()==='%PDF');
     await page.locator('#archive-novosibirsk .route-lang').click();
@@ -1155,6 +1178,23 @@ async function offlineStartup(browser) {
     assert.match(await page.locator('#checked-nsk-panels').innerText(),/all 18 accessible exhibition panels.*not count the two publications as independent exposures/s);
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'English archival roadmap fits 320px offline');
     assert(await page.locator('.route').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().right<=innerWidth+1)),'English route cards fit');
+    await page.locator('#archive-novosibirsk .jump-return').click();
+    await page.waitForFunction(()=>location.hash==='#archive-overview');
+    assert.equal(await page.locator('#jump-routes a:visible').count(),8);
+    await page.locator('#jump-checked summary').click();
+    assert.equal(await page.locator('#jump-checked a:visible').count(),9);
+    await page.locator('#jump-checked a[href="#checked-iaea"]').click();
+    await page.waitForFunction(()=>location.hash==='#checked-iaea');
+    await page.locator('#checked-iaea .jump-return').click();
+    await page.waitForFunction(()=>location.hash==='#archive-overview');
+    for(const size of [{width:320,height:800},{width:1280,height:720}]){
+      await page.setViewportSize(size);
+      assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Expanded English index fits '+size.width);
+      assert(await page.locator('.jump-nav a:visible').evaluateAll(a=>a.every(e=>{const r=e.getBoundingClientRect();return r.height>=44&&r.left>=0&&r.right<=innerWidth+1;})),'All 17 targets have comfortable hit areas at '+size.width);
+    }
+    await page.setViewportSize({width:320,height:800});
+    await page.locator('#jump-checked summary').click();
+    console.log('Archive index: 17 exact targets, collapsible reviewed list, return links, no horizontal overflow, 320/1280px offline and print');
     const englishPaper=await page.pdf({path:'test-results/mobot-brand/archive-search-en-print.pdf',preferCSSPageSize:true,printBackground:true});
     assert(englishPaper.length>1000&&englishPaper.subarray(0,4).toString()==='%PDF');
     await page.locator('#archive-novosibirsk .route-lang').click();

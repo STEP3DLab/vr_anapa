@@ -111,3 +111,27 @@ test('Novosibirsk exhibition panels, time bounds and image-use terms are bounded
  assert.match(en,/no application was sent/);
  assert.match(en,/do not count the two publications as independent exposures/);
 });
+
+test('Bilingual quick navigation resolves every existing lead and reviewed collection with no script',()=>{
+ const en=read('archive-search-en.html');
+ const idsOf=(page,re)=>[...page.matchAll(re)].map(m=>m[1]);
+ const all=[];
+ for(const page of [html,en]){
+  const nav=page.match(/<nav class="jump-nav"[\s\S]*?<\/nav>/)[0];
+  const routes=idsOf(page,/<li class="route" id="([^"]+)"/g);
+  const reviewed=idsOf(page,/<li id="(checked-[^"]+)"/g);
+  assert.equal(routes.length,8);
+  assert.equal(reviewed.length,9);
+  const targets=idsOf(nav,/href="#([^"]+)"/g);
+  assert.deepEqual(targets,[...routes,...reviewed]);
+  assert.equal(new Set(targets).size,17);
+  for(const target of targets)assert.equal(page.split('id="'+target+'"').length,2,target);
+  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,17);
+  assert.match(nav,/<details id="jump-routes" open>/);
+  assert.match(nav,/<details id="jump-checked">/);
+  assert.match(page,/@media print\{\.jump-nav,\.jump-return\{display:none!important/);
+  assert.doesNotMatch(nav,/<script|<input|<form|onclick/i);
+  all.push(targets);
+ }
+ assert.deepEqual(all[0],all[1]);
+});
