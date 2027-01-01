@@ -83,12 +83,28 @@ test('Existing release refreshes changed exhibit pages without discarding cached
   const {archive,core,cached,attempts,install}=fixture();
   cached.add(archive[0]);
   await install();
-  assert.deepEqual(attempts.map(url=>new URL(url).pathname.slice('/mobot-lab/'.length)),['offline-save.js','index.html','showcase.html','variants-audit.html','en.html','likeness.html','downloads/mobot-visual-comparison-a4.pdf','downloads/mobot-compare-offline.html','downloads/mobot-compare-offline-en.html','history.html','history-en.html','evidence-gaps.html','kuzin-review.html','archive-search.html','archive-duplicates.html','source-provenance.js']);
+  assert.deepEqual(attempts.map(url=>new URL(url).pathname.slice('/mobot-lab/'.length)),['offline-save.js','index.html','showcase.html','variants-audit.html','en.html','likeness.html','downloads/mobot-visual-comparison-a4.pdf','downloads/mobot-compare-offline.html','downloads/mobot-compare-offline-en.html','history.html','history-en.html','evidence-gaps.html','kuzin-review.html','archive-search.html','archive-search-en.html','archive-duplicates.html','source-provenance.js']);
   assert(core.some(url=>url.endsWith('/downloads/mobot-visual-comparison-a4.pdf')));
   assert(core.some(url=>url.endsWith('/en.html')));
   assert(core.some(url=>url.endsWith('/downloads/mobot-showcase-en-a4.pdf')));
   assert(core.some(url=>url.endsWith('/media/share/mobot-1986-1987-v31-v44.jpg')));
   assert(cached.has(archive[0]));
+});
+
+test('Existing saved exhibition adds the English archive roadmap before refreshing both navigation entries',async()=>{
+  const {archive,core,cached,attempts,install}=fixture();
+  const english=core.find(url=>url.endsWith('/archive-search-en.html'));
+  const russian=core.find(url=>url.endsWith('/archive-search.html'));
+  const museum=core.find(url=>url.endsWith('/en.html'));
+  const timeline=core.find(url=>url.endsWith('/history-en.html'));
+  assert(english&&russian&&museum&&timeline);
+  cached.add(archive[0]);
+  cached.delete(english);
+  await install();
+  assert(cached.has(english)&&cached.has(russian)&&cached.has(archive[0]));
+  assert(attempts.indexOf(english)>=0&&attempts.indexOf(english)<attempts.indexOf(museum));
+  assert(attempts.indexOf(english)<attempts.indexOf(timeline)&&attempts.indexOf(english)<attempts.indexOf(russian));
+  assert(!attempts.includes(archive[0]));
 });
 
 test('An existing offline copy adds the localized film, poster, comparison and printable views before refreshing the English page',async()=>{

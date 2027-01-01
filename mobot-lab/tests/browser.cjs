@@ -976,6 +976,11 @@ async function offlineStartup(browser) {
     assert.match(await page.locator('#tass1987').innerText(),/not independent witnesses/);
     assert.equal(await page.locator('.timeline li:visible').count(),7);
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'English timeline fits 320px offline');
+    await page.locator('nav a[href="./archive-search-en.html"]').click();
+    await page.waitForURL('**/archive-search-en.html');
+    assert.equal(await page.locator('.routes .route:visible').count(),7);
+    assert.equal(await page.locator('a[href="./en.html"]').count(),1);
+
     await page.goto(base+'variants-audit.html#babanin-1986-visit');
     await page.waitForFunction(()=>document.querySelector('#source-provenance-register').open&&!document.querySelector('#babanin-1986-visit').hidden);
     console.log('Historical timeline: B03 date and source, RU and EN 7 events, 320px offline, direct return');
@@ -1090,6 +1095,22 @@ async function offlineStartup(browser) {
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Archive search fits 320px offline');
     const sourcePaper=await page.pdf({path:'test-results/mobot-brand/archive-search-print.pdf',preferCSSPageSize:true,printBackground:true});
     assert(sourcePaper.length>1000&&sourcePaper.subarray(0,4).toString()==='%PDF');
+    await page.locator('#archive-atom .route-lang').click();
+    await page.waitForURL('**/archive-search-en.html#archive-atom');
+    assert.equal(await page.locator('html').getAttribute('lang'),'en');
+    assert.equal(await page.locator('.routes .route:visible').count(),7);
+    assert.equal(await page.locator('.checked li:visible').count(),6);
+    assert.match(await page.locator('#archive-atom').innerText(),/No open image inventory was located/);
+    assert.match(await page.locator('#archive-tass').innerText(),/18220076.*depicts a different machine/s);
+    assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'English archival roadmap fits 320px offline');
+    assert(await page.locator('.route').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().right<=innerWidth+1)),'English route cards fit');
+    const englishPaper=await page.pdf({path:'test-results/mobot-brand/archive-search-en-print.pdf',preferCSSPageSize:true,printBackground:true});
+    assert(englishPaper.length>1000&&englishPaper.subarray(0,4).toString()==='%PDF');
+    await page.locator('#archive-atom .route-lang').click();
+    await page.waitForURL('**/archive-search.html#archive-atom');
+    assert.equal(await page.locator('html').getAttribute('lang'),'ru');
+    console.log('Bilingual archive roadmap: seven same-ID cards, English print and exact language return at 320px offline');
+
     await page.locator('nav a[href="./archive-duplicates.html"]').click();
     await page.waitForURL('**/archive-duplicates.html');
     assert.equal(await page.locator('tr[data-group]:visible').count(),20);

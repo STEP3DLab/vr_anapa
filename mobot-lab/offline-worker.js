@@ -31,7 +31,7 @@ const files=[
   'data/source-provenance-20270101-r9.csv',
   'history.html','history-en.html',
   'source-provenance.js',
-  'evidence-gaps.html','archive-search.html',
+  'evidence-gaps.html','archive-search.html','archive-search-en.html',
   'archive-duplicates.html','data/archive-frame-groups-20270101.csv','data/archive-duplicate-review-20270101.csv',
   'kuzin-review.html','media/compare/h05-v44-workshop.webp',
   'media/likeness/1986-alt200.webp',
@@ -265,7 +265,7 @@ async function installCopy() {
   // Refresh the archive HTML for the 127-row score filter; the original CSV is unchanged.
   // Refresh the archive HTML for the printable expert review and excluded photo; revised provenance CSV is a new core asset.
   // Refresh already saved historical research views and their filter so new links work offline; index includes the comparison preview.
-  const refreshed=['offline-save.js','index.html','showcase.html','variants-audit.html','en.html','likeness.html','downloads/mobot-visual-comparison-a4.pdf','downloads/mobot-compare-offline.html','downloads/mobot-compare-offline-en.html','history.html','history-en.html','evidence-gaps.html','kuzin-review.html','archive-search.html','archive-duplicates.html','source-provenance.js'];
+  const refreshed=['offline-save.js','index.html','showcase.html','variants-audit.html','en.html','likeness.html','downloads/mobot-visual-comparison-a4.pdf','downloads/mobot-compare-offline.html','downloads/mobot-compare-offline-en.html','history.html','history-en.html','evidence-gaps.html','kuzin-review.html','archive-search.html','archive-search-en.html','archive-duplicates.html','source-provenance.js'];
   await addBatch(await caches.open(cacheName),refreshed.map(file=>new URL(file,self.registration.scope).href));
 }
 // Read-only inventory of the active release. Do not create an empty cache,
