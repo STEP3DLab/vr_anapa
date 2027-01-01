@@ -65,7 +65,7 @@ test('The developer album identifies four public slides, preserves provenance, a
 
 test('The provenance register has distinct families and a data export; late and animated evidence stay distinct',()=>{
  const register=html.split('<details id="source-provenance-register">')[1].split('</details>')[0];
- const csv=readFileSync(new URL('../data/source-provenance-20270101-r8.csv',import.meta.url),'utf8');
+ const csv=readFileSync(new URL('../data/source-provenance-20270101-r9.csv',import.meta.url),'utf8');
  const ids=[...register.matchAll(/data-source-group="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(ids.length,23);assert.equal(new Set(ids).size,23);
  assert.equal(csv.charCodeAt(0),0xfeff);
@@ -77,8 +77,18 @@ test('The provenance register has distinct families and a data export; late and 
  assert.match(register,/X01 · Исключённый кадр/);
  assert.match(register,/надпись «СТР-1»/);
  assert.match(csv,/^X01;/m);
- const previous=readFileSync(new URL('../data/source-provenance-20270101-r7.csv',import.meta.url),'utf8');
- assert.ok(csv.startsWith(previous),'Revision 8 must preserve all 22 earlier rows');
+ const previous=readFileSync(new URL('../data/source-provenance-20270101-r8.csv',import.meta.url),'utf8');
+ const untouched=text=>text.split(/\r?\n/).filter(line=>!line.startsWith('H01;')&&!line.startsWith('H05;'));
+ assert.deepEqual(untouched(csv),untouched(previous),'Revision 9 preserves all rows except H01 plus H05 quoting correction');
+ const fields=line=>{let quoted=false,count=1;for(let i=0;i<line.length;i++){if(line[i]==='"'){if(quoted&&line[i+1]==='"'){i++;continue;}quoted=!quoted;}else if(!quoted&&line[i]===';')count++;}assert(!quoted);return count;};
+ assert.ok(csv.trim().split(/\r?\n/).every(line=>fields(line)===8),'Every exported row has exactly eight columns');
+ assert.match(csv,/^H01;.*02\.06\.1987.*19\.06\.1987.*одна корреспонденция.*5e686c5c-2a21-42aa-8253-75ed2654fe06/m);
+ const h01=register.split('id="source-H01"')[1].split('</li>')[0];
+ assert.match(h01,/02\.06\.1987.*19\.06\.1987/);
+ assert.match(h01,/скан требует входа/);
+ assert.match(h01,/полные страницы не просмотрены/);
+ assert.match(h01,/не к двум независимым свидетельствам/);
+ assert.match(h01,/145_ocr\.pdf#page=1/);
  assert.match(register,/B01 · Библиографический след/);
  assert.match(register,/LCCN 2003692744/);
  assert.match(register,/OCLC 43622199/);
@@ -90,7 +100,7 @@ test('The provenance register has distinct families and a data export; late and 
  assert.match(csv,/^X02;/m);
  assert.match(register,/не число независимых снимков/);
  assert.match(register,/Реестр не меняет баллы или 3D-модели/);
- assert.match(register,/href=".\/data\/source-provenance-20270101-r8.csv" download/);
+ assert.match(register,/href=".\/data\/source-provenance-20270101-r9.csv" download/);
  assert.doesNotMatch(register,/<img|<video|<iframe/);
  assert.match(register,/B02 · Архивный след, снимок не просмотрен/);
  assert.match(register,/20200829094953/);

@@ -937,6 +937,18 @@ async function offlineStartup(browser) {
       return {status:r.status,lines:table.trim().split(/\r?\n/).length,header:table.startsWith('Код записи;'),historic:table.includes('H01;'),animation:table.includes('A01;'),excluded:table.includes('X01;')&&table.includes('X02;')&&table.includes('X03;')&&table.includes('06:10 и 06:19'),bibliography:table.includes('B01;')&&table.includes('2003692744')&&table.includes('43622199'),lead:table.includes('B02;')&&table.includes('Ахламов')&&table.includes('сам снимок не просмотрен'),kuzin:table.includes('H05;')&&table.includes('ОХАД 1-60933')&&table.includes('79 изображений')};
     });
     assert.deepEqual(provenanceCSV,{status:200,lines:24,header:true,historic:true,animation:true,excluded:true,bibliography:true,lead:true,kuzin:true});
+    assert.match(await provenance.locator('#source-H01').innerText(),/02\.06\.1987.*19\.06\.1987/s);
+    assert.match(await provenance.locator('#source-H01').innerText(),/не к двум независимым свидетельствам/);
+    assert.match(await provenance.locator('#source-H01').innerText(),/скан требует входа/);
+    assert.equal(await provenance.locator('#source-H01 img').count(),0);
+    await provenance.locator('#sp-query').fill('Вечерняя Москва 02.06.1987');
+    assert.equal(await provenance.locator('[data-source-group]:visible').count(),1);
+    assert.equal(await provenance.locator('#source-H01:visible').count(),1);
+    await provenance.locator('#sp-clear').click();
+    const revisedCSV=await provenance.locator('a.sp-csv').evaluate(async a=>({name:new URL(a.href).pathname.split('/').pop(),text:await (await fetch(a.href)).text()}));
+    assert.equal(revisedCSV.name,'source-provenance-20270101-r9.csv');
+    assert.match(revisedCSV.text,/^H01;.*02\.06\.1987.*19\.06\.1987.*одна корреспонденция/m);
+    console.log('TASS report: earlier Moscow date, single evidence family, limitations and revised CSV at 320px offline');
     // All categories and exact search terms are evaluated against the original evidence cards.
     await provenance.locator('#sp-family').selectOption('M');
     assert.equal(await provenance.locator('[data-source-group]:visible').count(),8);
@@ -953,11 +965,15 @@ async function offlineStartup(browser) {
     await page.waitForURL('**/history.html#dec1986');
     assert.match(await page.locator('#dec1986').innerText(),/10 декабря 1986/);
     assert.match(await page.locator('#dec1986').innerText(),/нет снимка машины/);
+    assert.match(await page.locator('#tass1987').innerText(),/2 и 19 июня 1987/);
+    assert.match(await page.locator('#tass1987').innerText(),/Полные сканы не просмотрены/);
     assert.equal(await page.locator('.timeline li:visible').count(),7);
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Timeline fits 320px offline');
     await page.locator('nav a[hreflang="en"]').click();
     await page.waitForURL('**/history-en.html');
     assert.match(await page.locator('#dec1986').innerText(),/10 December 1986/);
+    assert.match(await page.locator('#tass1987').innerText(),/2 and 19 June 1987/);
+    assert.match(await page.locator('#tass1987').innerText(),/not independent witnesses/);
     assert.equal(await page.locator('.timeline li:visible').count(),7);
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'English timeline fits 320px offline');
     await page.goto(base+'variants-audit.html#babanin-1986-visit');

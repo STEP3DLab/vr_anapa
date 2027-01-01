@@ -37,3 +37,19 @@ test('History is reachable from the main exhibition and both presentation langua
  assert.match(read('offline-worker.js'),/'history.html','history-en.html'/);
  assert.match(read('variants-audit.html'),/href=".\/history\.html#dec1986"/);
 });
+
+test('Earlier TASS report is identified in both languages, not treated as another independent source',()=>{
+ for(const html of [ru,en]) {
+   const h01=html.split('id="tass1987"')[1].split('</li>')[0];
+   assert.match(h01,/5e686c5c-2a21-42aa-8253-75ed2654fe06\/2/);
+   assert.match(h01,/145_ocr\.pdf#page=1/);
+   assert.match(h01,/\.\/variants-audit\.html#source-H01/);
+   assert.doesNotMatch(h01,/<img|<iframe/);
+ }
+ assert.match(ru,/2 и 19 июня 1987/);
+ assert.match(ru,/не два независимых свидетельства/);
+ assert.match(ru,/Полные сканы не просмотрены/);
+ assert.match(en,/2 and 19 June 1987/);
+ assert.match(en,/not independent witnesses/);
+ assert.match(en,/Full page scans have not been inspected/);
+});
