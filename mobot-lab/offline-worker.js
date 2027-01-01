@@ -30,6 +30,7 @@ const files=[
   'history.html','history-en.html',
   'source-provenance.js',
   'evidence-gaps.html','archive-search.html',
+  'archive-duplicates.html','data/archive-frame-groups-20270101.csv','data/archive-duplicate-review-20270101.csv',
   'kuzin-review.html','media/compare/h05-v44-workshop.webp',
   'media/likeness/1986-alt200.webp',
   'media/likeness/1986-next200.webp',

@@ -1015,6 +1015,16 @@ async function offlineStartup(browser) {
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Archive search fits 320px offline');
     const sourcePaper=await page.pdf({path:'test-results/mobot-brand/archive-search-print.pdf',preferCSSPageSize:true,printBackground:true});
     assert(sourcePaper.length>1000&&sourcePaper.subarray(0,4).toString()==='%PDF');
+    await page.locator('nav a[href="./archive-duplicates.html"]').click();
+    await page.waitForURL('**/archive-duplicates.html');
+    assert.equal(await page.locator('tr[data-group]:visible').count(),20);
+    assert.equal(await page.locator('tr[data-group]').evaluateAll(rows=>rows.reduce((sum,r)=>sum+Number(r.dataset.count),0)),43);
+    assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Duplicate review fits 320px offline');
+    const duplicateFiles=await page.evaluate(async()=>Promise.all(['archive-frame-groups-20270101.csv','archive-duplicate-review-20270101.csv'].map(async name=>{const response=await fetch('./data/'+name);return {ok:response.ok,lines:(await response.text()).trim().split(/\r?\n/).length};})));
+    assert.deepEqual(duplicateFiles,[{ok:true,lines:44},{ok:true,lines:59}]);
+    await page.locator('nav a[href="./archive-search.html"]').click();
+    await page.waitForURL('**/archive-search.html');
+    console.log('Photo duplicate review: 20 groups, 43 records, both CSVs and return at 320px offline');
     await page.locator('nav a[href="./evidence-gaps.html"]').click();
     await page.waitForURL('**/evidence-gaps.html');
     console.log('Archive search: five leads, three checked collections, print and offline return at 320px');
