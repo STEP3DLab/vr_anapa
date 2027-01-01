@@ -12,7 +12,8 @@ test('Historical source roadmap has eight distinct leads and separates confirmed
  assert.match(html,/Точная датировка и принадлежность кадра к Ч-ХВ-2 пока не подтверждены/);
  assert.match(html,/Дата публикации не равна дате съёмки/);
  assert.match(html,/не отправленный запрос/);
- assert.doesNotMatch(html,/<form|<iframe|<img|<script|https?:\/\/[^"]+\.(?:jpg|png|webp)"/i);
+ assert.doesNotMatch(html,/<form|<iframe|<img|<script/i);
+ assert.deepEqual([...html.matchAll(/href="(https?:\/\/[^"]+\.(?:jpg|png|webp))"/gi)].map(m=>m[1]),['https://xn----jtbfjbamd4dd.xn--p1ai/images/page/i5FRiv1y.jpg','https://xn----jtbfjbamd4dd.xn--p1ai/images/page/d8gcUAEc.jpg']);
  assert.equal((html.match(/<div class="notes">/g)||[]).length,8);
 });
 test('Checked collections are bounded and do not claim universal absence',()=>{
@@ -27,7 +28,7 @@ test('Roadmap is linked from gap and history pages and included in offline insta
 
 test('Print and archive routes distinguish reviewed sources from unconfirmed holdings',()=>{
  for(const s of ['точный печатный лист H06 не установлен','RGUB%5CBIBL%5C0000891463','Наличие подшивок нужных годов','https://library.bmstu.ru/Catalog/','id="checked-1996"','id="checked-sus1997"'])assert(html.includes(s),s);
- assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,8);
+ assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,9);
 });
 
 test('Museum and TASS leads separate holdings, inspected media and non-Mobot results',()=>{
@@ -94,4 +95,19 @@ test('Ukrainian state archive review distinguishes the dated museum session from
  assert.match(en,/The full film has not been inspected/);
  assert.match(html,/целевые машины не опознаны/);
  assert.match(en,/neither target machine was identified/);
+});
+
+test('Novosibirsk exhibition panels, time bounds and image-use terms are bounded to actual inspected material',()=>{
+ const en=read('archive-search-en.html');
+ for(const page of [html,en]) {
+  const route=page.split('id="archive-novosibirsk"')[1].split('</li>')[0];
+  const panels=page.split('id="checked-nsk-panels"')[1].split('</li>')[0];
+  for(const v of ['youmuseum.ru/services/museum-collections/','1vel72lfqgvfspbs20r4ak7cxfby10bk.pdf#page=3','1vel72lfqgvfspbs20r4ak7cxfby10bk.pdf#page=10','01-4-380','300–600 dpi','400/500/700','2046','libmoshkovo.ru/ch/book.html']) assert(route.includes(v),v);
+  for(const v of ['18','800','i5FRiv1y.jpg','d8gcUAEc.jpg']) assert(panels.includes(v),v);
+  assert.doesNotMatch(route+panels,/<img|<iframe|<form/);
+ }
+ assert.match(html,/28.09–01.11.1986 и 24.06–11.07.1988/);
+ assert.match(html,/заявка не отправлялась/);
+ assert.match(en,/no application was sent/);
+ assert.match(en,/do not count the two publications as independent exposures/);
 });
