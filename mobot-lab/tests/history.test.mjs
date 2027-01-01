@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=(p)=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const ru=read('history.html'),en=read('history-en.html');
-const expected=['sep1986','dec1986','work1987','tass1987','later1997','museum2015','undated-photo'];
+const expected=['sep1986','dec1986','work1987','tass1987','later1997','museum2011','museum2015','undated-photo'];
 test('Both history languages use identical event IDs; they distinguish event dates from publication dates',()=>{
  for(const html of [ru,en]) {
   assert.deepEqual([...html.matchAll(/<li id="([^"]+)"/g)].map(m=>m[1]),expected);
@@ -52,4 +52,21 @@ test('Earlier TASS report is identified in both languages, not treated as anothe
  assert.match(en,/2 and 19 June 1987/);
  assert.match(en,/not independent witnesses/);
  assert.match(en,/Full page scans have not been inspected/);
+});
+
+test('Museum preparation in spring 2011 is not an individual repaint record or a factory colour identification',()=>{
+ for(const html of [ru,en]) {
+   const museum=html.split('<li id="museum2011"')[1].split('</li>')[0];
+   assert.match(museum,/https:\/\/lplaces\.com\/en\/technique\/robot/);
+   assert.match(museum,/https:\/\/chornobyl\.in\.ua\/chernobyl-robot\.html/);
+   assert.match(museum,/\.\/archive-search(?:-en)?\.html#checked-museum2011/);
+   assert.match(museum,/\.\/variants-audit\.html#source-M01/);
+   assert.doesNotMatch(museum,/<img|<iframe|<video/);
+ }
+ assert.match(ru,/Весна 2011/);
+ assert.match(ru,/не акт реставрации отдельной машины/);
+ assert.match(ru,/его заводской цвет не установлены/);
+ assert.match(en,/Spring 2011/);
+ assert.match(en,/not an individual restoration log/);
+ assert.match(en,/its factory colour remain unverified/);
 });

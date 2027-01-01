@@ -13,7 +13,7 @@ test('Historical source roadmap has eight distinct leads and separates confirmed
  assert.match(html,/Дата публикации не равна дате съёмки/);
  assert.match(html,/не отправленный запрос/);
  assert.doesNotMatch(html,/<form|<iframe|<img|<script/i);
- assert.deepEqual([...html.matchAll(/href="(https?:\/\/[^"]+\.(?:jpg|png|webp))"/gi)].map(m=>m[1]),['https://xn----jtbfjbamd4dd.xn--p1ai/images/page/i5FRiv1y.jpg','https://xn----jtbfjbamd4dd.xn--p1ai/images/page/d8gcUAEc.jpg']);
+ assert.deepEqual([...html.matchAll(/href="(https?:\/\/[^"]+\.(?:jpg|png|webp))"/gi)].map(m=>m[1]),['https://xn----jtbfjbamd4dd.xn--p1ai/images/page/i5FRiv1y.jpg','https://xn----jtbfjbamd4dd.xn--p1ai/images/page/d8gcUAEc.jpg','https://chornobyl.in.ua/wp-content/uploads/2025/03/article-93_21.jpg','https://www.atomic-energy.ru/files/images/2015/03/robot-031.jpg','https://www.atomic-energy.ru/files/images/2015/03/robot-091.jpg']);
  assert.equal((html.match(/<div class="notes">/g)||[]).length,8);
 });
 test('Checked collections are bounded and do not claim universal absence',()=>{
@@ -28,7 +28,7 @@ test('Roadmap is linked from gap and history pages and included in offline insta
 
 test('Print and archive routes distinguish reviewed sources from unconfirmed holdings',()=>{
  for(const s of ['точный печатный лист H06 не установлен','RGUB%5CBIBL%5C0000891463','Наличие подшивок нужных годов','https://library.bmstu.ru/Catalog/','id="checked-1996"','id="checked-sus1997"'])assert(html.includes(s),s);
- assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,9);
+ assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,11);
 });
 
 test('Museum and TASS leads separate holdings, inspected media and non-Mobot results',()=>{
@@ -121,12 +121,12 @@ test('Bilingual quick navigation resolves every existing lead and reviewed colle
   const routes=idsOf(page,/<li class="route" id="([^"]+)"/g);
   const reviewed=idsOf(page,/<li id="(checked-[^"]+)"/g);
   assert.equal(routes.length,8);
-  assert.equal(reviewed.length,9);
+  assert.equal(reviewed.length,11);
   const targets=idsOf(nav,/href="#([^"]+)"/g);
   assert.deepEqual(targets,[...routes,...reviewed]);
-  assert.equal(new Set(targets).size,17);
+  assert.equal(new Set(targets).size,19);
   for(const target of targets)assert.equal(page.split('id="'+target+'"').length,2,target);
-  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,17);
+  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,19);
   assert.match(nav,/<details id="jump-routes" open>/);
   assert.match(nav,/<details id="jump-checked">/);
   assert.match(page,/@media print\{\.jump-nav,\.jump-return\{display:none!important/);
@@ -134,4 +134,30 @@ test('Bilingual quick navigation resolves every existing lead and reviewed colle
   all.push(targets);
  }
  assert.deepEqual(all[0],all[1]);
+});
+
+test('Early museum and MAMM research distinguishes publication dates, partial views and unexamined holdings',()=>{
+ const en=read('archive-search-en.html');
+ for(const page of [html,en]){
+  const museum=page.split('id="checked-museum2011"')[1].split('</li>')[0];
+  const mamm=page.split('id="checked-mamm"')[1].split('</li>')[0];
+  for(const v of ['chornobyl.in.ua/chernobyl-robot.html','article-93_21.jpg','article-93_28','M03/J31','atomic-energy.ru/photo/55618','robot-031','robot-091','EXIF'])assert(museum.includes(v),v);
+  for(const v of ['mamm.art/en/exhibitions/chernobyl-25-years-later/','fmbafmbc.ru/o-tsentre/struktura-tsentra/muzey/','fmbafmbc.ru/news/dobro-pozhalovat-v-muzey.html','16','2011','2016'])assert(mamm.includes(v),v);
+  assert.doesNotMatch(museum+mamm,/<img|<iframe|<form/);
+ }
+ assert.match(html,/надёжно идентифицировать её как Ч-ХВ-2 нельзя/);
+ assert.match(en,/cannot be confidently identified as Ch-KhV-2/);
+ assert.match(html,/не полный каталог архивных кадров/);
+ assert.match(en,/not a complete catalogue of archival photographs/);
+ assert.match(html,/результаты не просмотрены/);
+ assert.match(en,/search results were not reviewed/);
+ const ruHistory=read('history.html'),enHistory=read('history-en.html');
+ for(const page of [ruHistory,enHistory]){
+  assert.match(page,/id="museum2011"/);
+  assert(page.indexOf('id="museum2011"')<page.indexOf('id="museum2015"'));
+  assert(page.includes('https://lplaces.com/en/technique/robot'));
+  assert(page.includes('https://chornobyl.in.ua/chernobyl-robot.html'));
+ }
+ assert.match(ruHistory,/дезактивации, окраске и переносе техники/);
+ assert.match(enHistory,/decontamination, painting and moving the equipment/);
 });
