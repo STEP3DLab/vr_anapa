@@ -1070,16 +1070,23 @@ async function offlineStartup(browser) {
     assert(paper.length>1000&&paper.subarray(0,4).toString()==='%PDF');
     await page.locator('nav a[href="./archive-search.html"]').click();
     await page.waitForURL('**/archive-search.html');
-    assert.equal(await page.locator('.routes .route:visible').count(),5);
+    assert.equal(await page.locator('.routes .route:visible').count(),7);
     assert.match(await page.locator('#archive-h05').innerText(),/ОХАД 1-60933/);
     assert.match(await page.locator('#archive-rsl').innerText(),/Ц\/421/);
     assert.match(await page.locator('#archive-b02').innerText(),/Книжная репродукция H06 просмотрена/);
     assert.equal(await page.locator('#archive-b02 a[href="./variants-audit.html#akhlamov-legasov-photo"]').count(),1);
-    assert.equal(await page.locator('.checked li:visible').count(),5);
+    assert.equal(await page.locator('.checked li:visible').count(),6);
     assert.match(await page.locator('#checked-1996').innerText(),/все 33 страницы/);
     assert.match(await page.locator('#checked-sus1997').innerText(),/с. 258–273/);
     assert.match(await page.locator('#archive-b03').innerText(),/Наличие подшивок нужных годов/);
     assert.match(await page.locator('#archive-b02').innerText(),/точный печатный лист H06 не установлен/);
+    assert.match(await page.locator('#archive-atom').innerText(),/Чернобыль\. Архив/);
+    assert.match(await page.locator('#archive-atom').innerText(),/Открытой описи кадров не найдено/);
+    assert.match(await page.locator('#archive-tass').innerText(),/18220076.*показывает другую машину/s);
+    assert.match(await page.locator('#checked-tass2026').innerText(),/67 растровых файлов/);
+    assert.equal(await page.locator('.route img,.checked img').count(),0);
+    assert(await page.locator('.route').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().right<=innerWidth+1)),'All archive route cards fit 320px');
+
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Archive search fits 320px offline');
     const sourcePaper=await page.pdf({path:'test-results/mobot-brand/archive-search-print.pdf',preferCSSPageSize:true,printBackground:true});
     assert(sourcePaper.length>1000&&sourcePaper.subarray(0,4).toString()==='%PDF');
@@ -1095,7 +1102,7 @@ async function offlineStartup(browser) {
     console.log('Photo duplicate review: 20 groups, 43 records, both CSVs and return at 320px offline');
     await page.locator('nav a[href="./evidence-gaps.html"]').click();
     await page.waitForURL('**/evidence-gaps.html');
-    console.log('Archive search: five leads, five checked collections and bounded book/newspaper routes, print and offline return at 320px');
+    console.log('Archive search: seven leads, six checked collections, museum and TASS boundaries, print and offline return at 320px');
     await page.locator('article[data-year="1986"] li[data-row="61"] a').click();
     await page.waitForFunction(()=>location.hash==='#score-explorer'&&document.querySelector('#score-explorer').open);
     assert.equal(await page.locator('#score-explorer .se-row:visible').count(),1);

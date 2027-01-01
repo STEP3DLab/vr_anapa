@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const html=read('archive-search.html');
-test('Historical source roadmap has five distinct leads and separates confirmed views from leads',()=>{
- assert.deepEqual([...html.matchAll(/<li class="route" id="([^"]+)"/g)].map(m=>m[1]),['archive-h05','archive-b02','archive-b03','archive-rsl','archive-b01']);
+test('Historical source roadmap has seven distinct leads and separates confirmed views from leads',()=>{
+ assert.deepEqual([...html.matchAll(/<li class="route" id="([^"]+)"/g)].map(m=>m[1]),['archive-h05','archive-b02','archive-b03','archive-rsl','archive-b01','archive-atom','archive-tass']);
  for(const s of ['ОХАД 1-60933','Подпись есть; снимок не просмотрен','10 декабря 1986 года','Датированное свидетельство, не фото','01005606013','SVT Кат Ц/421','SVT Кат Ц/422','9780894486470','LCCN 2003692744','OCLC 43622199'])assert(html.includes(s),s);
  assert.match(html,/Наличие материалов по «Моботу» не установлено/);
  assert.match(html,/Книжная репродукция H06 просмотрена/);
@@ -13,7 +13,7 @@ test('Historical source roadmap has five distinct leads and separates confirmed 
  assert.match(html,/Дата публикации не равна дате съёмки/);
  assert.match(html,/не отправленный запрос/);
  assert.doesNotMatch(html,/<form|<iframe|<img|<script|https?:\/\/[^"]+\.(?:jpg|png|webp)"/i);
- assert.equal((html.match(/<div class="notes">/g)||[]).length,5);
+ assert.equal((html.match(/<div class="notes">/g)||[]).length,7);
 });
 test('Checked collections are bounded and do not claim universal absence',()=>{
  for(const s of ['все 45 опубликованных превью','с. 153–168','с. 126–136','все 9 страниц','все 33 страницы фотоальбома','с. 748–780','с. 258–273','Отсутствие опознанных кадров относится только к указанным просмотренным материалам'])assert(html.includes(s),s);
@@ -27,5 +27,17 @@ test('Roadmap is linked from gap and history pages and included in offline insta
 
 test('Print and archive routes distinguish reviewed sources from unconfirmed holdings',()=>{
  for(const s of ['точный печатный лист H06 не установлен','RGUB%5CBIBL%5C0000891463','Наличие подшивок нужных годов','https://library.bmstu.ru/Catalog/','id="checked-1996"','id="checked-sus1997"'])assert(html.includes(s),s);
- assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,5);
+ assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,6);
+});
+
+test('Museum and TASS leads separate holdings, inspected media and non-Mobot results',()=>{
+ const atom=html.split('id="archive-atom"')[1].split('</li>')[0];
+ const tass=html.split('id="archive-tass"')[1].split('</li>')[0];
+ const review=html.split('id="checked-tass2026"')[1].split('</li>')[0];
+ for(const value of ['Чернобыль. Архив','Курчатовский институт','Комнаты Памяти и Славы','Центрального музея МЧС России','В. Г. Хлопина','Открытой описи кадров не найдено','право публикации не установлены'])assert(atom.includes(value),value);
+ for(const value of ['source-H01','1986–1988','№ 18220076','27.05.1986','х219409_0','показывает другую машину','не означает отсутствия кадров во всём архиве','копии не заказывались']) {
+  assert(tass.includes(value),value);
+ }
+ assert.match(tass,/2 июня 1987/);
+ assert.match(review,/67 растровых файлов/);assert.match(review,/Видеоматериалы этим просмотром не охвачены/);
 });
