@@ -727,6 +727,42 @@ async function offlineStartup(browser) {
     assert(lite.some(url=>url.endsWith('/second44.js')));
     assert(!lite.some(url=>url.endsWith('.glb')),'Default exhibition should not preload archival GLB files');
     console.log('Offline startup: core is complete without optional GLBs');
+    // Seed a stale historical HTML page in the CI-only cache to exercise the
+    // real service worker, then confirm online refresh and offline fallback.
+    const historicalPages=['archive-search.html','archive-search-en.html','history.html','history-en.html'];
+    await page.evaluate(async paths=>{
+      const name=(await caches.keys()).find(n=>n.startsWith('mobot-lab:'));
+      const cache=await caches.open(name);
+      for(const path of paths){
+        const url=new URL(path,location.href).href;
+        if(!await cache.match(url))throw Error('Missing cached research page: '+path);
+        await cache.put(url,new Response('<!doctype html><html><body id="ci-stale-archive">Stale test copy</body></html>',{headers:{'content-type':'text/html; charset=utf-8'}}));
+      }
+    },historicalPages);
+    for(const path of historicalPages){
+      const refreshed=await page.goto(base+path+'?v=ci-freshness');
+      assert(refreshed.fromServiceWorker(),'Research navigation must use the current worker: '+path);
+      assert.equal(await page.locator('#ci-stale-archive').count(),0,'Stale copy must be replaced online: '+path);
+      assert.equal(await page.locator('h1').count(),1);
+      assert(await page.evaluate(async path=>{
+        const name=(await caches.keys()).find(n=>n.startsWith('mobot-lab:'));
+        const saved=await (await caches.open(name)).match(new URL(path,location.href).href);
+        return saved?.ok&&!(await saved.text()).includes('ci-stale-archive');
+      },path),'Newest valid page must be stored: '+path);
+    }
+    await page.context().setOffline(true);
+    for(const path of historicalPages){
+      const saved=await page.goto(base+path+'?v=ci-offline');
+      assert(saved.fromServiceWorker());
+      assert.equal(await page.locator('#ci-stale-archive').count(),0,'Refreshed research page must be available offline: '+path);
+      assert.equal(await page.locator('h1').count(),1);
+    }
+    await page.context().setOffline(false);
+    await page.goto(base);
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller,undefined,{timeout:15000});
+    await check.waitFor({state:'visible',timeout:15000});
+    console.log('Research freshness: four bilingual pages replace deliberately stale cached copies online and remain readable offline at 320px');
+
     // The new educational route must open on both 3D scenes from the lightweight copy,
     // before saving a single optional archived GLB.
     await page.context().setOffline(true);

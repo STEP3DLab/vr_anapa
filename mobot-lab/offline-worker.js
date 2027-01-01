@@ -210,7 +210,13 @@ const assets=new Set(files.map(file=>new URL(file,self.registration.scope).href)
 const archiveAssets=new Set([...assets].filter(url=>new URL(url).pathname.endsWith('.glb')));
 const coreAssets=new Set([...assets].filter(url=>!archiveAssets.has(url)));
 const entry=new URL('index.html',self.registration.scope).href;
-const researchArchive=new URL('variants-audit.html',self.registration.scope).href;
+// Historical documents can receive new citations without a new 3D release.
+// Revalidate only these known HTML navigations; keep the exhibit's coordinated
+// model assets, entry page and all non-navigation requests cache-first.
+const researchPages=new Set([
+  'variants-audit.html','archive-search.html','archive-search-en.html',
+  'history.html','history-en.html'
+].map(file=>new URL(file,self.registration.scope).href));
 async function addBatch(cache,urls) {
   const load=()=>cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})));
   try {await load()} catch {
@@ -351,7 +357,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
     const cache=await caches.open(cacheName);
     const cached=await cache.match(key);
-    if(key===researchArchive&&request.mode==='navigate')return latestResearchArchive(cache,key,request,cached);
+    if(researchPages.has(key)&&request.mode==='navigate')return latestResearchArchive(cache,key,request,cached);
     const range=request.headers?.get('range');
     if(cached&&range&&/\/downloads\/mobot-exhibit-v31-v44(?:-en)?-12s\.mp4$/.test(url.pathname))return cachedVideoRange(cached,range);
     return cached||fetch(request);

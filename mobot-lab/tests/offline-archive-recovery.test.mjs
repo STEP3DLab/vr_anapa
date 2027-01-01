@@ -137,9 +137,9 @@ test('An existing exhibition saves new observation data before refreshing its co
   assert(!attempts.includes(archive[0]));
 });
 
-function navigationFixture({network,cachedHTML='old archive',quota=false,cachedEntry='coherent index'}={}){
+function navigationFixture({network,cachedHTML='old archive',quota=false,cachedEntry='coherent index',archivePath='variants-audit.html'}={}){
   const handlers=new Map(),scope='https://example.test/mobot-lab/';
-  const archiveURL=new URL('variants-audit.html',scope).href;
+  const archiveURL=new URL(archivePath,scope).href;
   const indexURL=new URL('index.html',scope).href;
   const stored=new Map(),requests=[];
   const html=(s,status=200)=>new Response(s,{status,headers:{'content-type':'text/html; charset=utf-8'}});
@@ -210,6 +210,35 @@ test('Only archive navigations revalidate; other requests and external pages rem
   assert.equal(await (await f.navigate('variants-audit.html','cors')).text(),'old archive');
   assert.equal(await f.navigate('https://elsewhere.example/mobot-lab/variants-audit.html'),undefined);
   assert.equal(f.requests.length,0);
+});
+
+test('Each bilingual roadmap and history navigation revalidates only its own cached document',async()=>{
+  for(const archivePath of ['archive-search.html','archive-search-en.html','history.html','history-en.html']){
+    const f=navigationFixture({archivePath});
+    const url=archivePath+'?v=latest#historical-anchor';
+    assert.equal(await (await f.navigate(url)).text(),'current archive',archivePath);
+    assert.equal(await f.stored.get(f.archiveURL).clone().text(),'current archive');
+    assert.equal(f.requests.length,1);
+    assert.equal(new URL(f.requests[0].url).search,'?v=latest');
+    assert.equal(f.requests[0].options.cache,'no-cache');
+    assert.equal(await (await f.navigate('index.html')).text(),'coherent index');
+    assert.equal(await (await f.navigate(archivePath,'cors')).text(),'current archive');
+    assert.equal(await f.navigate('https://elsewhere.example/mobot-lab/'+archivePath),undefined);
+    assert.equal(f.requests.length,1,'Never revalidate other or cross-origin resources');
+  }
+});
+
+test('Bilingual history and roadmap pages preserve the last valid copy after network, server and content errors',async()=>{
+  for(const archivePath of ['archive-search.html','archive-search-en.html','history.html','history-en.html']){
+    for(const network of [new TypeError('offline'),new Response('unavailable',{status:503,headers:{'content-type':'text/html'}}),new Response('not HTML',{headers:{'content-type':'text/plain'}})]){
+      const f=navigationFixture({archivePath,network});
+      assert.equal(await (await f.navigate(archivePath+'?v=latest')).text(),'old archive');
+      assert.equal(await f.stored.get(f.archiveURL).clone().text(),'old archive');
+    }
+    const full=navigationFixture({archivePath,quota:true});
+    assert.equal(await (await full.navigate(archivePath)).text(),'current archive');
+    assert.equal(await full.stored.get(full.archiveURL).clone().text(),'old archive');
+  }
 });
 
 test('Portable provenance register is added to existing cache before the revised archive page',async()=>{
