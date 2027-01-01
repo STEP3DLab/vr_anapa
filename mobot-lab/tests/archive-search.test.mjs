@@ -13,7 +13,7 @@ test('Historical source roadmap has eight distinct leads and separates confirmed
  assert.match(html,/Дата публикации не равна дате съёмки/);
  assert.match(html,/не отправленный запрос/);
  assert.doesNotMatch(html,/<form|<iframe|<img|<script/i);
- assert.deepEqual([...html.matchAll(/href="(https?:\/\/[^"]+\.(?:jpg|png|webp))"/gi)].map(m=>m[1]),['https://xn----jtbfjbamd4dd.xn--p1ai/images/page/i5FRiv1y.jpg','https://xn----jtbfjbamd4dd.xn--p1ai/images/page/d8gcUAEc.jpg','https://chornobyl.in.ua/wp-content/uploads/2025/03/article-93_21.jpg','https://www.atomic-energy.ru/files/images/2015/03/robot-031.jpg','https://www.atomic-energy.ru/files/images/2015/03/robot-091.jpg']);
+ assert.deepEqual([...html.matchAll(/href="(https?:\/\/[^"]+\.(?:jpg|png|webp))"/gi)].map(m=>m[1]),['https://xn----jtbfjbamd4dd.xn--p1ai/images/page/i5FRiv1y.jpg','https://xn----jtbfjbamd4dd.xn--p1ai/images/page/d8gcUAEc.jpg','https://chornobyl.in.ua/wp-content/uploads/2025/03/article-93_21.jpg','https://www.atomic-energy.ru/files/images/2015/03/robot-031.jpg','https://www.atomic-energy.ru/files/images/2015/03/robot-091.jpg','https://chnpp.gov.ua/images/phocagallery/accident/thumbs/phoca_thumb_l_robots.jpg']);
  assert.equal((html.match(/<div class="notes">/g)||[]).length,8);
 });
 test('Checked collections are bounded and do not claim universal absence',()=>{
@@ -28,7 +28,7 @@ test('Roadmap is linked from gap and history pages and included in offline insta
 
 test('Print and archive routes distinguish reviewed sources from unconfirmed holdings',()=>{
  for(const s of ['точный печатный лист H06 не установлен','RGUB%5CBIBL%5C0000891463','Наличие подшивок нужных годов','https://library.bmstu.ru/Catalog/','id="checked-1996"','id="checked-sus1997"'])assert(html.includes(s),s);
- assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,11);
+ assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,12);
 });
 
 test('Museum and TASS leads separate holdings, inspected media and non-Mobot results',()=>{
@@ -121,12 +121,12 @@ test('Bilingual quick navigation resolves every existing lead and reviewed colle
   const routes=idsOf(page,/<li class="route" id="([^"]+)"/g);
   const reviewed=idsOf(page,/<li id="(checked-[^"]+)"/g);
   assert.equal(routes.length,8);
-  assert.equal(reviewed.length,11);
+  assert.equal(reviewed.length,12);
   const targets=idsOf(nav,/href="#([^"]+)"/g);
   assert.deepEqual(targets,[...routes,...reviewed]);
-  assert.equal(new Set(targets).size,19);
+  assert.equal(new Set(targets).size,20);
   for(const target of targets)assert.equal(page.split('id="'+target+'"').length,2,target);
-  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,19);
+  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,20);
   assert.match(nav,/<details id="jump-routes" open>/);
   assert.match(nav,/<details id="jump-checked">/);
   assert.match(page,/@media print\{\.jump-nav,\.jump-return\{display:none!important/);
@@ -160,4 +160,25 @@ test('Early museum and MAMM research distinguishes publication dates, partial vi
  }
  assert.match(ruHistory,/дезактивации, окраске и переносе техники/);
  assert.match(enHistory,/decontamination, painting and moving the equipment/);
+});
+
+test('Official ChNPP photo albums are one bounded review and a separate archive-collection lead',()=>{
+ const en=read('archive-search-en.html');
+ for(const page of [html,en]){
+  const record=page.split('id="checked-chnpp"')[1].split('</li>')[0];
+  for(const v of ['chnpp.gov.ua/ua/infotsentr/fotoalbom/category/7-avariya-1986-roku','chnpp.gov.ua/en/component/phocagallery/category/9-avariya-1986-roku-3','phoca_thumb_l_robots.jpg','1540 × 1080','category/12-budivnitstvo-ob-ektu-ukrittya-3','5758-search-of-photos-from-1986','6258-masshtabnij-zbir-fotografij','CC BY 4.0','All Rights Reserved','EXIF'])assert(record.includes(v),v);
+  assert.doesNotMatch(record,/<img|<iframe|<form|<script/);
+ }
+ assert.match(html,/все 14 доступных фотографий/);
+ assert.match(html,/те же 14 файлов, это не независимая коллекция/);
+ assert.match(html,/все 16 кадров альбома/);
+ assert.match(html,/Среди 30 просмотренных изображений опознаваемых Ч-ХВ или Ч-ХВ-2 нет/);
+ assert.match(html,/Полная опись и наличие в фонде целевых кадров не установлены/);
+ assert.match(html,/Изображения не перепубликовались, запросы не отправлялись/);
+ assert.match(en,/all 14 available large photographs were inspected/);
+ assert.match(en,/same 14 files, not an independent collection/);
+ assert.match(en,/All 16 photographs/);
+ assert.match(en,/Neither Ch-KhV nor Ch-KhV-2 is recognisable in the 30 inspected images/);
+ assert.match(en,/A complete inventory and holdings of target photographs have not been established/);
+ assert.match(en,/No images were republished and no requests were sent/);
 });
