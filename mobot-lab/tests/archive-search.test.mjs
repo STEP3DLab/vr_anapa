@@ -7,6 +7,8 @@ test('Historical source roadmap has five distinct leads and separates confirmed 
  assert.deepEqual([...html.matchAll(/<li class="route" id="([^"]+)"/g)].map(m=>m[1]),['archive-h05','archive-b02','archive-b03','archive-rsl','archive-b01']);
  for(const s of ['ОХАД 1-60933','Подпись есть; снимок не просмотрен','10 декабря 1986 года','Датированное свидетельство, не фото','01005606013','SVT Кат Ц/421','SVT Кат Ц/422','9780894486470','LCCN 2003692744','OCLC 43622199'])assert(html.includes(s),s);
  assert.match(html,/Наличие материалов по «Моботу» не установлено/);
+ assert.match(html,/Книжная репродукция H06 просмотрена/);
+ assert.match(html,/href=".\/variants-audit\.html#akhlamov-legasov-photo"/);
  assert.match(html,/Точная датировка и принадлежность кадра к Ч-ХВ-2 пока не подтверждены/);
  assert.match(html,/Дата публикации не равна дате съёмки/);
  assert.match(html,/не отправленный запрос/);

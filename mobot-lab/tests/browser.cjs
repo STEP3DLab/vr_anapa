@@ -929,21 +929,21 @@ async function offlineStartup(browser) {
     const registerResponse=await page.reload();
     assert(registerResponse?.fromServiceWorker(),'The provenance register deep link must reload offline');
     await page.waitForFunction(()=>location.hash==='#source-provenance-register'&&document.getElementById('source-provenance-register').open);
-    assert.equal(await provenance.locator('[data-source-group]:visible').count(),22);
+    assert.equal(await provenance.locator('[data-source-group]:visible').count(),23);
     assert(await provenance.locator('[data-source-group]').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().left>=0&&c.getBoundingClientRect().right<=innerWidth+1)),'Provenance cards fit 320px without clipping');
     const provenanceCSV=await provenance.locator('a.sp-csv').evaluate(async a=>{
       const r=await fetch(a.href);
       const table=await r.text();
       return {status:r.status,lines:table.trim().split(/\r?\n/).length,header:table.startsWith('Код записи;'),historic:table.includes('H01;'),animation:table.includes('A01;'),excluded:table.includes('X01;')&&table.includes('X02;')&&table.includes('X03;')&&table.includes('06:10 и 06:19'),bibliography:table.includes('B01;')&&table.includes('2003692744')&&table.includes('43622199'),lead:table.includes('B02;')&&table.includes('Ахламов')&&table.includes('сам снимок не просмотрен'),kuzin:table.includes('H05;')&&table.includes('ОХАД 1-60933')&&table.includes('79 изображений')};
     });
-    assert.deepEqual(provenanceCSV,{status:200,lines:23,header:true,historic:true,animation:true,excluded:true,bibliography:true,lead:true,kuzin:true});
+    assert.deepEqual(provenanceCSV,{status:200,lines:24,header:true,historic:true,animation:true,excluded:true,bibliography:true,lead:true,kuzin:true});
     // All categories and exact search terms are evaluated against the original evidence cards.
     await provenance.locator('#sp-family').selectOption('M');
     assert.equal(await provenance.locator('[data-source-group]:visible').count(),8);
     await provenance.locator('#sp-query').fill('2021');
     assert.equal(await provenance.locator('[data-source-group]:visible').count(),2);
     await provenance.locator('#sp-clear').click();
-    assert.equal(await provenance.locator('[data-source-group]:visible').count(),22);
+    assert.equal(await provenance.locator('[data-source-group]:visible').count(),23);
     await provenance.locator('#sp-family').selectOption('B');
     assert.equal(await provenance.locator('[data-source-group]:visible').count(),3);
     await provenance.locator('#sp-query').fill('БАБАНИН 10.12.1986');
@@ -970,7 +970,7 @@ async function offlineStartup(browser) {
     const provenanceSelection=await provenance.locator('#sp-share').evaluate(a=>a.href);
     const selectionResponse=await page.goto(provenanceSelection);
     assert(selectionResponse?.fromServiceWorker(),'Filtered source links restore offline');
-    await page.waitForFunction(()=>document.querySelector('#source-provenance-register').open&&document.querySelector('#sp-count').textContent.includes('Показано 1 из 22'));
+    await page.waitForFunction(()=>document.querySelector('#source-provenance-register').open&&document.querySelector('#sp-count').textContent.includes('Показано 1 из 23'));
     assert.equal(await provenance.locator('#sp-family').inputValue(),'H');
     assert.equal(await provenance.locator('#sp-query').inputValue(),'КУЗИН 60933');
     assert.equal(await provenance.locator('[data-source-group]:visible').count(),1);
@@ -980,7 +980,7 @@ async function offlineStartup(browser) {
     await page.goto(base+'variants-audit.html?sourceFamily=B#kuzin-photo-60933');
     await page.waitForFunction(()=>document.querySelector('#source-provenance-register').open&&!document.querySelector('#kuzin-photo-60933').hidden);
     assert.equal(await provenance.locator('#sp-family').inputValue(),'all');
-    assert.equal(await provenance.locator('[data-source-group]:visible').count(),22);
+    assert.equal(await provenance.locator('[data-source-group]:visible').count(),23);
     assert(await provenance.locator('#sp-filters :is(input,select,button,a)').evaluateAll(items=>items.every(e=>e.getBoundingClientRect().left>=0&&e.getBoundingClientRect().right<=innerWidth+1)),'Source filter controls fit 320px'); 
     await provenance.locator('#sp-query').fill('Кузин');
     await provenance.locator('#sp-clear').click();
@@ -1009,7 +1009,21 @@ async function offlineStartup(browser) {
     assert.match(await page.locator('#kuzin-photo-60933').innerText(),/ОХАД 1-60933/);
     assert.match(await page.locator('#kuzin-photo-60933').innerText(),/Пока не включён в расчёт баллов/);
     assert.equal(await page.locator('#kuzin-photo-60933 img').count(),0);
-    console.log('Provenance register: 22 records, archival Kuzin photo with original link and limitations, CSV and keyboard, 320px offline');
+    console.log('Provenance register: 23 records, archival Kuzin photo with original link and limitations, CSV and keyboard, 320px offline');
+    await page.goto(base+'variants-audit.html#akhlamov-legasov-photo');
+    await page.waitForFunction(()=>document.querySelector('#source-provenance-register').open&&!document.querySelector('#akhlamov-legasov-photo').hidden);
+    const h06=page.locator('#akhlamov-legasov-photo');
+    assert.match(await h06.innerText(),/790 × 667/);
+    assert.match(await h06.innerText(),/вероятен Ч-ХВ-2/);
+    assert.match(await h06.innerText(),/не означает независимый сеанс/);
+    assert.equal(await h06.locator('img,video,iframe').count(),0);
+    await provenance.locator('#sp-family').selectOption('H');
+    await provenance.locator('#sp-query').fill('Ахламов i_014');
+    assert.equal(await provenance.locator('[data-source-group]:visible').count(),1);
+    assert(await h06.isVisible());
+    await page.goto(base+'variants-audit.html#kuzin-photo-60933');
+    await page.waitForFunction(()=>!document.querySelector('#kuzin-photo-60933').hidden);
+    console.log('H06 book photo provenance: distinct view, source limitations, search and direct link offline; no copied image');
     await page.locator('#kuzin-photo-60933 a[href="./kuzin-review.html"]').click();
     await page.waitForURL('**/kuzin-review.html');
     assert.equal(await page.locator('[data-observation]:visible').count(),6);
@@ -1043,6 +1057,8 @@ async function offlineStartup(browser) {
     assert.equal(await page.locator('.routes .route:visible').count(),5);
     assert.match(await page.locator('#archive-h05').innerText(),/ОХАД 1-60933/);
     assert.match(await page.locator('#archive-rsl').innerText(),/Ц\/421/);
+    assert.match(await page.locator('#archive-b02').innerText(),/Книжная репродукция H06 просмотрена/);
+    assert.equal(await page.locator('#archive-b02 a[href="./variants-audit.html#akhlamov-legasov-photo"]').count(),1);
     assert.equal(await page.locator('.checked li:visible').count(),3);
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Archive search fits 320px offline');
     const sourcePaper=await page.pdf({path:'test-results/mobot-brand/archive-search-print.pdf',preferCSSPageSize:true,printBackground:true});

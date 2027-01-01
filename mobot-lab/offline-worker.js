@@ -27,6 +27,7 @@ const files=[
   'data/source-provenance-20261231-r5.csv',
   'data/source-provenance-20261231-r6.csv',
   'data/source-provenance-20270101-r7.csv',
+  'data/source-provenance-20270101-r8.csv',
   'history.html','history-en.html',
   'source-provenance.js',
   'evidence-gaps.html','archive-search.html',
