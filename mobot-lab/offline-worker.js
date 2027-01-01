@@ -29,7 +29,7 @@ const files=[
   'data/source-provenance-20270101-r7.csv',
   'history.html','history-en.html',
   'source-provenance.js',
-  'evidence-gaps.html',
+  'evidence-gaps.html','archive-search.html',
   'kuzin-review.html','media/compare/h05-v44-workshop.webp',
   'media/likeness/1986-alt200.webp',
   'media/likeness/1986-next200.webp',

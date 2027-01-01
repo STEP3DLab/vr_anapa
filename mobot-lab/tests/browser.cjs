@@ -1006,6 +1006,18 @@ async function offlineStartup(browser) {
     assert(!(await evidence.evaluate(d=>d.open)));
     const paper=await page.pdf({path:'test-results/mobot-brand/evidence-gaps-print.pdf',preferCSSPageSize:true,printBackground:true});
     assert(paper.length>1000&&paper.subarray(0,4).toString()==='%PDF');
+    await page.locator('nav a[href="./archive-search.html"]').click();
+    await page.waitForURL('**/archive-search.html');
+    assert.equal(await page.locator('.routes .route:visible').count(),5);
+    assert.match(await page.locator('#archive-h05').innerText(),/ОХАД 1-60933/);
+    assert.match(await page.locator('#archive-rsl').innerText(),/Ц\/421/);
+    assert.equal(await page.locator('.checked li:visible').count(),3);
+    assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Archive search fits 320px offline');
+    const sourcePaper=await page.pdf({path:'test-results/mobot-brand/archive-search-print.pdf',preferCSSPageSize:true,printBackground:true});
+    assert(sourcePaper.length>1000&&sourcePaper.subarray(0,4).toString()==='%PDF');
+    await page.locator('nav a[href="./evidence-gaps.html"]').click();
+    await page.waitForURL('**/evidence-gaps.html');
+    console.log('Archive search: five leads, three checked collections, print and offline return at 320px');
     await page.locator('article[data-year="1986"] li[data-row="61"] a').click();
     await page.waitForFunction(()=>location.hash==='#score-explorer'&&document.querySelector('#score-explorer').open);
     assert.equal(await page.locator('#score-explorer .se-row:visible').count(),1);
