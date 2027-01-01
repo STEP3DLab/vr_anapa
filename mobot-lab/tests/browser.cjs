@@ -1019,7 +1019,7 @@ async function offlineStartup(browser) {
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'English timeline fits 320px offline');
     await page.locator('nav a[href="./archive-search-en.html"]').click();
     await page.waitForURL('**/archive-search-en.html');
-    assert.equal(await page.locator('.routes .route:visible').count(),7);
+    assert.equal(await page.locator('.routes .route:visible').count(),8);
     assert.equal(await page.locator('a[href="./en.html"]').count(),1);
 
     await page.goto(base+'variants-audit.html#babanin-1986-visit');
@@ -1116,12 +1116,12 @@ async function offlineStartup(browser) {
     assert(paper.length>1000&&paper.subarray(0,4).toString()==='%PDF');
     await page.locator('nav a[href="./archive-search.html"]').click();
     await page.waitForURL('**/archive-search.html');
-    assert.equal(await page.locator('.routes .route:visible').count(),7);
+    assert.equal(await page.locator('.routes .route:visible').count(),8);
     assert.match(await page.locator('#archive-h05').innerText(),/ОХАД 1-60933/);
     assert.match(await page.locator('#archive-rsl').innerText(),/Ц\/421/);
     assert.match(await page.locator('#archive-b02').innerText(),/Книжная репродукция H06 просмотрена/);
     assert.equal(await page.locator('#archive-b02 a[href="./variants-audit.html#akhlamov-legasov-photo"]').count(),1);
-    assert.equal(await page.locator('.checked li:visible').count(),7);
+    assert.equal(await page.locator('.checked li:visible').count(),8);
     assert.match(await page.locator('#checked-1996').innerText(),/все 33 страницы/);
     assert.match(await page.locator('#checked-sus1997').innerText(),/с. 258–273/);
     assert.match(await page.locator('#archive-b03').innerText(),/Наличие подшивок нужных годов/);
@@ -1131,28 +1131,32 @@ async function offlineStartup(browser) {
     assert.match(await page.locator('#archive-tass').innerText(),/18220076.*показывает другую машину/s);
     assert.match(await page.locator('#checked-tass2026').innerText(),/67 растровых файлов/);
     assert.match(await page.locator('#checked-cdaea').innerText(),/ЦФт-006441.*28.11.2015/s);
+    assert.match(await page.locator('#checked-cinema').innerText(),/113 и 61.*сами фильмы не просмотрены/s);
+    assert.match(await page.locator('#archive-novosibirsk').innerText(),/№ 405.*Полный фильм не просмотрен/s);
     assert.equal(await page.locator('.route img,.checked img').count(),0);
     assert(await page.locator('.route').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().right<=innerWidth+1)),'All archive route cards fit 320px');
 
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Archive search fits 320px offline');
     const sourcePaper=await page.pdf({path:'test-results/mobot-brand/archive-search-print.pdf',preferCSSPageSize:true,printBackground:true});
     assert(sourcePaper.length>1000&&sourcePaper.subarray(0,4).toString()==='%PDF');
-    await page.locator('#archive-atom .route-lang').click();
-    await page.waitForURL('**/archive-search-en.html#archive-atom');
+    await page.locator('#archive-novosibirsk .route-lang').click();
+    await page.waitForURL('**/archive-search-en.html#archive-novosibirsk');
     assert.equal(await page.locator('html').getAttribute('lang'),'en');
-    assert.equal(await page.locator('.routes .route:visible').count(),7);
-    assert.equal(await page.locator('.checked li:visible').count(),7);
+    assert.equal(await page.locator('.routes .route:visible').count(),8);
+    assert.equal(await page.locator('.checked li:visible').count(),8);
     assert.match(await page.locator('#archive-atom').innerText(),/No open image inventory was located/);
     assert.match(await page.locator('#archive-tass').innerText(),/18220076.*depicts a different machine/s);
     assert.match(await page.locator('#checked-cdaea').innerText(),/All 40 captions were reviewed.*28 November 2015/s);
+    assert.match(await page.locator('#checked-cinema').innerText(),/113 and 61.*films themselves were not viewed/s);
+    assert.match(await page.locator('#archive-novosibirsk').innerText(),/no. 405.*The full film has not been inspected/s);
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'English archival roadmap fits 320px offline');
     assert(await page.locator('.route').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().right<=innerWidth+1)),'English route cards fit');
     const englishPaper=await page.pdf({path:'test-results/mobot-brand/archive-search-en-print.pdf',preferCSSPageSize:true,printBackground:true});
     assert(englishPaper.length>1000&&englishPaper.subarray(0,4).toString()==='%PDF');
-    await page.locator('#archive-atom .route-lang').click();
-    await page.waitForURL('**/archive-search.html#archive-atom');
+    await page.locator('#archive-novosibirsk .route-lang').click();
+    await page.waitForURL('**/archive-search.html#archive-novosibirsk');
     assert.equal(await page.locator('html').getAttribute('lang'),'ru');
-    console.log('Bilingual archive roadmap: seven same-ID cards, English print and exact language return at 320px offline');
+    console.log('Bilingual archive roadmap: eight same-ID cards, English print and exact language return at 320px offline');
 
     await page.locator('nav a[href="./archive-duplicates.html"]').click();
     await page.waitForURL('**/archive-duplicates.html');
@@ -1166,7 +1170,7 @@ async function offlineStartup(browser) {
     console.log('Photo duplicate review: 20 groups, 43 records, both CSVs and return at 320px offline');
     await page.locator('nav a[href="./evidence-gaps.html"]').click();
     await page.waitForURL('**/evidence-gaps.html');
-    console.log('Archive search: seven leads, seven checked collections, museum and TASS boundaries, print and offline return at 320px');
+    console.log('Archive search: eight leads, eight checked collections, museum and TASS boundaries, print and offline return at 320px');
     await page.locator('article[data-year="1986"] li[data-row="61"] a').click();
     await page.waitForFunction(()=>location.hash==='#score-explorer'&&document.querySelector('#score-explorer').open);
     assert.equal(await page.locator('#score-explorer .se-row:visible').count(),1);

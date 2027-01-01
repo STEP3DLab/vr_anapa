@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const html=read('archive-search.html');
-test('Historical source roadmap has seven distinct leads and separates confirmed views from leads',()=>{
- assert.deepEqual([...html.matchAll(/<li class="route" id="([^"]+)"/g)].map(m=>m[1]),['archive-h05','archive-b02','archive-b03','archive-rsl','archive-b01','archive-atom','archive-tass']);
+test('Historical source roadmap has eight distinct leads and separates confirmed views from leads',()=>{
+ assert.deepEqual([...html.matchAll(/<li class="route" id="([^"]+)"/g)].map(m=>m[1]),['archive-h05','archive-b02','archive-b03','archive-rsl','archive-b01','archive-atom','archive-tass','archive-novosibirsk']);
  for(const s of ['ОХАД 1-60933','Подпись есть; снимок не просмотрен','10 декабря 1986 года','Датированное свидетельство, не фото','01005606013','SVT Кат Ц/421','SVT Кат Ц/422','9780894486470','LCCN 2003692744','OCLC 43622199'])assert(html.includes(s),s);
  assert.match(html,/Наличие материалов по «Моботу» не установлено/);
  assert.match(html,/Книжная репродукция H06 просмотрена/);
@@ -13,7 +13,7 @@ test('Historical source roadmap has seven distinct leads and separates confirmed
  assert.match(html,/Дата публикации не равна дате съёмки/);
  assert.match(html,/не отправленный запрос/);
  assert.doesNotMatch(html,/<form|<iframe|<img|<script|https?:\/\/[^"]+\.(?:jpg|png|webp)"/i);
- assert.equal((html.match(/<div class="notes">/g)||[]).length,7);
+ assert.equal((html.match(/<div class="notes">/g)||[]).length,8);
 });
 test('Checked collections are bounded and do not claim universal absence',()=>{
  for(const s of ['все 45 опубликованных превью','с. 153–168','с. 126–136','все 9 страниц','все 33 страницы фотоальбома','с. 748–780','с. 258–273','Отсутствие опознанных кадров относится только к указанным просмотренным материалам'])assert(html.includes(s),s);
@@ -27,7 +27,7 @@ test('Roadmap is linked from gap and history pages and included in offline insta
 
 test('Print and archive routes distinguish reviewed sources from unconfirmed holdings',()=>{
  for(const s of ['точный печатный лист H06 не установлен','RGUB%5CBIBL%5C0000891463','Наличие подшивок нужных годов','https://library.bmstu.ru/Catalog/','id="checked-1996"','id="checked-sus1997"'])assert(html.includes(s),s);
- assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,7);
+ assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,8);
 });
 
 test('Museum and TASS leads separate holdings, inspected media and non-Mobot results',()=>{
@@ -42,7 +42,7 @@ test('Museum and TASS leads separate holdings, inspected media and non-Mobot res
  assert.match(review,/67 растровых файлов/);assert.match(review,/Видеоматериалы этим просмотром не охвачены/);
 });
 
-test('English archival roadmap mirrors the seven research leads and links without changing status',()=>{
+test('English archival roadmap mirrors the eight research leads and links without changing status',()=>{
  const en=read('archive-search-en.html');
  assert.match(en,/<html lang="en">/);
  const ids=x=>[...x.matchAll(/<li class="route" id="([^"]+)"/g)].map(m=>m[1]);
@@ -79,4 +79,19 @@ test('Ukrainian state archive review distinguishes the dated museum session from
  assert.match(en,/All 40 captions were reviewed/);
  assert.match(html,/Новых подтверждённых рабочих снимков/);
  assert.match(en,/No new confirmed working-machine images/);
+});
+
+ test('Cinema catalogue and Novosibirsk holdings are recorded without claiming photographs of either target machine',()=>{
+ const en=read('archive-search-en.html');
+ for(const page of [html,en]) {
+  const route=page.split('id="archive-novosibirsk"')[1].split('</li>')[0];
+  const review=page.split('id="checked-cinema"')[1].split('</li>')[0];
+  for(const value of ['film-405','HTTP 503','muzveng.ru/exhibitions/','creative-nso.ru/tpost/']) assert(route.includes(value),value);
+  for(const value of ['#tab-1','#tab-4','208','133','113','61','od_obl=10091','od_obl=10708','od_obl=10856','globus-nsk.ru','21042026-the-truth-of-life']) assert(review.includes(value),value);
+  assert.doesNotMatch(route+review,/<img|<iframe/);
+ }
+ assert.match(html,/Полный фильм не просмотрен/);
+ assert.match(en,/The full film has not been inspected/);
+ assert.match(html,/целевые машины не опознаны/);
+ assert.match(en,/neither target machine was identified/);
 });
