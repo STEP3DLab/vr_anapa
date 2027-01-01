@@ -1953,7 +1953,7 @@ async function staticEvidenceFallback(browser) {
         assert.equal(await card.getByRole('link',{name:'Архивный снимок',exact:true}).getAttribute('href'),photo);
         assert.equal(await card.getByRole('link',{name:'Рендер текущей реконструкции',exact:true}).getAttribute('href'),render);
         assert.equal(await card.getByRole('link',{name:'Сводное сравнение обеих машин (PDF)',exact:true}).getAttribute('href'),'./downloads/mobot-visual-comparison-a4.pdf');
-        await page.locator('#overview a[href="#'+id+'"]').click();
+        await page.locator('#overview .overview-actions a[href="#'+id+'"]').click();
         assert.equal(new URL(page.url()).hash,'#'+id);
         assert(await card.isVisible());
         for(const path of [photo,render]) {
