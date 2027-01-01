@@ -65,11 +65,11 @@ test('The developer album identifies four public slides, preserves provenance, a
 
 test('The provenance register has distinct families and a data export; late and animated evidence stay distinct',()=>{
  const register=html.split('<details id="source-provenance-register">')[1].split('</details>')[0];
- const csv=readFileSync(new URL('../data/source-provenance-20270101-r9.csv',import.meta.url),'utf8');
+ const csv=readFileSync(new URL('../data/source-provenance-20270101-r10.csv',import.meta.url),'utf8');
  const ids=[...register.matchAll(/data-source-group="([^"]+)"/g)].map(m=>m[1]);
- assert.equal(ids.length,23);assert.equal(new Set(ids).size,23);
+ assert.equal(ids.length,24);assert.equal(new Set(ids).size,24);
  assert.equal(csv.charCodeAt(0),0xfeff);
- assert.equal(csv.trim().split(/\r?\n/).length,24);
+ assert.equal(csv.trim().split(/\r?\n/).length,25);
  for(const id of ids)assert.match(csv,new RegExp('^'+id+';', 'm'));
  assert.match(register,/Дата публикации|Публикация:/);
  assert.match(register,/Материал:/);
@@ -79,7 +79,10 @@ test('The provenance register has distinct families and a data export; late and 
  assert.match(csv,/^X01;/m);
  const previous=readFileSync(new URL('../data/source-provenance-20270101-r8.csv',import.meta.url),'utf8');
  const untouched=text=>text.split(/\r?\n/).filter(line=>!line.startsWith('H01;')&&!line.startsWith('H05;'));
- assert.deepEqual(untouched(csv),untouched(previous),'Revision 9 preserves all rows except H01 plus H05 quoting correction');
+ const r9=readFileSync(new URL('../data/source-provenance-20270101-r9.csv',import.meta.url),'utf8');
+ assert.deepEqual(untouched(r9),untouched(previous),'Revision 9 preserves all rows except H01 plus H05 quoting correction');
+ assert.ok(csv.startsWith(r9),'Revision 10 preserves all original rows');
+ assert.equal(csv.slice(r9.length).trim().split(/\r?\n/).length,1);
  const fields=line=>{let quoted=false,count=1;for(let i=0;i<line.length;i++){if(line[i]==='"'){if(quoted&&line[i+1]==='"'){i++;continue;}quoted=!quoted;}else if(!quoted&&line[i]===';')count++;}assert(!quoted);return count;};
  assert.ok(csv.trim().split(/\r?\n/).every(line=>fields(line)===8),'Every exported row has exactly eight columns');
  assert.match(csv,/^H01;.*02\.06\.1987.*19\.06\.1987.*одна корреспонденция.*5e686c5c-2a21-42aa-8253-75ed2654fe06/m);
@@ -100,7 +103,7 @@ test('The provenance register has distinct families and a data export; late and 
  assert.match(csv,/^X02;/m);
  assert.match(register,/не число независимых снимков/);
  assert.match(register,/Реестр не меняет баллы или 3D-модели/);
- assert.match(register,/href=".\/data\/source-provenance-20270101-r9.csv" download/);
+ assert.match(register,/href=".\/data\/source-provenance-20270101-r10.csv" download/);
  assert.doesNotMatch(register,/<img|<video|<iframe/);
  assert.match(register,/B02 · Архивный след, снимок не просмотрен/);
  assert.match(register,/20200829094953/);
@@ -152,7 +155,7 @@ test('Source register search groups evidence, restores a shared selection and re
  const cards=[...register.matchAll(/<li data-source-group="([^"]+)" id="([^"]+)">([\s\S]*?)<\/li>/g)].map(m=>({
    dataset:{sourceGroup:m[1]},id:m[2],textContent:m[3].replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&'),hidden:false,scrollIntoView(){this.scrolled=true;}
  }));
- assert.equal(cards.length,23);
+ assert.equal(cards.length,24);
  const events={},windowEvents={};
  const query={value:'',addEventListener:(n,f)=>events.query=f,focus(){this.focused=true;}};
  const type={value:'all',options:['all','H','L','M','B','A','X'].map(value=>({value,textContent:value})),addEventListener:(n,f)=>events.type=f};
@@ -166,16 +169,16 @@ test('Source register search groups evidence, restores a shared selection and re
  assert.deepEqual(visible(),['H05']);
  assert.equal(type.value,'H');
  assert.equal(query.value,'КУЗИН 60933');
- assert.match(count.textContent,/Показано 1 из 23/);
- assert.match(type.options.find(o=>o.value==='M').textContent,/\(8\)/);
+ assert.match(count.textContent,/Показано 1 из 24/);
+ assert.match(type.options.find(o=>o.value==='M').textContent,/\(9\)/);
  assert.equal(new URL(share.href).searchParams.get('sourceQ'),'КУЗИН 60933');
  query.value='xyz-нет-совпадений';events.query();assert.equal(visible().length,0);assert.match(count.textContent,/Нет совпадений/);
  type.value='B';query.value='';events.type();assert.deepEqual(visible(),['B01','B02','B03']);
  query.value='БАБАНИН 10.12.1986';events.query();assert.deepEqual(visible(),['B03']);
  loc.hash='#kuzin-photo-60933';windowEvents.hashchange();
- assert.equal(root.open,true);assert.equal(visible().length,23);assert.equal(type.value,'all');
+ assert.equal(root.open,true);assert.equal(visible().length,24);assert.equal(type.value,'all');
  type.value='X';events.type();assert.deepEqual(visible(),['X01','X02','X03']);
- events.clear();assert.equal(visible().length,23);assert.equal(query.focused,true);
+ events.clear();assert.equal(visible().length,24);assert.equal(query.focused,true);
  assert.equal(new URL(share.href).searchParams.has('sourceFamily'),false);
  assert.equal(new URL(share.href).searchParams.has('sourceQ'),false);
  loc.href='https://example.test/mobot/variants-audit.html?sourceFamily=invalid&sourceQ='+encodeURIComponent('ТАСС')+'#source-provenance-register';loc.hash='#source-provenance-register';windowEvents.popstate();

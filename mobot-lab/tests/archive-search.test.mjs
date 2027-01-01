@@ -27,7 +27,7 @@ test('Roadmap is linked from gap and history pages and included in offline insta
 
 test('Print and archive routes distinguish reviewed sources from unconfirmed holdings',()=>{
  for(const s of ['точный печатный лист H06 не установлен','RGUB%5CBIBL%5C0000891463','Наличие подшивок нужных годов','https://library.bmstu.ru/Catalog/','id="checked-1996"','id="checked-sus1997"'])assert(html.includes(s),s);
- assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,6);
+ assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,7);
 });
 
 test('Museum and TASS leads separate holdings, inspected media and non-Mobot results',()=>{
@@ -66,4 +66,17 @@ test('English archival roadmap mirrors the seven research leads and links withou
  assert.match(read('en.html'),/href=".\/archive-search-en\.html">Archival research roadmap/);
  assert.match(read('offline-worker.js'),/'evidence-gaps.html','archive-search.html','archive-search-en.html'/);
  assert.match(read('offline-worker.js'),/'archive-search.html','archive-search-en.html','archive-duplicates.html'/);
+});
+
+test('Ukrainian state archive review distinguishes the dated museum session from contemporary photographs',()=>{
+ const en=read('archive-search-en.html');
+ for(const page of [html,en]) {
+   const c=page.split('id="checked-cdaea"')[1].split('</li>')[0];
+   for(const id of ['6441','6442','33350','33351','64067','ЦФт-006440','ЦФт-006441','П-010480','П-010481','0-241892','source-M09']) assert(c.includes(id),id);
+   assert.doesNotMatch(c,/<img|<iframe/);
+ }
+ assert.match(html,/40 карточек/);
+ assert.match(en,/All 40 captions were reviewed/);
+ assert.match(html,/Новых подтверждённых рабочих снимков/);
+ assert.match(en,/No new confirmed working-machine images/);
 });

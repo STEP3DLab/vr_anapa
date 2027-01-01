@@ -243,7 +243,7 @@ test('Bilingual history and roadmap pages preserve the last valid copy after net
 
 test('Portable provenance register is added to existing cache before the revised archive page',async()=>{
  const {archive,core,cached,attempts,install}=fixture();
- const exports=['data/source-provenance-20261231.csv','data/source-provenance-20261231-r2.csv','data/source-provenance-20261231-r3.csv','data/source-provenance-20261231-r4.csv','data/source-provenance-20261231-r5.csv','data/source-provenance-20261231-r6.csv','data/source-provenance-20270101-r7.csv','history.html','history-en.html','source-provenance.js','evidence-gaps.html','archive-search.html','archive-duplicates.html','data/archive-frame-groups-20270101.csv','data/archive-duplicate-review-20270101.csv','kuzin-review.html','media/compare/h05-v44-workshop.webp'].map(file=>core.find(url=>url.endsWith('/'+file)));
+ const exports=['data/source-provenance-20261231.csv','data/source-provenance-20261231-r2.csv','data/source-provenance-20261231-r3.csv','data/source-provenance-20261231-r4.csv','data/source-provenance-20261231-r5.csv','data/source-provenance-20261231-r6.csv','data/source-provenance-20270101-r7.csv','data/source-provenance-20270101-r8.csv','data/source-provenance-20270101-r9.csv','data/source-provenance-20270101-r10.csv','history.html','history-en.html','source-provenance.js','evidence-gaps.html','archive-search.html','archive-duplicates.html','data/archive-frame-groups-20270101.csv','data/archive-duplicate-review-20270101.csv','kuzin-review.html','media/compare/h05-v44-workshop.webp'].map(file=>core.find(url=>url.endsWith('/'+file)));
  assert.ok(exports.every(Boolean));
  for(const csv of exports)cached.delete(csv);
  cached.add(archive[0]);

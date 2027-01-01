@@ -11,3 +11,10 @@ test('Museum lead is separated from working machine evidence and qualified',()=>
  assert.ok(html.includes('v29a · 70,40'));
  assert.ok(html.includes('v41 · 70,41'));
 });
+
+test('Dated museum exhibit M09 retains the uncertainty and both public card links',()=>{
+ const record=html.match(/<li data-source-group="M09"[^>]*>[\s\S]*?<\/li>/)?.[0];
+ assert.ok(record);
+ for(const v of ['ЦФт-006440','ЦФт-006441','28.11.2015','name=6441','name=6442','вероятный Ч-ХВ-2','не два независимых исторических свидетельства','права использования не установлены','Новых баллов не начислено']) assert(record.includes(v),v);
+ assert.doesNotMatch(record,/<img|<iframe/);
+});

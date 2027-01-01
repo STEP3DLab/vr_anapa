@@ -965,14 +965,14 @@ async function offlineStartup(browser) {
     const registerResponse=await page.reload();
     assert(registerResponse?.fromServiceWorker(),'The provenance register deep link must reload offline');
     await page.waitForFunction(()=>location.hash==='#source-provenance-register'&&document.getElementById('source-provenance-register').open);
-    assert.equal(await provenance.locator('[data-source-group]:visible').count(),23);
+    assert.equal(await provenance.locator('[data-source-group]:visible').count(),24);
     assert(await provenance.locator('[data-source-group]').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().left>=0&&c.getBoundingClientRect().right<=innerWidth+1)),'Provenance cards fit 320px without clipping');
     const provenanceCSV=await provenance.locator('a.sp-csv').evaluate(async a=>{
       const r=await fetch(a.href);
       const table=await r.text();
       return {status:r.status,lines:table.trim().split(/\r?\n/).length,header:table.startsWith('Код записи;'),historic:table.includes('H01;'),animation:table.includes('A01;'),excluded:table.includes('X01;')&&table.includes('X02;')&&table.includes('X03;')&&table.includes('06:10 и 06:19'),bibliography:table.includes('B01;')&&table.includes('2003692744')&&table.includes('43622199'),lead:table.includes('B02;')&&table.includes('Ахламов')&&table.includes('сам снимок не просмотрен'),kuzin:table.includes('H05;')&&table.includes('ОХАД 1-60933')&&table.includes('79 изображений')};
     });
-    assert.deepEqual(provenanceCSV,{status:200,lines:24,header:true,historic:true,animation:true,excluded:true,bibliography:true,lead:true,kuzin:true});
+    assert.deepEqual(provenanceCSV,{status:200,lines:25,header:true,historic:true,animation:true,excluded:true,bibliography:true,lead:true,kuzin:true});
     assert.match(await provenance.locator('#source-H01').innerText(),/02\.06\.1987.*19\.06\.1987/s);
     assert.match(await provenance.locator('#source-H01').innerText(),/не к двум независимым свидетельствам/);
     assert.match(await provenance.locator('#source-H01').innerText(),/скан требует входа/);
@@ -982,16 +982,21 @@ async function offlineStartup(browser) {
     assert.equal(await provenance.locator('#source-H01:visible').count(),1);
     await provenance.locator('#sp-clear').click();
     const revisedCSV=await provenance.locator('a.sp-csv').evaluate(async a=>({name:new URL(a.href).pathname.split('/').pop(),text:await (await fetch(a.href)).text()}));
-    assert.equal(revisedCSV.name,'source-provenance-20270101-r9.csv');
+    assert.equal(revisedCSV.name,'source-provenance-20270101-r10.csv');
     assert.match(revisedCSV.text,/^H01;.*02\.06\.1987.*19\.06\.1987.*одна корреспонденция/m);
     console.log('TASS report: earlier Moscow date, single evidence family, limitations and revised CSV at 320px offline');
     // All categories and exact search terms are evaluated against the original evidence cards.
     await provenance.locator('#sp-family').selectOption('M');
-    assert.equal(await provenance.locator('[data-source-group]:visible').count(),8);
+    assert.equal(await provenance.locator('[data-source-group]:visible').count(),9);
     await provenance.locator('#sp-query').fill('2021');
-    assert.equal(await provenance.locator('[data-source-group]:visible').count(),2);
+    assert.equal(await provenance.locator('[data-source-group]:visible').count(),3);
+    await provenance.locator('#sp-query').fill('ЦФт-006441 28.11.2015');
+    assert.equal(await provenance.locator('[data-source-group]:visible').count(),1);
+    assert.equal(await provenance.locator('#source-M09:visible').count(),1);
+    assert.match(await provenance.locator('#source-M09').innerText(),/Новых баллов не начислено/);
+    assert.match(revisedCSV.text,/^M09;.*ЦФт-006441.*28.11.2015/m);
     await provenance.locator('#sp-clear').click();
-    assert.equal(await provenance.locator('[data-source-group]:visible').count(),23);
+    assert.equal(await provenance.locator('[data-source-group]:visible').count(),24);
     await provenance.locator('#sp-family').selectOption('B');
     assert.equal(await provenance.locator('[data-source-group]:visible').count(),3);
     await provenance.locator('#sp-query').fill('БАБАНИН 10.12.1986');
@@ -1027,7 +1032,7 @@ async function offlineStartup(browser) {
     const provenanceSelection=await provenance.locator('#sp-share').evaluate(a=>a.href);
     const selectionResponse=await page.goto(provenanceSelection);
     assert(selectionResponse?.fromServiceWorker(),'Filtered source links restore offline');
-    await page.waitForFunction(()=>document.querySelector('#source-provenance-register').open&&document.querySelector('#sp-count').textContent.includes('Показано 1 из 23'));
+    await page.waitForFunction(()=>document.querySelector('#source-provenance-register').open&&document.querySelector('#sp-count').textContent.includes('Показано 1 из 24'));
     assert.equal(await provenance.locator('#sp-family').inputValue(),'H');
     assert.equal(await provenance.locator('#sp-query').inputValue(),'КУЗИН 60933');
     assert.equal(await provenance.locator('[data-source-group]:visible').count(),1);
@@ -1037,7 +1042,7 @@ async function offlineStartup(browser) {
     await page.goto(base+'variants-audit.html?sourceFamily=B#kuzin-photo-60933');
     await page.waitForFunction(()=>document.querySelector('#source-provenance-register').open&&!document.querySelector('#kuzin-photo-60933').hidden);
     assert.equal(await provenance.locator('#sp-family').inputValue(),'all');
-    assert.equal(await provenance.locator('[data-source-group]:visible').count(),23);
+    assert.equal(await provenance.locator('[data-source-group]:visible').count(),24);
     assert(await provenance.locator('#sp-filters :is(input,select,button,a)').evaluateAll(items=>items.every(e=>e.getBoundingClientRect().left>=0&&e.getBoundingClientRect().right<=innerWidth+1)),'Source filter controls fit 320px'); 
     await provenance.locator('#sp-query').fill('Кузин');
     await provenance.locator('#sp-clear').click();
@@ -1066,7 +1071,7 @@ async function offlineStartup(browser) {
     assert.match(await page.locator('#kuzin-photo-60933').innerText(),/ОХАД 1-60933/);
     assert.match(await page.locator('#kuzin-photo-60933').innerText(),/Пока не включён в расчёт баллов/);
     assert.equal(await page.locator('#kuzin-photo-60933 img').count(),0);
-    console.log('Provenance register: 23 records, archival Kuzin photo with original link and limitations, CSV and keyboard, 320px offline');
+    console.log('Provenance register: 24 records, archival Kuzin photo with original link and limitations, CSV and keyboard, 320px offline');
     await page.goto(base+'variants-audit.html#akhlamov-legasov-photo');
     await page.waitForFunction(()=>document.querySelector('#source-provenance-register').open&&!document.querySelector('#akhlamov-legasov-photo').hidden);
     const h06=page.locator('#akhlamov-legasov-photo');
@@ -1116,7 +1121,7 @@ async function offlineStartup(browser) {
     assert.match(await page.locator('#archive-rsl').innerText(),/Ц\/421/);
     assert.match(await page.locator('#archive-b02').innerText(),/Книжная репродукция H06 просмотрена/);
     assert.equal(await page.locator('#archive-b02 a[href="./variants-audit.html#akhlamov-legasov-photo"]').count(),1);
-    assert.equal(await page.locator('.checked li:visible').count(),6);
+    assert.equal(await page.locator('.checked li:visible').count(),7);
     assert.match(await page.locator('#checked-1996').innerText(),/все 33 страницы/);
     assert.match(await page.locator('#checked-sus1997').innerText(),/с. 258–273/);
     assert.match(await page.locator('#archive-b03').innerText(),/Наличие подшивок нужных годов/);
@@ -1125,6 +1130,7 @@ async function offlineStartup(browser) {
     assert.match(await page.locator('#archive-atom').innerText(),/Открытой описи кадров не найдено/);
     assert.match(await page.locator('#archive-tass').innerText(),/18220076.*показывает другую машину/s);
     assert.match(await page.locator('#checked-tass2026').innerText(),/67 растровых файлов/);
+    assert.match(await page.locator('#checked-cdaea').innerText(),/ЦФт-006441.*28.11.2015/s);
     assert.equal(await page.locator('.route img,.checked img').count(),0);
     assert(await page.locator('.route').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().right<=innerWidth+1)),'All archive route cards fit 320px');
 
@@ -1135,9 +1141,10 @@ async function offlineStartup(browser) {
     await page.waitForURL('**/archive-search-en.html#archive-atom');
     assert.equal(await page.locator('html').getAttribute('lang'),'en');
     assert.equal(await page.locator('.routes .route:visible').count(),7);
-    assert.equal(await page.locator('.checked li:visible').count(),6);
+    assert.equal(await page.locator('.checked li:visible').count(),7);
     assert.match(await page.locator('#archive-atom').innerText(),/No open image inventory was located/);
     assert.match(await page.locator('#archive-tass').innerText(),/18220076.*depicts a different machine/s);
+    assert.match(await page.locator('#checked-cdaea').innerText(),/All 40 captions were reviewed.*28 November 2015/s);
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'English archival roadmap fits 320px offline');
     assert(await page.locator('.route').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().right<=innerWidth+1)),'English route cards fit');
     const englishPaper=await page.pdf({path:'test-results/mobot-brand/archive-search-en-print.pdf',preferCSSPageSize:true,printBackground:true});
@@ -1159,7 +1166,7 @@ async function offlineStartup(browser) {
     console.log('Photo duplicate review: 20 groups, 43 records, both CSVs and return at 320px offline');
     await page.locator('nav a[href="./evidence-gaps.html"]').click();
     await page.waitForURL('**/evidence-gaps.html');
-    console.log('Archive search: seven leads, six checked collections, museum and TASS boundaries, print and offline return at 320px');
+    console.log('Archive search: seven leads, seven checked collections, museum and TASS boundaries, print and offline return at 320px');
     await page.locator('article[data-year="1986"] li[data-row="61"] a').click();
     await page.waitForFunction(()=>location.hash==='#score-explorer'&&document.querySelector('#score-explorer').open);
     assert.equal(await page.locator('#score-explorer .se-row:visible').count(),1);
