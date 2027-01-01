@@ -836,6 +836,9 @@ async function offlineStartup(browser) {
     const residual=await page.goto(base+'likeness.html#point-residuals');
     assert(residual.fromServiceWorker(),'Ranked visual observations must load offline');
     await page.locator('#point-residuals').waitFor({state:'visible'});
+    await page.locator('#robot-1986 .switch').waitFor({state:'visible'});
+    assert.equal(await page.locator('.rating-fallback').count(),0,'Interactive comparison must replace static fallback');
+    for(const id of ['robot-1986','robot-1987','cameras'])assert.equal(await page.locator('#'+id).count(),1);
     assert(await page.locator('#point-metrics').evaluate(d=>d.open));
     assert.equal(await page.locator('[data-residual-group]').count(),4);
     assert.equal(await page.locator('[data-observation]:visible').count(),18);
@@ -1927,6 +1930,50 @@ async function staticRobots(browser) {
   console.log('Both reconstructions, original archive photos and multipart downloads are reachable without JavaScript at 320 and 1440 px');
 }
 
+// An evidence-page link must still open a useful section if scripts are disabled
+// or the module never arrives. The museum's existing PDF and images remain usable.
+async function staticEvidenceFallback(browser) {
+  for(const [width,blocked] of [[320,false],[1440,false],[320,true]]) {
+    const context=await browser.newContext({javaScriptEnabled:blocked,serviceWorkers:'block',viewport:{width,height:760}});
+    try {
+      const page=await context.newPage();
+      if(blocked)await page.route('**/likeness-200.js',r=>r.abort());
+      const response=await page.goto(base+'likeness.html#robot-1986');
+      assert(response.ok());
+      assert.equal(await page.locator('.rating-fallback').count(),2);
+      assert.equal(await page.locator('#robot-1986').count(),1);
+      assert.equal(await page.locator('#robot-1987').count(),1);
+      assert.equal(await page.locator('#cameras').count(),1);
+      assert(await page.locator('#robot-1986').isVisible());
+      for(const [id,photo,render] of [
+        ['robot-1986','./media/1986-fig6.webp','./media/likeness/1986-next200.webp'],
+        ['robot-1987','./media/1987-snow-side.webp','./media/likeness/1987-next200.webp']
+      ]) {
+        const card=page.locator('#'+id);
+        assert.equal(await card.getByRole('link',{name:'Архивный снимок',exact:true}).getAttribute('href'),photo);
+        assert.equal(await card.getByRole('link',{name:'Рендер текущей реконструкции',exact:true}).getAttribute('href'),render);
+        assert.equal(await card.getByRole('link',{name:'Сводное сравнение обеих машин (PDF)',exact:true}).getAttribute('href'),'./downloads/mobot-visual-comparison-a4.pdf');
+        await page.locator('#overview a[href="#'+id+'"]').click();
+        assert.equal(new URL(page.url()).hash,'#'+id);
+        assert(await card.isVisible());
+        for(const path of [photo,render]) {
+          const asset=await context.request.get(new URL(path,base).href);
+          try {assert(asset.ok());assert.match(asset.headers()['content-type'],/^image\/webp/);}
+          finally {await asset.dispose()}
+        }
+      }
+      await page.goto(base+'likeness.html#cameras');
+      assert(await page.locator('#cameras').isVisible());
+      assert.equal(await page.locator('#cameras a').first().getAttribute('href'),'./media/1987-front.webp');
+      const pdf=await context.request.get(new URL('./downloads/mobot-visual-comparison-a4.pdf',base).href);
+      try {assert(pdf.ok());assert.equal((await pdf.body()).subarray(0,4).toString(),'%PDF')}
+      finally {await pdf.dispose()}
+      assert(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Static evidence page fits the viewport');
+    } finally {await context.close()}
+  }
+  console.log('Static evidence links: 320/1440px without JavaScript, failed module at 320px, both source/render pairs and PDF reachable');
+}
+
 async function versionMatchedFallback(browser) {
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
   try {
@@ -2436,6 +2483,7 @@ async function keyboardExport(browser){
     await compactControls(browser);
     await fullscreenFallback(browser);
     await staticRobots(browser);
+    await staticEvidenceFallback(browser);
     await versionMatchedFallback(browser);
     await moduleStartupFallback(browser);
     await vrAvailability(browser);
