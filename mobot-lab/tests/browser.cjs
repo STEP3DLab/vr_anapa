@@ -1008,14 +1008,18 @@ async function offlineStartup(browser) {
     assert.match(await page.locator('#dec1986').innerText(),/нет снимка машины/);
     assert.match(await page.locator('#tass1987').innerText(),/2 и 19 июня 1987/);
     assert.match(await page.locator('#tass1987').innerText(),/Полные сканы не просмотрены/);
-    assert.equal(await page.locator('.timeline li:visible').count(),7);
+    assert.equal(await page.locator('.timeline li:visible').count(),8);
+    assert.match(await page.locator('#museum2011').innerText(),/Весна 2011.*не акт реставрации отдельной машины/s);
+    assert.match(await page.locator('#museum2011').innerText(),/его заводской цвет не установлены/);
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Timeline fits 320px offline');
     await page.locator('nav a[hreflang="en"]').click();
     await page.waitForURL('**/history-en.html');
     assert.match(await page.locator('#dec1986').innerText(),/10 December 1986/);
     assert.match(await page.locator('#tass1987').innerText(),/2 and 19 June 1987/);
     assert.match(await page.locator('#tass1987').innerText(),/not independent witnesses/);
-    assert.equal(await page.locator('.timeline li:visible').count(),7);
+    assert.equal(await page.locator('.timeline li:visible').count(),8);
+    assert.match(await page.locator('#museum2011').innerText(),/Spring 2011.*not an individual restoration log/s);
+    assert.match(await page.locator('#museum2011').innerText(),/its factory colour remain unverified/);
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'English timeline fits 320px offline');
     await page.locator('nav a[href="./archive-search-en.html"]').click();
     await page.waitForURL('**/archive-search-en.html');
@@ -1024,7 +1028,7 @@ async function offlineStartup(browser) {
 
     await page.goto(base+'variants-audit.html#babanin-1986-visit');
     await page.waitForFunction(()=>document.querySelector('#source-provenance-register').open&&!document.querySelector('#babanin-1986-visit').hidden);
-    console.log('Historical timeline: B03 date and source, RU and EN 7 events, 320px offline, direct return');
+    console.log('Historical timeline: B03 date and source, RU and EN 8 events, 320px offline, direct return');
     await provenance.locator('#sp-family').selectOption('H');
     await provenance.locator('#sp-query').fill('КУЗИН 60933');
     assert.equal(await provenance.locator('[data-source-group]:visible').count(),1);
@@ -1121,7 +1125,7 @@ async function offlineStartup(browser) {
     assert.match(await page.locator('#archive-rsl').innerText(),/Ц\/421/);
     assert.match(await page.locator('#archive-b02').innerText(),/Книжная репродукция H06 просмотрена/);
     assert.equal(await page.locator('#archive-b02 a[href="./variants-audit.html#akhlamov-legasov-photo"]').count(),1);
-    assert.equal(await page.locator('.checked li:visible').count(),9);
+    assert.equal(await page.locator('.checked li:visible').count(),11);
     assert.match(await page.locator('#checked-1996').innerText(),/все 33 страницы/);
     assert.match(await page.locator('#checked-sus1997').innerText(),/с. 258–273/);
     assert.match(await page.locator('#archive-b03').innerText(),/Наличие подшивок нужных годов/);
@@ -1148,11 +1152,21 @@ async function offlineStartup(browser) {
     await page.locator('#archive-novosibirsk .jump-return').click();
     await page.waitForFunction(()=>location.hash==='#archive-overview');
     await page.locator('#jump-checked summary').click();
-    assert.equal(await page.locator('#jump-checked a:visible').count(),9);
+    assert.equal(await page.locator('#jump-checked a:visible').count(),11);
     await page.locator('#jump-checked a[href="#checked-nsk-panels"]').click();
     await page.waitForFunction(()=>location.hash==='#checked-nsk-panels');
     assert.equal(await page.locator('#checked-nsk-panels:target').count(),1);
     await page.locator('#checked-nsk-panels .jump-return').click();
+    await page.waitForFunction(()=>location.hash==='#archive-overview');
+    await page.locator('#jump-checked a[href="#checked-museum2011"]').click();
+    await page.waitForFunction(()=>location.hash==='#checked-museum2011');
+    assert.match(await page.locator('#checked-museum2011').innerText(),/article-93_21.*надёжно идентифицировать.*нельзя/s);
+    await page.locator('#checked-museum2011 .jump-return').click();
+    await page.waitForFunction(()=>location.hash==='#archive-overview');
+    await page.locator('#jump-checked a[href="#checked-mamm"]').click();
+    await page.waitForFunction(()=>location.hash==='#checked-mamm');
+    assert.match(await page.locator('#checked-mamm').innerText(),/8 превью.*16 фото.*не полный каталог/s);
+    await page.locator('#checked-mamm .jump-return').click();
     await page.waitForFunction(()=>location.hash==='#archive-overview');
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Expanded bilingual research index fits 320px');
     await page.locator('#jump-checked summary').click();
@@ -1160,7 +1174,7 @@ async function offlineStartup(browser) {
     await page.emulateMedia({media:'print'});
     assert(!(await page.locator('.jump-nav').isVisible()),'Skip screen-only index in printed evidence');
     assert.equal(await page.locator('.route:visible').count(),8);
-    assert.equal(await page.locator('.checked li:visible').count(),9);
+    assert.equal(await page.locator('.checked li:visible').count(),11);
     await page.emulateMedia({media:'screen'});
     const sourcePaper=await page.pdf({path:'test-results/mobot-brand/archive-search-print.pdf',preferCSSPageSize:true,printBackground:true});
     assert(sourcePaper.length>1000&&sourcePaper.subarray(0,4).toString()==='%PDF');
@@ -1168,7 +1182,7 @@ async function offlineStartup(browser) {
     await page.waitForURL('**/archive-search-en.html#archive-novosibirsk');
     assert.equal(await page.locator('html').getAttribute('lang'),'en');
     assert.equal(await page.locator('.routes .route:visible').count(),8);
-    assert.equal(await page.locator('.checked li:visible').count(),9);
+    assert.equal(await page.locator('.checked li:visible').count(),11);
     assert.match(await page.locator('#archive-atom').innerText(),/No open image inventory was located/);
     assert.match(await page.locator('#archive-tass').innerText(),/18220076.*depicts a different machine/s);
     assert.match(await page.locator('#checked-cdaea').innerText(),/All 40 captions were reviewed.*28 November 2015/s);
@@ -1182,7 +1196,7 @@ async function offlineStartup(browser) {
     await page.waitForFunction(()=>location.hash==='#archive-overview');
     assert.equal(await page.locator('#jump-routes a:visible').count(),8);
     await page.locator('#jump-checked summary').click();
-    assert.equal(await page.locator('#jump-checked a:visible').count(),9);
+    assert.equal(await page.locator('#jump-checked a:visible').count(),11);
     await page.locator('#jump-checked a[href="#checked-iaea"]').click();
     await page.waitForFunction(()=>location.hash==='#checked-iaea');
     await page.locator('#checked-iaea .jump-return').click();
@@ -1190,11 +1204,11 @@ async function offlineStartup(browser) {
     for(const size of [{width:320,height:800},{width:1280,height:720}]){
       await page.setViewportSize(size);
       assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Expanded English index fits '+size.width);
-      assert(await page.locator('.jump-nav a:visible').evaluateAll(a=>a.every(e=>{const r=e.getBoundingClientRect();return r.height>=44&&r.left>=0&&r.right<=innerWidth+1;})),'All 17 targets have comfortable hit areas at '+size.width);
+      assert(await page.locator('.jump-nav a:visible').evaluateAll(a=>a.every(e=>{const r=e.getBoundingClientRect();return r.height>=44&&r.left>=0&&r.right<=innerWidth+1;})),'All 19 targets have comfortable hit areas at '+size.width);
     }
     await page.setViewportSize({width:320,height:800});
     await page.locator('#jump-checked summary').click();
-    console.log('Archive index: 17 exact targets, collapsible reviewed list, return links, no horizontal overflow, 320/1280px offline and print');
+    console.log('Archive index: 19 exact targets, collapsible reviewed list, return links, no horizontal overflow, 320/1280px offline and print');
     const englishPaper=await page.pdf({path:'test-results/mobot-brand/archive-search-en-print.pdf',preferCSSPageSize:true,printBackground:true});
     assert(englishPaper.length>1000&&englishPaper.subarray(0,4).toString()==='%PDF');
     await page.locator('#archive-novosibirsk .route-lang').click();
@@ -1214,7 +1228,7 @@ async function offlineStartup(browser) {
     console.log('Photo duplicate review: 20 groups, 43 records, both CSVs and return at 320px offline');
     await page.locator('nav a[href="./evidence-gaps.html"]').click();
     await page.waitForURL('**/evidence-gaps.html');
-    console.log('Archive search: eight leads, nine checked collections, museum and TASS boundaries, print and offline return at 320px');
+    console.log('Archive search: eight leads, eleven checked collections, museum and TASS boundaries, print and offline return at 320px');
     await page.locator('article[data-year="1986"] li[data-row="61"] a').click();
     await page.waitForFunction(()=>location.hash==='#score-explorer'&&document.querySelector('#score-explorer').open);
     assert.equal(await page.locator('#score-explorer .se-row:visible').count(),1);
