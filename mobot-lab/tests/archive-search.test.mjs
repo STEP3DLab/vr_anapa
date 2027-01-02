@@ -29,7 +29,7 @@ test('Roadmap is linked from gap and history pages and included in offline insta
 
 test('Print and archive routes distinguish reviewed sources from unconfirmed holdings',()=>{
  for(const s of ['точный печатный лист H06 не установлен','RGUB%5CBIBL%5C0000891463','Наличие подшивок нужных годов','https://library.bmstu.ru/Catalog/','id="checked-1996"','id="checked-sus1997"'])assert(html.includes(s),s);
- assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,14);
+ assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,15);
 });
 
 test('Museum and TASS leads separate holdings, inspected media and non-Mobot results',()=>{
@@ -122,12 +122,12 @@ test('Bilingual quick navigation resolves every existing lead and reviewed colle
   const routes=idsOf(page,/<li class="route" id="([^"]+)"/g);
   const reviewed=idsOf(page,/<li id="(checked-[^"]+)"/g);
   assert.equal(routes.length,8);
-  assert.equal(reviewed.length,14);
+  assert.equal(reviewed.length,15);
   const targets=idsOf(nav,/href="#([^"]+)"/g);
   assert.deepEqual(targets,[...routes,...reviewed]);
-  assert.equal(new Set(targets).size,22);
+  assert.equal(new Set(targets).size,23);
   for(const target of targets)assert.equal(page.split('id="'+target+'"').length,2,target);
-  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,22);
+  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,23);
   assert.match(nav,/<details id="jump-routes" open>/);
   assert.match(nav,/<details id="jump-checked">/);
   assert.match(page,/@media print\{\.jump-nav,\.jump-return\{display:none!important/);
@@ -206,7 +206,7 @@ test('Every reviewed archive record has a direct same-ID language link hidden on
  const en=read('archive-search-en.html');
  for(const [page,target,lang] of [[html,'archive-search-en.html','en'],[en,'archive-search.html','ru']]){
   const ids=[...page.matchAll(/<li id="(checked-[^"]+)"/g)].map(m=>m[1]);
-  assert.equal(ids.length,14);
+  assert.equal(ids.length,15);
   for(const id of ids){
    const card=page.split('<li id="'+id+'"')[1].split('</li>')[0];
    assert(card.includes('class="review-lang" href="./'+target+'#'+id+'" hreflang="'+lang+'" lang="'+lang+'"'),id);
@@ -230,10 +230,10 @@ test('One-page source brief distinguishes visual score, duplicate files and unco
  }
  assert.match(html,/визуальная оценка каждой модели · не обмеры/);
  assert.match(html,/Это не метрологическая точность/);
- assert.match(html,/8 приоритетных направлений и 14 проверенных групп/);
+ assert.match(html,/8 приоритетных направлений и 15 проверенных групп/);
  assert.match(en,/visual rating of each model · not measurements/);
  assert.match(en,/not metrological accuracy/);
- assert.match(en,/8 priority leads and 14 reviewed source groups/);
+ assert.match(en,/8 priority leads and 15 reviewed source groups/);
 });
 
 
@@ -258,4 +258,23 @@ test('Portable evidence briefs are dated, one A4 page, linked from both exhibiti
    }
    assert(read(showcase).includes('href="./'+page+'#source-brief"'));
  }
+});
+
+test('UNIAN photo bank review separates public cards, selected previews, duplicate files and an inaccessible collection',()=>{
+ const en=read('archive-search-en.html');
+ for(const page of [html,en]){
+  const unian=page.split('id="checked-unian"')[1].split('</li>')[0];
+  const album=page.split('id="archive-rsl"')[1].split('</li>')[0];
+  for(const v of ['photo.unian.ua/theme/689-chernobylskaya-katastrofa-arhivnye-foto.html','157','92','24','33','55','54','34877','34875','35030','34897','2006','1986','SHA-256','HTTP 403','tsdaea.archives.gov.ua/Publications/2026/chornobyl_40/'])assert(unian.includes(v),v);
+  for(const v of ['search.rsl.ru/ru/record/01009453935','258','4-87198-781-7','IZO 142/4.354'])assert(album.includes(v),v);
+  assert.doesNotMatch(unian,/<img|<iframe|<form|<script/);
+ }
+ assert.match(html,/55 просмотренных миниатюр не позволяет уверенно опознать/);
+ assert.match(html,/не всего архива УНИАН и не полноразмерных оригиналов/);
+ assert.match(html,/страницы альбома не просмотрены/);
+ assert.match(html,/срез 02.01, 05:00 МСК/);
+ assert.match(en,/Neither target machine is confidently identifiable in the 55 inspected thumbnails/);
+ assert.match(en,/not of the entire UNIAN archive or full-resolution originals/);
+ assert.match(en,/album pages have not been inspected/);
+ assert.match(en,/2 Jan, 05:00 MSK snapshot/);
 });
