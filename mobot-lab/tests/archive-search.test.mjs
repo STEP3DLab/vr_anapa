@@ -29,7 +29,7 @@ test('Roadmap is linked from gap and history pages and included in offline insta
 
 test('Print and archive routes distinguish reviewed sources from unconfirmed holdings',()=>{
  for(const s of ['точный печатный лист H06 не установлен','RGUB%5CBIBL%5C0000891463','Наличие подшивок нужных годов','https://library.bmstu.ru/Catalog/','id="checked-1996"','id="checked-sus1997"'])assert(html.includes(s),s);
- assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,15);
+ assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,16);
 });
 
 test('Museum and TASS leads separate holdings, inspected media and non-Mobot results',()=>{
@@ -122,12 +122,12 @@ test('Bilingual quick navigation resolves every existing lead and reviewed colle
   const routes=idsOf(page,/<li class="route" id="([^"]+)"/g);
   const reviewed=idsOf(page,/<li id="(checked-[^"]+)"/g);
   assert.equal(routes.length,8);
-  assert.equal(reviewed.length,15);
+  assert.equal(reviewed.length,16);
   const targets=idsOf(nav,/href="#([^"]+)"/g);
   assert.deepEqual(targets,[...routes,...reviewed]);
-  assert.equal(new Set(targets).size,23);
+  assert.equal(new Set(targets).size,24);
   for(const target of targets)assert.equal(page.split('id="'+target+'"').length,2,target);
-  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,23);
+  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,24);
   assert.match(nav,/<details id="jump-routes" open>/);
   assert.match(nav,/<details id="jump-checked">/);
   assert.match(page,/@media print\{\.jump-nav,\.jump-return\{display:none!important/);
@@ -206,7 +206,7 @@ test('Every reviewed archive record has a direct same-ID language link hidden on
  const en=read('archive-search-en.html');
  for(const [page,target,lang] of [[html,'archive-search-en.html','en'],[en,'archive-search.html','ru']]){
   const ids=[...page.matchAll(/<li id="(checked-[^"]+)"/g)].map(m=>m[1]);
-  assert.equal(ids.length,15);
+  assert.equal(ids.length,16);
   for(const id of ids){
    const card=page.split('<li id="'+id+'"')[1].split('</li>')[0];
    assert(card.includes('class="review-lang" href="./'+target+'#'+id+'" hreflang="'+lang+'" lang="'+lang+'"'),id);
@@ -230,10 +230,10 @@ test('One-page source brief distinguishes visual score, duplicate files and unco
  }
  assert.match(html,/визуальная оценка каждой модели · не обмеры/);
  assert.match(html,/Это не метрологическая точность/);
- assert.match(html,/8 приоритетных направлений и 15 проверенных групп/);
+ assert.match(html,/8 приоритетных направлений и 16 проверенных групп/);
  assert.match(en,/visual rating of each model · not measurements/);
  assert.match(en,/not metrological accuracy/);
- assert.match(en,/8 priority leads and 15 reviewed source groups/);
+ assert.match(en,/8 priority leads and 16 reviewed source groups/);
 });
 
 
@@ -277,4 +277,19 @@ test('UNIAN photo bank review separates public cards, selected previews, duplica
  assert.match(en,/not of the entire UNIAN archive or full-resolution originals/);
  assert.match(en,/album pages have not been inspected/);
  assert.match(en,/2 Jan, 05:00 MSK snapshot/);
+});
+
+test('Strannik eyewitness photos distinguish original posts, later reproductions, collage and anniversary images',()=>{
+ const en=read('archive-search-en.html');
+ for(const page of [html,en]){
+  const strannik=page.split('id="checked-strannik"')[1].split('</li>')[0];
+  for(const v of ['av-strannik.livejournal.com/19023.html','av-strannik.livejournal.com/201984.html','ridero.ru/books/sudba_nakonchikepera/freeText/','bigpicture.ru/chernobylskaya-aes-avgust-1986/','chernobylproject.blogspot.com/2011/07/talking-to-aleksandr-v-strannik.html','chernobylproject.blogspot.com/2011/07/story-of-photographer-and-chernobyl.html','17','20','47','44','27','0–4','256','35','HTTP 403'])assert(strannik.includes(v),v);
+  assert.doesNotMatch(strannik,/<img|<iframe|<form|<script/);
+ }
+ assert.match(html,/44 представления 17 сюжетов 1986 года, один коллаж и две поздние фотографии/);
+ assert.match(html,/не точность реконструкции/);
+ assert.match(html,/Опознаваемого «Мобота» на них нет/);
+ assert.match(en,/44 representations of 17 scenes from 1986, one collage and two later photographs/);
+ assert.match(en,/not reconstruction accuracy/);
+ assert.match(en,/No Mobot is recognisable/);
 });
