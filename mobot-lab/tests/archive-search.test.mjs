@@ -29,7 +29,7 @@ test('Roadmap is linked from gap and history pages and included in offline insta
 
 test('Print and archive routes distinguish reviewed sources from unconfirmed holdings',()=>{
  for(const s of ['точный печатный лист H06 не установлен','RGUB%5CBIBL%5C0000891463','Наличие подшивок нужных годов','https://library.bmstu.ru/Catalog/','id="checked-1996"','id="checked-sus1997"'])assert(html.includes(s),s);
- assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,20);
+ assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,22);
 });
 
 test('Museum and TASS leads separate holdings, inspected media and non-Mobot results',()=>{
@@ -122,12 +122,12 @@ test('Bilingual quick navigation resolves every existing lead and reviewed colle
   const routes=idsOf(page,/<li class="route" id="([^"]+)"/g);
   const reviewed=idsOf(page,/<li id="(checked-[^"]+)"/g);
   assert.equal(routes.length,8);
-  assert.equal(reviewed.length,20);
+  assert.equal(reviewed.length,22);
   const targets=idsOf(nav,/href="#([^"]+)"/g);
   assert.deepEqual(targets,[...routes,...reviewed]);
-  assert.equal(new Set(targets).size,28);
+  assert.equal(new Set(targets).size,30);
   for(const target of targets)assert.equal(page.split('id="'+target+'"').length,2,target);
-  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,28);
+  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,30);
   assert.match(nav,/<details id="jump-routes" open>/);
   assert.match(nav,/<details id="jump-checked">/);
   assert.match(page,/@media print\{\.jump-nav,\.jump-return\{display:none!important/);
@@ -206,7 +206,7 @@ test('Every reviewed archive record has a direct same-ID language link hidden on
  const en=read('archive-search-en.html');
  for(const [page,target,lang] of [[html,'archive-search-en.html','en'],[en,'archive-search.html','ru']]){
   const ids=[...page.matchAll(/<li id="(checked-[^"]+)"/g)].map(m=>m[1]);
-  assert.equal(ids.length,20);
+  assert.equal(ids.length,22);
   for(const id of ids){
    const card=page.split('<li id="'+id+'"')[1].split('</li>')[0];
    assert(card.includes('class="review-lang" href="./'+target+'#'+id+'" hreflang="'+lang+'" lang="'+lang+'"'),id);
@@ -230,10 +230,10 @@ test('One-page source brief distinguishes visual score, duplicate files and unco
  }
  assert.match(html,/визуальная оценка каждой модели · не обмеры/);
  assert.match(html,/Это не метрологическая точность/);
- assert.match(html,/8 приоритетных направлений и 20 проверенных групп/);
+ assert.match(html,/8 приоритетных направлений и 22 проверенных групп/);
  assert.match(en,/visual rating of each model · not measurements/);
  assert.match(en,/not metrological accuracy/);
- assert.match(en,/8 priority leads and 20 reviewed source groups/);
+ assert.match(en,/8 priority leads and 22 reviewed source groups/);
 });
 
 
@@ -325,4 +325,20 @@ test('Reportage text edition is not confused with uninspected photo album editio
  assert.match(html,/полный фотоальбом не просмотрен/);assert.match(en,/full photo album was not inspected/);
  assert.match(html,/не Москве/);assert.match(en,/not Moscow/);
  assert.match(html,/фотоиллюстраций не обнаружено/);assert.match(en,/No photographic plates were observed/);
+});
+
+
+test('Museum catalogue coverage is metadata only; CCCB report is not its uninspected image catalogue',()=>{
+ const en=read('archive-search-en.html');
+ for(const page of [html,en]){
+  const kyiv=page.split('id="checked-kyiv-catalog"')[1].split('</li>')[0];
+  const cccb=page.split('id="checked-cccb"')[1].split('</li>')[0];
+  for(const v of ['museum.mincult.gov.ua/museums/natsionalnyy-muzey-chornobyl','?page=18','139','18','800 × 594','foto-sepiya-panorama','foto-kolorove','chornobyldigital2023','15'])assert(kyiv.includes(v),v);
+  for(const v of ['cccb.org/en/w/exhibitions/once-upon-a-time-chernobyl','memoria_cccb_2006_en.pdf#page=4','memoria_cccb_2006_en.pdf#page=27','memoria_cccb_2006_en.pdf#page=31','memoria_cccb_2006_en.pdf#page=44','175','200','197','84-9803-120-6','84-9803-121-4','9788498031218'])assert(cccb.includes(v),v);
+  assert.doesNotMatch(kyiv+cccb,/<img|<script|<form|<iframe/);
+ }
+ assert.match(html,/сверка метаданных, не просмотр 139 фотографий/);
+ assert.match(en,/metadata review, not inspection of 139 photographs/);
+ assert.match(html,/Сам каталог и архивные кадры экспозиции не просмотрены/);
+ assert.match(en,/catalogue itself and the exhibition's archive footage were not inspected/);
 });
