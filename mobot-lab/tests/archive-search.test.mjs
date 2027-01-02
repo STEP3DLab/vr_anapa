@@ -342,3 +342,24 @@ test('Museum catalogue coverage is metadata only; CCCB report is not its uninspe
  assert.match(html,/Сам каталог и архивные кадры экспозиции не просмотрены/);
  assert.match(en,/catalogue itself and the exhibition's archive footage were not inspected/);
 });
+
+test('Archive review filters classify every card consistently while preserving static access and print',()=>{
+ const en=read('archive-search-en.html');
+ const expected={
+  images:['iaea','kurchatov','spbpu','1996','sus1997','nsk-panels','museum2011','chnpp','simakov','borovoy'],
+  partial:['tass2026','cdaea','cinema','mamm','csdf','unian','strannik','chernov','illesh','kyiv-catalog','cccb'],
+  metadata:['rgakfd']
+ };
+ for(const page of [html,en]){
+  const found={images:[],partial:[],metadata:[]};
+  for(const m of page.matchAll(/<li id="checked-([^"]+)" data-review="([^"]+)"><span class="review-scope">[^<]+<\/span>/g))found[m[2]].push(m[1]);
+  assert.deepEqual(found,expected);
+  assert.equal((page.match(/<input id="review-(?:all|images|partial|metadata)" type="radio" name="review-scope"/g)||[]).length,4);
+  assert.match(page,/id="review-all" type="radio" name="review-scope" value="all" checked/);
+  assert.match(page,/aria-describedby="review-filter-note review-filter-help"/);
+  for(const kind of Object.keys(expected))assert(page.includes('.checked:has(#review-'+kind+':checked)>ul>li:not([data-review='+kind+']):not(:target)'));
+  assert.match(page,/@media print\{\.review-filter,\.review-scope\{display:none!important\}\}/);
+  assert.match(page,/href="#reviewed-collections"/);
+  assert.doesNotMatch(page,/<script|<iframe|<img|<form/i);
+ }
+});

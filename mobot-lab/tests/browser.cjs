@@ -1158,6 +1158,43 @@ async function offlineStartup(browser) {
     assert(await page.locator('.route').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().right<=innerWidth+1)),'All archive route cards fit 320px');
 
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Archive search fits 320px offline');
+
+    // Native offline archive review filters. Keep all anchor targets and print content accessible.
+    for(const width of [320,1280]){
+      await page.setViewportSize({width,height:900});
+      for(const file of ['archive-search.html','archive-search-en.html']){
+        await page.goto(base+file+'#reviewed-collections');
+        const visible=page.locator('.checked>ul>li:visible');
+        await page.locator('#review-all').check();
+        assert.equal(await visible.count(),22);
+        for(const [kind,count] of [['images',10],['partial',11],['metadata',1],['all',22]]){
+          await page.locator('#review-'+kind).check();
+          assert.equal(await visible.count(),count,file+' '+kind);
+          if(kind!=='all')assert.equal(await page.locator('.checked>ul>li[data-review="'+kind+'"]:visible').count(),count);
+          assert.equal(await page.locator('.routes .route:visible').count(),8);
+          assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Archive filter fits '+width+' '+file);
+          assert(await page.locator('.review-option').evaluateAll(labels=>labels.every(e=>{const r=e.getBoundingClientRect();return r.height>=44&&r.left>=0&&r.right<=innerWidth+1;})),'Accessible radio targets fit '+width);
+        }
+        await page.locator('#review-metadata').check();
+        if(!(await page.locator('#jump-checked').evaluate(d=>d.open)))await page.locator('#jump-checked summary').click();
+        await page.locator('#jump-checked a[href="#checked-iaea"]').click();
+        await page.waitForFunction(()=>location.hash==='#checked-iaea');
+        assert(await page.locator('#checked-iaea').isVisible(),'Direct links override a different filter');
+        assert.equal(await visible.count(),2,'Selected category plus linked card');
+        await page.emulateMedia({media:'print'});
+        assert.equal(await visible.count(),22,'Print includes all archive records');
+        assert(!(await page.locator('.review-filter').isVisible()));
+        assert(!(await page.locator('.review-scope').first().isVisible()));
+        await page.emulateMedia({media:'screen'});
+        await page.locator('#review-all').check();
+      }
+    }
+    await page.setViewportSize({width:320,height:800});
+    await page.goto(base+'archive-search.html');
+    await page.locator('#review-all').check();
+    if(await page.locator('#jump-checked').evaluate(d=>d.open))await page.locator('#jump-checked summary').click();
+    console.log('Archive review filters: 22 total, 10 images/pages, 11 partial, 1 metadata; RU/EN 320/1280px offline, target override, all records printed');
+
     // The short evidence brief is a shareable hash view, not another model release.
     await page.locator('.hero .actions a[href="#source-brief"]').click();
     await page.waitForFunction(()=>location.hash==='#source-brief');
