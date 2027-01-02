@@ -29,7 +29,7 @@ test('Roadmap is linked from gap and history pages and included in offline insta
 
 test('Print and archive routes distinguish reviewed sources from unconfirmed holdings',()=>{
  for(const s of ['точный печатный лист H06 не установлен','RGUB%5CBIBL%5C0000891463','Наличие подшивок нужных годов','https://library.bmstu.ru/Catalog/','id="checked-1996"','id="checked-sus1997"'])assert(html.includes(s),s);
- assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,19);
+ assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,20);
 });
 
 test('Museum and TASS leads separate holdings, inspected media and non-Mobot results',()=>{
@@ -122,12 +122,12 @@ test('Bilingual quick navigation resolves every existing lead and reviewed colle
   const routes=idsOf(page,/<li class="route" id="([^"]+)"/g);
   const reviewed=idsOf(page,/<li id="(checked-[^"]+)"/g);
   assert.equal(routes.length,8);
-  assert.equal(reviewed.length,19);
+  assert.equal(reviewed.length,20);
   const targets=idsOf(nav,/href="#([^"]+)"/g);
   assert.deepEqual(targets,[...routes,...reviewed]);
-  assert.equal(new Set(targets).size,27);
+  assert.equal(new Set(targets).size,28);
   for(const target of targets)assert.equal(page.split('id="'+target+'"').length,2,target);
-  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,27);
+  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,28);
   assert.match(nav,/<details id="jump-routes" open>/);
   assert.match(nav,/<details id="jump-checked">/);
   assert.match(page,/@media print\{\.jump-nav,\.jump-return\{display:none!important/);
@@ -206,7 +206,7 @@ test('Every reviewed archive record has a direct same-ID language link hidden on
  const en=read('archive-search-en.html');
  for(const [page,target,lang] of [[html,'archive-search-en.html','en'],[en,'archive-search.html','ru']]){
   const ids=[...page.matchAll(/<li id="(checked-[^"]+)"/g)].map(m=>m[1]);
-  assert.equal(ids.length,19);
+  assert.equal(ids.length,20);
   for(const id of ids){
    const card=page.split('<li id="'+id+'"')[1].split('</li>')[0];
    assert(card.includes('class="review-lang" href="./'+target+'#'+id+'" hreflang="'+lang+'" lang="'+lang+'"'),id);
@@ -230,10 +230,10 @@ test('One-page source brief distinguishes visual score, duplicate files and unco
  }
  assert.match(html,/визуальная оценка каждой модели · не обмеры/);
  assert.match(html,/Это не метрологическая точность/);
- assert.match(html,/8 приоритетных направлений и 19 проверенных групп/);
+ assert.match(html,/8 приоритетных направлений и 20 проверенных групп/);
  assert.match(en,/visual rating of each model · not measurements/);
  assert.match(en,/not metrological accuracy/);
- assert.match(en,/8 priority leads and 19 reviewed source groups/);
+ assert.match(en,/8 priority leads and 20 reviewed source groups/);
 });
 
 
@@ -311,4 +311,18 @@ test('Eyewitness albums and Borovoy book distinguish thumbnails, reproductions a
  assert.match(en,/corresponding originals were not inspected/);
  assert.match(en,/not 24 independent exposures/);
  assert.match(en,/not 187 archival photographs/);
+});
+
+test('Reportage text edition is not confused with uninspected photo album editions and sample spreads',()=>{
+ const en=read('archive-search-en.html');
+ for(const page of [html,en]){
+   const route=page.split('id="archive-rsl"')[1].split('</li>')[0];
+   const book=page.split('id="checked-illesh"')[1].split('</li>')[0];
+   for(const v of ['01009453935','2020-02acquisitions.pdf#page=6','E 16920','[256]','nb-akhud.ru/o-biblioteke/pravila-zapisi','BA53534743','5-85250-195-6','1989','#checked-illesh'])assert(route.includes(v),v);
+   for(const v of ['illesh_reportazh-iz-chernobylya_1988/0000/02/','5-244-00351-8','177','0172','kniga-chernobylskiy-reportazh-fotoalbom-a-pokrovskiy-1988-g/','10'])assert(book.includes(v),v);
+   assert.doesNotMatch(book+route,/<img|<form|<script|<iframe/);
+ }
+ assert.match(html,/полный фотоальбом не просмотрен/);assert.match(en,/full photo album was not inspected/);
+ assert.match(html,/не Москве/);assert.match(en,/not Moscow/);
+ assert.match(html,/фотоиллюстраций не обнаружено/);assert.match(en,/No photographic plates were observed/);
 });

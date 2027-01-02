@@ -1140,7 +1140,7 @@ async function offlineStartup(browser) {
     assert.match(await page.locator('#archive-rsl').innerText(),/Ц\/421/);
     assert.match(await page.locator('#archive-b02').innerText(),/Книжная репродукция H06 просмотрена/);
     assert.equal(await page.locator('#archive-b02 a[href="./variants-audit.html#akhlamov-legasov-photo"]').count(),1);
-    assert.equal(await page.locator('.checked li:visible').count(),19);
+    assert.equal(await page.locator('.checked li:visible').count(),20);
     assert.match(await page.locator('#checked-1996').innerText(),/все 33 страницы/);
     assert.match(await page.locator('#checked-sus1997').innerText(),/с. 258–273/);
     assert.match(await page.locator('#archive-b03').innerText(),/Наличие подшивок нужных годов/);
@@ -1196,7 +1196,7 @@ async function offlineStartup(browser) {
     await page.locator('#archive-novosibirsk .jump-return').click();
     await page.waitForFunction(()=>location.hash==='#archive-overview');
     await page.locator('#jump-checked summary').click();
-    assert.equal(await page.locator('#jump-checked a:visible').count(),19);
+    assert.equal(await page.locator('#jump-checked a:visible').count(),20);
     await page.locator('#jump-checked a[href="#checked-nsk-panels"]').click();
     await page.waitForFunction(()=>location.hash==='#checked-nsk-panels');
     assert.equal(await page.locator('#checked-nsk-panels:target').count(),1);
@@ -1229,7 +1229,7 @@ async function offlineStartup(browser) {
     assert.match(await page.locator('#checked-csdf').innerText(),/23 файлов.*2 пары идентичных по SHA-256/s);
     await page.locator('#checked-csdf .jump-return').click();
     await page.waitForFunction(()=>location.hash==='#archive-overview');
-    assert.equal(await page.locator('.review-lang:visible').count(),19);
+    assert.equal(await page.locator('.review-lang:visible').count(),20);
     assert(await page.locator('.review-lang').evaluateAll(a=>a.every(e=>{const r=e.getBoundingClientRect();return r.height>=44&&r.left>=0&&r.right<=innerWidth+1;})),'Review language links fit 320px');
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Expanded bilingual research index fits 320px');
     await page.locator('#jump-checked summary').click();
@@ -1239,7 +1239,7 @@ async function offlineStartup(browser) {
     assert(!(await page.locator('#source-brief').isVisible()),'Full archive print excludes the separate brief');
     assert.equal(await page.locator('.review-lang:visible').count(),0);
     assert.equal(await page.locator('.route:visible').count(),8);
-    assert.equal(await page.locator('.checked li:visible').count(),19);
+    assert.equal(await page.locator('.checked li:visible').count(),20);
     await page.emulateMedia({media:'screen'});
     const sourcePaper=await page.pdf({path:'test-results/mobot-brand/archive-search-print.pdf',preferCSSPageSize:true,printBackground:true});
     assert(sourcePaper.length>1000&&sourcePaper.subarray(0,4).toString()==='%PDF');
@@ -1247,7 +1247,7 @@ async function offlineStartup(browser) {
     await page.waitForURL('**/archive-search-en.html#archive-novosibirsk');
     assert.equal(await page.locator('html').getAttribute('lang'),'en');
     assert.equal(await page.locator('.routes .route:visible').count(),8);
-    assert.equal(await page.locator('.checked li:visible').count(),19);
+    assert.equal(await page.locator('.checked li:visible').count(),20);
     assert.match(await page.locator('#archive-atom').innerText(),/No open image inventory was located/);
     assert.match(await page.locator('#archive-tass').innerText(),/18220076.*depicts a different machine/s);
     assert.match(await page.locator('#checked-cdaea').innerText(),/All 40 captions were reviewed.*28 November 2015/s);
@@ -1261,7 +1261,7 @@ async function offlineStartup(browser) {
     await page.waitForFunction(()=>location.hash==='#archive-overview');
     assert.equal(await page.locator('#jump-routes a:visible').count(),8);
     await page.locator('#jump-checked summary').click();
-    assert.equal(await page.locator('#jump-checked a:visible').count(),19);
+    assert.equal(await page.locator('#jump-checked a:visible').count(),20);
     await page.locator('#jump-checked a[href="#checked-iaea"]').click();
     await page.waitForFunction(()=>location.hash==='#checked-iaea');
     await page.locator('#checked-iaea .jump-return').click();
@@ -1275,11 +1275,11 @@ async function offlineStartup(browser) {
     for(const size of [{width:320,height:800},{width:1280,height:720}]){
       await page.setViewportSize(size);
       assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Expanded English index fits '+size.width);
-      assert(await page.locator('.jump-nav a:visible').evaluateAll(a=>a.every(e=>{const r=e.getBoundingClientRect();return r.height>=44&&r.left>=0&&r.right<=innerWidth+1;})),'All 27 targets have comfortable hit areas at '+size.width);
+      assert(await page.locator('.jump-nav a:visible').evaluateAll(a=>a.every(e=>{const r=e.getBoundingClientRect();return r.height>=44&&r.left>=0&&r.right<=innerWidth+1;})),'All 28 targets have comfortable hit areas at '+size.width);
     }
     await page.setViewportSize({width:320,height:800});
     await page.locator('#jump-checked summary').click();
-    console.log('Archive index: 27 exact targets, collapsible reviewed list, return links, no horizontal overflow, 320/1280px offline and print');
+    console.log('Archive index: 28 exact targets, collapsible reviewed list, return links, no horizontal overflow, 320/1280px offline and print');
     const englishPaper=await page.pdf({path:'test-results/mobot-brand/archive-search-en-print.pdf',preferCSSPageSize:true,printBackground:true});
     assert(englishPaper.length>1000&&englishPaper.subarray(0,4).toString()==='%PDF');
     await page.locator('#archive-novosibirsk .route-lang').click();
@@ -1292,7 +1292,7 @@ async function offlineStartup(browser) {
     assert.equal(await page.locator('#checked-rgakfd:target').count(),1);
     assert.match(await page.locator('#checked-rgakfd').innerText(),/all 14 captions on two pages reviewed/);
     assert.match(await page.locator('#checked-csdf').innerText(),/two pairs are byte-identical by SHA-256/);
-    assert.equal(await page.locator('.review-lang:visible').count(),19);
+    assert.equal(await page.locator('.review-lang:visible').count(),20);
     await page.locator('#checked-csdf .review-lang').click();
     await page.waitForURL('**/archive-search.html#checked-csdf');
     assert.equal(await page.locator('html').getAttribute('lang'),'ru');
@@ -1334,7 +1334,19 @@ async function offlineStartup(browser) {
       assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Record fits 320px '+id);
     }
     console.log('Eyewitness albums and Borovoy: 60 thumbnails, 24 album reproductions, 187 raster objects; exact bilingual offline links');
-    console.log('All 19 reviewed records have same-ID RU/EN switches; return links and print hiding verified, 320px offline');
+    assert.match(await page.locator('#archive-rsl').innerText(),/E 16920.*5-85250-195-6/s);
+    assert.match(await page.locator('#checked-illesh').innerText(),/177 доступных постраничных сканов.*полный фотоальбом не просмотрен/s);
+    await page.locator('#checked-illesh .review-lang').click();
+    await page.waitForURL('**/archive-search-en.html#checked-illesh');
+    assert.equal(await page.locator('#checked-illesh:target').count(),1);
+    assert.match(await page.locator('#checked-illesh').innerText(),/177 accessible page scans.*full photo album was not inspected/s);
+    assert.match(await page.locator('#archive-rsl').innerText(),/E 16920.*not Moscow.*5-85250-195-6/s);
+    await page.locator('#checked-illesh .review-lang').click();
+    await page.waitForURL('**/archive-search.html#checked-illesh');
+    assert.equal(await page.locator('#checked-illesh:target').count(),1);
+    assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Reportage bibliography fits 320px');
+    console.log('Reportage: 177 accessible page scans, five album previews, distinct uninspected editions and exact bilingual offline links');
+    console.log('All 20 reviewed records have same-ID RU/EN switches; return links and print hiding verified, 320px offline');
 
 
     await page.locator('nav a[href="./archive-duplicates.html"]').click();
