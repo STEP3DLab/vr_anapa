@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const html=read('archive-search.html');
 test('Historical source roadmap has eight distinct leads and separates confirmed views from leads',()=>{
@@ -233,4 +234,28 @@ test('One-page source brief distinguishes visual score, duplicate files and unco
  assert.match(en,/visual rating of each model · not measurements/);
  assert.match(en,/not metrological accuracy/);
  assert.match(en,/8 priority leads and 14 reviewed source groups/);
+});
+
+
+test('Portable evidence briefs are dated, one A4 page, linked from both exhibition entry points',()=>{
+ const prefix='https://step3dlab.github.io/vr_anapa/mobot-lab/';
+ for(const [lang,page,showcase,history,hash] of [
+   ['ru','archive-search.html','showcase.html','history.html','abb935900d4f0a1033b1473d2ccf4b264e928b3bcd797c8523f157885bb2d9e9'],
+   ['en','archive-search-en.html','en.html','history-en.html','b712ba2418011ee1c422a205229d2fc38696638e78b7e86cac926817fd81989b']
+ ]){
+   const filename='downloads/mobot-source-brief-20270102-'+lang+'.pdf';
+   const bytes=readFileSync(new URL('../'+filename,import.meta.url));
+   assert.equal(bytes.subarray(0,5).toString(),'%PDF-');
+   assert.equal(createHash('sha256').update(bytes).digest('hex'),hash);
+   const pdf=bytes.toString('latin1');
+   assert.equal((pdf.match(/\/Type\s*\/Page\b/g)||[]).length,1);
+   assert.match(pdf,/\/MediaBox \[ 0 0 595\.2756 841\.8898 \]/);
+   const uris=new Set([...pdf.matchAll(/\/URI \(([^)]+)\)/g)].map(m=>m[1]));
+   const expected=new Set([page+'#source-brief',history,'likeness.html','variants-audit.html#kuzin-photo-60933','variants-audit.html#akhlamov-legasov-photo','variants-audit.html#source-M09'].map(p=>prefix+p));
+   assert.deepEqual(uris,expected,'Only public and exact source targets');
+   for(const entry of [page,showcase]){
+     assert(read(entry).includes('href="./'+filename+'" download title="'));
+   }
+   assert(read(showcase).includes('href="./'+page+'#source-brief"'));
+ }
 });

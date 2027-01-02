@@ -750,6 +750,21 @@ async function offlineStartup(browser) {
         return saved?.ok&&!(await saved.text()).includes('ci-stale-archive');
       },path),'Newest valid page must be stored: '+path);
     }
+    // These optional dated handouts are separate downloads, not a promise
+    // that the new PDFs are included in an already stored exhibition cache.
+    for(const [file,language,size] of [['archive-search.html','ru',64648],['archive-search-en.html','en',57212]]){
+      await page.goto(base+file+'#source-brief');
+      const link=page.locator('#source-brief .brief-actions a[href="./downloads/mobot-source-brief-20270102-'+language+'.pdf"][download]');
+      assert(await link.isVisible(),'PDF download is visible at 320px: '+language);
+      const result=await link.evaluate(async a=>{
+        const res=await fetch(a.href);
+        const data=new Uint8Array(await res.arrayBuffer());
+        return {status:res.status,header:String.fromCharCode(...data.slice(0,5)),size:data.length};
+      });
+      assert.deepEqual(result,{status:200,header:'%PDF-',size});
+      assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1));
+    }
+    console.log('Dated evidence handouts: two online PDF downloads, 320px layout, matching bytes');
     await page.context().setOffline(true);
     for(const path of historicalPages){
       const saved=await page.goto(base+path+'?v=ci-offline');
