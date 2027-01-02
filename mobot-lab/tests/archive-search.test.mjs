@@ -29,7 +29,7 @@ test('Roadmap is linked from gap and history pages and included in offline insta
 
 test('Print and archive routes distinguish reviewed sources from unconfirmed holdings',()=>{
  for(const s of ['точный печатный лист H06 не установлен','RGUB%5CBIBL%5C0000891463','Наличие подшивок нужных годов','https://library.bmstu.ru/Catalog/','id="checked-1996"','id="checked-sus1997"'])assert(html.includes(s),s);
- assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,16);
+ assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,19);
 });
 
 test('Museum and TASS leads separate holdings, inspected media and non-Mobot results',()=>{
@@ -122,12 +122,12 @@ test('Bilingual quick navigation resolves every existing lead and reviewed colle
   const routes=idsOf(page,/<li class="route" id="([^"]+)"/g);
   const reviewed=idsOf(page,/<li id="(checked-[^"]+)"/g);
   assert.equal(routes.length,8);
-  assert.equal(reviewed.length,16);
+  assert.equal(reviewed.length,19);
   const targets=idsOf(nav,/href="#([^"]+)"/g);
   assert.deepEqual(targets,[...routes,...reviewed]);
-  assert.equal(new Set(targets).size,24);
+  assert.equal(new Set(targets).size,27);
   for(const target of targets)assert.equal(page.split('id="'+target+'"').length,2,target);
-  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,24);
+  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,27);
   assert.match(nav,/<details id="jump-routes" open>/);
   assert.match(nav,/<details id="jump-checked">/);
   assert.match(page,/@media print\{\.jump-nav,\.jump-return\{display:none!important/);
@@ -206,7 +206,7 @@ test('Every reviewed archive record has a direct same-ID language link hidden on
  const en=read('archive-search-en.html');
  for(const [page,target,lang] of [[html,'archive-search-en.html','en'],[en,'archive-search.html','ru']]){
   const ids=[...page.matchAll(/<li id="(checked-[^"]+)"/g)].map(m=>m[1]);
-  assert.equal(ids.length,16);
+  assert.equal(ids.length,19);
   for(const id of ids){
    const card=page.split('<li id="'+id+'"')[1].split('</li>')[0];
    assert(card.includes('class="review-lang" href="./'+target+'#'+id+'" hreflang="'+lang+'" lang="'+lang+'"'),id);
@@ -230,10 +230,10 @@ test('One-page source brief distinguishes visual score, duplicate files and unco
  }
  assert.match(html,/визуальная оценка каждой модели · не обмеры/);
  assert.match(html,/Это не метрологическая точность/);
- assert.match(html,/8 приоритетных направлений и 16 проверенных групп/);
+ assert.match(html,/8 приоритетных направлений и 19 проверенных групп/);
  assert.match(en,/visual rating of each model · not measurements/);
  assert.match(en,/not metrological accuracy/);
- assert.match(en,/8 priority leads and 16 reviewed source groups/);
+ assert.match(en,/8 priority leads and 19 reviewed source groups/);
 });
 
 
@@ -292,4 +292,23 @@ test('Strannik eyewitness photos distinguish original posts, later reproductions
  assert.match(en,/44 representations of 17 scenes from 1986, one collage and two later photographs/);
  assert.match(en,/not reconstruction accuracy/);
  assert.match(en,/No Mobot is recognisable/);
+});
+
+test('Eyewitness albums and Borovoy book distinguish thumbnails, reproductions and raster objects',()=>{
+ const en=read('archive-search-en.html');
+ for(const page of [html,en]){
+  const ch=page.split('id="checked-chernov"')[1].split('</li>')[0];
+  const si=page.split('id="checked-simakov"')[1].split('</li>')[0];
+  const bo=page.split('id="checked-borovoy"')[1].split('</li>')[0];
+  for(const v of ['Archive_CHAES.html','Album_Chernov/index-frame.html','Album_Solovey/index-frame.html','42','18','120 px','14','HTTP 406'])assert(ch.includes(v),v);
+  for(const v of ['chernobyl-87-photo-album-made-by-chernobyl-liquidators','1987','24','SHA-256','19','21'])assert(si.includes(v),v);
+  for(const v of ['2026_Borovoy_book_web.pdf#page=3','2026_Borovoy_book_web.pdf#page=63','978-5-907375-27-7','296','297','187','144','Мобот','Батанов'])assert(bo.includes(v),v);
+  assert.doesNotMatch(ch+si+bo,/<img|<iframe|<script|<form/);
+ }
+ assert.match(html,/соответствующие оригиналы не просмотрены/);
+ assert.match(html,/не 24 независимых кадра/);
+ assert.match(html,/не 187 архивных фотографий/);
+ assert.match(en,/corresponding originals were not inspected/);
+ assert.match(en,/not 24 independent exposures/);
+ assert.match(en,/not 187 archival photographs/);
 });
