@@ -29,7 +29,7 @@ test('Roadmap is linked from gap and history pages and included in offline insta
 
 test('Print and archive routes distinguish reviewed sources from unconfirmed holdings',()=>{
  for(const s of ['точный печатный лист H06 не установлен','RGUB%5CBIBL%5C0000891463','Наличие подшивок нужных годов','https://library.bmstu.ru/Catalog/','id="checked-1996"','id="checked-sus1997"'])assert(html.includes(s),s);
- assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,22);
+ assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,24);
 });
 
 test('Museum and TASS leads separate holdings, inspected media and non-Mobot results',()=>{
@@ -122,12 +122,12 @@ test('Bilingual quick navigation resolves every existing lead and reviewed colle
   const routes=idsOf(page,/<li class="route" id="([^"]+)"/g);
   const reviewed=idsOf(page,/<li id="(checked-[^"]+)"/g);
   assert.equal(routes.length,8);
-  assert.equal(reviewed.length,22);
+  assert.equal(reviewed.length,24);
   const targets=idsOf(nav,/href="#([^"]+)"/g);
   assert.deepEqual(targets,[...routes,...reviewed]);
-  assert.equal(new Set(targets).size,30);
+  assert.equal(new Set(targets).size,32);
   for(const target of targets)assert.equal(page.split('id="'+target+'"').length,2,target);
-  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,30);
+  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,32);
   assert.match(nav,/<details id="jump-routes" open>/);
   assert.match(nav,/<details id="jump-checked">/);
   assert.match(page,/@media print\{\.jump-nav,\.jump-return\{display:none!important/);
@@ -206,7 +206,7 @@ test('Every reviewed archive record has a direct same-ID language link hidden on
  const en=read('archive-search-en.html');
  for(const [page,target,lang] of [[html,'archive-search-en.html','en'],[en,'archive-search.html','ru']]){
   const ids=[...page.matchAll(/<li id="(checked-[^"]+)"/g)].map(m=>m[1]);
-  assert.equal(ids.length,22);
+  assert.equal(ids.length,24);
   for(const id of ids){
    const card=page.split('<li id="'+id+'"')[1].split('</li>')[0];
    assert(card.includes('class="review-lang" href="./'+target+'#'+id+'" hreflang="'+lang+'" lang="'+lang+'"'),id);
@@ -230,10 +230,10 @@ test('One-page source brief distinguishes visual score, duplicate files and unco
  }
  assert.match(html,/визуальная оценка каждой модели · не обмеры/);
  assert.match(html,/Это не метрологическая точность/);
- assert.match(html,/8 приоритетных направлений и 22 проверенных групп/);
+ assert.match(html,/8 приоритетных направлений и 24 проверенных групп/);
  assert.match(en,/visual rating of each model · not measurements/);
  assert.match(en,/not metrological accuracy/);
- assert.match(en,/8 priority leads and 22 reviewed source groups/);
+ assert.match(en,/8 priority leads and 24 reviewed source groups/);
 });
 
 
@@ -347,7 +347,7 @@ test('Archive review filters classify every card consistently while preserving s
  const en=read('archive-search-en.html');
  const expected={
   images:['iaea','kurchatov','spbpu','1996','sus1997','nsk-panels','museum2011','chnpp','simakov','borovoy'],
-  partial:['tass2026','cdaea','cinema','mamm','csdf','unian','strannik','chernov','illesh','kyiv-catalog','cccb'],
+  partial:['tass2026','cdaea','cinema','mamm','csdf','unian','strannik','chernov','illesh','kyiv-catalog','cccb','ibiblio','regional'],
   metadata:['rgakfd']
  };
  for(const page of [html,en]){
@@ -362,4 +362,18 @@ test('Archive review filters classify every card consistently while preserving s
   assert.match(page,/href="#reviewed-collections"/);
   assert.doesNotMatch(page,/<script|<iframe|<img|<form/i);
  }
+});
+
+test('Ibiblio and regional exhibition reviews preserve access boundaries and distinguish photographed displays from original collections',()=>{
+ const en=read('archive-search-en.html');
+ for(const page of [html,en]){
+  const ib=page.split('id="checked-ibiblio"')[1].split('</li>')[0],region=page.split('id="checked-regional"')[1].split('</li>')[0];
+  for(const v of ['ibiblio.org/chernobyl/photos.shtml','ibiblio.org/chernobyl/gallery/gallery.shtml','223','28','100','193','HTTP 503','SHA-256'])assert(ib.includes(v),v);
+  for(const v of ['kharkivoda.gov.ua/news/54958','kharkivoda.gov.ua/news/73814','kharkivoda.gov.ua/news/75932','infocity.kharkiv.ua','museum.vinnytsia.ua/exhibitions/2021/chornobyl-tragedy','26','19','30','50','2011','2015','2026','SHA-256'])assert(region.includes(v),v);
+  assert.doesNotMatch(ib+region,/<img|<form|<script|<iframe/);
+ }
+ assert.match(html,/193 миниатюры не запрашивались/);
+ assert.match(en,/193 other thumbnails were not requested/);
+ assert.match(html,/фактическое поступление и инвентарные номера не установлены/);
+ assert.match(en,/actual accession and inventory numbers are unverified/);
 });
