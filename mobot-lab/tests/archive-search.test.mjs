@@ -28,7 +28,7 @@ test('Roadmap is linked from gap and history pages and included in offline insta
 
 test('Print and archive routes distinguish reviewed sources from unconfirmed holdings',()=>{
  for(const s of ['точный печатный лист H06 не установлен','RGUB%5CBIBL%5C0000891463','Наличие подшивок нужных годов','https://library.bmstu.ru/Catalog/','id="checked-1996"','id="checked-sus1997"'])assert(html.includes(s),s);
- assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,12);
+ assert.equal((html.match(/<section class="checked"[\s\S]*?<\/section>/)?.[0].match(/<li(?: | >|>)/g)||[]).length,14);
 });
 
 test('Museum and TASS leads separate holdings, inspected media and non-Mobot results',()=>{
@@ -121,12 +121,12 @@ test('Bilingual quick navigation resolves every existing lead and reviewed colle
   const routes=idsOf(page,/<li class="route" id="([^"]+)"/g);
   const reviewed=idsOf(page,/<li id="(checked-[^"]+)"/g);
   assert.equal(routes.length,8);
-  assert.equal(reviewed.length,12);
+  assert.equal(reviewed.length,14);
   const targets=idsOf(nav,/href="#([^"]+)"/g);
   assert.deepEqual(targets,[...routes,...reviewed]);
-  assert.equal(new Set(targets).size,20);
+  assert.equal(new Set(targets).size,22);
   for(const target of targets)assert.equal(page.split('id="'+target+'"').length,2,target);
-  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,20);
+  assert.equal((page.match(/class="jump-return" href="#archive-overview"/g)||[]).length,22);
   assert.match(nav,/<details id="jump-routes" open>/);
   assert.match(nav,/<details id="jump-checked">/);
   assert.match(page,/@media print\{\.jump-nav,\.jump-return\{display:none!important/);
@@ -181,4 +181,35 @@ test('Official ChNPP photo albums are one bounded review and a separate archive-
  assert.match(en,/Neither Ch-KhV nor Ch-KhV-2 is recognisable in the 30 inspected images/);
  assert.match(en,/A complete inventory and holdings of target photographs have not been established/);
  assert.match(en,/No images were republished and no requests were sent/);
+});
+
+test('RGAKFFD and documentary film museum searches distinguish catalogue records from inspected images and unviewed films',()=>{
+ const en=read('archive-search-en.html');
+ for(const page of [html,en]){
+  const rg=page.split('id="checked-rgakfd"')[1].split('</li>')[0];
+  const cs=page.split('id="checked-csdf"')[1].split('</li>')[0];
+  for(const v of ['photo.rgakfd.ru/','p2.v=%D0%A7%D0%B5%D1%80%D0%BD%D0%BE%D0%B1%D1%8B%D0%BB%D1%8C','П-1264','П-1265','rgakfd.ru/catalog/films/','rgakfd.ru/catalog/video/','HTTP 503','14'])assert(rg.includes(v),v);
+  for(const v of ['csdfmuseum.ru/projects/kolokol','csdfmuseum.ru/projects/vladimir-sinelnikov-1937-2018','23','SHA-256','12111.jpg / 1211.jpg','чернобыль1.jpg / img704.jpg','21','22','16'])assert(cs.includes(v),v);
+  assert.doesNotMatch(rg+cs,/<img|<iframe|<form|<script/);
+ }
+ assert.match(html,/просмотрены аннотации всех 14 карточек/);
+ assert.match(html,/их содержимое не просмотрено/);
+ assert.match(html,/21 различная контрольная сумма не означает 21 независимый снимок/);
+ assert.match(html,/Встроенное видео не просмотрено/);
+ assert.match(en,/all 14 captions on two pages reviewed/);
+ assert.match(en,/their contents were not inspected/);
+ assert.match(en,/21 distinct file hashes do not mean 21 independent photographs/);
+ assert.match(en,/Embedded films were not viewed/);
+});
+test('Every reviewed archive record has a direct same-ID language link hidden on paper',()=>{
+ const en=read('archive-search-en.html');
+ for(const [page,target,lang] of [[html,'archive-search-en.html','en'],[en,'archive-search.html','ru']]){
+  const ids=[...page.matchAll(/<li id="(checked-[^"]+)"/g)].map(m=>m[1]);
+  assert.equal(ids.length,14);
+  for(const id of ids){
+   const card=page.split('<li id="'+id+'"')[1].split('</li>')[0];
+   assert(card.includes('class="review-lang" href="./'+target+'#'+id+'" hreflang="'+lang+'" lang="'+lang+'"'),id);
+  }
+  assert.match(page,/@media print\{\.review-actions\{display:none!important\}\}/);
+ }
 });
