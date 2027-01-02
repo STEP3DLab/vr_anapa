@@ -1143,6 +1143,35 @@ async function offlineStartup(browser) {
     assert(await page.locator('.route').evaluateAll(cards=>cards.every(c=>c.getBoundingClientRect().right<=innerWidth+1)),'All archive route cards fit 320px');
 
     assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Archive search fits 320px offline');
+    // The short evidence brief is a shareable hash view, not another model release.
+    await page.locator('.hero .actions a[href="#source-brief"]').click();
+    await page.waitForFunction(()=>location.hash==='#source-brief');
+    for(const [language,warning,other] of [['ru',/Это не метрологическая точность/,'archive-search-en.html'],['en',/not metrological accuracy/,'archive-search.html']]){
+      assert.equal(await page.locator('html').getAttribute('lang'),language);
+      assert.equal(await page.locator('#source-brief:target').count(),1);
+      assert.equal(await page.locator('#source-brief .brief-stat:visible').count(),4);
+      assert.equal(await page.locator('#source-brief .brief-evidence li:visible').count(),4);
+      assert.match(await page.locator('#source-brief').innerText(),warning);
+      assert(await page.locator('html').evaluate(root=>root.scrollWidth<=root.clientWidth+1),'Source brief fits mobile '+language);
+      assert(await page.locator('.brief-actions > *').evaluateAll(a=>a.every(e=>{const r=e.getBoundingClientRect();return r.height>=44&&r.left>=0&&r.right<=innerWidth+1;})),'Source brief action targets fit mobile '+language);
+      await page.emulateMedia({media:'print'});
+      assert(await page.locator('#source-brief').isVisible(),'Selected brief is visible in print');
+      assert(!(await page.locator('.hero').isVisible()),'Full roadmap header hidden in brief print');
+      assert.equal(await page.locator('.routes .route:visible').count(),0);
+      assert.equal(await page.locator('.checked li:visible').count(),0);
+      assert(!(await page.locator('.brief-actions').isVisible()),'Brief buttons hidden on A4');
+      assert(await page.locator('.brief-print-url').isVisible(),'Printed brief retains its source URL');
+      const paper=await page.pdf({path:'test-results/mobot-brand/source-brief-'+language+'.pdf',preferCSSPageSize:true,printBackground:true});
+      assert(paper.length>1000&&paper.subarray(0,4).toString()==='%PDF');
+      assert.equal((paper.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1,'Exactly one A4 page for '+language);
+      await page.emulateMedia({media:'screen'});
+      await page.locator('#source-brief .brief-actions a[href="./'+other+'#source-brief"]').click();
+      await page.waitForURL('**/'+other+'#source-brief');
+    }
+    assert.equal(await page.locator('html').getAttribute('lang'),'ru');
+    await page.locator('#source-brief .brief-actions a[href="#archive-overview"]').click();
+    await page.waitForFunction(()=>location.hash==='#archive-overview');
+    console.log('Evidence brief: RU and EN one-page A4 PDFs, four source cards and metrics, exact bilingual anchors, offline 320px');
     // The compact index must navigate to an exact research record even without network.
     assert.equal(await page.locator('#jump-routes a:visible').count(),8);
     assert.equal(await page.locator('#jump-checked a:visible').count(),0);
@@ -1192,6 +1221,7 @@ async function offlineStartup(browser) {
     assert.equal(await page.locator('#jump-checked a:visible').count(),0);
     await page.emulateMedia({media:'print'});
     assert(!(await page.locator('.jump-nav').isVisible()),'Skip screen-only index in printed evidence');
+    assert(!(await page.locator('#source-brief').isVisible()),'Full archive print excludes the separate brief');
     assert.equal(await page.locator('.review-lang:visible').count(),0);
     assert.equal(await page.locator('.route:visible').count(),8);
     assert.equal(await page.locator('.checked li:visible').count(),14);

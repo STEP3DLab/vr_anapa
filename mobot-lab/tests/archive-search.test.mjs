@@ -213,3 +213,24 @@ test('Every reviewed archive record has a direct same-ID language link hidden on
   assert.match(page,/@media print\{\.review-actions\{display:none!important\}\}/);
  }
 });
+
+test('One-page source brief distinguishes visual score, duplicate files and unconfirmed historical evidence',()=>{
+ const en=read('archive-search-en.html');
+ for(const [page,other,lang,history] of [[html,'archive-search-en.html','en','history.html'],[en,'archive-search.html','ru','history-en.html']]){
+  const brief=page.split('<section class="source-brief" id="source-brief"')[1].split('</section>')[0];
+  assert.equal((brief.match(/class="brief-stat(?: brief-rating)?"/g)||[]).length,4);
+  assert.equal((brief.match(/class="brief-kind"/g)||[]).length,4);
+  for(const value of ['95/100','79','≥23','23','H05','1-60933','H06','M09','2015','2011','v31','v44','./variants-audit.html#kuzin-photo-60933','./variants-audit.html#akhlamov-legasov-photo','./variants-audit.html#source-M09','./likeness.html','./'+history,'./archive-duplicates.html','./evidence-gaps.html','#archive-overview'])assert(brief.includes(value),value);
+  assert(brief.includes('href="./'+other+'#source-brief" hreflang="'+lang+'"'));
+  assert.match(page,/main:has\(>#source-brief:target\)>:not\(#source-brief\)\{display:none!important\}/);
+  assert.match(page,/main:has\(>#source-brief:target\)>#source-brief\{display:block!important/);
+  assert.match(page,/<a href="#source-brief">/);
+  assert.doesNotMatch(brief,/<img|<iframe|<script|<form/);
+ }
+ assert.match(html,/визуальная оценка каждой модели · не обмеры/);
+ assert.match(html,/Это не метрологическая точность/);
+ assert.match(html,/8 приоритетных направлений и 14 проверенных групп/);
+ assert.match(en,/visual rating of each model · not measurements/);
+ assert.match(en,/not metrological accuracy/);
+ assert.match(en,/8 priority leads and 14 reviewed source groups/);
+});
